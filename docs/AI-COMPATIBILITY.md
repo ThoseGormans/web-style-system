@@ -2,7 +2,7 @@
 
 [Repository home](../README.md) · [Beginner guide](BEGINNERS-GUIDE.md) · [Process guide](README.md) · [Validation](../VALIDATION.md)
 
-Web Style System has one shared workflow and one installable folder. Codex and Claude Code use their native skill-loading conventions. Other assistants can load the same instructions manually if they can access the files. The model name does not determine whether an audit is complete; the tools, evidence and recorded coverage do.
+Web Style System has one shared workflow and one installable folder. The [README installation table](../README.md#install-for-your-ai-assistant) provides pinned Skills CLI commands for Codex, Claude Code, Cursor, GitHub Copilot and Gemini CLI. Assistants can also load the same instructions manually if they can access the files. The model name does not determine whether an audit is complete; the tools, evidence and recorded coverage do.
 
 ## Choose a loading method
 
@@ -10,10 +10,21 @@ Web Style System has one shared workflow and one installable folder. Codex and C
 | --- | --- | --- | --- |
 | Codex | Copy the full folder to a deliberately selected Codex skills location with `install-codex.mjs`. | `Use $web-style-system for Stage 1 only.` | Existing Codex workflow; see the validation record for checks actually run. |
 | Claude Code | Copy the same folder to the project's `.claude/skills/web-style-system` or your personal `~/.claude/skills/web-style-system` with `install-claude.mjs`. | `/web-style-system Stage 1 only.` | Native folder and invocation follow Claude Code's documentation. Package/install checks do not establish a live Claude Code audit. |
+| Cursor | Use the README's `--agent cursor` command; the current Skills CLI uses the shared project `.agents/skills/` directory. | Ask the agent to use `web-style-system` for Stage 1 only. | Confirm discovery and permitted browser/document tools in the installed client. No live Cursor audit is claimed. |
+| GitHub Copilot | Use the README's `--agent github-copilot` command; the current Skills CLI uses the shared project `.agents/skills/` directory. | Ask the coding agent to use `web-style-system` for Stage 1 only. | [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) supports shared project skill folders. IDE/cloud availability must be checked for the specific Copilot surface. |
+| Gemini CLI | Use the README's `--agent gemini-cli` command; the current Skills CLI uses the shared project `.agents/skills/` directory. | Confirm `/skills list`, then ask to use `web-style-system` for Stage 1 only. | [Gemini CLI](https://geminicli.com/docs/cli/skills/) recognizes the shared project alias. This does not configure the Gemini web app. |
 | Another assistant with a skill loader | Use its documented skill directory and `install-skill.mjs`, preserving the full folder. | Use that client's invocation syntax. | Discovery and runtime tools must be checked in that client; the package does not configure them. |
 | An assistant without a skill loader | Give it access to `SKILL.md`, references, templates and required helpers, then use the loading prompt below. | Ask it to read the shared skill before the requested stage. | Manual instruction loading; browser inspection, code changes and PDF generation require corresponding permitted tools. |
 
 Claude Code's [official skills guide](https://code.claude.com/docs/en/skills) documents personal and project locations and `/skill-name` invocation. These instructions cover **local Claude Code sessions**. A local personal install does not by itself configure Claude.ai, Cowork or a cloud session; follow that product's current loading instructions separately. This release does not claim those distribution paths were tested.
+
+## Install through the Skills CLI
+
+The README commands use the published **Skills CLI 1.9.1**, whose npm package requires **Node.js 22.20+**. The bundled Node helpers require Node.js 22+. The source `ThoseGormans/web-style-system@v0.3.1` selects the reviewed release rather than following `main`; `--agent` selects the client and `--copy` preserves a complete independent folder. Project scope is the default. [CLI reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md)
+
+Choose one agent, run the command in the intended project and review the destination before confirming. The CLI may replace an existing same-name skill. For preservation guarantees, use the bundled `--dry-run` and refusing installers below. Do not use a non-interactive install or update over an existing skill without reviewing its differences. Installing multiple clients into the shared project directory can make the same skill visible to more than one assistant.
+
+The [official agent list](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) describes other targets and personal paths. A personal installation is a separate choice using the CLI's `--global` flag; the README examples deliberately use project scope. Installing files neither installs the AI client nor provides its required browser, terminal or PDF tools. The CLI's [telemetry documentation](https://www.skills.sh/docs/cli#telemetry) describes its discovery metrics and opt-out.
 
 ## Install without replacing an existing skill
 
@@ -90,6 +101,8 @@ The page-audit helper also writes `CODEX-HANDOFF.md` as a compatibility alias fo
 Carry over the actual selected style version, rule decisions, finding IDs, source/evidence paths, coverage gaps, test results and current branch/release instructions. The next assistant must read those records and verify its own access and tools. It must not infer approval from the previous assistant's name or treat a draft handoff as permission to act.
 
 ## What is and is not verified
+
+On December 1, 2026, actual project-local Skills CLI 1.9.1 installs of `ThoseGormans/web-style-system@v0.3.1` passed for `codex`, `claude-code`, `cursor`, `github-copilot` and `gemini-cli`, using `--copy` in fresh folders. All 35 delivered files, supporting resources and the license matched reviewed release commit `8b531e20823e6f1f222ddbe5e6b5742e0fffbf0f` byte for byte. The installed validator accepted the reviewed demo, and the installed report helper's help command worked. Relevant existing global installation directories and the global Skills lock were unchanged. Telemetry was disabled for these checks. No assistant application or model session was launched.
 
 See [VALIDATION.md](../VALIDATION.md) for the exact package and behavioral checks. The portable instructions, installer wrappers and helper outputs can be checked locally without running another model. Those checks do **not** prove the skill has completed an audit inside every assistant.
 

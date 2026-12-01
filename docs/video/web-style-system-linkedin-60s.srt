@@ -1,0 +1,43 @@
+1
+00:00:00,300 --> 00:00:04,750
+AI builds pages quickly. Over time, fonts and
+buttons drift.
+
+2
+00:00:06,300 --> 00:00:10,766
+Web Style System brings one visual language to
+your entire website.
+
+3
+00:00:12,300 --> 00:00:20,605
+First, define your standard: brand colors,
+headings, body text, buttons, and tables. Review
+examples before approving the rules.
+
+4
+00:00:21,300 --> 00:00:29,329
+Next, audit pages against that standard.
+Document inconsistencies, show evidence, and
+record what could not be inspected.
+
+5
+00:00:30,300 --> 00:00:38,403
+Then, apply approved changes through shared
+styles and components. Preserve content and
+workflows, and compare rendered results.
+
+6
+00:00:39,300 --> 00:00:45,809
+Release with authorization. Verify changes,
+document the outcome, and keep the owner in
+control.
+
+7
+00:00:47,300 --> 00:00:51,606
+Each stage gives you a visual PDF and your AI a
+clear handoff.
+
+8
+00:00:54,300 --> 00:00:58,261
+Start with Stage One. Explore Web Style System
+on GitHub.

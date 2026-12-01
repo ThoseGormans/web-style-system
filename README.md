@@ -22,21 +22,50 @@ The goal is to preserve the speed of AI-assisted development while improving des
 
 ## Contents
 
+- [Install for your AI assistant](#install-for-your-ai-assistant)
 - [Install in Codex](#install-in-codex)
 - [Install in Claude Code](#install-in-claude-code)
 - [Use another AI assistant](#use-another-ai-assistant)
 - [Start with a clear request](#start-with-a-clear-request)
 - [The four stages](#one-standard-four-clear-stages)
+- [Watch the process in 60 seconds](#watch-the-process-in-60-seconds)
 - [What consistency includes](#what-consistency-includes)
 - [Sample owner PDFs](#see-the-owner-facing-documents)
 - [Try the fictional site locally](#try-the-fictional-site-locally)
 - [Evidence and capability limits](#evidence-and-capability-limits)
 - [Develop and validate](#develop-and-validate)
 - [Contributing and security](#contributing-and-security)
+- [Repository security checks](docs/REPOSITORY-SECURITY.md)
 - [Join the discussion](#join-the-discussion)
 - [Inspiration and credits](#inspiration-and-credits)
 - [License and citation](#license-and-citation)
 - [Buy me a tea](#buy-me-a-tea)
+
+## Install for your AI assistant
+
+Install your chosen AI coding assistant first. The same Web Style System folder works across clients; installation does not provide an AI subscription, browser access or website credentials.
+
+For the [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md), use **Node.js 22.20+** and run **one** command below from your target project's folder. The commands pin the installer and the reviewed skill release, use project scope and copy the supporting files together.
+
+| Assistant | Install into the current project | Start Stage 1 |
+| --- | --- | --- |
+| Codex | `npx skills@1.9.1 add ThoseGormans/web-style-system@v0.3.1 --skill web-style-system --agent codex --copy` | `Use $web-style-system for Stage 1 only.` |
+| Claude Code | `npx skills@1.9.1 add ThoseGormans/web-style-system@v0.3.1 --skill web-style-system --agent claude-code --copy` | `/web-style-system Stage 1 only.` |
+| Cursor | `npx skills@1.9.1 add ThoseGormans/web-style-system@v0.3.1 --skill web-style-system --agent cursor --copy` | Ask the agent to use `web-style-system` for Stage 1 only. |
+| GitHub Copilot | `npx skills@1.9.1 add ThoseGormans/web-style-system@v0.3.1 --skill web-style-system --agent github-copilot --copy` | Ask the coding agent to use `web-style-system` for Stage 1 only. |
+| Gemini CLI | `npx skills@1.9.1 add ThoseGormans/web-style-system@v0.3.1 --skill web-style-system --agent gemini-cli --copy` | Run `/skills list`, then ask to use `web-style-system` for Stage 1 only. |
+
+Before installing, you can inspect what the release contains without installing a skill:
+
+```sh
+npx skills@1.9.1 add ThoseGormans/web-style-system@v0.3.1 --list
+```
+
+Review the CLI's destination summary before confirming. It can replace a same-name skill; if you already have an installation to preserve, use the bundled installers below, which refuse an existing destination. Omit `--global` to keep this installation in the current project. See the CLI's [agent directory reference](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) for other clients and personal installation locations.
+
+Open a fresh assistant session, confirm the skill is available and use the [Stage 1 prompt](#start-with-a-clear-request). These are installation targets, not claims that a live audit has been completed in every client. [AI compatibility](docs/AI-COMPATIBILITY.md) explains verification, tool requirements and manual loading for other assistants.
+
+**Installation verified:** all five commands were tested in fresh project folders on Windows with Skills CLI 1.9.1 and release `v0.3.1`. Each delivered the complete 35-file skill and ran its installed helpers successfully. Existing global installations were unchanged. These checks verify installation and helper delivery; live audits in those five applications are separate trials.
 
 ## Install in Codex
 
@@ -120,6 +149,14 @@ Each stage records what is **observed**, **proposed**, **approved**, **verified*
 
 New runs use assistant-neutral `AI-…` handoff filenames. Existing `CODEX-…` filenames remain accepted for earlier runs; the existing illustrations and fictional sample documents retain their original Codex labels. Changing assistants does not change the selected style version, rule decisions or project authorization.
 
+## Watch the process in 60 seconds
+
+[![Watch the Web Style System explainer](docs/video/preview.png)](docs/video/web-style-system-linkedin-60s.mp4)
+
+**[Watch or download the LinkedIn-ready MP4](docs/video/web-style-system-linkedin-60s.mp4)** — a 60-second, 1080p walkthrough with neural narration, original instrumental music and on-screen explanations. It covers Define → Audit → Implement → Release using fictional Cedar Studio graphics and a sample owner PDF.
+
+[Spoken-word captions](docs/video/web-style-system-linkedin-60s.srt) · [Narration script](docs/video/NARRATION.md) · [Silent version](docs/video/web-style-system-60s.mp4) · [Editable source and build instructions](tools/video/VIDEO-BUILD.md)
+
 ## What consistency includes
 
 | Family | The standard defines | The audit checks |
@@ -178,13 +215,13 @@ npm run demo:build
 python tools/build-demo-docs.py
 ```
 
-The PDF build requires the optional Python dependencies and reviewed demo captures; it refuses missing evidence. See the [process guide](docs/README.md) for setup, [validation](VALIDATION.md) for exact results and limits, and [requirements](REQUIREMENTS.md) for the maintained scope. This package includes no GitHub Actions or automatic deployment integration.
+The PDF build requires the optional Python dependencies and reviewed demo captures; it refuses missing evidence. See the [process guide](docs/README.md) for setup, [validation](VALIDATION.md) for exact results and limits, and [requirements](REQUIREMENTS.md) for the maintained scope. Repository security workflows validate contributions; the skill does not deploy applications automatically.
 
 ## Contributing and security
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Contributions use local validation and maintainer review; skill instructions and supporting Markdown receive the same scrutiny as executable helpers.
 
-Report vulnerabilities privately using [SECURITY.md](SECURITY.md). Use reviewed releases and verify downloaded release assets against their published checksums. GitHub Actions remain disabled unless the maintainer separately authorizes automation.
+Report vulnerabilities privately using [SECURITY.md](SECURITY.md). Use reviewed releases and verify downloaded release assets against their published checksums. [Repository security checks](docs/REPOSITORY-SECURITY.md) cover CodeQL, dependency review, secret detection and ClamAV scans using free public-repository services. Updates require maintainer review; paid AI scanning and automatic deployment are not enabled.
 
 ## Join the discussion
 

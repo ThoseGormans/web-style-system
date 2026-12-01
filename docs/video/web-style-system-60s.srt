@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:06,000
+AI builds pages fast.
+Over time, styles can drift.
+
+2
+00:00:06,000 --> 00:00:12,000
+Web Style System
+One visual language. Every page.
+
+3
+00:00:12,000 --> 00:00:21,000
+Define the standard: colors, typography, buttons and tables.
+Review the examples. Approve the rules.
+
+4
+00:00:21,000 --> 00:00:30,000
+Audit pages against approved rules.
+Record mismatches and coverage gaps.
+
+5
+00:00:30,000 --> 00:00:39,000
+Implement approved changes through shared styles and components.
+Preserve content and workflows.
+
+6
+00:00:39,000 --> 00:00:47,000
+Release with approval.
+Verify the result. Publish only when authorized.
+
+7
+00:00:47,000 --> 00:00:54,000
+A visual report for you. A clear handoff for your AI.
+Decisions and evidence at every stage.
+
+8
+00:00:54,000 --> 00:01:00,000
+Start with Stage 1.
+github.com/ThoseGormans/web-style-system
