@@ -1,0 +1,101 @@
+---
+name: web-style-system
+description: Define a website's visual standard, audit every in-scope page for brand and component consistency, and verify explicitly authorized presentation fixes with illustrated PDF reports.
+---
+
+# Web Style System
+
+Use this skill for an evidence-backed visual standard, consistency audit or authorized presentation implementation. The default **format review** covers exact typography, text and identified control colors while preserving geometry. **Component alignment** additionally covers explicitly approved table, card, header/footer, spacing, alignment and responsive rules. Read the [scope and symmetry contract](references/consistency.md); a wish for consistency is not approval of each proposed geometry change. Preserve copy, icons/images, meaningful fills and workflows. The [format contract](references/design.md#css-format-contract) defines the narrower default.
+
+Use the [working roles](references/roles.md) to assign clear responsibilities. Delegate independent work when available and useful. Keep implementation and final verification separate where feasible; a single agent may use explicit role passes without claiming independence. No particular model is required.
+
+Use the same skill in Codex, Claude Code or another assistant that can load its files. Native invocation is `$web-style-system` in Codex or `/web-style-system` in Claude Code; otherwise load this `SKILL.md` and the relevant supporting files explicitly. Before starting, read [assistant compatibility](references/assistant-compatibility.md) to establish available tools and truthful capability limits. Keep project instructions and authorization boundaries in force when moving between assistants.
+
+## Select the stage, then the mode
+
+Read [workflow.md](references/workflow.md). Keep four stages separate: **1 defines the style**, **2 audits every in-scope page against its frozen version**, **3 implements and verifies authorized changes locally**, and **4 reports an explicitly authorized release**. Finish only the requested stage. Each stage supplies a human-readable PDF and a next AI-assistant prompt. The default format-only Part 1 PDF is **CSS Format Review**; broader component work is **Visual Style Standard**, using `STYLE-STANDARD` filenames. Use the actual renderer and shared styles. Lead with annotated objects and actual specimens; button-only sheets exclude app headers/footers/forms. Reuse suitable evidence and keep unapproved Recommendations separate.
+
+| Mode | Result | Read |
+| --- | --- | --- |
+| Audit | Observed components, variants, evidence, coverage gaps | [audit.md](references/audit.md) |
+| Page audit | Every discovered in-scope route/role/state disposition, presentation findings, user PDF and assistant handoff | [page-audit.md](references/page-audit.md) |
+| Propose | CSS Format Review, explicit property allowlist, baseline/override comparison and component-only specimens | [design.md](references/design.md) |
+| Build | New page using an approved site style pack | [apply.md](references/apply.md) |
+| Align | Approved visual changes to existing pages | [apply.md](references/apply.md) |
+| Verify | Checks and reference/actual comparison | [apply.md](references/apply.md) |
+| Release | Observed authorized delivery, version/destination checks and human PDF | [release.md](references/release.md) |
+
+Read the target repository's current instructions before acting. An audit request does not authorize application edits; a design approval does not authorize a push or release. The reusable package contains no target application's private design or access rules.
+
+Read [object-catalog.md](references/object-catalog.md) when collecting or reconciling object evidence. A requested full audit/catalog includes all recorded roles, variants, usage rules and unknowns. Part 1 uses that evidence to publish positive style rules and a shared stylesheet; its standard/PDF need not repeat the diagnostic catalog or an affected-page audit. Part 2 groups adjustments by page against the selected style version.
+
+At the Part 1 handoff, provide the user PDF and a site-filled `AI-AUDIT-PROMPT.md` using [the launch template](templates/START-PAGE-AUDIT.md). Bind the next prompt to the exact selected version, rule decisions, project instructions and output paths. If selection is pending, label it a draft; producing the prompt does not start Part 2.
+
+For Part 2, freeze the selected style-pack version and per-rule acceptance state before inspecting pages. Discover the application through available routes/source, navigation and sitemap evidence, then reconcile that inventory with rendered coverage. Inspect each page's full scroll range, text roles, controls and links plus reachable states. Do not silently retain a prior page cap or treat a truncated DOM sample as everything. Record every in-scope page/role/state as reviewed, needing adjustment, blocked or uninspected with evidence/reason; shared-component deduplication must retain its consumers. Unknown rendering or access is never a pass.
+
+Publish `PAGE-AUDIT.pdf` for the user, `AFFECTED-PAGES.md`/`.html`, `page-audit.json` and `AI-HANDOFF.md`. The PDF explains where and why changes are recommended; the handoff binds finding IDs, selectors, expected rules, evidence, dependencies and verification to the next assistant task. A prepared run prompt or empty record is not a completed audit. Audit and handoff alone authorize no repairs, branch, commit, push or deployment.
+
+Part 3 produces `IMPLEMENTATION-REVIEW.pdf`, a finding-status ledger and `AI-RELEASE-PROMPT.md`. Part 4 produces `RELEASE-HANDOFF.pdf` with observed source/deployment identity, permitted availability checks, exclusions and remaining owner review, plus `AI-CONTINUATION-PROMPT.md`. New handoffs use `AI-*` names; existing `CODEX-*` counterparts remain accepted as described in the compatibility guidance. A fictional release example must say **Simulated - not deployed**, with no invented deployment evidence. See the [stage templates](templates/START-STYLE-REVIEW.md).
+
+## Establish the site pack
+
+Identify scope, allowed origins/paths, page limit, roles, intended viewports, brand source, and approved reference. Use available project context before asking for missing information. Ask only for information that affects the current operation.
+
+Keep reusable skill instructions separate from each site's records, assets, tokens, real components, and approved page recipes. If approved branding is absent, propose a direction and label it **Proposed**. Never call inferred branding approved.
+
+Before building any UI, read the site's approved specification, design values, real component implementations, and page recipe. Preserve existing `AGENTS.md` and `CLAUDE.md` content when adding short style guidance.
+
+Define site-chosen [H1/H2/H3/body roles](references/design.md#semantic-typography-roles) and usage. All ordinary body, table, chart, form, help/status/date/navigation/secondary and button text shares one body-size token unless the owner accepts a named exception. Record observed tags separately from intended roles; do not retag DOM during a CSS review. Include measured role/object conformance as Correct, Adjust or Context unverified, with proposal approval tracked separately.
+
+## Collect and decide honestly
+
+- Use the browser and inspection APIs permitted by the active environment. Never bypass their constraints.
+- Record observed, proposed, and approved information separately, with stable decision IDs and evidence locations.
+- Record skipped pages, roles, states, and checks with reasons. Claims apply only to inspected coverage.
+- Use existing approved components and design values. Raw values belong in token definitions or documented structural exceptions, not arbitrary new visual variants.
+- If a component or rule is missing, propose it for approval before adding that style to application source.
+- Compare named symmetry groups and approved table/header/footer variants; identical treatment is not required for unrelated roles. Measure responsive alignment, fit and tolerances separately from visual preference.
+- Distinguish unresolved item meaning from a failed read. Preserve known counts while uncertain fields remain unconfirmed; keep genuine retry and post-save refresh recovery available. Do not hide real failures or invent complete values for visual consistency.
+- Evaluate accessibility alongside brand fit and coverage. A user override does not convert a failed check into a pass.
+- Do not store credentials, cookies, tokens, raw user identifiers, sensitive text, or private HTML in records. Sanitize logs and URLs as well as screenshots.
+
+## Helpers
+
+The Node helpers run with Node.js 22+ and no runtime npm dependencies. Optional PDF helpers use Python dependencies documented with each renderer. Paths below are relative to this skill folder.
+
+```text
+node scripts/init-audit.mjs --project NAME --url URL --out DIR
+node scripts/validate-pack.mjs DIR/inventory.json
+node scripts/render-review.mjs DIR/inventory.json --out DIR/review
+node scripts/validate-pack.mjs DIR/inventory.json --for-apply
+```
+
+Initialization creates an empty record, not an audit. Populate it from actual sanitized evidence. Validation checks the record; it does not grant execution permissions or prove a visual match.
+
+Use the [inventory schema](references/inventory-schema.json) when populating records. The [audit guidance](references/audit.md) explains the optional read-only DOM sampler and its limits.
+
+The renderer produces `UI-VISUAL-SPECIFICATION.md`, `UI-VISUAL-SPECIFICATION.html`, and `STYLE-PREVIEW.html`. The preview demonstrates the recorded style; verify the actual application separately.
+
+These helpers render inventory reports. They do not discover or exhaust an application and do not by themselves complete the Part 1 shared-stylesheet package or Part 2. Follow the [page-audit process](references/page-audit.md) for its coverage ledger, presentation checks and required PDF/assistant outputs; use the stage-specific helper only as documented there.
+
+For Part 1, follow the [visual-guide requirements](references/design.md#annotated-visual-guide) and use the [annotated atlas helper](references/workflow.md#annotated-visual-atlas-pdf-helper) with actual captures, measured bounds and computed values. Show baseline/proposed output from the same fixture/state and verify preserved structure, text, assets, icons and fills alongside the allowed property changes. Button catalog sheets use `presentation: "specimens-only"` for actual button crops/details without application context. Use readable PDF pages and embedded media for offline iPhone viewing; provide readable CSS source/override files. The older [style-standard PDF helper](references/workflow.md#optional-part-1-pdf-helper) is a technical companion. Inspect every completed PDF page.
+
+With a catalog it also produces `OBJECT-CATALOG.md` and `OBJECT-CATALOG.html`. Generate a requested offline catalog PDF with `python scripts/render-catalog-pdf.py DIR/inventory.json --out DIR/STYLE-PREVIEW.pdf` when its optional Python dependencies are available; render and inspect every page. Record primary, secondary, selection, destructive and disabled roles separately. Cancel is an enabled secondary action, not a disabled control.
+
+## Approval and application
+
+Approve the intended visual direction and concrete change plan before modifying application presentation. Confirm which decisions are approved or explicitly deferred. Run the project's local baseline, preserve existing work, and implement only the authorized scope. Flag workflow effects for a separate decision.
+
+General design heuristics and optional named plugin advice are advisory. Record availability and what was actually consulted; do not install a plugin, upload material or convert a website to native iOS merely to obtain advice. The preservation contract takes precedence over those suggestions.
+
+Use the existing designated branch while defining the style or auditing pages. Part 3 records the branch required for implementation/impact validation; when a new branch is requested or required, agree its baseline/name and obtain explicit approval under the project's branch policy before creating it. Do not infer permission to commit, push, open a PR, add Actions, or deploy from invoking this skill. Follow any existing authorization for the specific operation.
+
+## Required visual verification
+
+Inspect the supplied reference, or latest approved reference, beside the actual rendered implementation under comparable viewport, state, theme, and scroll conditions. Check layout, size, spacing, typography, colors, imagery, selected states, and relevant interactions. Inspect motion during transition and in settled states.
+
+If observable mismatches remain, fix, recapture, and compare. Show the project owner or designated design approver both views together, clearly labeled, preferably side by side. Explain legitimate differences in dynamic data or rendering. If either view is unavailable, report the limitation and do not claim a match. The owner retains final visual and usability acceptance.
+
+Report checks actually run, failures, exceptions, coverage gaps, acceptance status, and any queued work. Keep private run artifacts local unless their sharing is explicitly authorized.
+
+Public demonstrations must be independently fictional, with synthetic data and an explicit note that the real application is withheld while in development. Rebranding private captures or copying its design is not a fictional demonstration. Publication of the skill does not install or release a target application.

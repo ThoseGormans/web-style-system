@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use or adapt Web Style System, please cite this project."
+title: "Web Style System"
+type: software
+authors:
+  - name: "David Gorman"
+    website: "https://www.linkedin.com/in/davidlgorman/"
+repository-code: "https://github.com/ThoseGormans/web-style-system"
+url: "https://github.com/ThoseGormans/web-style-system"
+version: "0.3.1"
+date-released: "2026-12-01"
+license: MIT
+abstract: >-
+  A shared workflow for Codex, Claude Code and other capable AI assistants
+  for defining an application's visual standard,
+  auditing page and component consistency, implementing authorized presentation
+  changes, and documenting verified releases with illustrated owner reports.
+keywords:
+  - design-systems
+  - visual-audit
+  - css
+  - codex
+  - claude-code
+  - agent-skills
+  - skills
+  - documentation

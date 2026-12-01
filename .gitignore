@@ -1,0 +1,25 @@
+.local/
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+auth-state*.json
+storage-state*.json
+playwright/.auth/
+reports/
+screenshots/
+*.pdf
+.DS_Store
+Thumbs.db
+__pycache__/
+*.py[cod]
+
+# Only reviewed fictional documentation artifacts are publishable.
+!docs/examples/cedar-studio/01-STYLE-STANDARD.pdf
+!docs/examples/cedar-studio/02-PAGE-AUDIT.pdf
+!docs/examples/cedar-studio/03-IMPLEMENTATION-REVIEW.pdf
+!docs/examples/cedar-studio/04-RELEASE-HANDOFF.pdf
+!docs/assets/screenshots/
+!docs/assets/screenshots/*.jpg
+!docs/assets/screenshots/*.json

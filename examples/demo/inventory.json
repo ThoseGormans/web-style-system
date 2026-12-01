@@ -1,0 +1,106 @@
+{
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "Fixture visual review — demonstration only",
+    "url": "https://example.invalid/orders",
+    "brandBasis": "Synthetic neutral fixture. These proposed values are not branding for a real application and have not been approved by a project owner.",
+    "referenceStatus": "missing"
+  },
+  "scope": {
+    "allowedOrigins": ["https://example.invalid"],
+    "pathPrefixes": ["/orders"],
+    "pageLimit": 10,
+    "roles": ["standard"],
+    "viewports": [{"width": 1440, "height": 900}, {"width": 1024, "height": 768}, {"width": 390, "height": 844}]
+  },
+  "pages": [
+    {
+      "id": "page-orders-desktop",
+      "url": "https://example.invalid/orders",
+      "pageType": "list",
+      "role": "standard",
+      "viewport": {"width": 1440, "height": 900},
+      "theme": "light",
+      "state": "default",
+      "status": "captured",
+      "evidence": [{"note": "Synthetic test record, not a live website capture.", "selector": "main"}]
+    },
+    {
+      "id": "page-orders-mobile",
+      "url": "https://example.invalid/orders",
+      "pageType": "list",
+      "role": "standard",
+      "viewport": {"width": 390, "height": 844},
+      "theme": "light",
+      "state": "default",
+      "status": "not-captured",
+      "reason": "The initial fixture records only desktop observations. Mobile review remains pending.",
+      "evidence": []
+    }
+  ],
+  "components": [
+    {
+      "id": "cancel-button", "kind": "button", "purpose": "cancel", "selector": "button.cancel", "pageIds": ["page-orders-desktop"],
+      "observed": {"summary": "Cancel uses the primary filled treatment instead of the existing secondary treatment.", "styles": {"background-color": "#3759a8", "color": "#ffffff", "border-radius": "2px"}},
+      "proposed": {"summary": "Use the proposed secondary appearance while preserving the existing action and action order.", "styles": {"background-color": "var(--color-surface)", "color": "var(--color-text)", "border-radius": "var(--radius-control)"}},
+      "states": [{"name": "default", "status": "captured"}, {"name": "focus", "status": "not-captured", "reason": "No focus screenshot is supplied in the seed record."}],
+      "evidence": [{"pageId": "page-orders-desktop", "selector": "button.cancel", "note": "Known fixture drift 1 of 5."}], "decisionId": "D-001"
+    },
+    {
+      "id": "breadcrumb", "kind": "navigation", "purpose": "breadcrumb", "selector": "nav[aria-label='Breadcrumb']", "pageIds": ["page-orders-desktop"],
+      "observed": {"summary": "Breadcrumb uses an unrelated font size and bright link color.", "styles": {"font-size": "18px", "color": "#8338a8"}},
+      "proposed": {"summary": "Normalize typography and link appearance without changing destinations or item order.", "styles": {"font-size": "var(--font-size-body)", "color": "var(--color-primary)"}},
+      "states": [{"name": "default", "status": "captured"}],
+      "evidence": [{"pageId": "page-orders-desktop", "selector": "nav[aria-label='Breadcrumb']", "note": "Known fixture drift 2 of 5."}], "decisionId": "D-002"
+    },
+    {
+      "id": "page-heading", "kind": "heading", "purpose": "page-title", "selector": "main h1", "pageIds": ["page-orders-desktop"],
+      "observed": {"summary": "Page heading uses an inconsistent typeface and size.", "styles": {"font-family": "Georgia, serif", "font-size": "38px"}},
+      "proposed": {"summary": "Use the shared heading family and scale while preserving the title text and heading hierarchy.", "styles": {"font-family": "var(--font-body)", "font-size": "var(--font-size-heading)"}},
+      "states": [{"name": "default", "status": "captured"}],
+      "evidence": [{"pageId": "page-orders-desktop", "selector": "main h1", "note": "Known fixture drift 3 of 5."}], "decisionId": "D-003"
+    },
+    {
+      "id": "table-header", "kind": "table", "purpose": "column-header", "selector": "table thead th", "pageIds": ["page-orders-desktop"],
+      "observed": {"summary": "Table heading padding and background differ from the rest of the fixture.", "styles": {"padding": "5px", "background-color": "#ededcf"}},
+      "proposed": {"summary": "Apply shared spacing and header surface colors without changing columns, sorting, or data.", "styles": {"padding": "var(--space-4)", "background-color": "var(--color-surface-muted)"}},
+      "states": [{"name": "default", "status": "captured"}],
+      "evidence": [{"pageId": "page-orders-desktop", "selector": "table thead th", "note": "Known fixture drift 4 of 5."}], "decisionId": "D-004"
+    },
+    {
+      "id": "item-image", "kind": "image", "purpose": "item-thumbnail", "selector": "img.item-photo", "pageIds": ["page-orders-desktop"],
+      "observed": {"summary": "A meaningful thumbnail has no text alternative and inconsistent cropping.", "styles": {"object-fit": "fill", "aspect-ratio": "auto"}},
+      "proposed": {"summary": "Use a consistent crop. Propose a context-appropriate text alternative for approval; do not invent item data.", "styles": {"object-fit": "cover", "aspect-ratio": "4 / 3"}},
+      "states": [{"name": "default", "status": "captured"}],
+      "evidence": [{"pageId": "page-orders-desktop", "selector": "img.item-photo", "note": "Known fixture drift 5 of 5: missing alt attribute."}], "decisionId": "D-005"
+    }
+  ],
+  "decisions": [
+    {"id": "D-001", "componentIds": ["cancel-button"], "status": "Proposed", "summary": "Normalize Cancel appearance.", "rationale": "Use a distinct secondary visual treatment; retain the action and its order."},
+    {"id": "D-002", "componentIds": ["breadcrumb"], "status": "Proposed", "summary": "Normalize breadcrumb styling.", "rationale": "Use shared type and link values; preserve navigation."},
+    {"id": "D-003", "componentIds": ["page-heading"], "status": "Proposed", "summary": "Normalize h1 appearance.", "rationale": "Use a shared heading scale; preserve content and semantics."},
+    {"id": "D-004", "componentIds": ["table-header"], "status": "Proposed", "summary": "Normalize table heading appearance.", "rationale": "Use shared spacing and surfaces; preserve table behavior."},
+    {"id": "D-005", "componentIds": ["item-image"], "status": "Proposed", "summary": "Normalize image presentation and propose missing text alternative.", "rationale": "Consistent cropping and an appropriate text alternative need human review."}
+  ],
+  "tokens": {
+    "--color-primary": {"value": "#3157a5", "status": "Proposed", "evidence": [{"note": "Synthetic fixture value; not inferred any real application branding."}]},
+    "--color-text": {"value": "#202c3b", "status": "Proposed", "evidence": []},
+    "--color-surface": {"value": "#ffffff", "status": "Proposed", "evidence": []},
+    "--color-surface-muted": {"value": "#f2f5f8", "status": "Proposed", "evidence": []},
+    "--color-border": {"value": "#b8c2cf", "status": "Proposed", "evidence": []},
+    "--font-body": {"value": "system-ui, sans-serif", "status": "Proposed", "evidence": []},
+    "--font-size-body": {"value": "1rem", "status": "Proposed", "evidence": []},
+    "--font-size-heading": {"value": "2rem", "status": "Proposed", "evidence": []},
+    "--space-2": {"value": "0.5rem", "status": "Proposed", "evidence": []},
+    "--space-4": {"value": "1rem", "status": "Proposed", "evidence": []},
+    "--radius-control": {"value": "0.375rem", "status": "Proposed", "evidence": []}
+  },
+  "comparisons": [],
+  "checks": [
+    {"name": "baseline-build", "status": "not-run", "detail": "No application checkout or application build was inspected for this fixture."},
+    {"name": "baseline-tests", "status": "not-run", "detail": "No application test suite was run for this fixture."},
+    {"name": "visual-reference", "status": "not-run", "detail": "No supplied or approved site reference is available; no visual match is claimed."}
+  ],
+  "acceptance": {"status": "pending"},
+  "meta": {"mode": "propose", "source": "fixture", "createdAt": "2026-11-30T00:00:00.000Z"}
+}

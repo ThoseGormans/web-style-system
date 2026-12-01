@@ -1,0 +1,4 @@
+*.pdf binary
+
+# The example's selected standard pins the exact stylesheet bytes.
+examples/cedar-studio/styles.css text eol=lf

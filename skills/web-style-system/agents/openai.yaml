@@ -1,0 +1,6 @@
+interface:
+  display_name: "Web Style System"
+  short_description: "Define, audit and align consistent website styles"
+  default_prompt: "Use $web-style-system to define this site's visual standard, audit page and component consistency, preserve workflows, and provide an illustrated PDF with the next AI-assistant prompt for the requested stage."
+policy:
+  allow_implicit_invocation: true

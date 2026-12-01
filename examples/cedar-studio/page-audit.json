@@ -1,0 +1,2698 @@
+{
+  "schemaVersion": "cedar-demo-audit/1.0",
+  "project": "Cedar Studio",
+  "styleVersion": "1.0.0",
+  "status": "fictional-default-state-comparison-completed",
+  "note": "Seeded CSS differences checked on the actual fictional renderer. Five static templates at two viewports; not a customer website crawl or complete accessibility audit.",
+  "viewports": [
+    {
+      "width": 1280,
+      "height": 900
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "pages": [
+    {
+      "id": "overview",
+      "name": "Studio overview",
+      "before": "before/overview.html",
+      "after": "after/overview.html",
+      "status": "reviewed-local-default-states",
+      "evidence": [
+        {
+          "page": "overview",
+          "size": "desktop",
+          "textPreserved": true,
+          "svgPreserved": true,
+          "noPageOverflow": true,
+          "topEvidence": "docs/assets/screenshots/after-overview-desktop.jpg",
+          "footerVerified": true
+        },
+        {
+          "page": "overview",
+          "size": "mobile",
+          "textPreserved": true,
+          "svgPreserved": true,
+          "noPageOverflow": true,
+          "topEvidence": "docs/assets/screenshots/after-overview-mobile.jpg",
+          "footerVerified": true
+        }
+      ]
+    },
+    {
+      "id": "projects",
+      "name": "Projects",
+      "before": "before/projects.html",
+      "after": "after/projects.html",
+      "status": "reviewed-local-default-states",
+      "evidence": [
+        {
+          "page": "projects",
+          "size": "desktop",
+          "textPreserved": true,
+          "svgPreserved": true,
+          "noPageOverflow": true,
+          "topEvidence": "docs/assets/screenshots/after-projects-desktop.jpg",
+          "footerVerified": true
+        },
+        {
+          "page": "projects",
+          "size": "mobile",
+          "textPreserved": true,
+          "svgPreserved": true,
+          "noPageOverflow": true,
+          "topEvidence": "docs/assets/screenshots/after-projects-mobile.jpg",
+          "footerVerified": true
+        }
+      ]
+    },
+    {
+      "id": "project",
+      "name": "Botanical identity",
+      "before": "before/project.html",
+      "after": "after/project.html",
+      "status": "reviewed-local-default-states",
+      "evidence": [
+        {
+          "page": "project",
+          "size": "desktop",
+          "textPreserved": true,
+          "svgPreserved": true,
+          "noPageOverflow": true,
+          "topEvidence": "docs/assets/screenshots/after-project-desktop.jpg",
+          "footerVerified": true
+        },
+        {
+          "page": "project",
+          "size": "mobile",
+          "textPreserved": true,
+          "svgPreserved": true,
+          "noPageOverflow": true,
+          "topEvidence": "docs/assets/screenshots/after-project-mobile.jpg",
+          "footerVerified": true
+        }
+      ]
+    },
+    {
+      "id": "invoices",
+      "name": "Invoices & revenue",
+      "before": "before/invoices.html",
+      "after": "after/invoices.html",
+      "status": "reviewed-local-default-states",
+      "evidence": [
+        {
+          "page": "invoices",
+          "size": "desktop",
+          "textPreserved": true,
+          "svgPreserved": true,
+          "noPageOverflow": true,
+          "topEvidence": "docs/assets/screenshots/after-invoices-desktop.jpg",
+          "footerVerified": true
+        },
+        {
+          "page": "invoices",
+          "size": "mobile",
+          "textPreserved": true,
+          "svgPreserved": true,
+          "noPageOverflow": true,
+          "topEvidence": "docs/assets/screenshots/after-invoices-mobile.jpg",
+          "footerVerified": true
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "name": "Studio settings",
+      "before": "before/settings.html",
+      "after": "after/settings.html",
+      "status": "reviewed-local-default-states",
+      "evidence": [
+        {
+          "page": "settings",
+          "size": "desktop",
+          "textPreserved": true,
+          "svgPreserved": true,
+          "noPageOverflow": true,
+          "topEvidence": "docs/assets/screenshots/after-settings-desktop.jpg",
+          "footerVerified": true
+        },
+        {
+          "page": "settings",
+          "size": "mobile",
+          "textPreserved": true,
+          "svgPreserved": true,
+          "noPageOverflow": true,
+          "topEvidence": "docs/assets/screenshots/after-settings-mobile.jpg",
+          "footerVerified": true
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-01",
+      "page": "overview",
+      "ruleId": "TYPE-01",
+      "selector": ".page-title",
+      "summary": "Page title is undersized",
+      "status": "implemented-in-fictional-reference-local-comparison",
+      "provenance": "intentionally seeded CSS-only demonstration drift",
+      "classification": "seeded-example-with-rendered-evidence",
+      "evidence": {
+        "desktop": "docs/assets/screenshots/before-overview-desktop.jpg",
+        "alignedDesktop": "docs/assets/screenshots/after-overview-desktop.jpg",
+        "mobile": "docs/assets/screenshots/after-overview-mobile.jpg"
+      },
+      "observations": [
+        {
+          "variant": "before",
+          "page": "overview",
+          "count": 1,
+          "id": "F-01",
+          "objects": [
+            {
+              "box": {
+                "height": 26.399999618530273,
+                "width": 373.2000122070313,
+                "x": 248,
+                "y": 144
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(27, 44, 41)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "22px",
+                "fontWeight": "650",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "0px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "H1",
+              "text": "Studio overview"
+            }
+          ],
+          "selector": ".page-title"
+        },
+        {
+          "variant": "after",
+          "page": "overview",
+          "count": 1,
+          "id": "F-01",
+          "objects": [
+            {
+              "box": {
+                "height": 33.60000228881836,
+                "width": 373.2000122070313,
+                "x": 248,
+                "y": 144
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(27, 44, 41)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "28px",
+                "fontWeight": "750",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "0px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "H1",
+              "text": "Studio overview"
+            }
+          ],
+          "selector": ".page-title"
+        }
+      ],
+      "acceptance": "illustrative reference only; no real owner acceptance"
+    },
+    {
+      "id": "F-02",
+      "page": "overview",
+      "ruleId": "SYMMETRY-01",
+      "selector": ".metrics > .metric",
+      "summary": "Comparable metrics have inconsistent offsets and padding",
+      "status": "implemented-in-fictional-reference-local-comparison",
+      "provenance": "intentionally seeded CSS-only demonstration drift",
+      "classification": "seeded-example-with-rendered-evidence",
+      "evidence": {
+        "desktop": "docs/assets/screenshots/before-overview-desktop.jpg",
+        "alignedDesktop": "docs/assets/screenshots/after-overview-desktop.jpg",
+        "mobile": "docs/assets/screenshots/after-overview-mobile.jpg"
+      },
+      "observations": [
+        {
+          "variant": "before",
+          "page": "overview",
+          "count": 3,
+          "id": "F-02",
+          "objects": [
+            {
+              "box": {
+                "height": 216,
+                "width": 312.26251220703125,
+                "x": 248,
+                "y": 228.40000915527344
+              },
+              "styles": {
+                "alignItems": "flow-start",
+                "backgroundColor": "rgb(255, 255, 255)",
+                "borderColor": "rgb(212, 223, 214)",
+                "borderRadius": "16px",
+                "borderWidth": "0.8px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "24px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "ARTICLE",
+              "text": "Active projects62 ready for client review2 more than last month"
+            },
+            {
+              "box": {
+                "height": 216,
+                "width": 312.26251220703125,
+                "x": 584.2625122070312,
+                "y": 241.40000915527344
+              },
+              "styles": {
+                "alignItems": "flow-start",
+                "backgroundColor": "rgb(255, 255, 255)",
+                "borderColor": "rgb(212, 223, 214)",
+                "borderRadius": "16px",
+                "borderWidth": "0.8px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "17px 28px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "ARTICLE",
+              "text": "Due this week02Next deadline: 24 JuneEvery project has an owner"
+            },
+            {
+              "box": {
+                "height": 216,
+                "width": 312.2749938964844,
+                "x": 920.5250244140624,
+                "y": 228.40000915527344
+              },
+              "styles": {
+                "alignItems": "flow-start",
+                "backgroundColor": "rgb(255, 255, 255)",
+                "borderColor": "rgb(212, 223, 214)",
+                "borderRadius": "16px",
+                "borderWidth": "0.8px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "34px 24px 24px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "ARTICLE",
+              "text": "Awaiting payment$14,600Across 2 open invoicesReview invoices"
+            }
+          ],
+          "selector": ".metrics > .metric"
+        },
+        {
+          "variant": "after",
+          "page": "overview",
+          "count": 3,
+          "id": "F-02",
+          "objects": [
+            {
+              "box": {
+                "height": 202,
+                "width": 312.26251220703125,
+                "x": 248,
+                "y": 235.6000061035156
+              },
+              "styles": {
+                "alignItems": "flow-start",
+                "backgroundColor": "rgb(255, 255, 255)",
+                "borderColor": "rgb(212, 223, 214)",
+                "borderRadius": "16px",
+                "borderWidth": "0.8px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "24px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "ARTICLE",
+              "text": "Active projects62 ready for client review2 more than last month"
+            },
+            {
+              "box": {
+                "height": 202,
+                "width": 312.26251220703125,
+                "x": 584.2625122070312,
+                "y": 235.6000061035156
+              },
+              "styles": {
+                "alignItems": "flow-start",
+                "backgroundColor": "rgb(255, 255, 255)",
+                "borderColor": "rgb(212, 223, 214)",
+                "borderRadius": "16px",
+                "borderWidth": "0.8px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "24px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "ARTICLE",
+              "text": "Due this week02Next deadline: 24 JuneEvery project has an owner"
+            },
+            {
+              "box": {
+                "height": 202,
+                "width": 312.2749938964844,
+                "x": 920.5250244140624,
+                "y": 235.6000061035156
+              },
+              "styles": {
+                "alignItems": "flow-start",
+                "backgroundColor": "rgb(255, 255, 255)",
+                "borderColor": "rgb(212, 223, 214)",
+                "borderRadius": "16px",
+                "borderWidth": "0.8px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "24px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "ARTICLE",
+              "text": "Awaiting payment$14,600Across 2 open invoicesReview invoices"
+            }
+          ],
+          "selector": ".metrics > .metric"
+        }
+      ],
+      "acceptance": "illustrative reference only; no real owner acceptance"
+    },
+    {
+      "id": "F-03",
+      "page": "overview",
+      "ruleId": "BODY-01",
+      "selector": ".metric-note",
+      "summary": "Supporting metric text is smaller than body",
+      "status": "implemented-in-fictional-reference-local-comparison",
+      "provenance": "intentionally seeded CSS-only demonstration drift",
+      "classification": "seeded-example-with-rendered-evidence",
+      "evidence": {
+        "desktop": "docs/assets/screenshots/before-overview-desktop.jpg",
+        "alignedDesktop": "docs/assets/screenshots/after-overview-desktop.jpg",
+        "mobile": "docs/assets/screenshots/after-overview-mobile.jpg"
+      },
+      "observations": [
+        {
+          "variant": "before",
+          "page": "overview",
+          "count": 3,
+          "id": "F-03",
+          "objects": [
+            {
+              "box": {
+                "height": 19.5,
+                "width": 137.08750915527344,
+                "x": 272.8000183105469,
+                "y": 341.6000061035156
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "8px",
+                "padding": "0px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "P",
+              "text": "2 ready for client review"
+            },
+            {
+              "box": {
+                "height": 19.5,
+                "width": 129.75,
+                "x": 613.0625,
+                "y": 347.6000061035156
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "8px",
+                "padding": "0px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "P",
+              "text": "Next deadline: 24 June"
+            },
+            {
+              "box": {
+                "height": 19.5,
+                "width": 130.4875030517578,
+                "x": 945.3250122070312,
+                "y": 351.6000061035156
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "13px",
+                "fontWeight": "400",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "8px",
+                "padding": "0px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "P",
+              "text": "Across 2 open invoices"
+            }
+          ],
+          "selector": ".metric-note"
+        },
+        {
+          "variant": "after",
+          "page": "overview",
+          "count": 3,
+          "id": "F-03",
+          "objects": [
+            {
+              "box": {
+                "height": 24,
+                "width": 168.72500610351562,
+                "x": 272.8000183105469,
+                "y": 348.8000183105469
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "8px",
+                "padding": "0px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "P",
+              "text": "2 ready for client review"
+            },
+            {
+              "box": {
+                "height": 24,
+                "width": 159.6875,
+                "x": 609.0625,
+                "y": 348.8000183105469
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "8px",
+                "padding": "0px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "P",
+              "text": "Next deadline: 24 June"
+            },
+            {
+              "box": {
+                "height": 24,
+                "width": 160.60000610351562,
+                "x": 945.3250122070312,
+                "y": 348.8000183105469
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "8px",
+                "padding": "0px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "P",
+              "text": "Across 2 open invoices"
+            }
+          ],
+          "selector": ".metric-note"
+        }
+      ],
+      "acceptance": "illustrative reference only; no real owner acceptance"
+    },
+    {
+      "id": "F-04",
+      "page": "projects",
+      "ruleId": "TYPE-01",
+      "selector": ".page-title",
+      "summary": "Page title is oversized",
+      "status": "implemented-in-fictional-reference-local-comparison",
+      "provenance": "intentionally seeded CSS-only demonstration drift",
+      "classification": "seeded-example-with-rendered-evidence",
+      "evidence": {
+        "desktop": "docs/assets/screenshots/before-projects-desktop.jpg",
+        "alignedDesktop": "docs/assets/screenshots/after-projects-desktop.jpg",
+        "mobile": "docs/assets/screenshots/after-projects-mobile.jpg"
+      },
+      "observations": [
+        {
+          "variant": "before",
+          "page": "projects",
+          "count": 1,
+          "id": "F-04",
+          "objects": [
+            {
+              "box": {
+                "height": 43.20000076293945,
+                "width": 405.7875061035156,
+                "x": 248,
+                "y": 144
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(27, 44, 41)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "36px",
+                "fontWeight": "700",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "0px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "H1",
+              "text": "Projects"
+            }
+          ],
+          "selector": ".page-title"
+        },
+        {
+          "variant": "after",
+          "page": "projects",
+          "count": 1,
+          "id": "F-04",
+          "objects": [
+            {
+              "box": {
+                "height": 33.60000228881836,
+                "width": 405.7875061035156,
+                "x": 248,
+                "y": 144
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(27, 44, 41)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "28px",
+                "fontWeight": "750",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "0px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "H1",
+              "text": "Projects"
+            }
+          ],
+          "selector": ".page-title"
+        }
+      ],
+      "acceptance": "illustrative reference only; no real owner acceptance"
+    },
+    {
+      "id": "F-05",
+      "page": "projects",
+      "ruleId": "TABLE-DATA-01",
+      "selector": ".data-table th, .data-table td",
+      "summary": "Data-table headers and body differ from approved type",
+      "status": "implemented-in-fictional-reference-local-comparison",
+      "provenance": "intentionally seeded CSS-only demonstration drift",
+      "classification": "seeded-example-with-rendered-evidence",
+      "evidence": {
+        "desktop": "docs/assets/screenshots/before-projects-desktop.jpg",
+        "alignedDesktop": "docs/assets/screenshots/after-projects-desktop.jpg",
+        "mobile": "docs/assets/screenshots/after-projects-mobile.jpg"
+      },
+      "observations": [
+        {
+          "variant": "before",
+          "page": "projects",
+          "count": 36,
+          "id": "F-05",
+          "objects": [
+            {
+              "box": {
+                "height": 52.29999923706055,
+                "width": 261.82501220703125,
+                "x": 248.8000030517578,
+                "y": 340.3999938964844
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgb(245, 247, 242)",
+                "borderColor": "rgb(212, 223, 214) rgb(83, 102, 95) rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "13px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "16px",
+                "textAlign": "left",
+                "textDecoration": "none"
+              },
+              "tag": "TH",
+              "text": "Project"
+            },
+            {
+              "box": {
+                "height": 52.29999923706055,
+                "width": 219.27500915527344,
+                "x": 510.625,
+                "y": 340.3999938964844
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgb(245, 247, 242)",
+                "borderColor": "rgb(212, 223, 214) rgb(83, 102, 95) rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "13px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "16px",
+                "textAlign": "left",
+                "textDecoration": "none"
+              },
+              "tag": "TH",
+              "text": "Client"
+            },
+            {
+              "box": {
+                "height": 52.29999923706055,
+                "width": 226.3500061035156,
+                "x": 729.9000244140625,
+                "y": 340.3999938964844
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgb(245, 247, 242)",
+                "borderColor": "rgb(212, 223, 214) rgb(83, 102, 95) rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "13px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "16px",
+                "textAlign": "left",
+                "textDecoration": "none"
+              },
+              "tag": "TH",
+              "text": "Status"
+            },
+            {
+              "box": {
+                "height": 52.29999923706055,
+                "width": 134.35000610351562,
+                "x": 956.25,
+                "y": 340.3999938964844
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgb(245, 247, 242)",
+                "borderColor": "rgb(212, 223, 214) rgb(83, 102, 95) rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "13px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "16px",
+                "textAlign": "left",
+                "textDecoration": "none"
+              },
+              "tag": "TH",
+              "text": "Due date"
+            }
+          ],
+          "selector": ".data-table th, .data-table td"
+        },
+        {
+          "variant": "after",
+          "page": "projects",
+          "count": 36,
+          "id": "F-05",
+          "objects": [
+            {
+              "box": {
+                "height": 56.79999923706055,
+                "width": 247.90000915527344,
+                "x": 248.8000030517578,
+                "y": 330.8000183105469
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgb(245, 247, 242)",
+                "borderColor": "rgb(212, 223, 214) rgb(83, 102, 95) rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "16px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "16px",
+                "textAlign": "left",
+                "textDecoration": "none"
+              },
+              "tag": "TH",
+              "text": "Project"
+            },
+            {
+              "box": {
+                "height": 56.79999923706055,
+                "width": 230.46250915527344,
+                "x": 496.7000122070313,
+                "y": 330.8000183105469
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgb(245, 247, 242)",
+                "borderColor": "rgb(212, 223, 214) rgb(83, 102, 95) rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "16px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "16px",
+                "textAlign": "left",
+                "textDecoration": "none"
+              },
+              "tag": "TH",
+              "text": "Client"
+            },
+            {
+              "box": {
+                "height": 56.79999923706055,
+                "width": 214.3000030517578,
+                "x": 727.1625366210938,
+                "y": 330.8000183105469
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgb(245, 247, 242)",
+                "borderColor": "rgb(212, 223, 214) rgb(83, 102, 95) rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "16px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "16px",
+                "textAlign": "left",
+                "textDecoration": "none"
+              },
+              "tag": "TH",
+              "text": "Status"
+            },
+            {
+              "box": {
+                "height": 56.79999923706055,
+                "width": 145.58750915527344,
+                "x": 941.4625244140624,
+                "y": 330.8000183105469
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgb(245, 247, 242)",
+                "borderColor": "rgb(212, 223, 214) rgb(83, 102, 95) rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "16px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "16px",
+                "textAlign": "left",
+                "textDecoration": "none"
+              },
+              "tag": "TH",
+              "text": "Due date"
+            }
+          ],
+          "selector": ".data-table th, .data-table td"
+        }
+      ],
+      "acceptance": "illustrative reference only; no real owner acceptance"
+    },
+    {
+      "id": "F-06",
+      "page": "projects",
+      "ruleId": "LINK-01",
+      "selector": ".project-link",
+      "summary": "Project links lack the approved persistent cue",
+      "status": "implemented-in-fictional-reference-local-comparison",
+      "provenance": "intentionally seeded CSS-only demonstration drift",
+      "classification": "seeded-example-with-rendered-evidence",
+      "evidence": {
+        "desktop": "docs/assets/screenshots/before-projects-desktop.jpg",
+        "alignedDesktop": "docs/assets/screenshots/after-projects-desktop.jpg",
+        "mobile": "docs/assets/screenshots/after-projects-mobile.jpg"
+      },
+      "observations": [
+        {
+          "variant": "before",
+          "page": "projects",
+          "count": 6,
+          "id": "F-06",
+          "objects": [
+            {
+              "box": {
+                "height": 21.600000381469727,
+                "width": 126.8625030517578,
+                "x": 264.8000183105469,
+                "y": 409.8999938964844
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "16px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "0px",
+                "textAlign": "left",
+                "textDecoration": "none"
+              },
+              "tag": "A",
+              "text": "Botanical identity"
+            },
+            {
+              "box": {
+                "height": 21.600000381469727,
+                "width": 134.6875,
+                "x": 264.8000183105469,
+                "y": 494.7000122070313
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "16px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "0px",
+                "textAlign": "left",
+                "textDecoration": "none"
+              },
+              "tag": "A",
+              "text": "Editorial collection"
+            },
+            {
+              "box": {
+                "height": 21.600000381469727,
+                "width": 103.9000015258789,
+                "x": 264.8000183105469,
+                "y": 579.5
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "16px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "0px",
+                "textAlign": "left",
+                "textDecoration": "none"
+              },
+              "tag": "A",
+              "text": "Market launch"
+            },
+            {
+              "box": {
+                "height": 21.600000381469727,
+                "width": 103.4375,
+                "x": 264.8000183105469,
+                "y": 664.2999877929688
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "16px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "0px",
+                "textAlign": "left",
+                "textDecoration": "none"
+              },
+              "tag": "A",
+              "text": "Digital garden"
+            }
+          ],
+          "selector": ".project-link"
+        },
+        {
+          "variant": "after",
+          "page": "projects",
+          "count": 6,
+          "id": "F-06",
+          "objects": [
+            {
+              "box": {
+                "height": 21.600000381469727,
+                "width": 126.8625030517578,
+                "x": 264.8000183105469,
+                "y": 404.8000183105469
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(20, 89, 76)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(20, 89, 76)",
+                "fontSize": "16px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "0px",
+                "textAlign": "left",
+                "textDecoration": "underline"
+              },
+              "tag": "A",
+              "text": "Botanical identity"
+            },
+            {
+              "box": {
+                "height": 21.600000381469727,
+                "width": 134.6875,
+                "x": 264.8000183105469,
+                "y": 489.6000061035156
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(20, 89, 76)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(20, 89, 76)",
+                "fontSize": "16px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "0px",
+                "textAlign": "left",
+                "textDecoration": "underline"
+              },
+              "tag": "A",
+              "text": "Editorial collection"
+            },
+            {
+              "box": {
+                "height": 21.600000381469727,
+                "width": 103.9000015258789,
+                "x": 264.8000183105469,
+                "y": 574.4000244140625
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(20, 89, 76)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(20, 89, 76)",
+                "fontSize": "16px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "0px",
+                "textAlign": "left",
+                "textDecoration": "underline"
+              },
+              "tag": "A",
+              "text": "Market launch"
+            },
+            {
+              "box": {
+                "height": 21.600000381469727,
+                "width": 103.4375,
+                "x": 264.8000183105469,
+                "y": 659.2000122070312
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(20, 89, 76)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(20, 89, 76)",
+                "fontSize": "16px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "0px",
+                "textAlign": "left",
+                "textDecoration": "underline"
+              },
+              "tag": "A",
+              "text": "Digital garden"
+            }
+          ],
+          "selector": ".project-link"
+        }
+      ],
+      "acceptance": "illustrative reference only; no real owner acceptance"
+    },
+    {
+      "id": "F-07",
+      "page": "project",
+      "ruleId": "TYPE-02",
+      "selector": ".section-title",
+      "summary": "Section titles differ from the shared scale",
+      "status": "implemented-in-fictional-reference-local-comparison",
+      "provenance": "intentionally seeded CSS-only demonstration drift",
+      "classification": "seeded-example-with-rendered-evidence",
+      "evidence": {
+        "desktop": "docs/assets/screenshots/before-project-desktop.jpg",
+        "alignedDesktop": "docs/assets/screenshots/after-project-desktop.jpg",
+        "mobile": "docs/assets/screenshots/after-project-mobile.jpg"
+      },
+      "observations": [
+        {
+          "variant": "before",
+          "page": "project",
+          "count": 5,
+          "id": "F-07",
+          "objects": [
+            {
+              "box": {
+                "height": 24.700000762939453,
+                "width": 541.7000122070312,
+                "x": 272.8000183105469,
+                "y": 348.8000183105469
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(27, 44, 41)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "19px",
+                "fontWeight": "650",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "0px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "H2",
+              "text": "A quieter kind of bold."
+            },
+            {
+              "box": {
+                "height": 24.700000762939453,
+                "width": 147.85000610351562,
+                "x": 272.8000183105469,
+                "y": 732.9500122070312
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(27, 44, 41)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "19px",
+                "fontWeight": "650",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "0px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "H2",
+              "text": "Delivery checklist"
+            },
+            {
+              "box": {
+                "height": 24.700000762939453,
+                "width": 331.8999938964844,
+                "x": 876.1000366210938,
+                "y": 348.8000183105469
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(27, 44, 41)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "19px",
+                "fontWeight": "650",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "0px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "H2",
+              "text": "At a glance"
+            },
+            {
+              "box": {
+                "height": 24.700000762939453,
+                "width": 91.95000457763672,
+                "x": 876.1000366210938,
+                "y": 662.2999877929688
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(27, 44, 41)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "19px",
+                "fontWeight": "650",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "0px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "H2",
+              "text": "Milestones"
+            }
+          ],
+          "selector": ".section-title"
+        },
+        {
+          "variant": "after",
+          "page": "project",
+          "count": 5,
+          "id": "F-07",
+          "objects": [
+            {
+              "box": {
+                "height": 28.600000381469727,
+                "width": 534.4125366210938,
+                "x": 272.8000183105469,
+                "y": 348.8000183105469
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(27, 44, 41)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "22px",
+                "fontWeight": "700",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "0px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "H2",
+              "text": "A quieter kind of bold."
+            },
+            {
+              "box": {
+                "height": 28.600000381469727,
+                "width": 171.1999969482422,
+                "x": 272.8000183105469,
+                "y": 734.9000244140625
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(27, 44, 41)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "22px",
+                "fontWeight": "700",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "0px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "H2",
+              "text": "Delivery checklist"
+            },
+            {
+              "box": {
+                "height": 28.600000381469727,
+                "width": 327.1875,
+                "x": 880.8125,
+                "y": 348.8000183105469
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(27, 44, 41)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "22px",
+                "fontWeight": "700",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "0px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "H2",
+              "text": "At a glance"
+            },
+            {
+              "box": {
+                "height": 28.600000381469727,
+                "width": 106.4625015258789,
+                "x": 880.8125,
+                "y": 666.2000122070312
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(27, 44, 41)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "22px",
+                "fontWeight": "700",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "0px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "H2",
+              "text": "Milestones"
+            }
+          ],
+          "selector": ".section-title"
+        }
+      ],
+      "acceptance": "illustrative reference only; no real owner acceptance"
+    },
+    {
+      "id": "F-08",
+      "page": "project",
+      "ruleId": "TABLE-COMPACT-01",
+      "selector": ".compact-table",
+      "summary": "Compact table has an unapproved small font",
+      "status": "implemented-in-fictional-reference-local-comparison",
+      "provenance": "intentionally seeded CSS-only demonstration drift",
+      "classification": "seeded-example-with-rendered-evidence",
+      "evidence": {
+        "desktop": "docs/assets/screenshots/before-project-desktop.jpg",
+        "alignedDesktop": "docs/assets/screenshots/after-project-desktop.jpg",
+        "mobile": "docs/assets/screenshots/after-project-mobile.jpg"
+      },
+      "observations": [
+        {
+          "variant": "before",
+          "page": "project",
+          "count": 1,
+          "id": "F-08",
+          "objects": [
+            {
+              "box": {
+                "height": 177.1999969482422,
+                "width": 364.7000122070313,
+                "x": 852.1000366210938,
+                "y": 711
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(27, 44, 41)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "0px",
+                "textAlign": "left",
+                "textDecoration": "none"
+              },
+              "tag": "TABLE",
+              "text": "MilestoneDateDiscovery03 JunIdentity review20 JunFinal handover24 Jun"
+            }
+          ],
+          "selector": ".compact-table"
+        },
+        {
+          "variant": "after",
+          "page": "project",
+          "count": 1,
+          "id": "F-08",
+          "objects": [
+            {
+              "box": {
+                "height": 195.1999969482422,
+                "width": 359.9875183105469,
+                "x": 856.8125,
+                "y": 718.7999877929688
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(27, 44, 41)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "0px",
+                "textAlign": "left",
+                "textDecoration": "none"
+              },
+              "tag": "TABLE",
+              "text": "MilestoneDateDiscovery03 JunIdentity review20 JunFinal handover24 Jun"
+            }
+          ],
+          "selector": ".compact-table"
+        }
+      ],
+      "acceptance": "illustrative reference only; no real owner acceptance"
+    },
+    {
+      "id": "F-09",
+      "page": "project",
+      "ruleId": "GRID-01",
+      "selector": ".detail-grid",
+      "summary": "Detail columns have inconsistent gutters",
+      "status": "implemented-in-fictional-reference-local-comparison",
+      "provenance": "intentionally seeded CSS-only demonstration drift",
+      "classification": "seeded-example-with-rendered-evidence",
+      "evidence": {
+        "desktop": "docs/assets/screenshots/before-project-desktop.jpg",
+        "alignedDesktop": "docs/assets/screenshots/after-project-desktop.jpg",
+        "mobile": "docs/assets/screenshots/after-project-mobile.jpg"
+      },
+      "observations": [
+        {
+          "variant": "before",
+          "page": "project",
+          "count": 1,
+          "id": "F-09",
+          "objects": [
+            {
+              "box": {
+                "height": 779.1000366210938,
+                "width": 984.7999877929688,
+                "x": 248,
+                "y": 292
+              },
+              "styles": {
+                "alignItems": "start",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(27, 44, 41)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "gap": "12px",
+                "gridTemplateColumns": "591.3px 381.5px",
+                "marginTop": "0px",
+                "padding": "0px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "DIV",
+              "text": "The creative directionA quieter kind of bold.Build a warm, distinctive"
+            }
+          ],
+          "selector": ".detail-grid"
+        },
+        {
+          "variant": "after",
+          "page": "project",
+          "count": 1,
+          "id": "F-09",
+          "objects": [
+            {
+              "box": {
+                "height": 783,
+                "width": 984.7999877929688,
+                "x": 248,
+                "y": 292
+              },
+              "styles": {
+                "alignItems": "start",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(27, 44, 41)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "gap": "24px",
+                "gridTemplateColumns": "584.013px 376.788px",
+                "marginTop": "0px",
+                "padding": "0px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "DIV",
+              "text": "The creative directionA quieter kind of bold.Build a warm, distinctive"
+            }
+          ],
+          "selector": ".detail-grid"
+        }
+      ],
+      "acceptance": "illustrative reference only; no real owner acceptance"
+    },
+    {
+      "id": "F-10",
+      "page": "invoices",
+      "ruleId": "TABLE-REPORT-01",
+      "selector": ".report-table .numeric",
+      "summary": "Financial figures are left-aligned",
+      "status": "implemented-in-fictional-reference-local-comparison",
+      "provenance": "intentionally seeded CSS-only demonstration drift",
+      "classification": "seeded-example-with-rendered-evidence",
+      "evidence": {
+        "desktop": "docs/assets/screenshots/before-invoices-desktop.jpg",
+        "alignedDesktop": "docs/assets/screenshots/after-invoices-desktop.jpg",
+        "mobile": "docs/assets/screenshots/after-invoices-mobile.jpg"
+      },
+      "observations": [
+        {
+          "variant": "before",
+          "page": "invoices",
+          "count": 12,
+          "id": "F-10",
+          "objects": [
+            {
+              "box": {
+                "height": 50.79999923706055,
+                "width": 181.1625061035156,
+                "x": 854.4375,
+                "y": 585.4000244140625
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgb(245, 247, 242)",
+                "borderColor": "rgb(212, 223, 214) rgb(83, 102, 95) rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "12px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "16px",
+                "textAlign": "left",
+                "textDecoration": "none"
+              },
+              "tag": "TH",
+              "text": "Amount"
+            },
+            {
+              "box": {
+                "height": 50.79999923706055,
+                "width": 181.1999969482422,
+                "x": 1035.5999755859375,
+                "y": 585.4000244140625
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgb(245, 247, 242)",
+                "borderColor": "rgb(212, 223, 214) rgb(83, 102, 95) rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "12px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "16px",
+                "textAlign": "left",
+                "textDecoration": "none"
+              },
+              "tag": "TH",
+              "text": "Outstanding"
+            },
+            {
+              "box": {
+                "height": 84.80000305175781,
+                "width": 181.1625061035156,
+                "x": 854.4375,
+                "y": 636.2000122070312
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(212, 223, 214) rgb(27, 44, 41) rgb(27, 44, 41)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "16px",
+                "textAlign": "left",
+                "textDecoration": "none"
+              },
+              "tag": "TD",
+              "text": "$8,400.00"
+            },
+            {
+              "box": {
+                "height": 84.80000305175781,
+                "width": 181.1999969482422,
+                "x": 1035.5999755859375,
+                "y": 636.2000122070312
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(212, 223, 214) rgb(27, 44, 41) rgb(27, 44, 41)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "16px",
+                "textAlign": "left",
+                "textDecoration": "none"
+              },
+              "tag": "TD",
+              "text": "$8,400.00"
+            }
+          ],
+          "selector": ".report-table .numeric"
+        },
+        {
+          "variant": "after",
+          "page": "invoices",
+          "count": 12,
+          "id": "F-10",
+          "objects": [
+            {
+              "box": {
+                "height": 56.79999923706055,
+                "width": 177.03750610351562,
+                "x": 850.1875,
+                "y": 569.4000244140625
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgb(245, 247, 242)",
+                "borderColor": "rgb(212, 223, 214) rgb(83, 102, 95) rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "16px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "16px",
+                "textAlign": "right",
+                "textDecoration": "none"
+              },
+              "tag": "TH",
+              "text": "Amount"
+            },
+            {
+              "box": {
+                "height": 56.79999923706055,
+                "width": 189.5749969482422,
+                "x": 1027.2249755859375,
+                "y": 569.4000244140625
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgb(245, 247, 242)",
+                "borderColor": "rgb(212, 223, 214) rgb(83, 102, 95) rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "16px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "16px",
+                "textAlign": "right",
+                "textDecoration": "none"
+              },
+              "tag": "TH",
+              "text": "Outstanding"
+            },
+            {
+              "box": {
+                "height": 84.80000305175781,
+                "width": 177.03750610351562,
+                "x": 850.1875,
+                "y": 626.2000122070312
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(212, 223, 214) rgb(27, 44, 41) rgb(27, 44, 41)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "16px",
+                "textAlign": "right",
+                "textDecoration": "none"
+              },
+              "tag": "TD",
+              "text": "$8,400.00"
+            },
+            {
+              "box": {
+                "height": 84.80000305175781,
+                "width": 189.5749969482422,
+                "x": 1027.2249755859375,
+                "y": 626.2000122070312
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(212, 223, 214) rgb(27, 44, 41) rgb(27, 44, 41)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "16px",
+                "textAlign": "right",
+                "textDecoration": "none"
+              },
+              "tag": "TD",
+              "text": "$8,400.00"
+            }
+          ],
+          "selector": ".report-table .numeric"
+        }
+      ],
+      "acceptance": "illustrative reference only; no real owner acceptance"
+    },
+    {
+      "id": "F-11",
+      "page": "invoices",
+      "ruleId": "BODY-01",
+      "selector": ".report-table th, .report-table td",
+      "summary": "Report table has mixed text sizes",
+      "status": "implemented-in-fictional-reference-local-comparison",
+      "provenance": "intentionally seeded CSS-only demonstration drift",
+      "classification": "seeded-example-with-rendered-evidence",
+      "evidence": {
+        "desktop": "docs/assets/screenshots/before-invoices-desktop.jpg",
+        "alignedDesktop": "docs/assets/screenshots/after-invoices-desktop.jpg",
+        "mobile": "docs/assets/screenshots/after-invoices-mobile.jpg"
+      },
+      "observations": [
+        {
+          "variant": "before",
+          "page": "invoices",
+          "count": 28,
+          "id": "F-11",
+          "objects": [
+            {
+              "box": {
+                "height": 50.79999923706055,
+                "width": 329.3000183105469,
+                "x": 248.8000030517578,
+                "y": 585.4000244140625
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgb(245, 247, 242)",
+                "borderColor": "rgb(212, 223, 214) rgb(83, 102, 95) rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "12px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "16px",
+                "textAlign": "left",
+                "textDecoration": "none"
+              },
+              "tag": "TH",
+              "text": "Invoice / client"
+            },
+            {
+              "box": {
+                "height": 50.79999923706055,
+                "width": 113.76250457763672,
+                "x": 578.1000366210938,
+                "y": 585.4000244140625
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgb(245, 247, 242)",
+                "borderColor": "rgb(212, 223, 214) rgb(83, 102, 95) rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "12px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "16px",
+                "textAlign": "left",
+                "textDecoration": "none"
+              },
+              "tag": "TH",
+              "text": "Issued"
+            },
+            {
+              "box": {
+                "height": 50.79999923706055,
+                "width": 162.5749969482422,
+                "x": 691.8624877929688,
+                "y": 585.4000244140625
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgb(245, 247, 242)",
+                "borderColor": "rgb(212, 223, 214) rgb(83, 102, 95) rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "12px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "16px",
+                "textAlign": "left",
+                "textDecoration": "none"
+              },
+              "tag": "TH",
+              "text": "Status"
+            },
+            {
+              "box": {
+                "height": 50.79999923706055,
+                "width": 181.1625061035156,
+                "x": 854.4375,
+                "y": 585.4000244140625
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgb(245, 247, 242)",
+                "borderColor": "rgb(212, 223, 214) rgb(83, 102, 95) rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "12px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "16px",
+                "textAlign": "left",
+                "textDecoration": "none"
+              },
+              "tag": "TH",
+              "text": "Amount"
+            }
+          ],
+          "selector": ".report-table th, .report-table td"
+        },
+        {
+          "variant": "after",
+          "page": "invoices",
+          "count": 28,
+          "id": "F-11",
+          "objects": [
+            {
+              "box": {
+                "height": 56.79999923706055,
+                "width": 321.8000183105469,
+                "x": 248.8000030517578,
+                "y": 569.4000244140625
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgb(245, 247, 242)",
+                "borderColor": "rgb(212, 223, 214) rgb(83, 102, 95) rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "16px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "16px",
+                "textAlign": "left",
+                "textDecoration": "none"
+              },
+              "tag": "TH",
+              "text": "Invoice / client"
+            },
+            {
+              "box": {
+                "height": 56.79999923706055,
+                "width": 120.7125015258789,
+                "x": 570.6000366210938,
+                "y": 569.4000244140625
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgb(245, 247, 242)",
+                "borderColor": "rgb(212, 223, 214) rgb(83, 102, 95) rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "16px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "16px",
+                "textAlign": "left",
+                "textDecoration": "none"
+              },
+              "tag": "TH",
+              "text": "Issued"
+            },
+            {
+              "box": {
+                "height": 56.79999923706055,
+                "width": 158.875,
+                "x": 691.3125,
+                "y": 569.4000244140625
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgb(245, 247, 242)",
+                "borderColor": "rgb(212, 223, 214) rgb(83, 102, 95) rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "16px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "16px",
+                "textAlign": "left",
+                "textDecoration": "none"
+              },
+              "tag": "TH",
+              "text": "Status"
+            },
+            {
+              "box": {
+                "height": 56.79999923706055,
+                "width": 177.03750610351562,
+                "x": 850.1875,
+                "y": 569.4000244140625
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgb(245, 247, 242)",
+                "borderColor": "rgb(212, 223, 214) rgb(83, 102, 95) rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "16px",
+                "fontWeight": "600",
+                "gap": "normal",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "16px",
+                "textAlign": "right",
+                "textDecoration": "none"
+              },
+              "tag": "TH",
+              "text": "Amount"
+            }
+          ],
+          "selector": ".report-table th, .report-table td"
+        }
+      ],
+      "acceptance": "illustrative reference only; no real owner acceptance"
+    },
+    {
+      "id": "F-12",
+      "page": "invoices",
+      "ruleId": "FRAME-01",
+      "selector": ".app-header, .app-footer",
+      "summary": "Shared frame has per-page dimensions",
+      "status": "implemented-in-fictional-reference-local-comparison",
+      "provenance": "intentionally seeded CSS-only demonstration drift",
+      "classification": "seeded-example-with-rendered-evidence",
+      "evidence": {
+        "desktop": "docs/assets/screenshots/before-invoices-desktop.jpg",
+        "alignedDesktop": "docs/assets/screenshots/after-invoices-desktop.jpg",
+        "mobile": "docs/assets/screenshots/after-invoices-mobile.jpg"
+      },
+      "observations": [
+        {
+          "variant": "before",
+          "page": "invoices",
+          "count": 2,
+          "id": "F-12",
+          "objects": [
+            {
+              "box": {
+                "height": 96,
+                "width": 1048.800048828125,
+                "x": 216,
+                "y": 0
+              },
+              "styles": {
+                "alignItems": "center",
+                "backgroundColor": "rgba(255, 255, 255, 0.85)",
+                "borderColor": "rgb(27, 44, 41) rgb(27, 44, 41) rgb(212, 223, 214)",
+                "borderRadius": "0px",
+                "borderWidth": "0px 0px 0.8px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "gap": "16px",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "0px 32px 0px 22px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "HEADER",
+              "text": "Workspace/InvoicesFictional demoAR"
+            },
+            {
+              "box": {
+                "height": 62,
+                "width": 1048.800048828125,
+                "x": 216,
+                "y": 1282.4000244140625
+              },
+              "styles": {
+                "alignItems": "center",
+                "backgroundColor": "rgba(255, 255, 255, 0.6)",
+                "borderColor": "rgb(212, 223, 214) rgb(83, 102, 95) rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "gap": "16px",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "16px 22px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "FOOTER",
+              "text": "Cedar Studio · Fictional studio workspaceWorkspace preferences"
+            }
+          ],
+          "selector": ".app-header, .app-footer"
+        },
+        {
+          "variant": "after",
+          "page": "invoices",
+          "count": 2,
+          "id": "F-12",
+          "objects": [
+            {
+              "box": {
+                "height": 80,
+                "width": 1048.800048828125,
+                "x": 216,
+                "y": 0
+              },
+              "styles": {
+                "alignItems": "center",
+                "backgroundColor": "rgba(255, 255, 255, 0.85)",
+                "borderColor": "rgb(27, 44, 41) rgb(27, 44, 41) rgb(212, 223, 214)",
+                "borderRadius": "0px",
+                "borderWidth": "0px 0px 0.8px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "gap": "16px",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "0px 32px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "HEADER",
+              "text": "Workspace/InvoicesFictional demoAR"
+            },
+            {
+              "box": {
+                "height": 80,
+                "width": 1048.800048828125,
+                "x": 216,
+                "y": 1272.4000244140625
+              },
+              "styles": {
+                "alignItems": "center",
+                "backgroundColor": "rgba(255, 255, 255, 0.6)",
+                "borderColor": "rgb(212, 223, 214) rgb(83, 102, 95) rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "gap": "16px",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "24px 32px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "FOOTER",
+              "text": "Cedar Studio · Fictional studio workspaceWorkspace preferences"
+            }
+          ],
+          "selector": ".app-header, .app-footer"
+        }
+      ],
+      "acceptance": "illustrative reference only; no real owner acceptance"
+    },
+    {
+      "id": "F-13",
+      "page": "settings",
+      "ruleId": "FORM-01",
+      "selector": ".form-grid",
+      "summary": "Form columns and labels are inconsistent",
+      "status": "implemented-in-fictional-reference-local-comparison",
+      "provenance": "intentionally seeded CSS-only demonstration drift",
+      "classification": "seeded-example-with-rendered-evidence",
+      "evidence": {
+        "desktop": "docs/assets/screenshots/before-settings-desktop.jpg",
+        "alignedDesktop": "docs/assets/screenshots/after-settings-desktop.jpg",
+        "mobile": "docs/assets/screenshots/after-settings-mobile.jpg"
+      },
+      "observations": [
+        {
+          "variant": "before",
+          "page": "settings",
+          "count": 1,
+          "id": "F-13",
+          "objects": [
+            {
+              "box": {
+                "height": 398.6000061035156,
+                "width": 534.4125366210938,
+                "x": 272.8000183105469,
+                "y": 381
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(27, 44, 41)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "gap": "24px 12px",
+                "gridTemplateColumns": "295.275px 227.125px",
+                "marginTop": "0px",
+                "padding": "0px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "DIV",
+              "text": "Studio nameUsed throughout your workspace.Owner nameThe person respons"
+            }
+          ],
+          "selector": ".form-grid"
+        },
+        {
+          "variant": "after",
+          "page": "settings",
+          "count": 1,
+          "id": "F-13",
+          "objects": [
+            {
+              "box": {
+                "height": 473.6000061035156,
+                "width": 534.4125366210938,
+                "x": 272.8000183105469,
+                "y": 381
+              },
+              "styles": {
+                "alignItems": "normal",
+                "backgroundColor": "rgba(0, 0, 0, 0)",
+                "borderColor": "rgb(27, 44, 41)",
+                "borderRadius": "0px",
+                "borderWidth": "0px",
+                "color": "rgb(27, 44, 41)",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "gap": "24px",
+                "gridTemplateColumns": "255.2px 255.212px",
+                "marginTop": "0px",
+                "padding": "0px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "DIV",
+              "text": "Studio nameUsed throughout your workspace.Owner nameThe person respons"
+            }
+          ],
+          "selector": ".form-grid"
+        }
+      ],
+      "acceptance": "illustrative reference only; no real owner acceptance"
+    },
+    {
+      "id": "F-14",
+      "page": "settings",
+      "ruleId": "ACTION-01",
+      "selector": ".form-actions .button",
+      "summary": "Save and Cancel label sizes/geometry differ",
+      "status": "implemented-in-fictional-reference-local-comparison",
+      "provenance": "intentionally seeded CSS-only demonstration drift",
+      "classification": "seeded-example-with-rendered-evidence",
+      "evidence": {
+        "desktop": "docs/assets/screenshots/before-settings-desktop.jpg",
+        "alignedDesktop": "docs/assets/screenshots/after-settings-desktop.jpg",
+        "mobile": "docs/assets/screenshots/after-settings-mobile.jpg"
+      },
+      "observations": [
+        {
+          "variant": "before",
+          "page": "settings",
+          "count": 4,
+          "id": "F-14",
+          "objects": [
+            {
+              "box": {
+                "height": 44,
+                "width": 97.8375015258789,
+                "x": 577.6000366210938,
+                "y": 832.4000244140625
+              },
+              "styles": {
+                "alignItems": "center",
+                "backgroundColor": "rgb(255, 255, 255)",
+                "borderColor": "rgb(20, 89, 76)",
+                "borderRadius": "4px",
+                "borderWidth": "0.8px",
+                "color": "rgb(20, 89, 76)",
+                "fontSize": "17px",
+                "fontWeight": "650",
+                "gap": "8px",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "9px 22px",
+                "textAlign": "center",
+                "textDecoration": "none"
+              },
+              "tag": "BUTTON",
+              "text": "Cancel"
+            },
+            {
+              "box": {
+                "height": 44,
+                "width": 119.7750015258789,
+                "x": 687.4375,
+                "y": 832.4000244140625
+              },
+              "styles": {
+                "alignItems": "center",
+                "backgroundColor": "rgb(20, 89, 76)",
+                "borderColor": "rgb(20, 89, 76)",
+                "borderRadius": "12px",
+                "borderWidth": "0.8px",
+                "color": "rgb(255, 255, 255)",
+                "fontSize": "14px",
+                "fontWeight": "650",
+                "gap": "8px",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "10px 16px",
+                "textAlign": "center",
+                "textDecoration": "none"
+              },
+              "tag": "BUTTON",
+              "text": "Save settings"
+            },
+            {
+              "box": {
+                "height": 0,
+                "width": 0,
+                "x": 0,
+                "y": 0
+              },
+              "styles": {
+                "alignItems": "center",
+                "backgroundColor": "rgb(255, 255, 255)",
+                "borderColor": "rgb(20, 89, 76)",
+                "borderRadius": "4px",
+                "borderWidth": "0.8px",
+                "color": "rgb(20, 89, 76)",
+                "fontSize": "17px",
+                "fontWeight": "650",
+                "gap": "8px",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "9px 22px",
+                "textAlign": "center",
+                "textDecoration": "none"
+              },
+              "tag": "BUTTON",
+              "text": "Cancel"
+            },
+            {
+              "box": {
+                "height": 0,
+                "width": 0,
+                "x": 0,
+                "y": 0
+              },
+              "styles": {
+                "alignItems": "center",
+                "backgroundColor": "rgb(20, 89, 76)",
+                "borderColor": "rgb(20, 89, 76)",
+                "borderRadius": "12px",
+                "borderWidth": "0.8px",
+                "color": "rgb(255, 255, 255)",
+                "fontSize": "14px",
+                "fontWeight": "650",
+                "gap": "8px",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "10px 16px",
+                "textAlign": "center",
+                "textDecoration": "none"
+              },
+              "tag": "BUTTON",
+              "text": "Preview project"
+            }
+          ],
+          "selector": ".form-actions .button"
+        },
+        {
+          "variant": "after",
+          "page": "settings",
+          "count": 4,
+          "id": "F-14",
+          "objects": [
+            {
+              "box": {
+                "height": 44,
+                "width": 82.76250457763672,
+                "x": 580.3624877929688,
+                "y": 907.4000244140624
+              },
+              "styles": {
+                "alignItems": "center",
+                "backgroundColor": "rgb(255, 255, 255)",
+                "borderColor": "rgb(20, 89, 76)",
+                "borderRadius": "8px",
+                "borderWidth": "0.8px",
+                "color": "rgb(20, 89, 76)",
+                "fontSize": "16px",
+                "fontWeight": "650",
+                "gap": "8px",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "10px 16px",
+                "textAlign": "center",
+                "textDecoration": "none"
+              },
+              "tag": "BUTTON",
+              "text": "Cancel"
+            },
+            {
+              "box": {
+                "height": 44,
+                "width": 132.08750915527344,
+                "x": 675.125,
+                "y": 907.4000244140624
+              },
+              "styles": {
+                "alignItems": "center",
+                "backgroundColor": "rgb(20, 89, 76)",
+                "borderColor": "rgb(20, 89, 76)",
+                "borderRadius": "8px",
+                "borderWidth": "0.8px",
+                "color": "rgb(255, 255, 255)",
+                "fontSize": "16px",
+                "fontWeight": "650",
+                "gap": "8px",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "10px 16px",
+                "textAlign": "center",
+                "textDecoration": "none"
+              },
+              "tag": "BUTTON",
+              "text": "Save settings"
+            },
+            {
+              "box": {
+                "height": 0,
+                "width": 0,
+                "x": 0,
+                "y": 0
+              },
+              "styles": {
+                "alignItems": "center",
+                "backgroundColor": "rgb(255, 255, 255)",
+                "borderColor": "rgb(20, 89, 76)",
+                "borderRadius": "8px",
+                "borderWidth": "0.8px",
+                "color": "rgb(20, 89, 76)",
+                "fontSize": "16px",
+                "fontWeight": "650",
+                "gap": "8px",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "10px 16px",
+                "textAlign": "center",
+                "textDecoration": "none"
+              },
+              "tag": "BUTTON",
+              "text": "Cancel"
+            },
+            {
+              "box": {
+                "height": 0,
+                "width": 0,
+                "x": 0,
+                "y": 0
+              },
+              "styles": {
+                "alignItems": "center",
+                "backgroundColor": "rgb(20, 89, 76)",
+                "borderColor": "rgb(20, 89, 76)",
+                "borderRadius": "8px",
+                "borderWidth": "0.8px",
+                "color": "rgb(255, 255, 255)",
+                "fontSize": "16px",
+                "fontWeight": "650",
+                "gap": "8px",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "10px 16px",
+                "textAlign": "center",
+                "textDecoration": "none"
+              },
+              "tag": "BUTTON",
+              "text": "Preview project"
+            }
+          ],
+          "selector": ".form-actions .button"
+        }
+      ],
+      "acceptance": "illustrative reference only; no real owner acceptance"
+    },
+    {
+      "id": "F-15",
+      "page": "settings",
+      "ruleId": "FRAME-01",
+      "selector": ".app-footer",
+      "summary": "Footer is visually inconsistent across pages",
+      "status": "implemented-in-fictional-reference-local-comparison",
+      "provenance": "intentionally seeded CSS-only demonstration drift",
+      "classification": "seeded-example-with-rendered-evidence",
+      "evidence": {
+        "desktop": "docs/assets/screenshots/before-settings-desktop.jpg",
+        "alignedDesktop": "docs/assets/screenshots/after-settings-desktop.jpg",
+        "mobile": "docs/assets/screenshots/after-settings-mobile.jpg"
+      },
+      "observations": [
+        {
+          "variant": "before",
+          "page": "settings",
+          "count": 1,
+          "id": "F-15",
+          "objects": [
+            {
+              "box": {
+                "height": 80,
+                "width": 1048.800048828125,
+                "x": 216,
+                "y": 933.2000122070312
+              },
+              "styles": {
+                "alignItems": "center",
+                "backgroundColor": "rgb(234, 241, 232)",
+                "borderColor": "rgb(212, 223, 214) rgb(83, 102, 95) rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "14px",
+                "fontWeight": "400",
+                "gap": "16px",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "24px 32px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "FOOTER",
+              "text": "Cedar Studio · Fictional studio workspaceWorkspace preferences"
+            }
+          ],
+          "selector": ".app-footer"
+        },
+        {
+          "variant": "after",
+          "page": "settings",
+          "count": 1,
+          "id": "F-15",
+          "objects": [
+            {
+              "box": {
+                "height": 80,
+                "width": 1048.800048828125,
+                "x": 216,
+                "y": 1008.2000122070312
+              },
+              "styles": {
+                "alignItems": "center",
+                "backgroundColor": "rgba(255, 255, 255, 0.6)",
+                "borderColor": "rgb(212, 223, 214) rgb(83, 102, 95) rgb(83, 102, 95)",
+                "borderRadius": "0px",
+                "borderWidth": "0.8px 0px 0px",
+                "color": "rgb(83, 102, 95)",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "gap": "16px",
+                "gridTemplateColumns": "none",
+                "marginTop": "0px",
+                "padding": "24px 32px",
+                "textAlign": "start",
+                "textDecoration": "none"
+              },
+              "tag": "FOOTER",
+              "text": "Cedar Studio · Fictional studio workspaceWorkspace preferences"
+            }
+          ],
+          "selector": ".app-footer"
+        }
+      ],
+      "acceptance": "illustrative reference only; no real owner acceptance"
+    }
+  ],
+  "release": {
+    "status": "Simulated - not deployed"
+  },
+  "privateApplicationIncluded": false,
+  "browserEvidence": "docs/assets/screenshots/browser-evidence.json",
+  "runtimeChecks": {
+    "viewContexts": 10,
+    "captureVariants": 20,
+    "footerComparisons": 20,
+    "contentAndSvgPairsPreserved": 10,
+    "afterPageOverflow": 0,
+    "interactions": {
+      "modalOpened": true,
+      "escapeClosed": true,
+      "focusReturnedToTrigger": true,
+      "settingsPreviewFeedback": true,
+      "externalPersistence": false
+    },
+    "exactFindingBindings": 15
+  },
+  "coverageGaps": [
+    "Native Safari and physical touch-device behavior untested",
+    "Screen reader, full keyboard traversal, contrast certification and motion not exhaustively audited",
+    "No authentication, external providers, backend/persistence or real deployment",
+    "Loading/server-error/permission states are not implemented by this fictional static example"
+  ]
+}

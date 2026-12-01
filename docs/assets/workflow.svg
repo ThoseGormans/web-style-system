@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="400" viewBox="0 0 1440 400" role="img" aria-labelledby="title desc">
+  <title id="title">The Web Style System workflow</title>
+  <desc id="desc">Define an owner-selected style standard, audit every in-scope page, implement approved changes and verify a separately authorized release. Every stage provides an owner PDF and a Codex handoff.</desc>
+  <rect width="1440" height="400" rx="24" fill="#f5f6f2"/>
+  <g font-family="Inter,Segoe UI,Arial,sans-serif">
+    <text x="40" y="49" font-size="18" font-weight="700" letter-spacing="2" fill="#14594c">FROM VISUAL DRIFT TO A SHARED STANDARD</text>
+    <g stroke="#b9cbbd" stroke-width="2" fill="none"><path d="M351 192h18m-6-6 6 6-6 6M705 192h18m-6-6 6 6-6 6M1059 192h18m-6-6 6 6-6 6"/></g>
+    <g transform="translate(40 82)">
+      <rect width="310" height="227" rx="15" fill="#fff" stroke="#cbd9cd"/>
+      <rect x="20" y="20" width="38" height="38" rx="10" fill="#14594c"/><text x="32" y="46" fill="#fff" font-size="21" font-weight="700">1</text>
+      <text x="20" y="95" fill="#1b2c29" font-size="29" font-weight="700">Define</text>
+      <text x="20" y="126" fill="#50655e" font-size="17">Brand, type, components</text><text x="20" y="151" fill="#50655e" font-size="17">and responsive symmetry.</text>
+      <path d="M20 171H290" stroke="#d9e2d8"/><text x="20" y="198" fill="#14594c" font-size="16" font-weight="650">Style PDF + audit prompt</text>
+    </g>
+    <g transform="translate(394 82)">
+      <rect width="310" height="227" rx="15" fill="#fff" stroke="#cbd9cd"/>
+      <rect x="20" y="20" width="38" height="38" rx="10" fill="#14594c"/><text x="32" y="46" fill="#fff" font-size="21" font-weight="700">2</text>
+      <text x="20" y="95" fill="#1b2c29" font-size="29" font-weight="700">Audit</text>
+      <text x="20" y="126" fill="#50655e" font-size="17">Inspect every scoped page</text><text x="20" y="151" fill="#50655e" font-size="17">against the frozen version.</text>
+      <path d="M20 171H290" stroke="#d9e2d8"/><text x="20" y="198" fill="#14594c" font-size="16" font-weight="650">Page PDF + change prompt</text>
+    </g>
+    <g transform="translate(748 82)">
+      <rect width="310" height="227" rx="15" fill="#fff" stroke="#cbd9cd"/>
+      <rect x="20" y="20" width="38" height="38" rx="10" fill="#14594c"/><text x="32" y="46" fill="#fff" font-size="21" font-weight="700">3</text>
+      <text x="20" y="95" fill="#1b2c29" font-size="29" font-weight="700">Align</text>
+      <text x="20" y="126" fill="#50655e" font-size="17">Apply authorized changes.</text><text x="20" y="151" fill="#50655e" font-size="17">Compare real local renders.</text>
+      <path d="M20 171H290" stroke="#d9e2d8"/><text x="20" y="198" fill="#14594c" font-size="16" font-weight="650">Review PDF + release brief</text>
+    </g>
+    <g transform="translate(1102 82)">
+      <rect width="298" height="227" rx="15" fill="#14594c"/>
+      <rect x="20" y="20" width="38" height="38" rx="10" fill="#dce9d9"/><text x="32" y="46" fill="#14594c" font-size="21" font-weight="700">4</text>
+      <text x="20" y="95" fill="#fff" font-size="29" font-weight="700">Release</text>
+      <text x="20" y="126" fill="#e1ebe0" font-size="17">Publish only when approved.</text><text x="20" y="151" fill="#e1ebe0" font-size="17">Verify identity and availability.</text>
+      <path d="M20 171H278" stroke="#5e8c7d"/><text x="20" y="198" fill="#fff" font-size="16" font-weight="650">Handoff PDF + next prompt</text>
+    </g>
+    <text x="40" y="357" fill="#61756c" font-size="18">Owner decisions carry forward. Approval, execution, evidence and acceptance remain separate.</text>
+  </g>
+</svg>

@@ -1,0 +1,150 @@
+{
+  "schemaVersion": "cedar-demo-style/1.0",
+  "project": "Cedar Studio",
+  "version": "1.0.0",
+  "status": "Illustrative approved reference - fictional demonstration only",
+  "approval": {
+    "kind": "illustrative-demo-decision",
+    "scope": "Typography, color usage, named component variants and geometry; no real owner/application approval implied"
+  },
+  "stylesheet": "styles.css",
+  "stylesheetSha256": "87de217d254283da41806f91caf8c92c0292d86d08cb429ca4a1c7edc89795c2",
+  "tokens": {
+    "body": "16px",
+    "h1": {
+      "size": "28px",
+      "weight": 750
+    },
+    "h2": {
+      "size": "22px",
+      "weight": 700
+    },
+    "h3": {
+      "size": "18px",
+      "weight": 700
+    },
+    "colors": {
+      "pine": "#14594C",
+      "clay": "#A13F28",
+      "paper": "#F5F6F2",
+      "text": "#1B2C29",
+      "secondary": "#53665F",
+      "line": "#D4DFD6"
+    },
+    "gap": "24px",
+    "desktopGutter": "32px",
+    "mobileGutter": "16px",
+    "desktopHeader": "80px"
+  },
+  "exceptions": [
+    {
+      "id": "VALUE-01",
+      "selector": ".metric-value",
+      "size": "32px",
+      "purpose": "Metric figure only; ordinary labels remain 16px",
+      "status": "Illustrative accepted exception"
+    }
+  ],
+  "tableVariants": [
+    {
+      "id": "TABLE-DATA-01",
+      "selector": ".data-table",
+      "use": "Project lists",
+      "padding": "16px",
+      "fontSize": "16px"
+    },
+    {
+      "id": "TABLE-REPORT-01",
+      "selector": ".report-table",
+      "use": "Financial ledger",
+      "padding": "16px",
+      "fontSize": "16px",
+      "numericAlignment": "right",
+      "figures": "tabular-nums"
+    },
+    {
+      "id": "TABLE-COMPACT-01",
+      "selector": ".compact-table",
+      "use": "Short milestone table",
+      "padding": "12px",
+      "fontSize": "16px"
+    }
+  ],
+  "symmetryGroups": [
+    {
+      "id": "SYMMETRY-01",
+      "selector": ".metrics > .metric",
+      "intent": "Equal column widths, common top/bottom edges and 24px padding at desktop; one column on mobile",
+      "toleranceCssPx": 1
+    },
+    {
+      "id": "GRID-01",
+      "selector": ".two-col, .detail-grid, .form-grid",
+      "intent": "Shared 24px gutters and named responsive columns",
+      "toleranceCssPx": 1
+    }
+  ],
+  "rules": [
+    {
+      "id": "BRAND-01",
+      "description": "Semantic pine/clay/paper palette and shared visual theme"
+    },
+    {
+      "id": "TYPE-01",
+      "description": "Page titles use H1 token"
+    },
+    {
+      "id": "TYPE-02",
+      "description": "Sections/subsections use H2/H3 tokens"
+    },
+    {
+      "id": "BODY-01",
+      "description": "Ordinary text, table labels and button labels share 16px"
+    },
+    {
+      "id": "ACTION-01",
+      "description": "Enabled primary/secondary/destructive and focus treatments"
+    },
+    {
+      "id": "LINK-01",
+      "description": "Text links retain recognizable underlines and focus"
+    },
+    {
+      "id": "SYMMETRY-01",
+      "description": "Three comparable metric cards share aligned edges and padding"
+    },
+    {
+      "id": "GRID-01",
+      "description": "Named content grids use 24px gutters and responsive columns"
+    },
+    {
+      "id": "TABLE-DATA-01",
+      "description": "Project data-table header/body/row-title treatment"
+    },
+    {
+      "id": "TABLE-REPORT-01",
+      "description": "Report numeric cells align right with tabular figures and totals"
+    },
+    {
+      "id": "TABLE-COMPACT-01",
+      "description": "Compact milestones use 16px text and approved 12px cell padding"
+    },
+    {
+      "id": "FRAME-01",
+      "description": "Shared 80px desktop header, content rails and footer"
+    },
+    {
+      "id": "FORM-01",
+      "description": "Labels/values/help use body size and aligned two-column desktop form"
+    },
+    {
+      "id": "MOBILE-01",
+      "description": "390px layout stacks content and contains table scrolling"
+    },
+    {
+      "id": "FIT-01",
+      "description": "No clipped labels, global horizontal overflow or obscured actions"
+    }
+  ],
+  "privateApplicationIncluded": false
+}

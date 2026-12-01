@@ -1,0 +1,166 @@
+{
+  "documents": [
+    {
+      "file": "docs/examples/cedar-studio/01-STYLE-STANDARD.pdf",
+      "pages": 5,
+      "sha256": "1f90e6cebe2b248ff6d5a4ce53943037ab40ce0d53555d79e0fd2ad796fe8c30",
+      "bytes": 1138892,
+      "embeddedImageDraws": 5,
+      "outOfPageTextPages": [],
+      "footerOverlapPages": [],
+      "unembeddedFonts": [],
+      "visualInspection": "PASS - every rendered page inspected; no clipping, overlap, missing images or unreadable report text",
+      "visuallyReviewedPages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "file": "docs/examples/cedar-studio/02-PAGE-AUDIT.pdf",
+      "pages": 4,
+      "sha256": "d51ffa6dec946a5668aa37ae2b4148f6c1f753abf99bf2a87dd9be156e021781",
+      "bytes": 691386,
+      "embeddedImageDraws": 2,
+      "outOfPageTextPages": [],
+      "footerOverlapPages": [],
+      "unembeddedFonts": [],
+      "visualInspection": "PASS - every rendered page inspected; no clipping, overlap, missing images or unreadable report text",
+      "visuallyReviewedPages": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "file": "docs/examples/cedar-studio/03-IMPLEMENTATION-REVIEW.pdf",
+      "pages": 5,
+      "sha256": "510bf379e2158a55ae056e733c815630b46a8ddfd02d484a50a1fa4beeeac89f",
+      "bytes": 1799439,
+      "embeddedImageDraws": 8,
+      "outOfPageTextPages": [],
+      "footerOverlapPages": [],
+      "unembeddedFonts": [],
+      "visualInspection": "PASS - every rendered page inspected; no clipping, overlap, missing images or unreadable report text",
+      "visuallyReviewedPages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "file": "docs/examples/cedar-studio/04-RELEASE-HANDOFF.pdf",
+      "pages": 3,
+      "sha256": "fd8ffc7fd4b9bfe1ab234b6ecb85eb4c41aefed8026674696c5f26d26f9a19d3",
+      "bytes": 494629,
+      "embeddedImageDraws": 1,
+      "outOfPageTextPages": [],
+      "footerOverlapPages": [],
+      "unembeddedFonts": [],
+      "visualInspection": "PASS - every rendered page inspected; no clipping, overlap, missing images or unreadable report text",
+      "visuallyReviewedPages": [
+        1,
+        2,
+        3
+      ]
+    }
+  ],
+  "captureInputs": [
+    {
+      "file": "docs/assets/screenshots/after-dialog-mobile.jpg",
+      "sha256": "0abd25710eb2513d9747c2fe1d5a6a08b817533bfac48e059c9bf1efcf52c2e3"
+    },
+    {
+      "file": "docs/assets/screenshots/after-invoices-desktop.jpg",
+      "sha256": "1229a1d1ee8fe37fa0a74bab889962a30fe677503b2bac355db6086b0d6d0b62"
+    },
+    {
+      "file": "docs/assets/screenshots/after-invoices-mobile.jpg",
+      "sha256": "11fd1bbda17425c4d9318290bfc21ab1ed11dc41cdfa2712e3559c5aca5af5e2"
+    },
+    {
+      "file": "docs/assets/screenshots/after-overview-desktop.jpg",
+      "sha256": "68b83de0a1734c1b49345536c6ebaaa65ef75b138e264a86596d4332a7116730"
+    },
+    {
+      "file": "docs/assets/screenshots/after-overview-mobile.jpg",
+      "sha256": "c40e0b82d59c1dd54995ee9bb4bf814f33da60a2a0d403ff83c693b00c646afb"
+    },
+    {
+      "file": "docs/assets/screenshots/after-project-desktop.jpg",
+      "sha256": "41cc43a79392413947fe053468d9d06227a5e3e72fa70073f43ff5e786290dad"
+    },
+    {
+      "file": "docs/assets/screenshots/after-project-mobile.jpg",
+      "sha256": "6cbc189a3591c944b153de410b7daa261fa520c79dd977b2e05cc9b13b8107f5"
+    },
+    {
+      "file": "docs/assets/screenshots/after-projects-desktop.jpg",
+      "sha256": "178736a6be9b3d34e02a6044fef3b79ad364f8bd885587c7912173fd22fabd6b"
+    },
+    {
+      "file": "docs/assets/screenshots/after-projects-mobile.jpg",
+      "sha256": "0800fbab1c0bfa635a0a3ae174fe443ddcbb62f2a0adb8e80ad6dad72527b901"
+    },
+    {
+      "file": "docs/assets/screenshots/after-settings-desktop.jpg",
+      "sha256": "966c0ab424a65bece79e62d5443acff30fb1ee759dbda87e05b18f07ffd61dfb"
+    },
+    {
+      "file": "docs/assets/screenshots/after-settings-feedback-mobile.jpg",
+      "sha256": "664dfbc1996e412cd6a0c6483dd99a5eacb3ee2da3c21b55b1c9660b8a05ccad"
+    },
+    {
+      "file": "docs/assets/screenshots/after-settings-mobile.jpg",
+      "sha256": "f9808ee44db60ec30a22312354ccb9242d454469cbf1c361d89f6fb8f595fd56"
+    },
+    {
+      "file": "docs/assets/screenshots/before-invoices-desktop.jpg",
+      "sha256": "0fdee1a4485858083a7c96643f07b837575fdb56c56ab6bba3a5cc68871929ed"
+    },
+    {
+      "file": "docs/assets/screenshots/before-invoices-mobile.jpg",
+      "sha256": "6dafcea183c0f69d1223b3561624a470f842ef193fed83a2cfaacad9ef44bcf3"
+    },
+    {
+      "file": "docs/assets/screenshots/before-overview-desktop.jpg",
+      "sha256": "60265aa6fb68145963a664075595b04f1c752e9043fd400d9070132456cc41e7"
+    },
+    {
+      "file": "docs/assets/screenshots/before-overview-mobile.jpg",
+      "sha256": "abf4402825fe09fe6a6eebc2fb7559643abbb19208d697ebf054411a425571e7"
+    },
+    {
+      "file": "docs/assets/screenshots/before-project-desktop.jpg",
+      "sha256": "ee14c5c22f2ff78cde6b6509156f50de484fa4bfbb9a891462c705f137063f1d"
+    },
+    {
+      "file": "docs/assets/screenshots/before-project-mobile.jpg",
+      "sha256": "94f601832146c52eb1a40d8216247e40fab7cb5d8df8060179c9a4db057df95c"
+    },
+    {
+      "file": "docs/assets/screenshots/before-projects-desktop.jpg",
+      "sha256": "63e8d2e6ebe5f7954f2e55181f3699532562fa196fd8c5753562485a22caa74d"
+    },
+    {
+      "file": "docs/assets/screenshots/before-projects-mobile.jpg",
+      "sha256": "a215524e99d4845ddee968a17e82931d4520f25b89e2df67492b68495b935b8f"
+    },
+    {
+      "file": "docs/assets/screenshots/before-settings-desktop.jpg",
+      "sha256": "a5f49b9b858421db7f38885928488e50972a5dccdd04743a1703213e377d19de"
+    },
+    {
+      "file": "docs/assets/screenshots/before-settings-mobile.jpg",
+      "sha256": "3776fe539b27db08e1e11739942610ad0928f6d86b6a22283b910046d98652ff"
+    }
+  ],
+  "scope": "Fictional documentation PDF quality; not owner acceptance of a real application",
+  "inspection": "All17pages visually inspected by document worker; lead inspected contact sheet and detailed annotation/table pages",
+  "release": "Simulated example release; repository remains private"
+}

@@ -1,0 +1,29 @@
+# Changelog
+
+## 0.3.1 - December 1, 2026
+
+- Security policy, contribution guidance and a pull request template covering AI instructions, privacy, compatibility and honest local validation.
+- Installation instructions pin the reviewed version; release packages include the complete skill and a checksum manifest.
+- Publication preparation retains the maintainer's existing authorization boundaries and keeps deployment automation disabled. No CODEOWNERS file or additional maintainer is introduced.
+
+## 0.3.0 - December 1, 2026
+
+- One shared Agent Skills workflow for Codex and Claude Code, with explicit file loading for other capable AI assistants.
+- Generic installer and Claude Code entry point; existing Codex installer and API remain compatible. Every entry point preserves existing installations and project instructions.
+- Assistant-neutral stage templates, capability checks and handoff continuity; the page-audit renderer writes both `AI-HANDOFF.md` and the identical legacy `CODEX-HANDOFF.md` alias.
+- Setup and beginner guides explain native invocation, manual loading and actual tool requirements. Documented Claude Code loading support is distinct from a live Claude audit; no universal client execution claim is made.
+
+## 0.2.1 - December 1, 2026
+
+- MIT license selected by the project owner, included at repository and installable-skill level.
+- Project-owned `CITATION.cff` with author, repository, version and license metadata.
+- Beginner walkthrough with a copyable Stage 1 prompt, safe sign-in choices, PDF review steps and handoffs through all four stages.
+- README table of contents and plain-language license review. Repository access remains private.
+
+## 0.2.0 - December 1, 2026
+
+- Four-stage Define → Audit → Implement → Release workflow, with an owner PDF and Codex handoff at each stage.
+- Explicit brand/theme, typography, button/link, table-family, shared-frame and responsive symmetry rules, with scoped approval and preservation requirements.
+- Fictional Cedar Studio before/after site, measured browser evidence, illustrated process documentation and four offline sample PDFs.
+- Recovery guidance distinguishes unresolved information from failed reads and protects genuine retry and stale-refresh controls.
+- Current-package private-project cleanup. Repository visibility stays private; release examples are simulated.

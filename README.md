@@ -1,0 +1,217 @@
+# Web Style System
+
+**Unslopping AI: bringing design consistency to vibe-coded web applications.**
+
+Created by [David Gorman](https://www.linkedin.com/in/davidlgorman/).
+
+> Build with AI. Standardize with Design. Deliver with Consistency.
+
+<p align="center"><img src="docs/assets/hero.svg" alt="Web Style System: one visual language, every page" width="1040"></p>
+
+## Overview
+
+AI-assisted development—often called *vibe coding*—makes it easy to build pages quickly. Over time, those pages can drift: different fonts, inconsistent buttons, mismatched tables, uneven spacing and fragmented branding.
+
+Web Style System is a **shared skill for Codex, Claude Code and other AI coding assistants**. It defines a visual standard, audits an existing website against it, guides approved changes and verifies the release. One set of brand, theme, typography and component rules carries through the work, whichever capable assistant you use.
+
+**One brand. One theme. One consistent experience.** The selected style standard becomes the source of truth for the application's visual identity. Owners receive illustrated PDFs; the assistant receives the same decisions, evidence, coverage records and a ready-to-use prompt for the next stage.
+
+The goal is to preserve the speed of AI-assisted development while improving design quality, visual symmetry and long-term maintainability. As the guiding philosophy puts it: **“AI can generate the code, but consistency defines the experience.”**
+
+**New here?** Start with the [beginner guide](docs/BEGINNERS-GUIDE.md) for a copyable prompt, safe sign-in options and the owner review steps. The [process guide](docs/README.md) explains the full workflow.
+
+## Contents
+
+- [Install in Codex](#install-in-codex)
+- [Install in Claude Code](#install-in-claude-code)
+- [Use another AI assistant](#use-another-ai-assistant)
+- [Start with a clear request](#start-with-a-clear-request)
+- [The four stages](#one-standard-four-clear-stages)
+- [What consistency includes](#what-consistency-includes)
+- [Sample owner PDFs](#see-the-owner-facing-documents)
+- [Try the fictional site locally](#try-the-fictional-site-locally)
+- [Evidence and capability limits](#evidence-and-capability-limits)
+- [Develop and validate](#develop-and-validate)
+- [Contributing and security](#contributing-and-security)
+- [Join the discussion](#join-the-discussion)
+- [Inspiration and credits](#inspiration-and-credits)
+- [License and citation](#license-and-citation)
+- [Buy me a tea](#buy-me-a-tea)
+
+## Install in Codex
+
+Requires **Node.js 22+** for dependency-free runtime helpers. PDF generation uses the optional Python dependencies documented in the [process guide](docs/README.md).
+
+Clone a reviewed release if you do not already have a checkout. Version tags identify the source used for installation; review changes before replacing an existing skill.
+
+```sh
+git clone --branch v0.3.1 --depth 1 https://github.com/ThoseGormans/web-style-system.git
+cd web-style-system
+```
+
+Keep the entire [`skills/web-style-system`](skills/web-style-system) folder together. Choose a new destination in your Codex skills directory, or a deliberately selected project-local `.agents/skills/web-style-system` directory:
+
+```sh
+node skills/web-style-system/scripts/install-codex.mjs --help
+node skills/web-style-system/scripts/install-codex.mjs --dest /YOUR/CODEX/SKILLS/web-style-system --dry-run
+node skills/web-style-system/scripts/install-codex.mjs --dest /YOUR/CODEX/SKILLS/web-style-system
+```
+
+Replace the destination with your actual path. The installer refuses an existing installation and does not alter application source. Preserve an existing version rather than copying over it. Start a fresh Codex session if a new installation is not listed.
+
+Invoke it with `Use $web-style-system …`. The installer keeps the shared skill and its supporting resources together; `agents/openai.yaml` supplies Codex-specific display metadata.
+
+## Install in Claude Code
+
+Use the same checkout and Node.js requirement. Choose a new **project** `.claude/skills/web-style-system` directory or a **personal** `~/.claude/skills/web-style-system` directory, replacing the destination below with its full path:
+
+```sh
+node skills/web-style-system/scripts/install-claude.mjs --dest /YOUR/PROJECT/.claude/skills/web-style-system --dry-run
+node skills/web-style-system/scripts/install-claude.mjs --dest /YOUR/PROJECT/.claude/skills/web-style-system
+```
+
+Open Claude Code in the target project and invoke `/web-style-system`. Claude Code's [official skill documentation](https://code.claude.com/docs/en/skills) describes those locations and slash-command invocation. This setup targets **Claude Code local sessions**; it does not configure Claude.ai, Cowork or a cloud session.
+
+Both installers copy the same shared instructions, references, scripts and license. They refuse an existing destination and do not replace project instructions or install browser tools. See [AI compatibility](docs/AI-COMPATIBILITY.md) for personal paths, capability checks and the difference between package validation and a live assistant trial.
+
+## Use another AI assistant
+
+For an assistant that supports skill folders, use its documented skill location and the generic installer:
+
+```sh
+node skills/web-style-system/scripts/install-skill.mjs --dest /YOUR/ASSISTANT/SKILLS/web-style-system --dry-run
+node skills/web-style-system/scripts/install-skill.mjs --dest /YOUR/ASSISTANT/SKILLS/web-style-system
+```
+
+If it has no skill loader, point it to [`SKILL.md`](skills/web-style-system/SKILL.md) and keep the entire folder accessible. Ask it to read the referenced guidance for the requested stage and report its available tools before starting. The [portable loading prompt](docs/AI-COMPATIBILITY.md#assistants-without-a-skill-loader) shows how.
+
+The workflow is portable; execution depends on the assistant's file, browser, terminal and document capabilities. A chat-only assistant cannot claim it inspected a live site or verified a rendered PDF without those tools. No universal compatibility claim replaces a real trial in your chosen environment.
+
+## Start with a clear request
+
+Replace the site placeholder in the [beginner guide's Stage 1 prompt](docs/BEGINNERS-GUIDE.md#2-paste-this-basic-stage-1-prompt), or adapt this short request. In Claude Code, replace the first line with `/web-style-system Stage 1 of my existing website.` Other assistants should load the shared skill first as described above.
+
+```text
+Use $web-style-system for Stage 1 of my existing website.
+Read project instructions and approved branding. Review representative pages
+and define a versioned standard: colors/theme, H1/H2/H3/body, controls, table
+variants, forms, cards, charts, headers, footers and named symmetry groups.
+Preserve content and workflows. Separate format-only changes from component
+alignment proposals that need approval.
+Show real page examples and measured object callouts. Give me an illustrated
+offline PDF, the readable stylesheet, pending decisions and the filled AI
+prompt for the page audit. Stop after Stage 1.
+```
+
+Use the [stage templates](skills/web-style-system/templates) for later work. Bind every run to its actual selected version, rule approvals and project authorization. Review Stage 1 before proceeding to the every-page audit.
+
+## One standard, four clear stages
+
+![Four stages with owner reviews and assistant handoffs](docs/assets/workflow.svg)
+
+| Stage | What happens | Owner document | Example handoff |
+| --- | --- | --- | --- |
+| **1 · Define** | Review the site, inventory objects, agree brand/theme/type/component rules and show example pages. | [Style Standard PDF](docs/examples/cedar-studio/01-STYLE-STANDARD.pdf) | [Audit prompt](docs/examples/cedar-studio/01-CODEX-AUDIT-PROMPT.md) |
+| **2 · Audit** | Freeze that standard. Inspect every in-scope page, component family, state and scroll range; record drift and coverage gaps. | [Page Audit PDF](docs/examples/cedar-studio/02-PAGE-AUDIT.pdf) | [Implementation prompt](docs/examples/cedar-studio/02-CODEX-IMPLEMENTATION-PROMPT.md) |
+| **3 · Implement** | Plan shared-component impact, apply authorized changes locally, and compare the real rendered pages with the reference. | [Implementation Review PDF](docs/examples/cedar-studio/03-IMPLEMENTATION-REVIEW.pdf) | [Release prompt](docs/examples/cedar-studio/03-CODEX-RELEASE-PROMPT.md) |
+| **4 · Release** | Follow explicit project authorization, verify source/deployment identity and availability, and record acceptance or recovery needs. | [Release Handoff PDF](docs/examples/cedar-studio/04-RELEASE-HANDOFF.pdf) | [Continuation prompt](docs/examples/cedar-studio/04-CODEX-CONTINUATION-PROMPT.md) |
+
+Each stage records what is **observed**, **proposed**, **approved**, **verified**, or **still unknown**. Tests provide evidence; the owner retains acceptance. An audit does not authorize implementation, and implementation does not authorize deployment.
+
+New runs use assistant-neutral `AI-…` handoff filenames. Existing `CODEX-…` filenames remain accepted for earlier runs; the existing illustrations and fictional sample documents retain their original Codex labels. Changing assistants does not change the selected style version, rule decisions or project authorization.
+
+## What consistency includes
+
+| Family | The standard defines | The audit checks |
+| --- | --- | --- |
+| Brand and theme | Color roles, surfaces, accents, status colors, contrast expectations and theme variants. | Correct usage—not merely a list of hex values. |
+| Typography | H1/H2/H3/body roles, fonts, weights, line height and named exceptions. Ordinary table, form and button labels share the body-size token. | Actual text leaves, heading context, wrapping, clipping and readability. |
+| Controls and links | Primary, secondary, destructive, selected, disabled and focus states. | Buttons look actionable; links remain recognizable; Cancel is an enabled secondary action. |
+| Tables and reports | Approved data, financial/report and compact variants; headers, totals, density, alignment and mobile handling. | Each consumer uses its intended variant, preserving sorting, data and behavior. |
+| Symmetry and rhythm | Named card/field groups, shared edges, gutters, content widths and breakpoints. | Comparable siblings align; intentional differences remain; text never shrinks to conceal fit failures. |
+| Headers and footers | Shared frame, logo/icon treatment, navigation and responsive variants. | Consistent components and placement across templates. |
+| Forms, charts and states | Labels/help/errors, legends, images/icons, dialogs, loading, empty, error and recovery treatments. | State-specific fit and meaning, including unresolved information versus failed reads. |
+
+Symmetry applies to groups that should match. It does not force every card to one height or every table into one layout. The default existing-page **format review** preserves geometry. Broader **component alignment** requires approval of the exact spacing, dimensions, table or frame rules. Content, routes, icons, meaningful fills, validation, permissions and workflows stay protected.
+
+Read the [consistency contract](skills/web-style-system/references/consistency.md) for the detailed rules.
+
+## See the owner-facing documents
+
+**Release · 0.3.1.** The application that informed the workflow is still being developed; its design, screens and audit documents are deliberately withheld. **Cedar Studio is an entirely fictional demonstration**, with synthetic data and a separate visual identity. The previously reviewed example PDFs retain their original Codex handoff labels; they are not evidence of a live Claude Code trial. Their illustrative approvals do not approve changes to another application. The release packet demonstrates the process; no demo website has been deployed.
+
+These downloadable PDFs embed their media for offline reading, including on an iPhone. Their paper size is independent of the captured browser viewport. Select a preview to open its PDF.
+
+| Define the standard | Audit the pages |
+| --- | --- |
+| [![Style Standard preview](docs/assets/sample01-preview.png)](docs/examples/cedar-studio/01-STYLE-STANDARD.pdf) | [![Page Audit preview](docs/assets/sample02-preview.png)](docs/examples/cedar-studio/02-PAGE-AUDIT.pdf) |
+
+| Review the implementation | Prepare the release |
+| --- | --- |
+| [![Implementation Review preview](docs/assets/sample03-preview.png)](docs/examples/cedar-studio/03-IMPLEMENTATION-REVIEW.pdf) | [![Simulated Release Handoff preview](docs/assets/sample04-preview.png)](docs/examples/cedar-studio/04-RELEASE-HANDOFF.pdf) |
+
+## Try the fictional site locally
+
+From your repository checkout, run:
+
+```sh
+npm run demo:site
+```
+
+Open the [Cedar Studio demo](http://127.0.0.1:4369/examples/cedar-studio/after/overview.html). Open the matching files under `before/` and `after/` to compare the same page, content and interactions. The demo includes Overview, Projects, Project details, Invoices and Studio settings. It has no backend, real accounts, financial transactions or persistence.
+
+The [walkthrough](docs/examples/cedar-studio/README.md) connects the pages to the PDFs, selected style version and copyable prompts. The original deliberately contains presentation drift. These are teaching examples, not findings about an uninspected customer website.
+
+## Evidence and capability limits
+
+This is an **agent-operated skill**. The assistant needs permitted browser/repository tools to inspect the actual site. Source-only evidence cannot establish a rendered match. Unknown routes, inaccessible roles and unseen states remain gaps. The [compatibility guide](docs/AI-COMPATIBILITY.md) records the integration paths and what has or has not been tested.
+
+The helpers provide inventories, validation, safe HTML/Markdown reports and optional PDF rendering. They do not independently crawl authenticated sites, store credentials, migrate application code or deploy changes. The consistency contract guides the agent's work; it does not make those scripts automatically discover or repair every inconsistency.
+
+Optional specialist/plugin advice is recorded honestly. It grants no permission to install tools, upload application material, redesign workflows or publish. Project instructions govern branches, commits, releases and final acceptance.
+
+## Develop and validate
+
+```sh
+npm test
+npm run demo:build
+python tools/build-demo-docs.py
+```
+
+The PDF build requires the optional Python dependencies and reviewed demo captures; it refuses missing evidence. See the [process guide](docs/README.md) for setup, [validation](VALIDATION.md) for exact results and limits, and [requirements](REQUIREMENTS.md) for the maintained scope. This package includes no GitHub Actions or automatic deployment integration.
+
+## Contributing and security
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Contributions use local validation and maintainer review; skill instructions and supporting Markdown receive the same scrutiny as executable helpers.
+
+Report vulnerabilities privately using [SECURITY.md](SECURITY.md). Use reviewed releases and verify downloaded release assets against their published checksums. GitHub Actions remain disabled unless the maintainer separately authorizes automation.
+
+## Join the discussion
+
+Visit [GitHub Discussions](https://github.com/ThoseGormans/web-style-system/discussions) to ask questions, suggest features and share your experience with Web Style System. Start with the [welcome discussion](https://github.com/ThoseGormans/web-style-system/discussions/1) and introduce yourself.
+
+Use **Q&A** for help, **Ideas** for suggestions, **Show and tell** for examples, and **General** for conversation. Discussion access follows the repository's visibility and access settings.
+
+## Inspiration and credits
+
+**Web Style System concept and development:** [David Gorman](https://www.linkedin.com/in/davidlgorman/).
+
+**Unslopping inspiration:** [Damir Sokolovsky](https://x.com/heydamir), creator of the [unslop project](https://github.com/heydamir/unslop). His work on improving AI-generated interfaces helped inspire this initiative. See the [original README](https://github.com/heydamir/unslop/blob/main/README.md) and [CC BY 4.0 license](https://github.com/heydamir/unslop/blob/main/LICENSE).
+
+Web Style System independently extends that inspiration into an application-wide process: define shared standards, audit each page, align approved components and maintain consistency as the application changes. It is **not affiliated with, endorsed by, or officially associated with Damir Sokolovsky or the unslop project**. Credit for the referenced work remains with its creator.
+
+Unslop's CC BY 4.0 license does not automatically apply to independently developed Web Style System material. Any third-party material reused or adapted must retain its applicable attribution, license and modification notices. This project's license review did not import Unslop's implementation, skill instructions or examples.
+
+## License and citation
+
+Web Style System uses the [MIT License](LICENSE), copyright 2026 **David Gorman**. It permits use, modification and redistribution, including commercially, while retaining its copyright and license notices. Third-party components and embedded fonts retain their own rights and terms. See the [license review](docs/LICENSING.md) for the comparison with CC BY 4.0 and the project's selected terms.
+
+The license and GitHub access settings are separate. Publishing this skill does not publish any application that uses it.
+
+[CITATION.cff](CITATION.cff) contains the preferred citation metadata for **David Gorman's Web Style System**, its repository and version. GitHub uses this file to offer its **Cite this repository** feature. A citation is appreciated but is not an additional MIT license condition. The installable skill includes a copy of the license so its notice remains with the package.
+
+## Buy me a tea
+
+If you like Web Style System, you can [buy me a tea on Venmo](https://venmo.com/u/BeastISNT) at **@BeastISNT**. Thanks for supporting the project! ☕
+
+<a href="https://venmo.com/u/BeastISNT"><img src="docs/assets/venmo-tea.jpg" alt="Venmo QR code for David Gorman, @BeastISNT" width="240"></a>

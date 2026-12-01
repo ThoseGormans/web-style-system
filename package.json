@@ -1,0 +1,17 @@
+{
+  "name": "web-style-system",
+  "version": "0.3.1",
+  "private": true,
+  "description": "Define a visual standard, audit page consistency, align approved components and document release evidence.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node skills/web-style-system/scripts/render-review.mjs examples/demo/inventory.json --out .local/demo",
+    "demo:build": "node tools/build-demo-site.mjs",
+    "demo:site": "node tools/serve-demo.mjs"
+  },
+  "license": "MIT"
+}
