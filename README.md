@@ -60,6 +60,8 @@ node skills/web-style-system/scripts/install-codex.mjs --dest /YOUR/CODEX/SKILLS
 
 Replace the destination with your actual path. The installer refuses an existing installation and does not alter application source. Preserve an existing version rather than copying over it. Start a fresh Codex session if a new installation is not listed.
 
+To use the component decisions and verification rules in this checkout, run the installer from a revision containing `skills/web-style-system/references/component-standard.md`. The earlier `v0.3.1` tag predates these rules.
+
 Invoke it with `Use $web-style-system …`. The installer keeps the shared skill and its supporting resources together; `agents/openai.yaml` supplies Codex-specific display metadata.
 
 ## Install in Claude Code
@@ -96,7 +98,9 @@ Replace the site placeholder in the [beginner guide's Stage 1 prompt](docs/BEGIN
 Use $web-style-system for Stage 1 of my existing website.
 Read project instructions and approved branding. Review representative pages
 and define a versioned standard: colors/theme, H1/H2/H3/body, controls, table
-variants, forms, cards, charts, headers, footers and named symmetry groups.
+variants with pagination, forms, cards, charts, headers, footers and named
+symmetry groups. Show date, time and currency examples from the same records
+across pages and document the expected local build checks.
 Preserve content and workflows. Separate format-only changes from component
 alignment proposals that need approval.
 Show real page examples and measured object callouts. Give me an illustrated
@@ -111,7 +115,7 @@ Use the [stage templates](skills/web-style-system/templates) for later work. Bin
 Once the Step 1 style pack is approved, use **verify** while working on an individual page. You do not need to repeat the full website audit after every edit. In Codex:
 
 ```text
-$web-style-system verify the page I just updated against this project's approved Step 1 style pack.
+$web-style-system verify
 ```
 
 The assistant checks the actual rendered page against the approved rules: heading/body sizes, colors, button roles, links, forms, tables and other applicable components. It shows the approved reference beside the current page and records matches, adjustments and unverified areas. Missing approval, reference material or browser access cannot produce a passing result.
@@ -142,7 +146,8 @@ New runs use assistant-neutral `AI-…` handoff filenames. Existing `CODEX-…` 
 | Brand and theme | Color roles, surfaces, accents, status colors, contrast expectations and theme variants. | Correct usage—not merely a list of hex values. |
 | Typography | H1/H2/H3/body roles, fonts, weights, line height and named exceptions. Ordinary table, form and button labels share the body-size token. | Actual text leaves, heading context, wrapping, clipping and readability. |
 | Controls and links | Primary, secondary, destructive, selected, disabled and focus states. | Buttons look actionable; links remain recognizable; Cancel is an enabled secondary action. |
-| Tables and reports | Approved data, financial/report and compact variants; headers, totals, density, alignment and mobile handling. | Each consumer uses its intended variant, preserving sorting, data and behavior. |
+| Tables and pagination | Each named table from outer border and header through rows, totals and paginator. Include default page size, available choices and navigation states. | Compare two pages using the same variant and check record ranges, row order and page boundaries with a known dataset. |
+| Text, dates and money | Text roles and field-specific display rules. Timestamped events use UTC storage and the chosen display zone. Calendar dates retain their day. Money retains its currency and uses the approved locale. | Follow a known value through a list, detail and report. Record the displayed result and the evidence for its storage or calculation. |
 | Symmetry and rhythm | Named card/field groups, shared edges, gutters, content widths and breakpoints. | Comparable siblings align; intentional differences remain; text never shrinks to conceal fit failures. |
 | Headers and footers | Shared frame, logo/icon treatment, navigation and responsive variants. | Consistent components and placement across templates. |
 | Forms, charts and states | Labels/help/errors, legends, images/icons, dialogs, loading, empty, error and recovery treatments. | State-specific fit and meaning, including unresolved information versus failed reads. |
@@ -150,6 +155,8 @@ New runs use assistant-neutral `AI-…` handoff filenames. Existing `CODEX-…` 
 Symmetry applies to groups that should match. It does not force every card to one height or every table into one layout. The default existing-page **format review** preserves geometry. Broader **component alignment** requires approval of the exact spacing, dimensions, table or frame rules. Content, routes, icons, meaningful fills, validation, permissions and workflows stay protected.
 
 Read the [consistency contract](skills/web-style-system/references/consistency.md) for the detailed rules.
+
+Step 1 gives the owner concrete decisions to approve for each shared component and formatter. After approval, the same rules guide the build and each page check. [Owner guide](skills/web-style-system/references/component-standard.md) · [Illustrated Cedar Studio example (PDF)](docs/examples/cedar-studio/COMPONENT-DECISIONS.pdf)
 
 ## See the owner-facing documents
 

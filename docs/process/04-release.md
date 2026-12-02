@@ -24,6 +24,8 @@ Release the reviewed committed version through the authorized mechanism. Verify 
 | Recovery | Project-approved rollback/recovery reference, without secrets |
 | Continuation | Open findings, exceptions, coverage gaps and the next safe task |
 
+Link the release candidate to its exact Step 1 decision record and local build results. A page can match its approved table and paginator while storage, currency or duplicate-save checks still lack evidence. Carry each outstanding check forward with its consumer, fixture and reason. The next person editing that page can run `$web-style-system verify` against the recorded version.
+
 Keep **built**, **tested**, **deployed** and **accepted** separate. A successful deployment does not close a visual decision or an untested role/state. If release is not authorized, issue a clearly marked **prepared / not deployed** handoff rather than inventing a deployment result.
 
 ## Human PDF and ongoing maintenance

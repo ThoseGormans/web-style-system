@@ -30,7 +30,13 @@ for (const [client, entry, directory] of [
     await run(process.execPath, [installer, '--dest', target, '--dry-run'], { cwd: root });
     await assert.rejects(stat(path.join(project, directory)), { code: 'ENOENT' });
     await run(process.execPath, [installer, '--dest', target], { cwd: root });
-    for (const resource of ['SKILL.md', 'references/workflow.md', 'references/assistant-compatibility.md', 'references/verify.md', 'templates/VERIFY-PAGE.md', 'templates/START-STYLE-REVIEW.md', 'LICENSE']) {
+    const requiredResources = [
+      'SKILL.md', 'LICENSE', 'references/workflow.md', 'references/assistant-compatibility.md',
+      'references/verify.md', 'references/component-standard.md', 'references/tables-and-pagination.md',
+      'references/value-formatting.md', 'references/control-quality.md', 'templates/VERIFY-PAGE.md',
+      'templates/COMPONENT-DECISIONS.md', 'templates/START-STYLE-REVIEW.md',
+    ];
+    for (const resource of requiredResources) {
       assert.ok((await stat(path.join(target, resource))).isFile(), resource);
     }
     assert.equal(await readFile(path.join(target, 'LICENSE'), 'utf8'), await readFile(new URL('../LICENSE', import.meta.url), 'utf8'));

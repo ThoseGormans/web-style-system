@@ -2,6 +2,8 @@
 
 This is Part 4. The skill describes evidence and checks; it does not install a hosting integration or grant release permission. Follow the target project's current instructions and the user's actual authorization. A prior release instruction is not standing permission for later work when the project requires each release separately.
 
+Carry the approved [component and formatting decisions](component-standard.md), candidate-bound test evidence, affected consumers and open checks into the owner handoff. Identify which results came from local tests and which were observed at the authorized destination.
+
 ## Before delivery
 
 Read the selected standard, implementation plan/status, actual local checks and owner decisions. Confirm repository, designated branch, complete queued change scope, exclusions, allowed destination and exact version. Preserve existing work and keep secrets, private evidence and machine-specific files out. Follow any explicit complete-work check-in policy; do not silently publish only the latest task's files.

@@ -18,6 +18,8 @@ For an explicitly authorized release, preserve all queued work, apply the projec
 
 Verify the remote source version and intended deployment identity agree. Check the authorized destination and required basic availability/assets; HTTP success alone is not version proof. Keep deeper functional/regression testing local unless separately authorized. Record exact outcomes, failures, exclusions and remaining owner review without claiming visual acceptance.
 
+Carry the exact [component and formatting decisions](../references/component-standard.md), tested candidate, evidence layer, shared consumers, open cases and owner decisions into the release handoff.
+
 ## Outputs
 
 - `RELEASE-HANDOFF.pdf`: illustrated human summary of stage/status, approved style/version, actual destination/source/deployment identity, checks, exclusions, known gaps, acceptance and next action.

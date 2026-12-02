@@ -15,7 +15,8 @@ Start with the existing application, its instructions, approved branding and rea
 | Brand and theme | Named colors, exact values, semantic usage, surfaces, contrast findings and accepted light/dark variants |
 | Typography | H1/H2/H3 and body roles, exact family/size/weight, line-height policy, use cases and named exceptions |
 | Actions and links | Primary, secondary, destructive, selected, disabled and focus states; visible button and link affordances |
-| Tables | Data, report/financial and compact variants; headers, cells, numeric alignment, row actions, empty/loading/error and mobile behavior |
+| Tables and pagination | Each named variant from outer border and header through rows, totals and paginator. Show dividers, fills, row spacing, page-size choices, counts, navigation and first/last states. |
+| Values across views | Text roles, numeric alignment, source currency, locale and rounding. Show a UTC instant in two display zones and a calendar-only value that keeps its date. |
 | Shared chrome | Global header, navigation, breadcrumbs, selected states, footer and any distinct report header/footer |
 | Repeated layout | Named card/control groups, alignment edges, gutters, spacing scale, permitted equal sizing and responsive stacking |
 | Other objects | Forms, field/help/error text, badges, charts, images/icons, dialogs and feedback states |
@@ -42,6 +43,8 @@ Show the current page and proposed standard under the same fixture, viewport, st
 | `AI-AUDIT-PROMPT.md` | The project-filled handoff for Stage 2; existing `CODEX-AUDIT-PROMPT.md` remains an accepted alias |
 
 The owner selects a precise version and acceptance scope. Label proposed and observed material honestly. If a typography scale is selected but a table-fit decision remains open, retain that exception; do not silently approve the entire proposal.
+
+Ask the owner to compare two tables holding different records, then point to the same borders, header, row and page controls on each. Beside those samples, show an input and its expected display, such as an invoice amount in two locales. Record approved choices, field meanings, fixture examples, component/formatter bindings and exceptions alongside the versioned stylesheet in the application's repository. A later page can reuse that record without repeating the review. [Owner guide](../../skills/web-style-system/references/component-standard.md) · [Cedar Studio decisions PDF](../examples/cedar-studio/COMPONENT-DECISIONS.pdf)
 
 ## Cedar Studio sample
 

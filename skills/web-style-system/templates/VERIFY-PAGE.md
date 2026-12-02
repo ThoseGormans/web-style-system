@@ -22,6 +22,8 @@ Compare the approved reference and actual render under matching viewport/theme/s
 
 Default to read-only. Apply corrections only if the session expressly authorizes the concrete presentation properties; then follow apply.md's implementation/check requirements while retaining this mode's report outputs, preserve preexisting work, check shared impact and recapture/re-verify. Leave missing rules, new variants and unrelated repairs pending. Do not change the approved standard to make the page pass.
 
+Use the approved [component and formatting decisions](../references/component-standard.md) for this page. Verify the full table and pager, typed text/date/money examples, effective locale/zone/currency and control states. Cite current build-test evidence for storage or duplicate effects. Mark unsupported claims Unverified.
+
 ## Outputs
 
 - PAGE-VERIFICATION.md and an illustrated offline PAGE-VERIFICATION.pdf; render and inspect every PDF page, or report its unfinished gate.

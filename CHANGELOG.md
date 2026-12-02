@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Step 1 records whole-table and paginator decisions, locale and currency examples, UTC instant storage and local display, and control acceptance cases. Later stages and single-page verification reuse these rules and document the evidence behind each result.
+
 - Focused `verify` mode checks an edited page against approved Step 1 styles during development, without repeating style definition or requiring the full Stage 2 audit.
 - Page verification guidance, a portable request template and beginner examples provide per-object evidence, paired comparisons, an illustrated owner PDF and an AI fix handoff. Verification is read-only unless concrete corrections are authorized; publication remains separate.
 
