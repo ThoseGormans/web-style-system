@@ -13,6 +13,12 @@ Use [Part 1 intake](../templates/START-STYLE-REVIEW.md), [Part 2 audit](../templ
 
 Apply the [assistant compatibility guidance](assistant-compatibility.md) when loading the skill or transferring work. New handoffs use `AI-*`; legacy `CODEX-*` equivalents remain valid. The selected stylesheet, rule IDs, approvals and evidence remain the same whichever assistant continues the stage.
 
+## Verify during page iteration
+
+After Step 1 approval, [Verify mode](verify.md) checks one edited page against that frozen style version without repeating style discovery or requiring a completed Stage 2 audit. Invoke `$web-style-system verify the page I just updated` in Codex, or the equivalent native/manual request in another assistant. Use [VERIFY-PAGE.md](../templates/VERIFY-PAGE.md) when explicit paths and capture conditions are useful. This is a focused loop within the existing workflow, not a fifth stage.
+
+Default verification is read-only and supplies `PAGE-VERIFICATION.md`/PDF, `page-verification.json`, paired reference/actual evidence and a scoped `AI-FIX-PROMPT.md` for confirmed adjustments. Authorized `verify and fix` corrections follow apply.md and rerun the scoped checks. Missing approvals or evidence remain unverified; results do not replace full-page audit coverage, owner acceptance or release authorization.
+
 ## Part 1 — Define and demonstrate
 
 Derive the site standard from its preexisting branding, real components and current scoped approved references. Use saved observations where their scope/date remain suitable. Resolve conflicting observations as proposed role rules; do not treat the most common current value as approval.

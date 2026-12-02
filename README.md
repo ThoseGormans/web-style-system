@@ -26,6 +26,7 @@ The goal is to preserve the speed of AI-assisted development while improving des
 - [Install in Claude Code](#install-in-claude-code)
 - [Use another AI assistant](#use-another-ai-assistant)
 - [Start with a clear request](#start-with-a-clear-request)
+- [Verify a page after editing](#verify-a-page-after-editing)
 - [The four stages](#one-standard-four-clear-stages)
 - [What consistency includes](#what-consistency-includes)
 - [Sample owner PDFs](#see-the-owner-facing-documents)
@@ -104,6 +105,20 @@ prompt for the page audit. Stop after Stage 1.
 ```
 
 Use the [stage templates](skills/web-style-system/templates) for later work. Bind every run to its actual selected version, rule approvals and project authorization. Review Stage 1 before proceeding to the every-page audit.
+
+## Verify a page after editing
+
+Once the Step 1 style pack is approved, use **verify** while working on an individual page. You do not need to repeat the full website audit after every edit. In Codex:
+
+```text
+$web-style-system verify the page I just updated against this project's approved Step 1 style pack.
+```
+
+The assistant checks the actual rendered page against the approved rules: heading/body sizes, colors, button roles, links, forms, tables and other applicable components. It shows the approved reference beside the current page and records matches, adjustments and unverified areas. Missing approval, reference material or browser access cannot produce a passing result.
+
+Verification is read-only by default. Ask for **verify and fix** with the exact authorized presentation scope if you also want corrections. Neither invocation authorizes a commit, push or deployment. Use `/web-style-system verify …` in Claude Code; other assistants can load the same skill and request this mode. These are assistant instructions, not terminal commands or a separate skill installation.
+
+See [the page-verification guide](docs/PAGE-VERIFICATION.md) for the fuller prompt, report outputs and repeat-review process.
 
 ## One standard, four clear stages
 

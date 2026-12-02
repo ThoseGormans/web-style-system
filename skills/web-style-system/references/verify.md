@@ -1,0 +1,86 @@
+# Verify one edited page
+
+Use this mode during page development after the owner approves Step 1. It answers: **Does this updated page use the approved styles correctly?** It does not repeat style discovery or require the full Step 2 audit. Read the [assistant capability guidance](assistant-compatibility.md) and project instructions first. Use [VERIFY-PAGE.md](../templates/VERIFY-PAGE.md) for a portable request.
+
+## Invocation and scope
+
+`$web-style-system verify the page I just updated` selects this mode in Codex. In Claude Code use `/web-style-system verify ...`; other assistants load the complete skill and this reference. These are natural-language skill requests, not a new command-line executable.
+
+Infer the current page, local runtime, candidate and style paths from the task and repository when unambiguous. Do not ask the user to repeat available information. If the page or approved style version is ambiguous, ask for that input while continuing independent source/context review. Limit the run to the selected page, its relevant states and explicitly included shared consumers. Keep the four-stage workflow unchanged.
+
+Default to **read-only**: inspect and report without editing application code, styles or data. A `verify and fix` request must identify or inherit a concrete authorized presentation scope. Reuse that authorization without asking again, follow the implementation and check requirements in [apply.md](apply.md), and leave new rules or broader changes pending. Retain this mode's verification reports rather than automatically generating the full Stage 3 package or a release handoff. A style approval, failed check or fix prompt alone is not permission to implement. No mode implicitly creates branches, commits, pushes, runs Actions, merges or deploys.
+
+## Bind the approved standard and candidate
+
+Record these inputs before judging conformance:
+
+- Exact approved Step 1 version, specification/stylesheet paths and stylesheet digest or immutable revision, approved rule IDs, named exceptions and approval provenance. Validate a supported inventory with `validate-pack.mjs` when applicable; a valid record does not establish approval. A proposed or missing rule cannot become an approved requirement.
+- Page route or safe identity, source branch/revision and relevant uncommitted changes, local origin, fixture/data role and capture time. Record only safe identifiers; do not embed a source diff containing private content.
+- Latest approved page or component references with their provenance and supported states/viewports. The page before this edit is useful regression evidence, but is not automatically an approved reference.
+- Intended viewports, actual browser engine, zoom/device scale, theme, role, state and scroll conditions. Resizing Chromium is not testing Safari. Use the project's chosen sizes rather than inventing a universal phone viewport.
+
+If approval is missing, report **Blocked: approved standard unavailable** and identify the needed decision. Observed styling may still be described, but cannot receive an approved-style Match. A partially approved pack permits checks of accepted rules; pending rules stay Unverified. Preserve their decision IDs rather than approving them by inference.
+
+Inspect the actual current render from the requested candidate. Check that the local process uses the edited source, reload appropriately and wait for relevant data/fonts to settle. An old screenshot plus new source is not verification of the updated page. If rendered inspection is unavailable, provide a source-only review and mark rendered comparison Unverified.
+
+## Inspect the page and its objects
+
+Inspect the full scroll range and every visible object on the selected page, not only the edited element or first viewport. Include late-loaded text, safe navigation-entry variants, dialogs/portals and relevant safely reachable states. Record loading, empty, error, disabled and other required states not observed, with reasons. A loading screenshot does not verify populated content. Use permitted fixtures or browser handoff for access; never execute a business submission to manufacture evidence.
+
+Map each object to an approved role, rule and actual shared component/CSS binding. Measure the text leaf and the rendered control, not just its parent or declared class.
+
+| Object family | Check against the site's approved rules |
+| --- | --- |
+| Titles and text | H1/H2/H3/body use in context; computed font family, size, weight, line height and color; approved exceptions; readable wrapping and contrast |
+| Buttons and selections | Primary, enabled secondary/Cancel, destructive, selected, disabled and icon-only roles; label/body-size token, fill, border, text/icon color and safe focus/state cues |
+| Links and navigation | Recognizable link or navigation treatment, current state, destination meaning, accessible name and reachable focus; distinguish commands from destinations |
+| Tables and charts | Correct named variant, ordinary label/header/body size, approved weights/colors, numeric alignment, contained scrolling and legible labels |
+| Forms and feedback | Label/input/help/error/status styles, required/disabled cues, accessible names, focus and readable fit without submitting |
+| Cards, imagery and frame | Approved card/header/footer variants, icons/logos/cropping and meaningful fills; spacing, symmetry and responsive rules only where defined and accepted |
+
+Use [control-affordances.md](control-affordances.md) to avoid false findings: Cancel is enabled secondary, a borderless icon button may be valid, and a navigation row need not look like an inline link. Do not retag markup or infer correct behavior from a screenshot. Check preservation of exact copy, icons/assets, meaningful colors, ordering, geometry and workflows within the project's approved property scope. Record suspected behavior defects separately.
+
+Treat style conformance, semantic usage, readable fit, accessibility observations, reference comparison and owner acceptance as separate conclusions. Matching a font token does not pass clipping, a missing focus cue or an unverified role. Do not reduce text or recolor icons to conceal another problem. Missing styles become **Rule missing — recommendation pending**, never an invented variant.
+
+If shared CSS/components changed, identify their known consumers. Include relevant authorized local representative regression checks and record remaining consumers as unverified. Do not silently expand to a full-site crawl, modify other pages or claim whole-site conformance from this run. A shared-style correction with unresolved impact stays open.
+
+## Evidence and outcomes
+
+Capture the approved reference and actual updated page at matching viewport, theme, state and scroll conditions. Show them together, clearly labeled, with object callouts and observed/expected details. Component-only approved references can support their matching objects; they do not establish a complete page match. Record missing equivalence and legitimate dynamic/browser differences. Use actual button crops for button-only sheets; do not reconstruct controls or include unrelated application frames in those sheets.
+
+Assign each object/rule check one outcome:
+
+- **Match:** an accepted rule applies and inspected evidence supports the observed/expected result for this object and state.
+- **Adjust:** inspected evidence shows a concrete mismatch with an accepted rule. Record the exact property or cue and proposed correction.
+- **Unverified:** approval, rule, context, access, state, measurement or current rendering is missing. Include a reason and next action; unavailable values are `null`, not invented measurements.
+
+Keep separate fit/accessibility concerns even when style conformance is Match. Overall result is **Needs adjustment** when a confirmed discrepancy remains, **Incomplete** when required checks/comparison are unverified with no confirmed discrepancy, or **Verified for the recorded scope** only when every required scoped check and comparison has evidence and no discrepancy remains. List partial coverage alongside Needs adjustment rather than hiding it. No result means owner acceptance or whole-site approval. If an authorized correction fails, report it and stop the correction loop when scope or evidence prevents progress; never keep editing unrelated properties to force a pass.
+
+## Reports for this iteration
+
+Use a fresh run directory under the project's existing convention. Suggested ignored evidence location: `.local/web-style-system/<run-id>/verify/`. Suggested reviewed, sanitized document location: `docs/web-style-system/verifications/<run-id>/`. A run ID includes enough time or sequence detail for multiple edits in one day. Keep private evidence local and link only material authorized for that report audience.
+
+Produce these outputs without overwriting the previous run:
+
+1. **`PAGE-VERIFICATION.md` and `PAGE-VERIFICATION.pdf`:** page/candidate and approved standard identity, scoped outcome, paired reference/actual captures, annotated key objects, observed versus expected values and CSS bindings, discrepancies, checks, missing coverage and owner decisions. Embed media/fonts for offline viewing and render/inspect every PDF page. If PDF creation or inspection is unavailable, deliver the editable report and record the PDF gate unfinished; do not claim a completed PDF. An explicit request for a quick text-only check can omit the PDF and must say so.
+2. **`page-verification.json`:** an assistant-maintained evidence ledger using the contract below. This is not a new input accepted by `validate-pack.mjs` or the page-audit renderer; those helpers retain their existing schemas.
+3. **Comparison evidence** referenced from the report, with sanitized capture conditions. Missing references/actuals are documented gaps; placeholder graphics never replace them.
+4. **`AI-FIX-PROMPT.md`** when Adjust checks remain: exact candidate/style version, check/rule IDs, existing selectors/components, expected values, recommended properties, impact/consumers, preservation conditions and required re-verification. Mark proposed repairs awaiting authorization unless already covered. If only blockers remain, put their next actions in the report instead of inventing repairs. Do not generate a release prompt from this check.
+
+The existing [annotated atlas helper](workflow.md#annotated-visual-atlas-pdf-helper) can render measured callouts and paired captures into `PAGE-VERIFICATION.pdf`. Prepare its separate manifest with actual evidence; put rule expectations/outcomes in callout explanations and summary/coverage in notes, and use a truthful status such as Needs adjustment. The helper formats supplied evidence, not the audit or conformance decision. Other permitted PDF tools are suitable when the report needs more narrative space.
+
+Keep the ledger portable and explicit:
+
+| Field | Required content |
+| --- | --- |
+| `kind`, `runId`, `mode` | `page-verification`, unique run ID, `verify` or `verify-and-fix` |
+| `candidate` | Safe page/local identity, branch/revision, relevant dirty files, capture time |
+| `standard` | Exact version, paths/digest/revision, approved rule IDs, exceptions and approval evidence |
+| `scope` | Page, viewports, themes, roles/states, required checks and included shared consumers |
+| `checks` | Stable ID, object/selector/component, intended/observed roles, rule ID, approval status, capture conditions, observed/expected values, Match/Adjust/Unverified, evidence, reason/recommendation; `ruleId: null` when missing |
+| `comparison` | Reference/actual provenance and paths, matched conditions, verified or unverified disposition and differences |
+| `impact` | Changed shared components, known consumers, regression results and unverified consumers |
+| `summary` | Scoped overall result, outcome counts, fit/accessibility concerns, coverage gaps, PDF status and owner acceptance separately |
+| `fixes` | For authorized repairs only: exact properties/files, authorization source, check IDs and post-fix re-verification evidence |
+
+Update the project's verification index/checkpoint without changing the approved standard or falsely closing broader audit findings. If a Step 2 finding is referenced, attach this scoped evidence and retain its remaining consumers/states. End with the scoped outcome, actionable differences, limitations, paired views, report links and whether authorized corrections remain local. A completed verification never authorizes publication.

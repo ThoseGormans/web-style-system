@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Focused `verify` mode checks an edited page against approved Step 1 styles during development, without repeating style definition or requiring the full Stage 2 audit.
+- Page verification guidance, a portable request template and beginner examples provide per-object evidence, paired comparisons, an illustrated owner PDF and an AI fix handoff. Verification is read-only unless concrete corrections are authorized; publication remains separate.
+
 ## 0.3.1 - December 1, 2026
 
 - Security policy, contribution guidance and a pull request template covering AI instructions, privacy, compatibility and honest local validation.
