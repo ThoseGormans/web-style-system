@@ -1,5 +1,13 @@
 # Package validation
 
+## Unreleased page verification mode - December 1, 2026
+
+- **79/79 Node tests pass.** Actual isolated Codex, Claude Code and portable installations include the new verification reference and request template while preserving existing project instructions and overwrite protection.
+- The skill-creator validator passes for both the repository skill and the updated local installation. Five local skill resources were copied byte-identically after checking the installed baseline; the previous complete installation is preserved in an ignored backup.
+- Independent review checked 127 relative Markdown links and 29 heading anchors across nine changed/new guidance files, with no failures. New guidance contains no private application references, account credentials, tokens or machine paths. Diff whitespace checks pass.
+- Two isolated file-only forward trials retained unverified outcomes when real approval/current rendering was absent and declined an ambiguous shared-button color repair. They produced editable reports and valid JSON without source edits, fabricated PDF completion or visual-match claims.
+- This revision adds a focused, agent-operated verification procedure, not an automatic browser scanner or a new JSON validator/renderer. It does not perform a new live website audit, generate a new application PDF, establish owner acceptance or deploy an application. Published fictional examples retain their previous evidence scope.
+
 ## Version 0.3.1 publication preparation - December 1, 2026
 
 - **79/79 Node tests pass** after adding the security policy, contributor guidance and PR template. The runtime helpers and application demonstration behavior are unchanged. No CODEOWNERS file, new maintainer, GitHub workflow or deployment integration is added.

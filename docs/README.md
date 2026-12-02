@@ -17,6 +17,12 @@ Web Style System gives the owner a visual document at each stage and gives the a
 
 Each stage produces a PDF that can be opened offline on a phone. The browser captures can be desktop or mobile; the PDF itself uses a readable report layout. HTML, CSS and machine-readable records remain available for close inspection.
 
+## Verify an individual page between edits
+
+After Step 1 is approved, use `$web-style-system verify the page I just updated against this project's approved Step 1 style pack.` This focused review checks that page against the selected rules without restarting the full Stage 2 audit. It is read-only unless you explicitly authorize scoped corrections.
+
+The [page-verification guide](PAGE-VERIFICATION.md) includes copyable Codex/Claude prompts, report contents and how to repeat the check after a correction. It produces an illustrated page-verification PDF, a concise Markdown report and a structured record; missing references or inaccessible states remain unverified. This is a mode within the existing skill, not a fifth release stage.
+
 ## Rebuild the example documents
 
 The checked-in screenshots are reviewed, fictional browser captures. The documentation builder uses them; it does not crawl a site or replace missing screenshots with placeholders. For an isolated Python environment:
