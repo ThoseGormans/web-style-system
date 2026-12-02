@@ -1,5 +1,7 @@
 # Build, align, and verify
 
+For a read-only check of one edited page after Step 1 approval, use [Verify mode](verify.md). It does not require a full page audit or authorize source changes. This document governs implementation and any expressly authorized corrections requested with `verify and fix`. That focused mode uses the implementation/check requirements below but retains Verify's report outputs; it does not automatically produce the full Stage 3 package or release prompt.
+
 ## Preconditions
 
 Read the target project's instructions, approved style pack, actual components, and page recipe. Check the recorded decisions with `validate-pack.mjs --for-apply`; inspect the approval evidence yourself. Schema validity is not a substitute for approval or repository authorization.
@@ -28,6 +30,8 @@ For format-only work retain original inline styles, presentation attributes and 
 
 When a step causes a failure, diagnose it. Reverse only that step's changes if necessary while preserving earlier and preexisting work. Never use destructive global rollback commands. Record unresolved failures and do not describe the result as verified.
 
+For changed controls, run the applicable [component and value acceptance cases](component-standard.md) against disposable local fixtures. Check a second affected consumer when available. Include positive, invalid, boundary and recovery cases and count effects at the layer under test. Give storage, validation or duplicate-write defects their own engineering findings and authorized scope.
+
 ## Functional and visual checks
 
 Run the target project's build and relevant tests locally and compare with the baseline. Record preexisting failures separately. Choose checks that verify behavior or meaningful invariants; do not create tests that simply mirror changed values.
@@ -42,7 +46,7 @@ Distinguish unresolved field meaning from failed reads. A complete source can co
 
 If a native fixture cannot load its data, compare its initialization, identity/source context and dependencies with the real application before calling it a presentation regression. Do not bypass authorization to obtain a screenshot. A read-only fixture boundary should use reviewed operation semantics; some reads use POST, while unknown operations and business submissions remain blocked. Keep source binding, actual rendered verification and owner acceptance distinct in the finding ledger.
 
-Compare the supplied reference, or latest approved reference, with the actual implementation. Check layout, size, spacing, typography, colors, imagery, selected states, and relevant interactions. For motion inspect transition and settled states. Fix observable mismatches, recapture, and compare again before declaring visual work complete.
+Compare the supplied reference, or latest approved reference, with the actual implementation. Check layout, size, spacing, typography, colors, imagery, selected states, and relevant interactions. For motion inspect transition and settled states. Fix observable mismatches within the authorized implementation scope, recapture, and compare again before declaring visual work complete. A read-only verification records Adjust and a fix handoff instead of making application edits.
 
 Show the project owner or designated design approver both reference and implementation together, clearly labeled, preferably side by side. Explain legitimate differences in dynamic data or browser rendering. If either is unavailable, explicitly state the limitation and do not claim a match. The owner retains final visual and usability acceptance even when automated checks pass.
 

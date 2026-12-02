@@ -2,6 +2,8 @@ Use the web-style-system skill for Part 2: a complete presentation audit against
 
 Load the complete skill using the current assistant's supported invocation or explicit file access. Follow its [assistant compatibility guidance](../references/assistant-compatibility.md), including the capability check and portable handoff rules.
 
+Load the selected [component and formatting decisions](../references/component-standard.md) from the site pack. Compare each in-scope consumer with its approved variant, including the complete table/pager, value formatting and states. Identify the observations or test evidence behind each result.
+
 ## Run inputs
 
 - Project/repository: <PROJECT_AND_REPOSITORY>

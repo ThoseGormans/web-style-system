@@ -20,6 +20,8 @@ Implement in reviewable batches. Verify actual text leaves and late-loaded desce
 
 Compare actual reference/baseline and implemented pages under matching authorized fixture, viewport/theme/state/scroll. Check preserved content/assets/behavior and only approved differences. Fix observable authorized mismatches, recapture and compare. Record gaps honestly; a source binding is not a verified fix, and local verification is not owner acceptance.
 
+For affected components, exercise the approved [acceptance cases](../references/component-standard.md) on disposable local data. Reconcile expected record IDs, typed values, formatting and intended effects. Test keyboard use, invalid input, failure and recovery as applicable. Record storage results separately from UI or mock observations.
+
 ## Outputs
 
 - `IMPLEMENTATION-REVIEW.pdf`: human-readable before/after pages and object callouts, applied rules, exact differences, checks, preserved behavior, fit/coverage gaps and owner decisions.

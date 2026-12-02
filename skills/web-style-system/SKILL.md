@@ -1,6 +1,6 @@
 ---
 name: web-style-system
-description: Define a website's visual standard, audit every in-scope page for brand and component consistency, and verify explicitly authorized presentation fixes with illustrated PDF reports.
+description: Define a website's visual standard, audit page consistency, verify an edited page against approved styles, and apply authorized presentation fixes with illustrated PDF reports.
 ---
 
 # Web Style System
@@ -22,10 +22,16 @@ Read [workflow.md](references/workflow.md). Keep four stages separate: **1 defin
 | Propose | CSS Format Review, explicit property allowlist, baseline/override comparison and component-only specimens | [design.md](references/design.md) |
 | Build | New page using an approved site style pack | [apply.md](references/apply.md) |
 | Align | Approved visual changes to existing pages | [apply.md](references/apply.md) |
-| Verify | Checks and reference/actual comparison | [apply.md](references/apply.md) |
+| Verify | Check one edited page against approved Step 1 styles; report matches, adjustments and unverified checks | [verify.md](references/verify.md) |
 | Release | Observed authorized delivery, version/destination checks and human PDF | [release.md](references/release.md) |
 
 Read the target repository's current instructions before acting. An audit request does not authorize application edits; a design approval does not authorize a push or release. The reusable package contains no target application's private design or access rules.
+
+### Verify a page while you work
+
+After Step 1 approval, invoke `$web-style-system verify` in Codex or `/web-style-system verify` in Claude Code. Infer the page, local runtime and approved style paths from the current task. Ask for missing inputs when needed. Read the [verification guide](references/verify.md) and use the [page verification template](templates/VERIFY-PAGE.md).
+
+Verification is read-only by default and can run between page edits without repeating Step 1 or completing the full Step 2 audit. Check the actual updated render against the frozen approved rules and reference, including typography, buttons, links and applicable component variants. Report Match, Adjust or Unverified with measured evidence; missing approval or rendering cannot pass. Provide `PAGE-VERIFICATION.md`/PDF, `page-verification.json`, paired visual evidence and a scoped `AI-FIX-PROMPT.md` when adjustments remain. This is selected-page coverage, not a whole-site audit or owner acceptance. A request to **verify and fix** also follows [apply.md](references/apply.md) and authorizes only the concrete correction scope given in the session.
 
 Read [object-catalog.md](references/object-catalog.md) when collecting or reconciling object evidence. A requested full audit/catalog includes all recorded roles, variants, usage rules and unknowns. Part 1 uses that evidence to publish positive style rules and a shared stylesheet; its standard/PDF need not repeat the diagnostic catalog or an affected-page audit. Part 2 groups adjustments by page against the selected style version.
 
@@ -38,6 +44,8 @@ Publish `PAGE-AUDIT.pdf` for the user, `AFFECTED-PAGES.md`/`.html`, `page-audit.
 Part 3 produces `IMPLEMENTATION-REVIEW.pdf`, a finding-status ledger and `AI-RELEASE-PROMPT.md`. Part 4 produces `RELEASE-HANDOFF.pdf` with observed source/deployment identity, permitted availability checks, exclusions and remaining owner review, plus `AI-CONTINUATION-PROMPT.md`. New handoffs use `AI-*` names; existing `CODEX-*` counterparts remain accepted as described in the compatibility guidance. A fictional release example must say **Simulated - not deployed**, with no invented deployment evidence. See the [stage templates](templates/START-STYLE-REVIEW.md).
 
 ## Establish the site pack
+
+Use the [component and formatting standard](references/component-standard.md) in Step 1 and each subsequent check. Record how a shared table and its paginator look and behave, how typed values render in the effective locale and zone, and which tests establish the expected outcomes. Bind the decisions and exceptions to the site's versioned pack. A storage or business-behavior finding needs its own repair scope.
 
 Identify scope, allowed origins/paths, page limit, roles, intended viewports, brand source, and approved reference. Use available project context before asking for missing information. Ask only for information that affects the current operation.
 
@@ -94,7 +102,7 @@ Use the existing designated branch while defining the style or auditing pages. P
 
 Inspect the supplied reference, or latest approved reference, beside the actual rendered implementation under comparable viewport, state, theme, and scroll conditions. Check layout, size, spacing, typography, colors, imagery, selected states, and relevant interactions. Inspect motion during transition and in settled states.
 
-If observable mismatches remain, fix, recapture, and compare. Show the project owner or designated design approver both views together, clearly labeled, preferably side by side. Explain legitimate differences in dynamic data or rendering. If either view is unavailable, report the limitation and do not claim a match. The owner retains final visual and usability acceptance.
+If observable mismatches remain during authorized implementation, fix within that scope, recapture, and compare. In read-only Verify mode, report them and prepare the fix handoff without editing the application. Show the project owner or designated design approver both views together, clearly labeled, preferably side by side. Explain legitimate differences in dynamic data or rendering. If either view is unavailable, report the limitation and do not claim a match. The owner retains final visual and usability acceptance.
 
 Report checks actually run, failures, exceptions, coverage gaps, acceptance status, and any queued work. Keep private run artifacts local unless their sharing is explicitly authorized.
 

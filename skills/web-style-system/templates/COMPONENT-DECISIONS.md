@@ -1,0 +1,37 @@
+# Component and formatting decisions
+
+Copy the relevant sections into the target application's Step 1 standard. Record the selected version and the project-relative paths to its CSS, references and decisions in the documentation index. Use sanitized fixtures.
+
+| Rule ID and version | Component, field or behavior | Pages / variant | Owner decision, date and evidence | Named exception and reason |
+| --- | --- | --- | --- | --- |
+| … | … | … | Proposed / approved / deferred / rejected | … |
+
+Give appearance, paging/selection behavior, value formatting and UTC persistence separate IDs when the owner can accept one and defer another. A proposed rule or an unresolved field meaning remains Unverified in conformance checks. Record who selected the version, each decision's date and the revision it supersedes.
+
+### Visual reference
+
+| Reference and real component/CSS binding | State, viewport and theme | Properties or usage under review | Expected values and allowed tolerance | Other consumer for comparison |
+| --- | --- | --- | --- | --- |
+| … | … | … | … | … |
+
+For a repeated detail summary or table variant, fill one row per distinct text role below. Choose the reference page and list every consumer to audit. Include a tall neighboring image or multiline cell, and record the width, state, direction and named responsive exceptions with the specimen.
+
+| Rule / text role | Reference page and other consumers | Measuring edges and text anchor | Approved block / inline placement, insets and tolerance (CSS px) | Wrapped-line placement |
+| --- | --- | --- | --- | --- |
+| … | … | Container inner edge to first rendered line | … | … |
+
+Show each applicable table from the top border through the paginator. Annotate the frame, headers, row and cell styles, column alignment, selection and paging controls. Record allowed and initial page sizes, range labels, empty and final pages, and the active page after sorting, filtering or changing page size. For bulk selection, name the target set and treatment of ineligible rows. Include keyboard and narrow-width examples.
+
+### Value examples
+
+| Field / typed input | Storage meaning and unit | Display context and precedence | Expected list / detail / report output | Shared formatter or binding |
+| --- | --- | --- | --- | --- |
+| … | UTC instant / calendar date / scheduled local time / amount + currency / other | Locale, zone, currency source, precision, fallback | … | … |
+
+### Acceptance examples
+
+| Rule / page / state | Starting fixture | User action or setting | Expected visible result | Expected underlying result and evidence needed |
+| --- | --- | --- | --- | --- |
+| … | … | … | … | … |
+
+Keep Step 1 expectations separate from actual runs. During the audit, build or Verify run, add the inspected candidate, observed value, evidence layer (render, mock, API or persistence), outcome and reason to the existing report. Carry the rule IDs, version and remaining gaps to the next handoff.

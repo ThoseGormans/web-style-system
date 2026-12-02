@@ -22,6 +22,8 @@ For format-only scope, list exact selector/state/property changes and keep geome
 
 Use the actual renderer, same authorized fixture, viewport/state/scroll and baseline styles to show the proposed shared stylesheet/component rules. Measure text leaves, inspect descendant overrides, meaningful fills, icons, fit and responsive behavior. Show page annotations with object arrows/cards identifying role, actual/expected values, CSS token/selector and usage. Provide actual button-only specimen sheets separately from page-context examples. Label any fictional demonstration independently; it cannot attest to preservation of a private application.
 
+Use the [site decision sheet](COMPONENT-DECISIONS.md) in this version of the standard. Show proposed tables from border to pager on representative pages, typed text/date/money examples, time zone and currency precedence, and expected outcomes for positive and negative control tests. Obtain a decision for each rule or leave it pending.
+
 ## Outputs
 
 - `STYLE-STANDARD.pdf`: readable illustrated rulebook with page examples, brand/color usage, typography/CSS callouts, components/table/frame variants, scope, provenance, exceptions and pending owner decisions.
