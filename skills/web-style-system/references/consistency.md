@@ -37,6 +37,14 @@ For tables, distinguish header from body and numeric from descriptive columns. A
 
 For headers/footers, compare the whole shared frame and selected state, not just a logo crop. Preserve navigation order/destinations and meaningful icons. Fixed elements must not cover content, focus or final actions. Keep print/report and app-navigation variants distinct.
 
+### Text placement in repeated components
+
+In Step 1, pick the reference consumer for each repeated detail summary or table variant. Identify where the first line starts on **both axes**. For a summary beside an image, for example, the owner might choose the top and leading edges of the text pane for the title and a shared leading edge for its metadata. Record the inset from each named edge, the gaps between fields, and where a wrapped value resumes beside its icon or label. Document approved changes at narrow widths, in right-to-left layouts where supported, or when an optional field or action disappears.
+
+Compare the same fixture on the detail page and each in-scope subpage that repeats the summary. Include a short text group beside taller media, then a title or value that wraps. At matched viewport, state and scroll, measure from the local pane or cell's inner border edge to the first rendered text line in CSS pixels. A browser text range can measure that line even when its wrapper fills the pane. Use the same text, edge and measurement method in both renders. A matching left inset can coexist with a different top inset. For tables, use the [cell comparison](tables-and-pagination.md#compare-text-placement-in-a-tall-row).
+
+Put labeled reference and candidate crops together in the human report, with the expected and observed insets and the approved tolerance. Record the result per consumer. In a one-page Verify run, compare the selected page with its approved specimen and identify siblings still unchecked. Where a capture shows drift but its scale, reference or measurement is unavailable, describe the observation and leave the numerical comparison **Unverified**.
+
 ## Audit and implement without false passes
 
 Link each confirmed mismatch to a rendered page/state/viewport, actual selector/component, current measurement, expected accepted rule, evidence and affected consumers. If only source evidence exists, mark it source-only/candidate. The current page-audit helper supports layout, symmetry, color, table and frame findings as `kind: "other"`; identify their specific category through the rule ID and object description rather than inventing unsupported schema values.
