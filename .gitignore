@@ -20,6 +20,7 @@ __pycache__/
 !docs/examples/cedar-studio/02-PAGE-AUDIT.pdf
 !docs/examples/cedar-studio/03-IMPLEMENTATION-REVIEW.pdf
 !docs/examples/cedar-studio/04-RELEASE-HANDOFF.pdf
+!docs/examples/cedar-studio/COMPONENT-DECISIONS.pdf
 !docs/assets/screenshots/
 !docs/assets/screenshots/*.jpg
 !docs/assets/screenshots/*.json

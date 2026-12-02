@@ -30,6 +30,8 @@ For format-only work retain original inline styles, presentation attributes and 
 
 When a step causes a failure, diagnose it. Reverse only that step's changes if necessary while preserving earlier and preexisting work. Never use destructive global rollback commands. Record unresolved failures and do not describe the result as verified.
 
+For changed controls, run the applicable [component and value acceptance cases](component-standard.md) against disposable local fixtures. Check a second affected consumer when available. Include positive, invalid, boundary and recovery cases and count effects at the layer under test. Give storage, validation or duplicate-write defects their own engineering findings and authorized scope.
+
 ## Functional and visual checks
 
 Run the target project's build and relevant tests locally and compare with the baseline. Record preexisting failures separately. Choose checks that verify behavior or meaningful invariants; do not create tests that simply mirror changed values.

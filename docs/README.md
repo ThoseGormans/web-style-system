@@ -17,9 +17,11 @@ Web Style System gives the owner a visual document at each stage and gives the a
 
 Each stage produces a PDF that can be opened offline on a phone. The browser captures can be desktop or mobile; the PDF itself uses a readable report layout. HTML, CSS and machine-readable records remain available for close inspection.
 
+At Step 1, review the whole table and its paginator on different pages, agree how dates and money display, and specify what should happen when someone saves, cancels or retries a form. The application repository keeps these decisions with the approved style version for later checks. [Owner guide](../skills/web-style-system/references/component-standard.md) · [Illustrative decisions PDF](examples/cedar-studio/COMPONENT-DECISIONS.pdf)
+
 ## Verify an individual page between edits
 
-After Step 1 is approved, use `$web-style-system verify the page I just updated against this project's approved Step 1 style pack.` This focused review checks that page against the selected rules without restarting the full Stage 2 audit. It is read-only unless you explicitly authorize scoped corrections.
+After Step 1 is approved, enter `$web-style-system verify` while working on a page. The assistant uses the current page and the project's approved rule version. Verification is read-only unless you explicitly authorize scoped corrections.
 
 The [page-verification guide](PAGE-VERIFICATION.md) includes copyable Codex/Claude prompts, report contents and how to repeat the check after a correction. It produces an illustrated page-verification PDF, a concise Markdown report and a structured record; missing references or inaccessible states remain unverified. This is a mode within the existing skill, not a fifth release stage.
 

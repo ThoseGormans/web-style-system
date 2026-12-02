@@ -29,7 +29,7 @@ Read the target repository's current instructions before acting. An audit reques
 
 ### Verify a page while you work
 
-After Step 1 is approved, use `$web-style-system verify the page I just updated` in Codex, or `/web-style-system verify ...` in Claude Code. This is a mode of the existing skill, not a separate installation or shell command. Infer the page, local runtime and approved style paths from the current task where clear; ask only for missing required context. Read [verify.md](references/verify.md) and use [the page verification template](templates/VERIFY-PAGE.md).
+After Step 1 approval, invoke `$web-style-system verify` in Codex or `/web-style-system verify` in Claude Code. Infer the page, local runtime and approved style paths from the current task. Ask for missing inputs when needed. Read the [verification guide](references/verify.md) and use the [page verification template](templates/VERIFY-PAGE.md).
 
 Verification is read-only by default and can run between page edits without repeating Step 1 or completing the full Step 2 audit. Check the actual updated render against the frozen approved rules and reference, including typography, buttons, links and applicable component variants. Report Match, Adjust or Unverified with measured evidence; missing approval or rendering cannot pass. Provide `PAGE-VERIFICATION.md`/PDF, `page-verification.json`, paired visual evidence and a scoped `AI-FIX-PROMPT.md` when adjustments remain. This is selected-page coverage, not a whole-site audit or owner acceptance. A request to **verify and fix** also follows [apply.md](references/apply.md) and authorizes only the concrete correction scope given in the session.
 
@@ -44,6 +44,8 @@ Publish `PAGE-AUDIT.pdf` for the user, `AFFECTED-PAGES.md`/`.html`, `page-audit.
 Part 3 produces `IMPLEMENTATION-REVIEW.pdf`, a finding-status ledger and `AI-RELEASE-PROMPT.md`. Part 4 produces `RELEASE-HANDOFF.pdf` with observed source/deployment identity, permitted availability checks, exclusions and remaining owner review, plus `AI-CONTINUATION-PROMPT.md`. New handoffs use `AI-*` names; existing `CODEX-*` counterparts remain accepted as described in the compatibility guidance. A fictional release example must say **Simulated - not deployed**, with no invented deployment evidence. See the [stage templates](templates/START-STYLE-REVIEW.md).
 
 ## Establish the site pack
+
+Use the [component and formatting standard](references/component-standard.md) in Step 1 and each subsequent check. Record how a shared table and its paginator look and behave, how typed values render in the effective locale and zone, and which tests establish the expected outcomes. Bind the decisions and exceptions to the site's versioned pack. A storage or business-behavior finding needs its own repair scope.
 
 Identify scope, allowed origins/paths, page limit, roles, intended viewports, brand source, and approved reference. Use available project context before asking for missing information. Ask only for information that affects the current operation.
 

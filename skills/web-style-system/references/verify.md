@@ -21,7 +21,9 @@ Record these inputs before judging conformance:
 
 If approval is missing, report **Blocked: approved standard unavailable** and identify the needed decision. Observed styling may still be described, but cannot receive an approved-style Match. A partially approved pack permits checks of accepted rules; pending rules stay Unverified. Preserve their decision IDs rather than approving them by inference.
 
-Inspect the actual current render from the requested candidate. Check that the local process uses the edited source, reload appropriately and wait for relevant data/fonts to settle. An old screenshot plus new source is not verification of the updated page. If rendered inspection is unavailable, provide a source-only review and mark rendered comparison Unverified.
+Inspect the actual current render from the requested candidate. Check that the local process uses the edited source, reload appropriately and wait for relevant data/fonts to settle. If browser access is unavailable, identify any supplied captures or measurements bound to this candidate, viewport and state. Report the specific observations they support with supplied provenance. Keep unsupported measurements, interactions and comparisons Unverified. When only source is available, report source-only coverage. Historical screenshots need fresh candidate evidence to support a current result.
+
+Resolve the [approved component and formatting decisions](component-standard.md) for this page. Cover its complete table and pager, applicable text/date/money formats, media and controls. Compare known inputs under the effective locale, display zone and record currency. For persistence or duplicate effects, cite current local test evidence or mark the claim Unverified.
 
 ## Inspect the page and its objects
 

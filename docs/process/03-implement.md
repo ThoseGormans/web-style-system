@@ -15,10 +15,11 @@ Map findings to existing shared styles and components. Apply approved tokens and
 | Change family | Verify locally |
 | --- | --- |
 | Typography and color | Exact role values, text descendants, state colors, body/button size and legibility |
-| Tables | Correct named variant, header/body alignment, numeric columns, actions, long values and narrow-screen behavior |
+| Tables | Compare frame, borders, headers, rows and paginator on the edited page and another page using that variant, where available. Use known records to check page size changes, sorting, ranges and the final partial page. |
+| Date and money formatting | Trace a UTC instant to the approved local display, verify that a calendar date retains its day, and follow a known monetary amount and currency through list and detail. Use a storage readback for a persistence claim. |
 | Cards and controls | Approved symmetry groups, padding/gutters, aligned actions and varied content lengths |
 | Header and footer | Shared consumers, selected navigation, responsive layout, fixed-position clearance and report-specific exceptions |
-| Forms and feedback | Labels/help/errors, genuine retry recovery, loading/empty states and unchanged validation/action order |
+| Forms and feedback | On a disposable local fixture, submit valid values, trigger a field error, correct it and retry. Exercise keyboard activation and rapid taps while Save is pending. Count resulting writes and check input retention and recovery. |
 
 Preserve uncertainty in the data. A completed read with an unresolved field is different from a request failure. Keep known values visible, uncertain totals unconfirmed and genuine recovery actions usable. Changing presentation must not invent success, hide a broken request or reinterpret business rules.
 

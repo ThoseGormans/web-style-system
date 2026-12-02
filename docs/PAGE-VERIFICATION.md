@@ -7,7 +7,7 @@ Use this focused check while building or reworking a page, after the owner has a
 In Codex, paste:
 
 ```text
-$web-style-system verify the page I just updated against this project's approved Step 1 style pack.
+$web-style-system verify
 ```
 
 The assistant should use the current task's page and the project's recorded approval. If those cannot be identified reliably, it should ask for the missing page or approved style record before making a conformance claim.
@@ -52,9 +52,14 @@ The assistant uses permitted browser tools to inspect the real rendered page and
 | Observed and expected | Actual font, size, weight, color, token/class or applicable component properties beside the approved values. |
 | Disposition | A match, an adjustment needed, or an unverified/blocked area with its reason and evidence. |
 | Visual comparison | Approved reference and actual page together under comparable conditions, with object callouts where helpful. |
+| Tables and pagination | Header-to-paginator comparison, per-variant visual differences, available page sizes and safe navigation results under the same filter and sort. |
+| Dates and money | Known fixture values, effective locale, time zone and currency, displayed results and evidence for UTC persistence. An invoice due date keeps its calendar day. |
+| Interaction evidence | Keyboard focus, validation feedback and recovery. Cite current local test results for effects such as duplicate saves. Record missing evidence as Unverified. |
 | Coverage and impact | Viewports, states, scroll range, shared components/consumers affected and checks that were not performed. |
 
 For example, a Cancel button is an enabled secondary action. It should be compared with the approved secondary-button rule, not required to look like the primary Save button. A correct font size also does not excuse clipped text. Brand conformance, readable fit, accessibility and owner acceptance remain separate findings.
+
+An invoice list and invoice detail can both display a correctly styled amount while one uses the wrong currency. Include the expected currency from the test record and the displayed amount from both views. For a read-only page check, use existing authorized evidence for saved values and run new submissions only during a separately authorized local build with disposable data. [Owner guide](../skills/web-style-system/references/component-standard.md)
 
 The PDF is the human review copy; Markdown and JSON retain the detailed results for the next assistant task. `AI-FIX-PROMPT.md` describes the remaining corrections but grants no permission to apply them. A missing approved rule is a decision to resolve, not permission to invent a new style. Without approved reference material or actual rendering, the report states the limit and does not claim a visual match.
 
