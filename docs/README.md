@@ -27,6 +27,8 @@ The [page-verification guide](PAGE-VERIFICATION.md) includes copyable Codex/Clau
 
 ## Rebuild the example documents
 
+For contribution checks and dependency updates, see [repository security](REPOSITORY-SECURITY.md). The Linux CI audit lock is separate from cross-platform PDF setup below.
+
 The checked-in screenshots are reviewed, fictional browser captures. The documentation builder uses them; it does not crawl a site or replace missing screenshots with placeholders. For an isolated Python environment:
 
 ```sh
@@ -50,7 +52,7 @@ Run these commands from the repository root. They rebuild the four example PDFs 
 | --- | --- |
 | [![Implementation review PDF preview](assets/sample03-preview.png)](examples/cedar-studio/03-IMPLEMENTATION-REVIEW.pdf) | [![Release handoff PDF preview](assets/sample04-preview.png)](examples/cedar-studio/04-RELEASE-HANDOFF.pdf) |
 
-**Privacy note:** This repository remains private unless its owner separately changes that decision. The application used during development of this skill is still being worked on and is not shown here. These share-ready examples use fictional branding, synthetic content and purpose-built demonstration pages. They do not reveal a private application's design, source, account data or screenshots. Example approvals are illustrative; the example release is simulated and does not deploy anything.
+**Privacy note:** The application used during development of this skill is still being worked on and is not shown here. These public examples use fictional branding, synthetic content and purpose-built demonstration pages. They do not reveal a private application's design, source, account data or screenshots. Example approvals are illustrative; the example release is simulated and does not deploy anything.
 
 ## The three decisions that matter
 

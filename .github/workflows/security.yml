@@ -1,0 +1,132 @@
+name: Security checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '41 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+jobs:
+  node-tests:
+    name: Node tests
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up minimum supported Node version
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Run dependency-free Node tests
+        run: node --test
+
+  secret-scan:
+    name: Secret scan
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out complete history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Download checksum-verified Gitleaks
+        run: |
+          tool_dir="$RUNNER_TEMP/gitleaks"
+          archive="$tool_dir/gitleaks.tar.gz"
+          mkdir -p "$tool_dir"
+          curl --proto '=https' --tlsv1.2 --fail --show-error --silent --location \
+            --retry 3 --max-time 120 \
+            'https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz' \
+            --output "$archive"
+          printf '%s  %s\n' \
+            '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb' \
+            "$archive" | sha256sum --check --strict
+          tar -xzf "$archive" -C "$tool_dir" gitleaks
+          "$tool_dir/gitleaks" version
+      - name: Scan history with upstream rules and redacted findings
+        run: |
+          tool_dir="$RUNNER_TEMP/gitleaks"
+          # Use built-in rules; repository config and suppression comments cannot disable this check.
+          printf '[extend]\nuseDefault = true\n' > "$tool_dir/config.toml"
+          : > "$tool_dir/.gitleaksignore"
+          "$tool_dir/gitleaks" git . --log-opts='--all' \
+            --config="$tool_dir/config.toml" \
+            --gitleaks-ignore-path="$tool_dir/.gitleaksignore" \
+            --ignore-gitleaks-allow --redact=100 --no-banner --no-color --timeout=180 \
+            --max-decode-depth=3 --max-archive-depth=2
+
+  python-dependency-audit:
+    name: Python dependency audit
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PIP_NO_CACHE_DIR: '1'
+      PIP_CONFIG_FILE: /dev/null
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up audit Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Test and validate dependency audit inputs
+        run: |
+          python -m unittest discover -s tests -p audit_inputs_test.py
+          python -m unittest discover -s tests -p release_assets_test.py
+          python tools/check-audit-inputs.py
+      - name: Verify hashes and complete wheel dependency closure
+        run: |
+          python -m pip download --only-binary=:all: --require-hashes \
+            --index-url https://pypi.org/simple \
+            -r tools/requirements-docs.lock.txt --dest "$RUNNER_TEMP/docs-wheels"
+      - name: Install pinned audit tool from wheels
+        run: |
+          python -m venv "$RUNNER_TEMP/pip-audit-venv"
+          "$RUNNER_TEMP/pip-audit-venv/bin/python" -m pip install \
+            --index-url https://pypi.org/simple --only-binary=:all: 'pip-audit==2.10.1'
+      - name: Audit locked dependencies without installing or resolving them
+        run: |
+          "$RUNNER_TEMP/pip-audit-venv/bin/python" -m pip_audit \
+            --strict --no-deps --disable-pip --progress-spinner=off \
+            -r tools/requirements-docs.lock.txt
+
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request' && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Review dependency changes
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: low
+          comment-summary-in-pr: never

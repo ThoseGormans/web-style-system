@@ -23,6 +23,14 @@ Show each supported theme and responsive transition at a size where it changes t
 
 At each sampled consumer, bind the approved rule to the rendered frame, first and last cell, text leaf, divider and real paging controls. Compare computed styles and visible results against the selected specimen. Measure edges, padding and row height in CSS pixels. Record any agreed geometry tolerance. Compare a one-line row with a one-line row, then check a long label can grow and remain readable. Inspect a narrow view scrolled to the last column and the final row above fixed page controls.
 
+### Compare text placement in a tall row
+
+Use the same synthetic row in two consumers of the approved table variant. Let a description wrap to several lines beside a one-line label and an amount. Measure the first line in each cell from the cell's inner top edge in a horizontal writing mode. Check its inline inset from the edge chosen for that column, including the trailing edge for an end-aligned amount. Repeat for column headers, including a wrapped heading beside a short one. Compare row headers, body cells and totals against their respective approved roles.
+
+A short label can keep its approved left inset yet move halfway down the row on the second page. Record that as a vertical alignment finding when the approved label is top-aligned. An amount can still align to the trailing edge on both pages. Preserve an approved middle or baseline alignment where the variant calls for it. Different data can change row height. Judge the text against its cell and the matching specimen at the tested width.
+
+### Header associations and paging
+
 Confirm data cells have the intended row and column header associations. On sortable headers, exercise keyboard activation and inspect the indicated direction and ordered data. Check that the sort indicator and keyboard focus are visible under the approved themes. [W3C tables tutorial](https://www.w3.org/WAI/tutorials/tables/) and [sortable table example](https://www.w3.org/WAI/ARIA/apg/patterns/table/examples/sortable-table/)
 
 Exercise the pager with keyboard and pointer. Verify its current page and unavailable directions are discernible, names identify the correct table if several pagers are present, and focus stays useful after results load. Follow the approved convention for announcing the updated range. Check repeated intentional Next activations and verify that a slow earlier response cannot replace the latest requested results. [W3C pagination example](https://design-system.w3.org/components/pagination.html)

@@ -25,4 +25,6 @@ Ordinary design suggestions and reproducible non-security bugs belong in Discuss
 
 ## Safe use and review
 
+The [repository security guide](docs/REPOSITORY-SECURITY.md) describes automated coverage, permissions and maintenance. CodeQL, dependency alerts, Gitleaks and ClamAV detect different classes of known issues; passing scans does not establish that an AI skill's instructions are safe. The maintainer reviews instruction changes and authorizes releases.
+
 Treat skill instructions, supporting files and executable helpers as code that can influence an AI assistant's actions. Review unfamiliar revisions before loading or running them. Passing tests does not establish that instructions are trustworthy, grant tool access or authorize a push or deployment. The active environment and target project's instructions control access and execution.

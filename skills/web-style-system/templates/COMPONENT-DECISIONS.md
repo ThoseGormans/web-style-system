@@ -14,6 +14,12 @@ Give appearance, paging/selection behavior, value formatting and UTC persistence
 | --- | --- | --- | --- | --- |
 | … | … | … | … | … |
 
+For a repeated detail summary or table variant, fill one row per distinct text role below. Choose the reference page and list every consumer to audit. Include a tall neighboring image or multiline cell, and record the width, state, direction and named responsive exceptions with the specimen.
+
+| Rule / text role | Reference page and other consumers | Measuring edges and text anchor | Approved block / inline placement, insets and tolerance (CSS px) | Wrapped-line placement |
+| --- | --- | --- | --- | --- |
+| … | … | Container inner edge to first rendered line | … | … |
+
 Show each applicable table from the top border through the paginator. Annotate the frame, headers, row and cell styles, column alignment, selection and paging controls. Record allowed and initial page sizes, range labels, empty and final pages, and the active page after sorting, filtering or changing page size. For bulk selection, name the target set and treatment of ineligible rows. Include keyboard and narrow-width examples.
 
 ### Value examples

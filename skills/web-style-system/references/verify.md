@@ -36,9 +36,9 @@ Map each object to an approved role, rule and actual shared component/CSS bindin
 | Titles and text | H1/H2/H3/body use in context; computed font family, size, weight, line height and color; approved exceptions; readable wrapping and contrast |
 | Buttons and selections | Primary, enabled secondary/Cancel, destructive, selected, disabled and icon-only roles; label/body-size token, fill, border, text/icon color and safe focus/state cues |
 | Links and navigation | Recognizable link or navigation treatment, current state, destination meaning, accessible name and reachable focus; distinguish commands from destinations |
-| Tables and charts | Correct named variant, ordinary label/header/body size, approved weights/colors, numeric alignment, contained scrolling and legible labels |
+| Tables and charts | Correct named variant, header/body size, weights/colors, chart label fit and contained scrolling. In tables, check [both axes of header and cell text in a tall row](tables-and-pagination.md#compare-text-placement-in-a-tall-row), including end-aligned numbers where approved. |
 | Forms and feedback | Label/input/help/error/status styles, required/disabled cues, accessible names, focus and readable fit without submitting |
-| Cards, imagery and frame | Approved card/header/footer variants, icons/logos/cropping and meaningful fills; spacing, symmetry and responsive rules only where defined and accepted |
+| Cards, imagery and frame | Approved card/header/footer variants, icons/logos/cropping and meaningful fills. Check accepted spacing, symmetry and responsive rules. For a reused detail summary, compare [first-line placement on both axes](consistency.md#text-placement-in-repeated-components) and wrapped metadata. |
 
 Use [control-affordances.md](control-affordances.md) to avoid false findings: Cancel is enabled secondary, a borderless icon button may be valid, and a navigation row need not look like an inline link. Do not retag markup or infer correct behavior from a screenshot. Check preservation of exact copy, icons/assets, meaningful colors, ordering, geometry and workflows within the project's approved property scope. Record suspected behavior defects separately.
 
