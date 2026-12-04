@@ -62,6 +62,12 @@ Include a local role/object conformance table, linked to measured callouts:
 
 Show exact measured and expected sizes with units as well as token names. Use **Correct** only when context supports the role and the measured value conforms; use **Adjust** for a verified role/value mismatch; use **Context unverified** when semantics or measurements are missing. Record approval separately: Correct against a Proposed scale does not mean owner-approved. Compare the same category label in table and chart callouts so consistent body treatment is visible. Recommended selectors/classes identify existing source; adding a class or retagging is outside a format-only review.
 
+### Decide what deserves a heading
+
+Start with the task the person came to this view to do. Read the visible titles in order, then inspect the headings and levels available to someone navigating by heading. Can they tell which page they are on and find the section they need? For a proposed heading, identify the content it introduces and its parent section. For supporting text, identify the field, value, instruction or action it explains. Inspect visually prominent plain text as well as elements exposed as headings. If the task or grouping is ambiguous, record the question for the owner.
+
+For example, “Studio visit” could be the main title on a booking detail page. On its rescheduling form, “Reschedule visit” may better identify the task while “Studio visit” identifies the booking. “Available times” can introduce a section when it groups several scheduling options, or serve as a field label when it names one selector. In Step 1, show the owner both views and explain the proposed roles using the visible content and task.
+
 ## The style standard
 
 Use the [object catalog](object-catalog.md) as supporting evidence. The review explains each role through measured object images, baseline/proposed formatting, exact values, stable rule IDs, provenance, status and preservation checks. Include observed locked values where useful, clearly distinguishing them from the change allowlist. Link observations instead of repeating an audit log or mixing in a page-adjustment inventory.

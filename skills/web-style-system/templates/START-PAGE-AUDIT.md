@@ -30,6 +30,8 @@ Do not silently stop at a previous page limit or a DOM sampler cap. Inspect comp
 
 ## Inspect text, controls and fit
 
+For each view, state the user's task and read the headings in order. Check whether the main title identifies that task, which content each section heading introduces, and whether an ordinary label or paragraph deserves more or less prominence. Show the current role, the approved expectation, and the reason for any UX recommendation in the owner report. If the page already follows the rule, send a proposed change to the owner for decision.
+
 For every inspected text/control object, map the actual HTML/accessibility role, intended semantic use, existing component/selector, measured current styles and expected style-rule ID. Check H1/H2/H3 in the complete page context. Ordinary body, table, chart, form, help/status/date/navigation and button text uses the selected shared body-size token unless an explicitly accepted exception applies. Use weight for emphasis rather than a silent smaller-size exception.
 
 Inspect primary/secondary/cancel/destructive/icon/selection controls and actual link treatments against their defined purpose. A command must be recognizable and operable as its intended control; a navigation destination must be recognizable as navigation. Evaluate discoverability, text/icons, boundary or other established cue, enabled/disabled/selected states, keyboard focus and contrast. Valid icon buttons, tabs, chips, navigation rows and link-styled commands are evaluated in context; do not require every button to be filled or every navigation link to be underlined. Record appearance mismatch, semantic concern, missing rule and unverified behavior separately. See the skill's control-affordance guidance.
