@@ -8,13 +8,17 @@ Load the complete skill using the current assistant's supported invocation or ex
 - Existing designated branch and baseline: <BRANCH_AND_VERSION>
 - Approved branding/references, or observed material: <REFERENCE_PATHS_AND_PROVENANCE>
 - Roles, approved access process and viewport/theme set: <ACCESS_AND_CAPTURE_SCOPE>
+- Discovery scope: <REPOSITORY_WIDE_SOURCE_AND_VISUAL_OR_EXPLICITLY_SCOPED_REVIEW>
 - Change scope: <FORMAT_ONLY_OR_COMPONENT_ALIGNMENT>
+- Design approver and available project specialists: <APPROVER_AND_REVIEWERS>
 - Existing accepted decisions and protected behavior/assets: <DECISIONS_AND_CONSTRAINTS>
 - Reviewed output folder and ignored working folder: <FRESH_DOCS_AND_LOCAL_PATHS>
 
 Read the project's current instructions and this skill's workflow, design, consistency and privacy guidance. Preserve existing work and use the designated branch; do not create a branch or change application source during this definition stage.
 
-Review representative actual page types, component variants and reachable states to establish evidence. This is style reconnaissance, not the later every-page audit. Record which families/states were not inspected. Use approved access; no application submissions, customer-data changes, paid/provider work, credential/session exports or unapproved uploads.
+For a repository-wide standard, use the [combined source and visual procedure](../references/phase-one-source-and-visual.md). Scan the full presentation source, including nested views, shared rules, overrides, inline/injected styles and responsive rules. Trace each in-scope page, subpage, component and state to source and actual rendered evidence. Cover public, authentication, signed-in, email, print and generated PDF systems separately. For an explicitly scoped or URL-only starter, record the available evidence and agreed limits.
+
+Use a fresh version and preserve prior runs and queued work. Visit every in-scope page and distinct subpage in the full review. Open safe menus, dialogs, forms and alternate views. Check applicable populated, empty, loading, error, selected, disabled, validation and permission states at iPhone-sized, narrow-mobile and desktop widths, including long content and scrolling. Exercise data-changing paths only in authorized isolated local fixtures with external side effects disabled. Identify source-only findings and unavailable renders.
 
 Define semantic brand/theme colors and usage, H1/H2/H3/body roles, buttons/links/states, forms, table variants, charts/media, cards, shared headers/footers and feedback. Ordinary body/table/chart/form/help/status/navigation/button labels share one body-size token unless a named exception is accepted. Distinguish observed markup/measurements from intended role, proposal and approval.
 
@@ -26,10 +30,11 @@ Use the [site decision sheet](COMPONENT-DECISIONS.md) in this version of the sta
 
 ## Outputs
 
-- `STYLE-STANDARD.pdf`: readable illustrated rulebook with page examples, brand/color usage, typography/CSS callouts, components/table/frame variants, scope, provenance, exceptions and pending owner decisions.
-- `STYLE-STANDARD.md` and HTML, readable shared CSS/tokens and approved page recipes.
-- A selected version and per-rule/exception decision record; keep Proposed, Observed and Approved distinct.
+- A fresh versioned `STYLE-STANDARD.pdf` with date and “Proposed — awaiting <owner>’s approval.” Include exact values and usage, named exceptions, matched current/proposed pairs and decisions for the owner.
+- Matching `proposed.css`, searchable `STYLE-STANDARD.md` and HTML, and page recipes with approval status. Record the final CSS version and SHA-256 in the standard.
+- For a full run, a coverage matrix linking source and rendered evidence for each page, component and state. Record Reviewed, Blocked, Deferred or Excluded with reasons and site-wide approval impact. Have designated specialists independently check the findings one at a time, resolve discrepancies and disclose unavailable reviewers.
+- A per-rule and exception decision record that distinguishes approved rules, observed inconsistencies and new proposals.
 - `AI-AUDIT-PROMPT.md` populated from the Part 2 template with the exact standard/version, scope, branch/access rules and fresh output paths. If selection is pending, label it draft. Creating this prompt does not execute Part 2.
 - Updated documentation index/checkpoint with coverage and exact next step.
 
-Render and inspect every PDF page for clipping, missing images and legibility; embed media/fonts for offline viewing. Show labeled reference and actual examples together. Keep private working evidence ignored and publish only reviewed authorized artifacts. Finish Part 1 only: no application edits, branch, commit/push, Actions, merge or deployment is implied.
+Verify the PDF's rules and examples against the exact delivered stylesheet. Embed media/fonts for offline viewing, render every PDF page and inspect it for clipping, missing images and legibility. Present direct clickable links to the PDF and stylesheet. Ask the owner to approve this version and scope or request revisions, then stop. Only on explicit approval record the accepted version and corresponding stylesheet as the source of truth. Keep application edits, Phase 2 and release operations outside this task.

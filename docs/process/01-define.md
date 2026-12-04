@@ -6,7 +6,9 @@
 
 ![Preview of the human style standard](../assets/sample01-preview.png)
 
-Start with the existing application, its instructions, approved branding and real components. Review enough representative page types and safe states to identify the site's visual vocabulary. This reconnaissance establishes the style; it is not the later every-page audit.
+Stage 1 answers “What should this site look like, and where does that rule apply?” Start with the project's instructions and approved branding. When reviewing an entire application with source access, map its routes, nested views, shared components, local overrides and responsive styles to the actual interface. Track public pages, sign-in, email, print and generated PDFs as distinct presentation systems. If the owner names a smaller scope, record its boundaries. With a URL alone, document observed behavior and mark source coverage unavailable. [Full Phase 1 procedure](../../skills/web-style-system/references/phase-one-source-and-visual.md)
+
+Use the source inventory to visit every in-scope page, open nested views, and exercise relevant states on iPhone-sized, narrow-mobile and desktop layouts. Include long content and scrolling. Keep a coverage matrix with the page, component, state, source location, rendered evidence and disposition. Give a reason for each blocked, deferred or excluded case. Identify gaps that prevent site-wide approval. Use isolated local fixtures for actions that change data.
 
 ## Turn observations into named rules
 
@@ -37,12 +39,14 @@ Show the current page and proposed standard under the same fixture, viewport, st
 
 | Deliverable | Purpose |
 | --- | --- |
-| `STYLE-STANDARD.pdf` | Human visual guide and decisions |
+| `STYLE-STANDARD.pdf` | Dated, versioned visual guide with exact proposed values, named exceptions, comparisons, coverage, open decisions and approval status |
 | `STYLE-STANDARD.md` / HTML | Searchable, reviewable specification |
-| Versioned style record and shared CSS | Exact rules, provenance, accepted exceptions and component bindings |
+| `proposed.css` and versioned style record | The same values, exceptions, rules and component bindings as the PDF, with sources for each decision |
 | `AI-AUDIT-PROMPT.md` | The project-filled handoff for Stage 2; existing `CODEX-AUDIT-PROMPT.md` remains an accepted alias |
 
-The owner selects a precise version and acceptance scope. Label proposed and observed material honestly. If a typography scale is selected but a table-fit decision remains open, retain that exception; do not silently approve the entire proposal.
+Preserve prior runs and keep each PDF and stylesheet together in a fresh versioned folder. Have designated project specialists review the source, rendered evidence and coverage one at a time. Record any unavailable review, disagreement or unresolved gap and its impact. Check the PDF against the CSS, then render and inspect every PDF page for legibility, clipping and missing evidence.
+
+Give the owner direct clickable links to both files and ask which rules to approve or revise. Until that decision, mark the pair “Proposed — awaiting [owner]’s approval,” substituting the owner's name. Record explicit approval against the exact version, PDF, stylesheet and rule scope. If a table-fit decision stays open, record it alongside the approved typography rules. A revision gets its own version for review.
 
 Ask the owner to compare two tables holding different records, then point to the same borders, header, row and page controls on each. Beside those samples, show an input and its expected display, such as an invoice amount in two locales. Record approved choices, field meanings, fixture examples, component/formatter bindings and exceptions alongside the versioned stylesheet in the application's repository. A later page can reuse that record without repeating the review. [Owner guide](../../skills/web-style-system/references/component-standard.md) · [Cedar Studio decisions PDF](../examples/cedar-studio/COMPONENT-DECISIONS.pdf)
 
@@ -54,4 +58,4 @@ Ask the owner to compare two tables holding different records, then point to the
 
 The example uses pine, warm neutral surfaces and a clay accent, with a 28/22/18/16px hierarchy. Those are Cedar Studio's example choices, not universal Web Style System defaults. Its owner approval is an illustrative scenario and never authorizes changes to another application.
 
-**Ready for Stage 2:** the chosen style version, rule decisions, component bindings, property scope, PDF and filled audit prompt are available. No application implementation or deployment is implied.
+Stage 1 ends when the assistant presents the proposal for owner review. After approval, a separate request can start Stage 2 using the selected PDF, stylesheet, approved rule scope and filled audit prompt.
