@@ -1,6 +1,6 @@
 # Four-stage visual standards workflow
 
-Keep the style definition, affected-page audit, implementation and release evidence in separate documents. Select the requested stage before starting. Existing audit evidence may inform Part 1; defining styles does not require repeating a completed crawl or producing a page-adjustment list. Every stage supplies an illustrated PDF for the human owner and a ready-to-use prompt for the next assistant task. A handoff prompt does not execute or authorize that next stage.
+Keep the style definition, affected-page audit, implementation and release evidence in separate documents. Follow [guided review](guided.md) when the user requests the complete process. An explicit single-stage or Verify request retains its own scope. Existing evidence may inform planning. Every stage supplies an illustrated PDF and an internal handoff. Only an explicit transition authorizes using that handoff to begin the next phase.
 
 | Stage | Owning document / artifacts | Completion gate |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ The initial application review establishes the style's evidence base:
 3. Reconcile inconsistent observations into named proposed rules, tokens and existing selector/component bindings. Separate typography size, semantic usage and readable fit; preserve source composition and behavior.
 4. Produce the proposed stylesheet and render controlled current/proposed examples. On a full review, have project specialists check source, rendered evidence and coverage sequentially. Resolve discrepancies and state which gaps affect site-wide approval.
 5. Present direct links to the versioned PDF and matching `proposed.css` after inspecting every PDF page. Ask the owner to approve or revise the candidate. Include a draft `AI-AUDIT-PROMPT.md` from [the launch template](../templates/START-PAGE-AUDIT.md) with the exact version, access/branch rules and fresh paths.
-6. When the owner explicitly accepts a version, record the corresponding stylesheet and the accepted rules and exceptions. Freeze that scope for Verify and Part 2. Keep unresolved rules pending and wait for a separate request to run the audit.
+6. Record the accepted version, stylesheet and PDF hashes, rule IDs, exceptions and demonstrated scope. Freeze them for Verify and Part 2. In guided review, the owner's combined final approval starts the audit immediately. A style-only approval freezes exactly that selection and waits for audit authorization.
 
 Choose **format-only** or explicitly approved **component alignment** under the [consistency contract](consistency.md). The default format-only PDF title is **CSS Format Review**; broader component work is **Visual Style Standard**. Define exact selector/component/state/property scope, rule IDs, values, variants, approval and provenance. Default candidate changes remain font family/size/weight, text and named action-control colors. Approved alignment additionally names table/card/header/footer geometry, spacing, symmetry groups, responsive rules and tolerances; observing a value does not authorize changing it. Keep exact CSS readable/downloadable and unapproved broader ideas in separate **Recommendations**.
 
@@ -96,7 +96,7 @@ Public demonstrations use an independently fictional application and synthetic d
 
 ## Annotated visual atlas PDF helper
 
-Use `scripts/render-visual-atlas.py` to package verified rendered screenshots and their supplied DOM measurements as `STYLE-STANDARD.pdf`. It draws numbered target boxes/arrows, style cards and optional enlarged crops from the actual screenshot; it does not render a page, measure a DOM or establish approval.
+New Stage 1 packets use the [worksheet commands](phase-one-source-and-visual.md#build-and-check-the-worksheet), which call the atlas after checking the stylesheet, evidence and coverage. The standalone `scripts/render-visual-atlas.py` command still renders earlier atlas manifests. It draws numbered boxes, arrows and crops from supplied images and measurements.
 
 Set the manifest title to **CSS Format Review** for the default existing-page task. Keep button catalog evidence limited to actual control-only crops/style details; a contextual app screenshot or reconstructed specimen page does not satisfy that component-only output. Put unapproved broader ideas in separate Recommendations.
 

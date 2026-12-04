@@ -2,7 +2,7 @@
 
 These roles define responsibility, not mandatory separate agents or model installations. Use the models and delegation available in the current assistant environment. Do not claim that a named model is the best, assign unsupported capabilities, or silently switch the user's chosen model.
 
-Scale the team to the work. An existing-site audit and substantial refresh benefit from distinct design, engineering, and verification perspectives. A small presentation fix may need only short, explicit role passes. Delegate independent work in parallel when it saves time or improves quality. Do not spawn all roles mechanically.
+Scale the team to the work. Use the project's designated specialists and follow any required sequence. Where parallel review is permitted, split independent checks. The coordinator owns the [guided checkpoint](guided.md), presents one decision at a time and propagates stop/quit to every active worker. A small presentation fix may need only short, explicit role passes.
 
 ## Coordinator and visual auditor
 

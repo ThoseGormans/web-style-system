@@ -13,7 +13,7 @@ Use one shared skill, stylesheet, approval record and evidence ledger across ass
 
 The folder uses the [Agent Skills format](https://agentskills.io/specification). Claude Code documents native folder loading, slash invocation and supporting resources in its [skills guide](https://code.claude.com/docs/en/skills). These format and loading conventions do not establish an end-to-end run in every client.
 
-For manual loading, fill the paths and stage before sending:
+For a complete process, ask the assistant to load the [guided workflow](guided.md) and the current checkpoint. The assistant opens each internal handoff after the corresponding combined approval. On a client switch, recover decisions and authorization from the checkpoint and verify the linked local artifacts. For manual loading of one stage, fill the paths and stage before sending:
 
 ```text
 Read <ACTUAL_SKILL_FOLDER>/SKILL.md and its assistant-compatibility reference.

@@ -121,6 +121,8 @@ The workflow is portable; execution depends on the assistant's file, browser, te
 
 ## Start with a clear request
 
+For the complete process, try **“Use $web-style-system to guide me through the full visual review. Show me one choice at a time.”** You get the whole illustrated proposal first. After discussing each choice, you approve the revised standard and the audit together. You review the audit findings the same way before any local fixes. The assistant carries the records forward and asks before deploying to the testing environment. You can say “stop” and later “resume.” [How guided review works](skills/web-style-system/references/guided.md)
+
 Replace the site placeholder in the [beginner guide's Stage 1 prompt](docs/BEGINNERS-GUIDE.md#2-paste-this-basic-stage-1-prompt), or adapt this short request. In Claude Code, replace the first line with `/web-style-system Stage 1 of my existing website.` Other assistants should load the shared skill first as described above.
 
 ```text

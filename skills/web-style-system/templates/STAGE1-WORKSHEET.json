@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "title": "Visual style standard",
+  "version": "",
+  "status": "Proposed",
+  "project": {"name": ""},
+  "worksheet": {
+    "owner": "",
+    "date": "",
+    "evidenceMode": "application",
+    "changeScope": "format-only",
+    "bodySizeToken": "",
+    "tokens": [],
+    "rules": [],
+    "topicGaps": {},
+    "coverage": {"scope": "full", "systems": {}, "rows": []}
+  },
+  "sheets": []
+}

@@ -32,7 +32,10 @@ for (const [client, entry, directory] of [
     await run(process.execPath, [installer, '--dest', target], { cwd: root });
     const requiredResources = [
       'SKILL.md', 'LICENSE', 'references/workflow.md', 'references/assistant-compatibility.md',
-      'references/phase-one-source-and-visual.md',
+      'references/phase-one-source-and-visual.md', 'references/guided.md', 'references/guided-records.md',
+      'scripts/guided.py', 'scripts/guided_packages.py', 'scripts/stage1.py',
+      'scripts/worksheet_evidence.py', 'scripts/worksheet_io.py', 'scripts/worksheet_rules.py',
+      'templates/STAGE1-WORKSHEET.json', 'templates/GUIDED-DECISION.md',
       'references/verify.md', 'references/component-standard.md', 'references/tables-and-pagination.md',
       'references/value-formatting.md', 'references/control-quality.md', 'templates/VERIFY-PAGE.md',
       'templates/COMPONENT-DECISIONS.md', 'templates/START-STYLE-REVIEW.md',

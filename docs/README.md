@@ -56,6 +56,8 @@ Run these commands from the repository root. They rebuild the four example PDFs 
 
 ## The three decisions that matter
 
+To walk through these decisions one at a time, ask for the [complete guided review](../skills/web-style-system/references/guided.md). You receive each full PDF before discussing its individual choices and a revised package before approving the next phase.
+
 1. **Select the standard.** The owner chooses the version and approves individual rules or records exceptions. A common value observed on the current site is not automatically an approved design.
 2. **Authorize the changes.** An audit reports what differs. It does not grant permission to edit source, change layout, create a branch or publish.
 3. **Authorize the release.** Passing local checks does not grant permission to push or deploy. The target project's own rules control the destination and release scope.

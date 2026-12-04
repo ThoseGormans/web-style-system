@@ -1,0 +1,63 @@
+# Guide an owner through the visual review
+
+Use this mode when someone asks for the complete process. “Phase 1 only”, “audit only”, “verify”, and “verify and fix” retain their existing limits. Treat a more restrictive instruction as binding even if a saved handoff offers a broader action. The owner can approve a rule for one page family while other families remain pending.
+
+## Prepare before asking for choices
+
+Read project instructions, approved references, previous decisions and queued work. Preserve them. Create a fresh version and an ignored, project-private checkpoint. For a long review, tell the owner what you have seen, what remains and what is blocking evidence. Write links that work in their client. Keep private fixtures, credentials and session data out of shareable packages and checkpoints.
+
+Follow the [Phase 1 source and visual procedure](phase-one-source-and-visual.md). Reconcile source with local renders for public, authentication, signed-in, email, browser print and generated PDF surfaces. Check 390 × 844 CSS pixels, a narrower mobile width and desktop for browser surfaces. Record engine, viewport, role, fixture, state and scroll. Exercise relevant states with authorized disposable local fixtures. Record why an unavailable state or a channel-specific check could not be inspected.
+
+Use one reading size for ordinary text including form, button, table and chart labels. Document every exception. Cover colors and their purposes, heading roles, links and actions, focus, busy and disabled states, forms, cards, charts, icons, imagery, spacing, alignment, repeated record headers, footers, table families, wrapping, paging and typed values. Preserve wording, workflows, meaningful backgrounds, colored icons, imagery and compact metadata unless a specific change is approved. Show control-only button crops and matched Current/Proposed examples from the actual component at the same data, viewport, state and scroll. Explain any legitimate difference. Carry missing comparisons as gaps.
+
+Finish the whole initial proposal before asking about the first decision. Present direct links to its versioned `STYLE-STANDARD.pdf` and `proposed.css`, plus rule/exception records, coverage, decision register and draft audit handoff. Embed images and inspect every rendered PDF page. Say how much of the application was inspected using the page/state denominator; give PDF pages inspected their own denominator. Explain which rules the available evidence supports and which gaps limit site-wide acceptance.
+
+## Explain one visual choice
+
+Introduce the first choice in the same response as the initial package. Lead with what someone will see or do. Put exact measurements and selectors underneath. For each rule or coherent finding group, use the [visual decision card](../templates/GUIDED-DECISION.md). Show the actual labeled visual inline if supported. Also provide a direct image link and the linked PDF with its printed page number. Check that the file the owner receives opens in their client. If the owner cannot see it, repair the attachment/link or provide a viewable page image and return to the same choice. A local file existing on the assistant's machine alone cannot establish delivery.
+
+For example, a fictional card could say **D-04 · Make Cancel easy to recognize**. “Both buttons look equally prominent. In the example, Save keeps the filled button and Cancel has an outline. Cancel still works. I recommend the outline because the primary action is easier to find. Both labels use the 16 px reading size.” Under the real visual include the actual values and source. Ask “Approve this choice, adjust it, or leave it for later?”
+
+Wait for an answer about this choice. Clarify questions without advancing. For adjustments keep the current ID open, record the owner's words and amendment, show the changed example and ask about the revision. Preserve superseded choices. Revisit dependent choices only. Accept “next” as approval solely when the immediately preceding question explicitly assigned it that meaning. Silence, a question, and approval of another choice grant no permission. Record explicit deferrals with their scope; never silently convert one to acceptance. Where evidence is unavailable, explain the limitation, offer deferral or evidence work, and never describe the missing visual as reviewed.
+
+## Reconcile the package and advance
+
+**After the last Phase 1 choice.** Rebuild the *entire* package in a fresh version from the ledger. Refresh affected renders under the revised stylesheet and relabel any inherited images that no longer demonstrate current values. Check the final rules, examples, captions, decision history, updated draft handoff and coverage together. Render and inspect every final PDF page, and calculate SHA-256 for the final PDF and CSS. Present both links again, summarize accepted changes, pending choices and coverage limits. Name the precise version, selected IDs and scope before asking:
+
+> Do you approve this version and its stated scope as the visual standard, and approve proceeding directly to Phase 2?
+
+Explicit combined approval freezes the identified bytes, rules, exceptions and scope. Consume the audit handoff yourself and begin Phase 2 on that scope. If the owner accepts the standard only, record it and wait. If the owner narrows or changes the package, retain only the explicitly accepted subset. Reconcile altered terms before acting. Leave deferred items pending. If there are no accepted rules, record that outcome and await direction.
+
+**Phase 2.** Follow the [page audit](page-audit.md). Verify the actual stylesheet hash against the frozen approval and the build record before auditing. On disagreement, block dependent checks and report exactly which record or file differs. Reconcile the inventory with current source/navigation and start every page/component/state check as uninspected. Compare approved references with current local renders. Test semantic roles as well as appearance, including heading versus ordinary text, actions versus information, table structure, typed values and repeatable alignment. Inspect consumers individually. Keep loading, populated, permission and other relevant states distinct.
+
+Present the full `PAGE-AUDIT.pdf`, `AFFECTED-PAGES.md`/HTML, `page-audit.json` and `AI-HANDOFF.md`. Pair actual renders with their approved reference. Link each finding to the affected page/state, observed and expected values, source binding, rule and verification check. Give coverage and PDF inspection separate counts with reasons for gaps. Then walk through one finding or coherent fix group at a time with the same visual card. Name every member and affected page. Explain what the person experiences, what would change and the tradeoff. Keep new design preferences pending a separately revised and approved standard.
+
+Rebuild the package and plan from the accepted corrections. Present the final version, selected IDs, pages, exclusions and checks. Ask:
+
+> Do you approve these selected fixes and proceeding directly to Phase 3 implementation?
+
+Consume the implementation handoff and start local work immediately on explicit combined approval. Approval of a fix in isolation is one selection. If the owner approves the plan only, wait. If all fixes are deferred or the audit finds none, report the outcome and keep implementation idle.
+
+**Phase 3.** Follow [local implementation](apply.md) on the selected findings. Preserve queued work, architecture, permissions, data behavior, wording and assets. Obey project branch, specialist, test and release rules. If a material choice falls outside scope, pause that part, explain the choice and continue independent authorized work. Compare approved references to actual local results at matching viewport, fixture, state and scroll. Correct in-scope differences, recapture and retest. Show both together and identify any missing comparison.
+
+Present direct links to the inspected `IMPLEMENTATION-REVIEW.pdf`, finding-status ledger, test results, comparison evidence and `AI-RELEASE-PROMPT.md` with the specific testing environment and proposed release scope. Say which changes were **implemented** and which checks were **verified**. Report failed, unverified or blocked work explicitly. Say **deployed** only after separate release authorization and observed delivery to the named destination. Finish at the deployment question, naming the actual environment and verified scope. Wait for the owner's separate answer. A project requirement for an additional branch, commit, push, release or environment permission still applies.
+
+## Stop and recover
+
+An instruction to **stop** or **quit**, in chat or in a steering message, takes priority even during long operations. Stop queueing or launching work immediately. Cancel owned workers, tests or other active operations when safely possible. If one cannot be interrupted, report its actual state. Perform only safe cleanup and the brief resumable checkpoint. Acknowledge the stop without offering the next decision or launching another check. A status question can be answered from the checkpoint while stopped. Only an explicit resume instruction re-enables the previously authorized work.
+
+Read the checkpoint after context loss, on resume and immediately before advancing or launching work. Recheck frozen files before using a handoff. Resume from the recorded phase, decision and authorized action. Never reconstruct approvals from a finished PDF, a generated prompt, an assistant summary or elapsed time. Use the prepared `AI-*` handoffs internally. Resolve legacy `CODEX-*` names using [assistant compatibility](assistant-compatibility.md). A change of assistant does not enlarge the scope.
+
+## Keep the checkpoint
+
+Use [guided.py](../scripts/guided.py) from the installed skill. Follow the [event and package reference](guided-records.md) for field names, package inputs and handoff commands. Keep the checkpoint, versioned packages and inspection receipts together across sessions. Paths in descriptors are relative to the project root. Start with `guided.py --help`. For example:
+
+```text
+python scripts/guided.py init STATE --root PROJECT --owner OWNER --mode guided
+python scripts/guided.py status STATE
+python scripts/guided.py event STATE EVENT.json
+python scripts/guided.py decisions STATE
+python scripts/guided.py approval STATE 1
+```
+
+Use the current revision from `status` in each event. Associate choices with the actual owner reply and message reference. Present an inspected package, show the current card, record the choice, and use the decisions export when rebuilding. Bind the revised package before recording a final approval. Record active operations before launch and their real outcome afterwards. Use `stop STATE --message TEXT` and `resume STATE --message TEXT` for explicit directions. The checkpoint guards authorization and tracks work; the assistant controls its tools, delivers the visual and interprets the owner's actual answer. If a helper or tool is unavailable, preserve those same records and boundaries manually, disclose the missing check, and hold any transition whose required evidence or hashes cannot be verified.

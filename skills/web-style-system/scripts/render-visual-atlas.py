@@ -7,6 +7,8 @@ Usage:
 
 Requires reportlab and Pillow. It never launches a browser or requests a URL.
 Default page size is landscape A3. Existing output files are never replaced.
+For Stage 1 worksheet manifests use stage1.py, which validates the worksheet,
+derives the stylesheet and records readiness separately from coverage.
 
 Input contract (paths use forward slashes and stay inside the manifest directory):
 {
@@ -71,7 +73,7 @@ import sys
 from urllib.parse import urlsplit
 
 try:
-    from PIL import Image
+    from PIL import Image, ImageColor
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A3, A4, letter, landscape
     from reportlab.lib.utils import ImageReader
@@ -159,9 +161,11 @@ def rect_label(bounds):
     return ", ".join(f"{key}={number(bounds[key])}" for key in ("x", "y", "width", "height"))
 
 
-def validate_manifest(data, root):
+def validate_manifest(data, root, *, worksheet=False):
     if not isinstance(data, dict) or data.get("schemaVersion") != "1.0":
         raise ValueError("schemaVersion must be 1.0.")
+    if "worksheet" in data and not worksheet:
+        raise ValueError("Use stage1.py for worksheet evidence, stylesheet and approval validation.")
     for key in ("title", "version", "status"):
         _required_text(data.get(key), key)
     if not isinstance(data.get("project"), dict):
@@ -177,8 +181,8 @@ def validate_manifest(data, root):
         if SECRET_VALUE.search(stylesheet) or TOKEN_VALUE.search(stylesheet):
             raise ValueError("Possible credential material is forbidden in the stylesheet source.")
     _notes(data.get("notes", []), "notes")
-    if not isinstance(data.get("sheets"), list) or not data["sheets"]:
-        raise ValueError("sheets must contain at least one annotated capture.")
+    if not isinstance(data.get("sheets"), list) or (not data["sheets"] and not worksheet):
+        raise ValueError("sheets must be an array and legacy atlases need at least one annotated capture.")
     sheet_ids = set()
     for index, sheet in enumerate(data["sheets"]):
         if not isinstance(sheet, dict):
@@ -224,8 +228,9 @@ def validate_manifest(data, root):
         if reference is not None:
             if not isinstance(reference, dict):
                 raise ValueError("sheet.reference must be an object.")
-            for key in ("label", "state"):
-                _required_text(reference.get(key), "reference." + key)
+            if not worksheet or "label" in reference:
+                _required_text(reference.get("label"), "reference.label")
+            _required_text(reference.get("state"), "reference.state")
             _viewport(reference.get("viewport"), "reference.viewport")
             if reference.get("coordinateUnits", "css-px") not in ("css-px", "pdf-pt"):
                 raise ValueError("reference.coordinateUnits must be css-px or pdf-pt.")
@@ -332,8 +337,8 @@ class Card:
 
 
 class Atlas:
-    def __init__(self, data, root, page_size="a3", css_appendix=False):
-        validate_manifest(data, root)
+    def __init__(self, data, root, page_size="a3", css_appendix=False, *, worksheet_stats=None):
+        validate_manifest(data, root, worksheet=worksheet_stats is not None)
         if css_appendix and not data.get("stylesheet"):
             raise ValueError("--css-appendix requires a local stylesheet in the manifest.")
         self.data, self.root = data, root
@@ -349,6 +354,7 @@ class Atlas:
         self.page_number = 0
         self.records = []
         self.appendix = css_appendix
+        self.worksheet_stats = worksheet_stats
 
     def line(self, value, x, y, font=None, size=12, color=INK):
         self.canvas.setFillColor(colors.HexColor(color))
@@ -358,7 +364,8 @@ class Atlas:
     def footer(self):
         self.canvas.setStrokeColor(colors.HexColor(EDGE))
         self.canvas.line(self.margin, 32, self.width - self.margin, 32)
-        label = f"{self.data['project']['name']} | {self.data['version']} | {self.data['status']}"
+        label = ("Stage 1   /   Owner review" if self.worksheet_stats is not None else
+                 f"{self.data['project']['name']} | {self.data['version']} | {self.data['status']}")
         for line in wrap(label, self.body, 9, self.width - 2 * self.margin - 60)[:1]:
             self.line(line, self.margin, 18, size=9, color=MUTED)
         self.canvas.setFont(self.body, 9)
@@ -374,13 +381,19 @@ class Atlas:
         self.canvas.setFillColor(colors.HexColor("#254d83"))
         self.canvas.rect(0, self.height - 7, self.width, 7, fill=1, stroke=0)
         y = self.height - 29
+        if self.worksheet_stats is not None and self.worksheet_stats["mode"] == "fictional":
+            label = "FICTIONAL DEMONSTRATION    /    " + label
         self.line(label, self.margin, y, self.bold, 9, MUTED)
         y -= 24
         for item in wrap(title, self.bold, 19, self.width - 2 * self.margin):
+            if y < 92:
+                raise ValueError("Use a shorter page title and move the remaining text to capture notes.")
             self.line(item, self.margin, y, self.bold, 19)
             y -= 23
         for entry in metadata or []:
             for item in wrap(entry, self.body, 10, self.width - 2 * self.margin):
+                if y < 78:
+                    raise ValueError("The capture context exceeds the header. Move lengthy evidence to the worksheet notes.")
                 self.line(item, self.margin, y, size=10, color=MUTED)
                 y -= 13
         return y - 13
@@ -418,11 +431,14 @@ class Atlas:
         header_height = 18 + len(header) * 15
         if header_height + 40 >= max_height:
             raise ValueError("A callout's title/selector is too long for this page size.")
-        priority = ["font-family", "font-size", "line-height", "font-weight", "color", "background-color", "border", "border-radius", "padding", "gap"]
+        priority = ["font-family", "font-size", "line-height", "font-weight", "color", "text-align", "background-color", "border", "border-radius", "padding", "gap"]
         styles = sorted(callout["styles"].items(), key=lambda pair: (priority.index(pair[0]) if pair[0] in priority else len(priority), pair[0]))
         left = []
         for key, value in styles:
             left.extend(wrap(f"{key}: {scalar(value)}", self.body, 12, column))
+        if self.worksheet_stats is not None:
+            for key, reason in callout.get("unavailableStyles", {}).items():
+                left.extend(wrap(f"{key} unavailable: {reason}", self.body, 12, column))
         if not left:
             left = ["No computed values supplied."]
         right = []
@@ -431,9 +447,9 @@ class Atlas:
             right.extend(("body", line) for line in wrap(callout["useWhen"], self.body, 11, column))
             right.append(("body", ""))
         if callout.get("css"):
-            right.append(("body", "CSS excerpt (source syntax)"))
+            right.append(("body", "Proposed declaration" if self.worksheet_stats is not None else "CSS excerpt (source syntax)"))
             right.extend(("code", line) for line in wrap(callout["css"], self.mono, 10.5, column, preserve=True))
-        else:
+        elif self.worksheet_stats is None:
             right.append(("body", "No CSS excerpt supplied."))
         left_limit = max(1, int((max_height - header_height - 24) / 15))
         right_limit = max(1, int((max_height - header_height - 24) / 14))
@@ -497,7 +513,10 @@ class Atlas:
     def sheet(self, sheet):
         if sheet.get("presentation", "annotated") == "specimens-only":
             for number, callout in enumerate(sheet["callouts"], 1):
-                self.specimen(sheet, callout, number)
+                if self.worksheet_stats is not None and sheet.get("reference"):
+                    self.specimen_pair(sheet, callout, number)
+                else:
+                    self.specimen(sheet, callout, number)
             return
         image_path = safe_local_path(self.root, sheet["image"])
         with Image.open(image_path) as source:
@@ -570,24 +589,33 @@ class Atlas:
         reference = sheet["reference"]
         metadata = ["Status labels and capture conditions are retained. No visual match is inferred from this comparison."]
         metadata.extend("Reference note: " + note for note in reference.get("notes", []))
-        top = self.begin(sheet["title"] + " - reference comparison", "SUPPLIED REFERENCE / RENDERED EXAMPLE", metadata)
+        worksheet = self.worksheet_stats is not None
+        heading = "CURRENT AND PROPOSED" if worksheet else "SUPPLIED REFERENCE / RENDERED EXAMPLE"
+        top = self.begin(sheet["title"] + " - reference comparison", heading, metadata)
         if top < 240:
             raise ValueError("Reference notes leave too little comparison space; move global provenance to top-level notes.")
         gap = 30
         box_width = (self.width - 2 * self.margin - gap) / 2
-        for x, data, label in [(self.margin, reference, reference["label"]), (self.margin + box_width + gap, sheet, "Rendered example | " + sheet["status"])]:
-            self.line(label, x, top, self.bold, 12)
+        captions = []
+        for x, data, label in [(self.margin, reference, "Current" if worksheet else reference["label"]), (self.margin + box_width + gap, sheet, "Proposed" if worksheet else "Rendered example | " + sheet["status"])]:
             unit_label = "PDF page (pt)" if data.get("coordinateUnits", "css-px") == "pdf-pt" else "CSS px"
             info = f"{unit_label}: {data['viewport']['width']} x {data['viewport']['height']} | state: {data['state']}"
-            self.line(info, x, top - 18, size=10, color=MUTED)
-            self.image(safe_local_path(self.root, data["image"]), (x, 60, box_width, top - 92))
+            captions.append((x, data, wrap(label, self.bold, 12, box_width), wrap(info, self.body, 10, box_width)))
+        image_top = min(top - 16 * len(label) - 14 * len(info) - 4 for _, _, label, info in captions)
+        if image_top < 152:
+            raise ValueError("Use shorter comparison labels so both evidence images remain readable.")
+        for x, data, label, info in captions:
+            y = top
+            for line in label:
+                self.line(line, x, y, self.bold, 12)
+                y -= 16
+            for line in info:
+                self.line(line, x, y, size=10, color=MUTED)
+                y -= 14
+            self.image(safe_local_path(self.root, data["image"]), (x, 60, box_width, image_top - 60))
 
     def specimen(self, sheet, callout, number):
-        image_path = safe_local_path(self.root, sheet["image"])
-        with Image.open(image_path) as source:
-            source.load()
-            pixel_box = css_to_raster(callout["bounds"], capture_rect(sheet), source.size)
-            crop = source.crop(pixel_box).convert("RGB")
+        crop = self.crop(sheet, callout)
         bounds_label = "PDF bounds (pt)" if sheet.get("coordinateUnits", "css-px") == "pdf-pt" else "CSS bounds"
         metadata = [f"{sheet['status']} | {sheet['page']} | {callout['ruleId']} | {callout['selector']}", f"{bounds_label}: {rect_label(callout['bounds'])} | actual raster crop: {crop.width} x {crop.height} px. No control was reconstructed."]
         if sheet.get("presentation", "annotated") == "specimens-only":
@@ -605,6 +633,42 @@ class Atlas:
             self.image(None, (self.margin + (col_width - max_width) / 2, top - 12 - max_height, max_width, max_height), image=crop)
             self.draw_card(card, card_x, top, card_width, PALETTE[(number - 1) % len(PALETTE)])
         crop.close()
+
+    def crop(self, shot, callout):
+        with Image.open(safe_local_path(self.root, shot["image"])) as source:
+            pixels = css_to_raster(callout["bounds"], capture_rect(shot), source.size)
+            return source.crop(pixels).convert("RGB")
+
+    def specimen_pair(self, sheet, proposed, number):
+        reference = sheet["reference"]
+        current = next(item for item in reference["callouts"] if item["id"] == proposed["id"])
+        width = (self.width - 2 * self.margin - 28) / 2
+        title = proposed["title"]
+        metadata = [f"{sheet['page']}  |  {sheet['state']}  |  {proposed['ruleId']}",
+                    *sheet.get("notes", []), *reference.get("notes", [])]
+        top = self.begin(title, "CONTROL SPECIMENS", metadata)
+        card_top = top - 126
+        with self.crop(reference, current) as left, self.crop(sheet, proposed) as right:
+            sides = []
+            for i, (original, crop, heading) in enumerate([
+                (current, left, "Current"), (proposed, right, "Proposed")
+            ]):
+                callout = {**original, "title": original.get("title", title)}
+                if i == 0:
+                    callout.pop("css", None)
+                cards = self.card_parts(callout, number, width, card_top - 60)
+                sides.append((self.margin + i * (width + 28), crop, heading, callout["bounds"], cards))
+            scale = min(2.5, *(min(width / box["width"], 92 / box["height"]) for _, _, _, box, _ in sides))
+            units = "pt" if sheet.get("coordinateUnits") == "pdf-pt" else "CSS px"
+            for index in range(max(len(cards) for _, _, _, _, cards in sides)):
+                if index:
+                    self.begin(title, "CONTROL SPECIMENS  /  CONTINUED", metadata)
+                for x, crop, heading, bounds, cards in sides:
+                    self.line(f"{heading}   ·   {bounds['width']:.2f} × {bounds['height']:.2f} {units}", x, top, self.bold, 14)
+                    draw_w, draw_h = bounds["width"] * scale, bounds["height"] * scale
+                    self.image(None, (x, top - 18 - draw_h, draw_w, draw_h), image=crop)
+                    if index < len(cards):
+                        self.draw_card(cards[index], x, card_top, width, PALETTE[(number - 1) % len(PALETTE)])
 
     def stylesheet(self):
         source = safe_local_path(self.root, self.data["stylesheet"], {".css"})
@@ -630,6 +694,193 @@ class Atlas:
         self.footer()
         self.canvas.save()
         return self.buffer.getvalue()
+
+
+class WorksheetAtlas(Atlas):
+    """Illustrate the coordinator's validated proposal with the same measured atlas geometry."""
+
+    def entries(self, title, entries, label):
+        y = self.begin(title, label)
+        for name, details, swatch in entries:
+            if y < 122:
+                y = self.begin(title + " - continued", label)
+            self.canvas.setStrokeColor(colors.HexColor(EDGE))
+            self.canvas.line(self.margin, y, self.width - self.margin, y)
+            y -= 24
+            inset = 0
+            if swatch:
+                try:
+                    rgb = ImageColor.getrgb(swatch)
+                except (ValueError, TypeError):
+                    rgb = ()
+                # Transparent or contextual CSS has no single honest printed chip.
+                if len(rgb) == 3 or (len(rgb) == 4 and rgb[3] == 255):
+                    self.canvas.setFillColorRGB(*(value / 255 for value in rgb[:3]))
+                    self.canvas.rect(self.margin, y - 3, 24, 16, stroke=1, fill=1)
+                    inset = 34
+            for value, font, size, indent in [(name, self.bold, 14, inset)] + [
+                (detail, self.body, 12, 0) for detail in details
+            ]:
+                for line in wrap(value, font, size, self.width - 2 * self.margin - indent):
+                    if y < 58:
+                        y = self.begin(title + " - continued", label)
+                    self.line(line, self.margin + indent, y, font, size)
+                    y -= size + 5
+            y -= 11
+
+    def worksheet_sections(self):
+        w, stats = self.data["worksheet"], self.worksheet_stats
+        owner = w["owner"]
+        scope = "Requested in-scope rows" if stats["mode"] == "application" else "Fictional fixture rows"
+        cover = [
+            f"{self.data['project']['name']}   /   {self.data['version']}   /   {w['date']}",
+            f"Proposed — awaiting {owner}’s approval.",
+            f"Review scope: {stats['scope']}. CSS property scope: {w.get('changeScope', 'format-only')}.",
+            f"{scope} reviewed: {stats['reviewed']} of {stats['total']} known. Approved exclusions: {stats['excluded']}.",
+            "Unknown inventory totals: " + (", ".join(stats["unknownSystems"]) or "none recorded"),
+            "Review the illustrated rules alongside proposed.css. Choose the exact rule IDs and demonstrated pages/states you accept, or request a revision. Remaining decisions stay open.",
+            "Stylesheet SHA-256: " + stats["cssSha256"],
+            "Document readiness: generation produces a candidate. The separate inspection receipt records how many pages of this exact PDF were rendered and visually checked. Document readiness and application coverage are assessed independently.",
+        ]
+        if stats["mode"] == "fictional":
+            cover.append("All examples and counts describe fictional fixtures. Real application coverage is unverified.")
+        cover.extend(self.data.get("notes", []))
+        self.body_page(self.data["title"], cover, "STAGE 1   /   STYLE STANDARD")
+        choices = stats.get("decisionSummary", [])
+        if choices:
+            self.entries("Your choices for this version",
+                         [(title, details, None) for title, details in choices], "AWAITING FINAL PACKAGE APPROVAL")
+        systems = []
+        for system, counts in stats["systems"].items():
+            inventory = w["coverage"]["systems"][system]
+            details = [f"Inventory: {counts['inventory']}. Reviewed: {counts['reviewed']} of {counts['total']} known in-scope rows. Excluded: {counts['excluded']}.", inventory["basis"]]
+            if inventory.get("ownerDecision"):
+                details.append("Scope decision: " + inventory["ownerDecision"])
+            systems.append((system, details, None))
+        totals = [
+            f"Application screenshots: {stats['applicationScreenshots']}. Presentation output captures: {stats['outputCaptures']}. Fictional captures: {stats['fictionalCaptures']}.",
+            f"Matched comparisons: {stats['matchedPairs']} of {stats['matchedPairs'] + stats['comparisonGaps']} recorded comparisons. Missing pairs: {stats['comparisonGaps']}.",
+            "Scoped coverage: " + ("complete" if stats["complete"] else "incomplete"),
+            "Site-wide application evidence: " + ("covered within the stated scope" if stats["siteWide"] else "insufficient for site-wide approval"),
+        ]
+        if w["topicGaps"] or any(rule.get("evidenceGap") for rule in w["rules"]):
+            totals.append("The rule catalog lists open evidence gaps. Limit any approval to named rules and demonstrated scope.")
+        if "sourceGaps" in stats:
+            totals.append(f"Missing source bindings: {stats['sourceGaps']}.")
+        if "preservationTotal" in stats:
+            totals.append(f"Matched protected presentation signatures: {stats['preservationReviewed']}/{stats['preservationTotal']} comparison pairs.")
+        totals.extend(stats["gaps"])
+        totals.extend(stats.get("comparisonGapDetails", []))
+        systems.append(("Evidence and approval limits", totals, None))
+        self.entries("Coverage by presentation system", systems, "REVIEW SCOPE")
+        body = next(t for t in w["tokens"] if t["name"] == w["bodySizeToken"])
+        tokens = []
+        for t in w["tokens"]:
+            usage = [t["role"], t["useWhen"]]
+            if t is body:
+                usage.append("Shared size for ordinary text, form controls, button labels, table and chart labels. Named exceptions appear in the rule catalog.")
+            tokens.append((t["name"] + "   " + t["value"], usage, t["value"]))
+        self.entries("Theme tokens and usage", tokens, "SITE STANDARD")
+        rules = []
+        for rule in w["rules"]:
+            details = [rule["useWhen"], "Topics: " + ", ".join(rule["topics"]), "Binding: " + rule["selector"],
+                       "Status: " + rule.get("status", "Proposed")]
+            details.extend(f"{k}: {v}" for k, v in rule["styles"].items())
+            for key in ("interaction", "purpose", "media", "approval"):
+                if key in rule:
+                    details.append(f"{key.title()}: {scalar(rule[key])}")
+            if rule.get("exception"):
+                details.append(f"Exception: {rule['exception']['name']} — {rule['exception']['reason']}")
+            if rule.get("evidenceGap"):
+                details.append("Evidence gap: " + rule["evidenceGap"])
+            if rule.get("example"):
+                ex = rule["example"]
+                details.append(f"Input: {ex['input']}   |   Context: {ex['context']}   |   Display: {ex['display']}")
+            rules.append((f"{rule['id']}   /   {rule['name']}", details, None))
+        if w["topicGaps"]:
+            rules.extend((f"Pending evidence   /   {topic}", [reason], None) for topic, reason in w["topicGaps"].items())
+        self.entries("Rules, examples and pending decisions", rules, "SITE STANDARD")
+
+    def coverage_register(self):
+        rows = []
+        for row in self.data["worksheet"]["coverage"]["rows"]:
+            viewport = row.get("viewport")
+            dimensions = f"{viewport['width']} × {viewport['height']}" if viewport else "unavailable"
+            details = [f"{row['system']}   |   {row['component']}   |   {row['state']}   |   {row['disposition']}",
+                       f"Role: {row['role']}   |   Fixture: {row['fixture']}   |   Viewport: {dimensions}"]
+            for field, label in [("source", "Source binding"), ("sourceGap", "Source gap"), ("sheet", "Evidence sheet"),
+                                 ("reason", "Reason"), ("approvalImpact", "Approval impact"), ("ownerDecision", "Scope decision")]:
+                if row.get(field):
+                    details.append(f"{label}: {scalar(row[field])}")
+            rows.append((f"{row['id']}   /   {row['page']}", details, None))
+        if rows:
+            self.entries("Page, component and state register", rows, "COVERAGE EVIDENCE")
+
+    def build(self):
+        from worksheet_rules import rule_css
+
+        self.worksheet_sections()
+        rules = {r["id"]: r for r in self.data["worksheet"]["rules"]}
+
+        def annotate(callouts, proposed):
+            result = []
+            for item in callouts:
+                rule = rules[item["ruleId"]]
+                result.append({**item, "css": rule_css(rule) if proposed and rule.get("status") != "Observed" else "",
+                               "useWhen": f"Role: {rule['name']}. {rule['useWhen']}"})
+            return result
+
+        for original in self.data["sheets"]:
+            sheet = {**original, "notes": list(original.get("notes", [])),
+                     "callouts": annotate(original["callouts"], original["status"] == "Proposed")}
+            if sheet["status"] == "Observed":
+                sheet["status"] = "Current (observed)"
+            provenance = sheet["provenance"]
+            evidence_label = (f"Evidence {sheet['id']}   |   {provenance['system']}   |   {provenance['renderer']}   |   "
+                              f"{provenance['engine']}   |   {provenance['role']}   |   Fixture {provenance['fixture']}   |   "
+                              f"{provenance['theme']}   |   Scroll {provenance['scroll']['x']}, {provenance['scroll']['y']}")
+            sheet["notes"].insert(0, evidence_label)
+            if original.get("comparisonGap"):
+                sheet["notes"].append("Missing comparison: " + original["comparisonGap"])
+            ref = original.get("reference")
+            if ref:
+                ref = {**ref, "notes": list(ref.get("notes", []))}
+                if "callouts" in ref:
+                    ref["callouts"] = annotate(ref["callouts"], False)
+                sheet["reference"] = ref
+            # Keep arbitrarily long provenance on its own flowing pages and retain the image space.
+            notes = sheet["notes"] + (ref["notes"] if ref else [])
+            if sum(len(wrap(note, self.body, 10, self.width - 2 * self.margin)) for note in notes) > 7:
+                self.body_page("Capture context", [f"Evidence sheet {sheet['id']}", *notes], "RENDER METADATA")
+                sheet["notes"] = [f"Evidence {sheet['id']}. Detailed context appears on the preceding pages."]
+                if ref:
+                    ref["notes"] = []
+            if ref and ref.get("callouts") and sheet.get("presentation", "annotated") == "annotated":
+                current = {**ref, "id": sheet["id"], "title": original["title"], "page": original["page"],
+                           "status": "Current (observed)", "notes": [evidence_label, *ref.get("notes", [])],
+                           "callouts": [{**item, "enlarge": False, "title": item.get("title", item["selector"])}
+                                        for item in ref["callouts"]]}
+                self.sheet(current)
+            self.sheet(sheet)
+        self.coverage_register()
+        self.body_page("Owner decision and document inspection", [
+            f"Final-page visual inspections at generation: 0 of {self.page_number + 1}.",
+            "Use inspection.json and the verified handoff for the subsequent inspected-page count, bound to this PDF and its page renders.",
+            "Review the version on the cover alongside proposed.css. Accept named rule IDs for the specific demonstrated pages and states, or request revisions.",
+            "Record the approval decision separately. Pending rules, uninspected pages and follow-up work retain their own status.",
+        ], "REVIEW HANDOFF")
+        self.footer()
+        self.canvas.save()
+        return self.buffer.getvalue()
+
+
+def render_worksheet_pdf(data, root, output, stats):
+    """Write a new worksheet PDF from stage1.py's validated evidence and exact CSS digest."""
+    atlas = WorksheetAtlas(data, Path(root), page_size="a4", worksheet_stats=stats)
+    payload = atlas.build()
+    with Path(output).open("xb") as handle:
+        handle.write(payload)
+    return atlas.page_number
 
 
 def main(argv=None):

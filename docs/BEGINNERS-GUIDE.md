@@ -6,6 +6,8 @@ You do not need to write CSS to start. Ask your AI assistant to describe your si
 
 ![Define, audit, implement and release](assets/workflow.svg)
 
+To work through it together, say **“Use $web-style-system to guide me through the complete process, one visual choice at a time.”** Open the illustrated proposal, then look at the first choice in chat. You can ask why, request a change, or leave that choice for later. At the end you see the whole revised document again. Your final approval can start the audit in the same conversation. After you select and approve fixes, the assistant tests them locally and asks before deployment. To do just the first stage, use the prompt below. [Guided review](../skills/web-style-system/references/guided.md)
+
 The address **`https://xxx.cedarstudio.xxx` is a placeholder**, not a deployed Cedar Studio website. Replace it with a website you are authorized to inspect before running the example. The repository's Cedar Studio demo is fictional; its colors and approvals are not automatically your site's brand.
 
 ## 1. Prepare your project and access
@@ -213,6 +215,8 @@ Read **`RELEASE-HANDOFF.pdf`**, open the authorized test destination yourself an
 See the [simulated sample handoff](examples/cedar-studio/04-RELEASE-HANDOFF.pdf), [sample continuation prompt](examples/cedar-studio/04-CODEX-CONTINUATION-PROMPT.md) and [Stage 4 guide](process/04-release.md).
 
 ## Your quick checklist
+
+Use the prompts in this checklist when requesting stages individually. In guided mode, the assistant reads each prepared handoff when you approve the transition.
 
 | Stage | What to paste | What to read | When the assistant stops |
 | --- | --- | --- | --- |

@@ -1,6 +1,6 @@
 ---
 name: web-style-system
-description: Define a website's visual standard, audit page consistency, verify an edited page against approved styles, and apply authorized presentation fixes with illustrated PDF reports.
+description: Guide an owner through visual standards, page audits and local fixes with illustrated approval decisions. Also run a single phase or verify an edited page against approved styles.
 ---
 
 # Web Style System
@@ -17,10 +17,13 @@ When the user asks to update the skill itself, edit its reusable instructions an
 
 For a repository-backed site-wide theme or an explicit full Phase 1 request, follow the [combined source and visual review](references/phase-one-source-and-visual.md). Trace the complete presentation source, inspect each in-scope page and state locally, and reconcile coverage across browser, email, print and generated documents. An explicitly scoped or URL-only starter can use representative pages with documented limits.
 
-Read [workflow.md](references/workflow.md). Keep four stages separate: **1 defines the style**, **2 audits every in-scope page against its frozen version**, **3 implements and verifies authorized changes locally**, and **4 reports an explicitly authorized release**. Finish only the requested stage. Each stage supplies a human-readable PDF and a next AI-assistant prompt. The default format-only Part 1 PDF is **CSS Format Review**; broader component work is **Visual Style Standard**, using `STYLE-STANDARD` filenames. Use the actual renderer and shared styles. Lead with annotated objects and actual specimens; button-only sheets exclude app headers/footers/forms. Reuse suitable evidence and keep unapproved Recommendations separate.
+Read [workflow.md](references/workflow.md). For a complete process, use [guided review](references/guided.md). Prepare the whole package, show one visual choice at a time, rebuild it, and ask for the exact version and next phase together. Follow an affirmative transition immediately using the internal handoff. Phase 3 ends at the testing-environment deployment question. An explicit phase limit or Verify request takes precedence. A chat or steering instruction to stop or quit interrupts any mode immediately. Preserve a resumable checkpoint and wait for explicit resume.
+
+Phase 1 defines styles, Phase 2 audits their use, Phase 3 implements approved local fixes, and Phase 4 documents a separately authorized release. Each stage supplies an illustrated PDF and a continuation prompt. The default format-only Phase 1 PDF is **CSS Format Review**; component alignment uses **Visual Style Standard**. Both use `STYLE-STANDARD` filenames. Lead with actual rendered objects and specimens. Show button-only crops without page chrome.
 
 | Mode | Result | Read |
 | --- | --- | --- |
+| Guided complete process | One visual choice at a time, durable approval of each version and scope, direct handoff into the next authorized phase | [guided.md](references/guided.md) |
 | Audit | Observed components, variants, evidence, coverage gaps | [audit.md](references/audit.md) |
 | Page audit | Every discovered in-scope route/role/state disposition, presentation findings, user PDF and assistant handoff | [page-audit.md](references/page-audit.md) |
 | Propose | CSS Format Review, explicit property allowlist, baseline/override comparison and component-only specimens | [design.md](references/design.md) |
@@ -90,7 +93,7 @@ The renderer produces `UI-VISUAL-SPECIFICATION.md`, `UI-VISUAL-SPECIFICATION.htm
 
 These helpers render inventory reports. They do not discover or exhaust an application and do not by themselves complete the Part 1 shared-stylesheet package or Part 2. Follow the [page-audit process](references/page-audit.md) for its coverage ledger, presentation checks and required PDF/assistant outputs; use the stage-specific helper only as documented there.
 
-For Part 1, follow the [visual-guide requirements](references/design.md#annotated-visual-guide) and use the [annotated atlas helper](references/workflow.md#annotated-visual-atlas-pdf-helper) with actual captures, measured bounds and computed values. Show baseline/proposed output from the same fixture/state and verify preserved structure, text, assets, icons and fills alongside the allowed property changes. Button catalog sheets use `presentation: "specimens-only"` for actual button crops/details without application context. Use readable PDF pages and embedded media for offline iPhone viewing; provide readable CSS source/override files. The older [style-standard PDF helper](references/workflow.md#optional-part-1-pdf-helper) is a technical companion. Inspect every completed PDF page.
+For new Part 1 packets, use the [illustrated worksheet and validation commands](references/phase-one-source-and-visual.md#build-and-check-the-worksheet). The same rule record supplies the proposal CSS, measured captions and owner worksheet. Report PDF pages visually inspected and application conditions reviewed with separate denominators. Use [visual-guide requirements](references/design.md#annotated-visual-guide) when gathering evidence. The [standalone atlas and technical companion](references/workflow.md#annotated-visual-atlas-pdf-helper) remain available for older records.
 
 With a catalog it also produces `OBJECT-CATALOG.md` and `OBJECT-CATALOG.html`. Generate a requested offline catalog PDF with `python scripts/render-catalog-pdf.py DIR/inventory.json --out DIR/STYLE-PREVIEW.pdf` when its optional Python dependencies are available; render and inspect every page. Record primary, secondary, selection, destructive and disabled roles separately. Cancel is an enabled secondary action, not a disabled control.
 

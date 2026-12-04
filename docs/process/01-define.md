@@ -58,4 +58,4 @@ Ask the owner to compare two tables holding different records, then point to the
 
 The example uses pine, warm neutral surfaces and a clay accent, with a 28/22/18/16px hierarchy. Those are Cedar Studio's example choices, not universal Web Style System defaults. Its owner approval is an illustrative scenario and never authorizes changes to another application.
 
-Stage 1 ends when the assistant presents the proposal for owner review. After approval, a separate request can start Stage 2 using the selected PDF, stylesheet, approved rule scope and filled audit prompt.
+A Stage 1-only request ends with the standard presented for owner review. In [guided review](../../skills/web-style-system/references/guided.md), the owner considers one choice at a time, receives the complete revised package, then can approve both its exact scope and immediate continuation to Stage 2.
