@@ -13,6 +13,10 @@ Use the same skill in Codex, Claude Code or another assistant that can load its 
 
 ## Select the stage, then the mode
 
+When the user asks to update the skill itself, edit its reusable instructions and templates. An application prompt supplied as an example describes the future workflow. Execute a project stage only when the user asks to run it.
+
+For a repository-backed site-wide theme or an explicit full Phase 1 request, follow the [combined source and visual review](references/phase-one-source-and-visual.md). Trace the complete presentation source, inspect each in-scope page and state locally, and reconcile coverage across browser, email, print and generated documents. An explicitly scoped or URL-only starter can use representative pages with documented limits.
+
 Read [workflow.md](references/workflow.md). Keep four stages separate: **1 defines the style**, **2 audits every in-scope page against its frozen version**, **3 implements and verifies authorized changes locally**, and **4 reports an explicitly authorized release**. Finish only the requested stage. Each stage supplies a human-readable PDF and a next AI-assistant prompt. The default format-only Part 1 PDF is **CSS Format Review**; broader component work is **Visual Style Standard**, using `STYLE-STANDARD` filenames. Use the actual renderer and shared styles. Lead with annotated objects and actual specimens; button-only sheets exclude app headers/footers/forms. Reuse suitable evidence and keep unapproved Recommendations separate.
 
 | Mode | Result | Read |
@@ -35,7 +39,7 @@ Verification is read-only by default and can run between page edits without repe
 
 Read [object-catalog.md](references/object-catalog.md) when collecting or reconciling object evidence. A requested full audit/catalog includes all recorded roles, variants, usage rules and unknowns. Part 1 uses that evidence to publish positive style rules and a shared stylesheet; its standard/PDF need not repeat the diagnostic catalog or an affected-page audit. Part 2 groups adjustments by page against the selected style version.
 
-At the Part 1 handoff, provide the user PDF and a site-filled `AI-AUDIT-PROMPT.md` using [the launch template](templates/START-PAGE-AUDIT.md). Bind the next prompt to the exact selected version, rule decisions, project instructions and output paths. If selection is pending, label it a draft; producing the prompt does not start Part 2.
+At the Part 1 handoff, link directly to the versioned `STYLE-STANDARD.pdf` and matching `proposed.css`. Ask the owner to approve the version and scope or request revisions. Include a site-filled `AI-AUDIT-PROMPT.md` using [the launch template](templates/START-PAGE-AUDIT.md). Bind it to the exact version, rule decisions, project instructions and output paths. Keep it in draft while approval is pending.
 
 For Part 2, freeze the selected style-pack version and per-rule acceptance state before inspecting pages. Discover the application through available routes/source, navigation and sitemap evidence, then reconcile that inventory with rendered coverage. Inspect each page's full scroll range, text roles, controls and links plus reachable states. Do not silently retain a prior page cap or treat a truncated DOM sample as everything. Record every in-scope page/role/state as reviewed, needing adjustment, blocked or uninspected with evidence/reason; shared-component deduplication must retain its consumers. Unknown rendering or access is never a pass.
 

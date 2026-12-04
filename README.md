@@ -89,7 +89,7 @@ node skills/web-style-system/scripts/install-codex.mjs --dest /YOUR/CODEX/SKILLS
 
 Replace the destination with your actual path. The installer refuses an existing installation and does not alter application source. Preserve an existing version rather than copying over it. Start a fresh Codex session if a new installation is not listed.
 
-To use the component decisions and verification rules in this checkout, run the installer from a revision containing `skills/web-style-system/references/component-standard.md`. The earlier `v0.3.1` tag predates these rules.
+The pinned `v0.3.1` release predates the combined source and visual review and the component verification rules. For these features, use the bundled installer from a reviewed checkout containing the [Phase 1 procedure](skills/web-style-system/references/phase-one-source-and-visual.md) and [component standard](skills/web-style-system/references/component-standard.md).
 
 Invoke it with `Use $web-style-system …`. The installer keeps the shared skill and its supporting resources together; `agents/openai.yaml` supplies Codex-specific display metadata.
 
@@ -125,19 +125,18 @@ Replace the site placeholder in the [beginner guide's Stage 1 prompt](docs/BEGIN
 
 ```text
 Use $web-style-system for Stage 1 of my existing website.
-Read project instructions and approved branding. Review representative pages
-and define a versioned standard: colors/theme, H1/H2/H3/body, controls, table
-variants with pagination, forms, cards, charts, headers, footers and named
-symmetry groups. Show date, time and currency examples from the same records
-across pages and document the expected local build checks.
-Preserve content and workflows. Separate format-only changes from component
-alignment proposals that need approval.
-Show real page examples and measured object callouts. Give me an illustrated
-offline PDF, the readable stylesheet, pending decisions and the filled AI
-prompt for the page audit. Stop after Stage 1.
+Use this repository and its authorized test site to define the theme. Scan
+the full application source, then inspect every in-scope page, nested view
+and relevant state in the running application. Record gaps and their scope.
+Show current and proposed components side by side. Define headings and body
+text, color roles, controls, table variants and pagination, shared layouts,
+and date, time and currency formats. Preserve content and workflows.
+Start a fresh versioned folder and preserve earlier runs. Give me direct
+links to the illustrated STYLE-STANDARD.pdf and matching proposed.css.
+List decisions and gaps, prepare AI-AUDIT-PROMPT.md, and stop for my approval.
 ```
 
-Use the [stage templates](skills/web-style-system/templates) for later work. Bind every run to its actual selected version, rule approvals and project authorization. Review Stage 1 before proceeding to the every-page audit.
+For a smaller review, say “Limit Stage 1 to the invoice list and detail pages.” With URL-only access, say “Review the authorized site visually and mark source bindings unverified.” The report states which surfaces the evidence covers. Stage 1 proposes the rules. Once you explicitly approve the PDF and stylesheet version, you can request a Stage 2 conformance audit. [Phase 1 procedure](skills/web-style-system/references/phase-one-source-and-visual.md) · [Stage templates](skills/web-style-system/templates)
 
 ## Verify a page after editing
 
@@ -159,7 +158,7 @@ See [the page-verification guide](docs/PAGE-VERIFICATION.md) for the fuller prom
 
 | Stage | What happens | Owner document | Example handoff |
 | --- | --- | --- | --- |
-| **1 · Define** | Review the site, inventory objects, agree brand/theme/type/component rules and show example pages. | [Style Standard PDF](docs/examples/cedar-studio/01-STYLE-STANDARD.pdf) | [Audit prompt](docs/examples/cedar-studio/01-CODEX-AUDIT-PROMPT.md) |
+| **1 · Define** | Map the source to rendered pages and states, document gaps, and present the proposed standard and matching stylesheet for owner approval. | [Style Standard PDF](docs/examples/cedar-studio/01-STYLE-STANDARD.pdf) | [Audit prompt](docs/examples/cedar-studio/01-CODEX-AUDIT-PROMPT.md) |
 | **2 · Audit** | Freeze that standard. Inspect every in-scope page, component family, state and scroll range; record drift and coverage gaps. | [Page Audit PDF](docs/examples/cedar-studio/02-PAGE-AUDIT.pdf) | [Implementation prompt](docs/examples/cedar-studio/02-CODEX-IMPLEMENTATION-PROMPT.md) |
 | **3 · Implement** | Plan shared-component impact, apply authorized changes locally, and compare the real rendered pages with the reference. | [Implementation Review PDF](docs/examples/cedar-studio/03-IMPLEMENTATION-REVIEW.pdf) | [Release prompt](docs/examples/cedar-studio/03-CODEX-RELEASE-PROMPT.md) |
 | **4 · Release** | Follow explicit project authorization, verify source/deployment identity and availability, and record acceptance or recovery needs. | [Release Handoff PDF](docs/examples/cedar-studio/04-RELEASE-HANDOFF.pdf) | [Continuation prompt](docs/examples/cedar-studio/04-CODEX-CONTINUATION-PROMPT.md) |

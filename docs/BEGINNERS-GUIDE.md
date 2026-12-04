@@ -48,7 +48,7 @@ Replace the URL first and choose your approved access method. Leave the password
 | Claude Code | `/web-style-system Stage 1 only.` |
 | Other assistant | First [load the full skill](AI-COMPATIBILITY.md#assistants-without-a-skill-loader), then use `Use Web Style System for Stage 1 only.` |
 
-Replace the first line of either prompt below with your chosen invocation. The rest of the request and review process stays the same. Before starting, the assistant should explain any missing browser, file or PDF tools rather than promise results it cannot verify.
+Replace the first line of either prompt below with your chosen invocation. The first example is for someone who has only a URL. The expanded prompt includes the application's repository.
 
 ```text
 Use Web Style System for Stage 1 only.
@@ -57,16 +57,16 @@ a placeholder: ask for my real site if I have not replaced it.
 Use my project's approved test-account process. Ask for a browser handoff
 so I can sign in, or use its already-approved safe vault integration.
 Never ask me to paste a password into this chat or save it in the reports.
-Read the project instructions and existing brand material. Review enough
-pages to define colors and usage, fonts and heading/body sizes, buttons,
-links, tables, forms, imagery, headers/footers and symmetry rules.
-Preserve wording, icons, data and workflows. Keep this review read-only.
-Show annotated page examples in STYLE-STANDARD.pdf, provide the readable
-style/CSS rules and pending decisions, and create AI-AUDIT-PROMPT.md.
-Render and inspect the PDF. Stop after Stage 1 so I can review it.
+I have URL-only access. Use the available brand material and the rendered
+pages to propose colors, text sizes, buttons, links, tables and shared page
+layouts. List the pages and states you saw, where access ended and which
+source bindings you could not verify. Keep the site read-only.
+Give me direct links to STYLE-STANDARD.pdf and the matching proposed.css
+in a fresh versioned folder. Show real examples, list decisions and prepare
+AI-AUDIT-PROMPT.md. Stop after presenting the proposal for my approval.
 ```
 
-For more precise scope and output instructions, use this expanded version instead:
+Use the expanded prompt when you can open the application's repository. To review a smaller part, replace its scope with a limit such as “Review only the invoice list and invoice detail, including sorting, pagination and the empty state.” The coverage claim and approval then apply to those views. [Phase 1 procedure](../skills/web-style-system/references/phase-one-source-and-visual.md)
 
 ### Expanded Stage 1 prompt
 
@@ -88,37 +88,43 @@ source, prompts, logs, screenshots and audit documents.
 
 REVIEW
 Read the project's instructions, approved brand material and real components.
-Review representative reachable pages and safe states to understand the
-brand already in use. Define colors and their usage; theme/surfaces;
-H1/H2/H3/body typography; primary, secondary and destructive buttons;
-links; table variants; forms; cards; charts; imagery; headers and footers.
+Scan the complete application source. Find the pages, nested views, shared
+styles, overrides and styles applied at runtime. Inventory public and signed-in
+pages, sign-in, emails, print and generated PDFs as distinct systems.
+Use that inventory to inspect every in-scope page and relevant state.
+Check menus, dialogs, errors, validation, loading, empty and populated views,
+narrow mobile, iPhone-sized and desktop screens, long content and scrolling.
+Link source and rendered evidence for each page, component and state.
+Define color roles, surfaces, H1/H2/H3/body typography, button roles, links,
+table variants and pagination, forms, cards, charts, imagery, headers and footers.
 Define named symmetry groups, shared edges, gutters and responsive rules.
 Use one site-chosen body size for ordinary text and button labels, with
 named reviewed exceptions. Explain the CSS token/class for each role.
 
-Preserve copy, icons, meaningful fills, routes, workflows and data. Keep
-the initial review read-only; do not submit business forms or trigger business
-actions. Propose layout/component alignment separately
-from format-only changes; do not edit the application to apply it.
+Preserve the existing branch, queued work, copy, icons, meaningful fills,
+routes and workflows. Keep the shared site read-only. Test data-changing
+actions only with safe, isolated local fixtures. List layout changes that
+would need separate approval.
 Distinguish observed branding, approved references and proposed choices.
-Record missing references, inaccessible pages and untested states honestly.
+Record each area as reviewed, blocked, deferred or excluded. Explain gaps
+and their effect on site-wide approval. Use the project's designated reviewers
+one at a time to check the evidence and resolve discrepancies.
 
 OUTPUT
-Give me STYLE-STANDARD.pdf, a Markdown/HTML specification, readable shared
-CSS, a versioned rule/decision record and AI-AUDIT-PROMPT.md for Stage 2.
-Show representative pages with measured object callouts: role, font,
-size/weight/color, CSS binding and approval status. Include actual button
-specimens, table families, color usage and symmetry examples.
-Keep working/private evidence ignored and publish only reviewed sanitized
-documents in the project's documentation folder. Use a fresh run folder.
-Make the PDF readable offline and render/inspect every page.
-
-Finish Stage 1 only. List the decisions I need to review. Do not start the
-every-page audit, create a branch, commit, push, run Actions or deploy.
+Save STYLE-STANDARD.pdf, proposed.css, the Markdown/HTML specification,
+rule decisions and AI-AUDIT-PROMPT.md in a fresh versioned review folder.
+Preserve previous runs. Keep private evidence ignored. Show current and
+proposed renders of the same components at matching content, viewport,
+state and scroll. Label the CSS bindings, exact values and named exceptions.
+Show actual buttons and table variants. Render and inspect every PDF page.
+Mark the pair proposed with the version, date and my name as reviewer.
+Give me direct links to the PDF and stylesheet. Tell me which decisions I
+need to make and ask me to approve that version or request revisions.
+Stop there. Keep application edits, source control and deployment out of scope.
 ```
 
 
-Stage 1 inspects enough representative material to define the standard. **Stage 2 is the separate every-page audit.** If branding is missing, the assistant should show a proposed direction rather than call it approved. New runs use `AI-…` handoff filenames. Earlier `CODEX-…` names remain accepted; the fictional sample PDFs retain those original labels.
+Stage 1 uses the evidence to **propose the rules**. Stage 2 uses the approved version to **find pages that need corrections**. You decide when to start it. New runs use `AI-…` handoff filenames. The fictional sample PDFs retain their original `CODEX-…` labels.
 
 ## 3. Review the Stage 1 PDF
 
@@ -130,7 +136,7 @@ Open the PDF and check these concrete questions:
 - Are primary, Cancel/secondary, destructive and disabled controls distinguishable? Can you recognize links?
 - Are table variants named and shown? Do numbers align, labels remain readable, and narrow-screen tables have a defined behavior?
 - Do comparable cards, fields and page edges align without clipping longer content? Are header/footer variants deliberate?
-- Are pending decisions and unverified areas clearly listed?
+- Do the PDF and stylesheet have the same version and values? Are gaps, exceptions and the decisions you need to make clearly identified?
 
 See the [sample style PDF](examples/cedar-studio/01-STYLE-STANDARD.pdf) and the [Stage 1 guide](process/01-define.md). Its numeric scale and palette illustrate the method; they are not defaults for your application.
 
@@ -139,7 +145,8 @@ Request changes in plain language, for example: “Keep the colored icons and ca
 When satisfied, identify the **actual version and rule IDs in your report**. For example:
 
 ```text
-Select style version <actual version> for the Stage 2 comparison.
+I approve style version <actual version> in <review folder>, as shown in
+STYLE-STANDARD.pdf and its matching proposed.css, for the scope below.
 Approve rules <actual rule IDs> and retain exceptions <actual exceptions>.
 Leave <actual unresolved rule IDs> pending. Record these decisions.
 This selects the audit reference; it does not authorize application edits.
@@ -209,7 +216,7 @@ See the [simulated sample handoff](examples/cedar-studio/04-RELEASE-HANDOFF.pdf)
 
 | Stage | What to paste | What to read | When the assistant stops |
 | --- | --- | --- | --- |
-| 1 · Define | The basic prompt above, with real URL and safe access choice | Style PDF, example pages, rule decisions | Before every-page auditing or application edits |
+| 1 · Define | The URL-only or repository prompt above with your scope and access choice | Style PDF, matching proposed CSS, examples and rule decisions | After presenting the version for your approval |
 | 2 · Audit | Your generated audit prompt, tied to the selected version | Page-audit PDF, affected pages, priorities and gaps | Before repairs |
 | 3 · Implement | Your generated implementation handoff plus approved finding IDs | Local comparison PDF and checks | Before push/deployment |
 | 4 · Release | Your separately authorized, exact release instruction | Release PDF, actual test site and remaining acceptance items | At the authorized destination/scope |
