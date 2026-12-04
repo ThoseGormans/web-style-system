@@ -38,6 +38,29 @@ test('portable handoff and legacy Codex alias carry the same bounded audit conte
   }finally{await rm(root,{recursive:true,force:true});}
 });
 
+test('the audit handoff preserves a style match separately from a proposed hierarchy change', () => {
+  const data = completed();
+  data.style.status = 'approved';
+  data.style.approval = {by: 'Demo owner', at: data.run.createdAt, scope: 'Group captions use body text.'};
+  data.style.rules[0].description = 'Group captions are plain paragraphs at the body size.';
+  const finding = data.findings[0];
+  finding.classification = 'candidate';
+  finding.object = 'Repair history group caption';
+  finding.selector = '.group-caption';
+  finding.current = {summary: 'The paragraph introducing the repair list matches the approved caption rule.', provenance: 'rendered'};
+  finding.expected = {summary: 'The approved rule uses body text for group captions.'};
+  finding.recommendation = 'Review H2 for this group so readers can find the repair list in the heading outline.';
+
+  const {handoff} = renderPageAudit(data);
+  const payload = JSON.parse(handoff.match(/```json\n([\s\S]*?)\n```/)[1]);
+  const [reported] = payload.findings;
+  assert.equal(reported.currentSummary, finding.current.summary);
+  assert.equal(reported.expectedSummary, finding.expected.summary);
+  assert.equal(reported.recommendation, finding.recommendation);
+  assert.equal(reported.classification, 'candidate');
+  assert.equal(reported.recommendationStatus, 'pending');
+});
+
 test('existing portable handoff also prevents partial report replacement',async()=>{
   const root=await mkdtemp(path.join(os.tmpdir(),'page-audit-existing-ai-'));
   try{

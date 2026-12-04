@@ -21,6 +21,12 @@ Confirm the user's scope before inspection: page templates, object/state variant
 
 Complete the component and data-state checks below before attesting to rendered coverage. A supplied screenshot, source selector or successful record validator alone cannot settle the check.
 
+### Does the hierarchy help someone use this page?
+
+Apply the [heading decision](design.md#decide-what-deserves-a-heading) to each inspected view. Compare what stands out visually with the heading outline exposed to assistive technology. Look for a section people must find that has only an ordinary paragraph, and for labels or repeated context promoted to headings. Cite the task, the surrounding content and the observed role. A screenshot can show visual prominence. Inspect the DOM or accessibility tree to establish the exposed heading and level.
+
+In the owner PDF, explain both the result against the approved rule and the UX judgment. If the booking form follows an approved rule that gives the booking name the H1, say so. If emphasizing “Reschedule visit” would better identify the form's purpose, keep the currently approved H1 in `expected` and put the alternative and reason in a pending `candidate` recommendation. A verified violation of the existing rule can be a `confirmed` finding. Where no rule covers the decision, put the observation in the check's evidence note and the owner question in `nextSteps`. Carry pending design decisions into the AI handoff for review before implementation.
+
 ### Brand, tables, shared frames and symmetry
 
 Use the frozen [consistency contract](consistency.md) in addition to typography and affordances. Check semantic color/theme roles, approved standard/report/compact table variants, cards, shared headers/footers and explicitly named symmetry groups across their consumers. Compare actual edges, spacing, alignment, dimensions and responsive behavior against accepted values and tolerances. Do not flag an intentional approved variant as drift or force equal heights on unrelated content.
