@@ -1,48 +1,59 @@
 # The Web Style System process
 
-**Agree on the standard. Find the drift. Apply the approved changes. Verify the release.**
+When the same table looks different on two pages, which one should the next page use? With Web Style System, you choose a reference from your site, review the proposed styles and see where the pages differ. Your assistant applies the fixes you approve while preserving how the site works.
 
-For your first run, open the owner walkthrough. It includes a prompt for the complete process, sign-in options and examples of how to approve, revise or defer a choice. [Owner walkthrough](BEGINNERS-GUIDE.md#start-the-guided-review) · [AI setup](AI-COMPATIBILITY.md)
-
-Web Style System gives the owner a visual document at each stage and gives the assistant a precise handoff for the next one. It helps repeated AI-assisted edits remain consistent across a website without redesigning the application's workflows.
+If this is your first review, the owner walkthrough gives you a prompt to get started, sign-in options and examples of how to approve, revise or defer a choice. [Owner walkthrough](BEGINNERS-GUIDE.md#start-the-guided-review) · [AI setup](AI-COMPATIBILITY.md)
 
 [![Review the proposed style, approve the audit, select fixes for local implementation, then decide separately whether to deploy.](assets/guided-owner-workflow.png)](assets/guided-owner-workflow.png)
 
-| Stage | What the owner reviews | What the assistant receives | Guide |
+| Phase | What you see | What the assistant keeps for the next phase | Guide |
 | --- | --- | --- | --- |
-| **1. Define** | Brand colors and usage, text hierarchy, component specimens, symmetry rules and annotated example pages | A versioned style pack and a prompt for the page audit | [Define the style](process/01-define.md) |
-| **2. Audit** | Affected pages, object-level mismatches, severity, coverage and decisions still needed | A finding ledger and a scoped implementation prompt bound to the selected style version | [Audit the pages](process/02-audit.md) |
-| **3. Implement** | The approved reference beside the local result, changes by finding, checks and remaining gaps | A tested change set and a release-preparation prompt | [Implement and compare](process/03-implement.md) |
-| **4. Release** | The authorized destination, source/deployment identity, availability and open acceptance items | A release record and maintenance handoff | [Release and maintain](process/04-release.md) |
+| 1. Define | Annotated examples of your colors, text styles, controls and layout, with rules for what should line up | A versioned stylesheet, the rules you choose and an audit prompt | [Define the style](process/01-define.md) |
+| 2. Audit | Which elements differ from the approved design, how much it matters and which pages still need review | A record of each finding and a plan for the fixes you select, tied to the approved version | [Audit the pages](process/02-audit.md) |
+| 3. Implement | The approved design beside each local result, with the fixes, test results and gaps | The tested changes and a prompt to prepare a release | [Implement and compare](process/03-implement.md) |
+| 4. Release | Which version reached the authorized destination, whether it was available and what still needs your review | A release record and instructions for future work | [Release and maintain](process/04-release.md) |
 
-Each stage produces a PDF that can be opened offline on a phone. The browser captures can be desktop or mobile; the PDF itself uses a readable report layout. HTML, CSS and machine-readable records remain available for close inspection.
+Each phase includes a PDF you can open offline on your phone. Desktop and mobile screenshots appear in a readable report layout. You can also inspect the HTML, stylesheet and structured records.
 
-At Step 1, review the whole table and its paginator on different pages, agree how dates and money display, and specify what should happen when someone saves, cancels or retries a form. The application repository keeps these decisions with the approved style version for later checks. [Owner guide](../skills/web-style-system/references/component-standard.md) · [Illustrative decisions PDF](examples/cedar-studio/COMPONENT-DECISIONS.pdf)
+## The three decisions that matter
+
+In a guided review, you see the full proposal or audit before discussing individual choices. The assistant revises the package to reflect your decisions and asks before moving on. [Complete guided review](../skills/web-style-system/references/guided.md)
+
+1. Choose the style standard. Approve a specific version, the rules that apply and any exceptions. A style you see often on the site still needs your approval.
+2. Choose the fixes. The audit is read-only. You decide which changes the assistant may make to the application and its layout. Branches and publication require their own authorization.
+3. Decide whether to release. After local testing, the assistant asks whether to deploy the reviewed version to the named environment. Your project's rules govern the scope, push and deployment.
+
+Once you approve a transition, the assistant uses the saved handoff to continue. You can also request just one phase. Test results, screenshots and similarity scores help you judge the work. You have the final say on how the site looks and feels.
+
+## What consistency means
+
+Start with what people do on the page. Save and Cancel are both actions, but Save may need more emphasis. A button can be primary, secondary or destructive, and people should be able to tell when it's selected or disabled. Data, financial and compact tables can each have a distinct design, just as a report header can differ from the site's navigation. Name each variation, say where it belongs and link it to the component that renders it.
+
+In Phase 1, compare two pages that use the same table. Do their borders, headers, rows and page controls match? Agree on how to display dates and money and what happens when someone saves, cancels or retries a form. The project keeps these decisions with the approved style version. [Owner guide](../skills/web-style-system/references/component-standard.md) · [Illustrative decisions PDF](examples/cedar-studio/COMPONENT-DECISIONS.pdf)
+
+Decide which cards, columns, controls and page edges should line up and how their spacing changes on smaller screens. Compare them at the same screen size with similar content. A row of equal-height cards still needs room for a long label or an error message. Differences that serve another purpose or workflow may be intentional.
+
+## Start with your application
+
+Install or update the skill from the main branch. You can use the following request in Codex. [Repository instructions](../README.md)
+
+> Use $web-style-system for Stage 1. Review this application's existing branding and real components. Propose a versioned style standard covering typography, color usage, buttons, links, tables, headers, footers and named symmetry groups. Preserve workflows, copy, icons and data. Produce the human PDF and a project-filled AI prompt for Stage 2. Record the allowed properties and keep unapproved layout changes separate.
+
+In Claude Code, use `/web-style-system` with the same request. Other assistants can read the skill files directly. [Load the shared skill](AI-COMPATIBILITY.md#assistants-without-a-skill-loader)
+
+New handoffs use `AI-…` filenames. Earlier `CODEX-…` files, including the fictional samples, still work. If you switch assistants, the same approved version, decisions, coverage record and project permissions apply. [Sample handoffs](examples/cedar-studio/README.md#the-codex-handoffs) · [Skill instructions and evidence requirements](../skills/web-style-system/SKILL.md)
 
 ## Verify an individual page between edits
 
-After Step 1 is approved, enter `$web-style-system verify` while working on a page. The assistant uses the current page and the project's approved rule version. Verification is read-only unless you explicitly authorize scoped corrections.
+At the start of Phase 1, the assistant turns on Verify after page edits in your project instructions if it can save the setting. It checks the setting again at the end of Phase 3. If you turn it off, it stays off.
 
-The [page-verification guide](PAGE-VERIFICATION.md) includes copyable Codex/Claude prompts, report contents and how to repeat the check after a correction. It produces an illustrated page-verification PDF, a concise Markdown report and a structured record; missing references or inaccessible states remain unverified. This is a mode within the existing skill, not a fifth release stage.
+With Verify on, once you've approved the relevant styles, the assistant compares each page it edits with the approved reference and shows you the two together. You can also ask for a one-time check with `$web-style-system verify`. Verify is read-only unless you authorize specific corrections.
 
-## Rebuild the example documents
-
-For contribution checks and dependency updates, see [repository security](REPOSITORY-SECURITY.md). The Linux CI audit lock is separate from cross-platform PDF setup below.
-
-The checked-in screenshots are reviewed, fictional browser captures. The documentation builder uses them; it does not crawl a site or replace missing screenshots with placeholders. For an isolated Python environment:
-
-```sh
-python -m venv .local/docs-venv
-# Activate that environment using the command for your shell, then:
-python -m pip install -r tools/requirements-docs.txt
-python tools/build-demo-docs.py
-```
-
-Run these commands from the repository root. They rebuild the four example PDFs and their README thumbnails, then render the pages for document checks. Inspect every newly rendered page before publishing. The optional Python packages are documentation-build dependencies; the installed skill's Node helpers require no runtime npm packages. `npm run demo:build` regenerates the fictional HTML/CSS but preserves an existing reviewed audit ledger. Its custom example manifests are not inputs to the generic inventory or page-audit validators.
+You get an illustrated PDF, a short Markdown report and a structured record. Missing references and inaccessible states appear as gaps. You can repeat the check after a fix without starting another phase. [Page verification guide and prompts for Codex and Claude Code](PAGE-VERIFICATION.md)
 
 ## See the complete fictional example
 
-[Cedar Studio](examples/cedar-studio/README.md) is a fictional creative-project workspace. It demonstrates page titles, dashboards, project cards, data tables, invoice/report tables, forms, buttons and the shared header/footer. It includes an intentionally inconsistent baseline and a version aligned to its example style pack.
+Cedar Studio is a fictional workspace for creative projects. Compare its original pages with the revised design to see what changed in the dashboard, page titles, project cards, tables, invoices and reports. The examples also cover forms, buttons and the shared header and footer. [Open Cedar Studio](examples/cedar-studio/README.md)
 
 | Define the style | Audit the pages |
 | --- | --- |
@@ -52,30 +63,21 @@ Run these commands from the repository root. They rebuild the four example PDFs 
 | --- | --- |
 | [![Implementation review PDF preview](assets/sample03-preview.png)](examples/cedar-studio/03-IMPLEMENTATION-REVIEW.pdf) | [![Release handoff PDF preview](assets/sample04-preview.png)](examples/cedar-studio/04-RELEASE-HANDOFF.pdf) |
 
-**Privacy note:** The application used during development of this skill is still being worked on and is not shown here. These public examples use fictional branding, synthetic content and purpose-built demonstration pages. They do not reveal a private application's design, source, account data or screenshots. Example approvals are illustrative; the example release is simulated and does not deploy anything.
+The application that inspired this skill is still in development. Its design, source code, account data and screenshots remain private. Cedar Studio uses fictional branding, custom demo pages and sample data. Its approvals are illustrative and its release is simulated.
 
-## The three decisions that matter
+## Rebuild the example documents
 
-To walk through these decisions one at a time, ask for the [complete guided review](../skills/web-style-system/references/guided.md). You receive each full PDF before discussing its individual choices and a revised package before approving the next phase.
+From the repository root, create an isolated Python environment and run the documentation builder. It uses reviewed browser screenshots of the fictional site. It neither crawls a site nor substitutes placeholders for missing images.
 
-1. **Select the standard.** The owner chooses the version and approves individual rules or records exceptions. A common value observed on the current site is not automatically an approved design.
-2. **Authorize the changes.** An audit reports what differs. It does not grant permission to edit source, change layout, create a branch or publish.
-3. **Authorize the release.** Passing local checks does not grant permission to push or deploy. The target project's own rules control the destination and release scope.
+```sh
+python -m venv .local/docs-venv
+# Activate that environment using the command for your shell, then:
+python -m pip install -r tools/requirements-docs.txt
+python tools/build-demo-docs.py
+```
 
-The owner keeps final visual and usability acceptance throughout. A PDF, a screenshot similarity score or a successful build is evidence, not acceptance.
+The builder regenerates the four example PDFs and their README thumbnails, then renders each PDF page. Inspect every rendered page before publishing.
 
-## What consistency means
+The Python packages are optional documentation tools. The installed skill's Node helpers need no runtime npm packages. `npm run demo:build` rebuilds the fictional HTML and CSS and preserves any reviewed audit ledger. The demo uses its own record format, which the general inventory and page-audit validators don't accept.
 
-The standard defines **semantic roles**, not one appearance for every object. Primary, secondary, destructive, selected and disabled buttons remain distinguishable. Data, financial and compact tables may have approved variants. Global navigation and report headers serve different purposes. All variants need names, usage rules and bindings to real components.
-
-Symmetry is equally specific: identify which cards, columns, controls or page edges should align; define the shared spacing and responsive behavior; then check them under comparable content and viewport conditions. Equal boxes must not clip longer text or hide an error. A different workflow or content purpose is not a visual defect by itself.
-
-## Start with your application
-
-Install the skill using the [repository instructions](../README.md), then ask your assistant. In Codex:
-
-> Use $web-style-system for Stage 1. Review this application's existing branding and real components. Propose a versioned style standard covering typography, color usage, buttons, links, tables, headers, footers and named symmetry groups. Preserve workflows, copy, icons and data. Produce the human PDF and a project-filled AI prompt for Stage 2. Record the allowed properties and keep unapproved layout changes separate.
-
-In Claude Code, use `/web-style-system` with the same request. For another assistant, [load the shared skill](AI-COMPATIBILITY.md#assistants-without-a-skill-loader) before starting. New runs use `AI-…` handoff names; earlier `CODEX-…` names and the fictional samples remain compatible. The same selected version, decisions, coverage evidence and project authorization apply in every client.
-
-See the [ready-to-read sample handoffs](examples/cedar-studio/README.md#the-codex-handoffs) before starting. The generic [skill contract](../skills/web-style-system/SKILL.md) defines the execution details and evidence limits.
+For contribution checks and dependency updates, the repository uses a separate dependency lock for Linux CI. The PDF setup above works across platforms. [Repository security](REPOSITORY-SECURITY.md)

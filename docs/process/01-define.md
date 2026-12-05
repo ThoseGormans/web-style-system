@@ -2,53 +2,57 @@
 
 # 01 - Define the visual standard
 
-**The owner should be able to point at an object on a page and understand its intended style, purpose and CSS binding.**
+In Phase 1, you decide how your site should look and where each style belongs. You work from examples on your own pages. An annotation might point to a table header, show its font and alignment, and name the CSS rule that controls its appearance.
 
 ![Preview of the human style standard](../assets/sample01-preview.png)
 
-Stage 1 answers “What should this site look like, and where does that rule apply?” Start with the project's instructions and approved branding. When reviewing an entire application with source access, map its routes, nested views, shared components, local overrides and responsive styles to the actual interface. Track public pages, sign-in, email, print and generated PDFs as distinct presentation systems. If the owner names a smaller scope, record its boundaries. With a URL alone, document observed behavior and mark source coverage unavailable. [Full Phase 1 procedure](../../skills/web-style-system/references/phase-one-source-and-visual.md)
+Your assistant starts with the project instructions and any branding you've approved. If the project allows instruction updates, the assistant sets up Verify after page edits and tells you where it saved the setting. An earlier choice to turn Verify off still applies. Checks begin once you've approved the styles for the page.
 
-Use the source inventory to visit every in-scope page, open nested views, and exercise relevant states on iPhone-sized, narrow-mobile and desktop layouts. Include long content and scrolling. Keep a coverage matrix with the page, component, state, source location, rendered evidence and disposition. Give a reason for each blocked, deferred or excluded case. Identify gaps that prevent site-wide approval. Use isolated local fixtures for actions that change data.
+For a full review, the assistant traces routes, nested views, shared components, local overrides and responsive styles through the source to the running application. It reviews public pages, sign-in, signed-in pages, email, browser print and generated PDFs separately. You can limit the review to part of the application. With only a URL, the assistant records what it sees and marks the source unavailable. [Full Phase 1 procedure](../../skills/web-style-system/references/phase-one-source-and-visual.md)
+
+The assistant visits each page and subpage in scope, checks the relevant states and scrolls through long content at iPhone, narrow mobile and desktop widths. For actions that change data, it uses isolated local test records. The coverage matrix links each page, component and state to its source and visual evidence. It gives a reason for each blocked, deferred or excluded check and identifies gaps that prevent approval for the whole site.
 
 ## Turn observations into named rules
 
-| Area | Define and demonstrate |
+| Area | What to decide |
 | --- | --- |
-| Brand and theme | Named colors, exact values, semantic usage, surfaces, contrast findings and accepted light/dark variants |
-| Typography | H1/H2/H3 and body roles, exact family/size/weight, line-height policy, use cases and named exceptions |
-| Actions and links | Primary, secondary, destructive, selected, disabled and focus states; visible button and link affordances |
-| Tables and pagination | Each named variant from outer border and header through rows, totals and paginator. Show dividers, fills, row spacing, page-size choices, counts, navigation and first/last states. |
-| Values across views | Text roles, numeric alignment, source currency, locale and rounding. Show a UTC instant in two display zones and a calendar-only value that keeps its date. |
-| Shared chrome | Global header, navigation, breadcrumbs, selected states, footer and any distinct report header/footer |
-| Repeated layout | Named card/control groups, alignment edges, gutters, spacing scale, permitted equal sizing and responsive stacking |
-| Other objects | Forms, field/help/error text, badges, charts, images/icons, dialogs and feedback states |
+| Brand and theme | Name each color and its exact value. Show where it belongs, how much contrast it provides and which light or dark themes you accept. |
+| Typography | Specify when to use H1, H2, H3 or body text. Give the font family, size, weight, line height and any exceptions. |
+| Actions and links | Show how people can recognize a button or link. Include primary, secondary and destructive actions, plus selected, disabled and keyboard focus states. |
+| Tables and pagination | For each table design, show the outer border, headers, rows, dividers, fills, spacing and totals. Include page sizes, counts, navigation and controls on the first and last pages. |
+| Values across views | Define text styles, number alignment, the currency of the original amount, locale and rounding. Show the same UTC instant in two time zones and a calendar date that keeps the same day. |
+| Headers and navigation | Show the site header, navigation, breadcrumbs, selected items and footer. Identify any differences in report headers and footers. |
+| Repeated layout | Name the cards and controls that belong together. Show which edges align, how much space separates them, when to use equal sizes and how they stack on smaller screens. |
+| Other elements | Include forms, field labels, help and error messages, badges, charts, images, icons, dialogs and feedback. |
 
-One ordinary body size also applies to ordinary table/chart/form/help/navigation and worded button text unless the owner approves a named exception. A `<small>` tag, narrow column or long label is not permission to shrink it. Heading roles follow meaning; an H2 does not become correct merely because its measured size happens to be a token in the system.
+Choose one body text size for ordinary text, including table and chart labels, form fields, help, navigation and button labels. A smaller size needs a named exception you approve, even in a narrow column or a `<small>` element. For headings, check what the text introduces. A section title and a paragraph can have the same font size and still need different roles.
 
 ## Keep scope visible
 
-Choose one explicit property allowlist for the run. A **format-only** review changes only its selected typography/text/control-color properties. A **component-alignment** proposal can additionally specify approved spacing, dimensions, borders, table layout and responsive composition. Identify the affected components and consumers before expanding that scope.
+List the properties the assistant may propose changing. A format-only review covers the selected typography, text colors and control colors. A component-alignment review can also cover spacing, dimensions, borders, table layout and how the page adapts to different screen sizes. Before expanding the scope, identify the affected components and every page that uses them.
 
-Preserve workflows, routes, action order, field requirements, validation, permissions, copy, data, icons and meaningful status fills. Changing a button color does not authorize changing a category icon or warning surface. Flag any layout proposal that would change behavior for a separate decision.
+Keep the wording, data, icons and meaningful background colors. A new button color, for example, leaves a category icon or warning background alone. Preserve routes, action order, required fields, validation, permissions and the rest of the workflow. Any layout change that affects behavior needs a separate decision.
 
 ## What the owner receives
 
-The PDF should contain a visual brand sheet, actual component specimens, representative page examples, object callouts and a short decision list. A callout connects the page object to its semantic role, measured current value, expected value, CSS selector/component and approval state. Include the CSS as readable source or a linked appendix; a stylesheet alone does not explain the design to a person.
+The visual guide shows your brand colors and real examples of controls and page layouts. Each callout identifies the element's role, its current and proposed values, the CSS selector or component, and whether you've approved it. The PDF includes a short list of decisions and readable CSS or a link to the CSS appendix.
 
-Show the current page and proposed standard under the same fixture, viewport, state and scroll conditions. Use the real renderer for a preservation claim. Crop actual buttons for button catalog sheets; do not surround every specimen with an application header, footer or reconstructed form.
+For a fair comparison, the assistant renders both versions in the application with the same test data, screen size, state and scroll position. Button examples use close-ups of the actual controls. Separate page views show where they appear.
 
 | Deliverable | Purpose |
 | --- | --- |
-| `STYLE-STANDARD.pdf` | Dated, versioned visual guide with exact proposed values, named exceptions, comparisons, coverage, open decisions and approval status |
-| `STYLE-STANDARD.md` / HTML | Searchable, reviewable specification |
-| `proposed.css` and versioned style record | The same values, exceptions, rules and component bindings as the PDF, with sources for each decision |
-| `AI-AUDIT-PROMPT.md` | The project-filled handoff for Stage 2; existing `CODEX-AUDIT-PROMPT.md` remains an accepted alias |
+| `STYLE-STANDARD.pdf` | Dated visual guide with the version, proposed values, exceptions, comparisons, coverage, open decisions and approval status |
+| `STYLE-STANDARD.md` / HTML | A searchable copy of the specification |
+| `proposed.css` and versioned style record | The same rules, values, exceptions and component references as the PDF, with the source of each decision |
+| `AI-AUDIT-PROMPT.md` | A draft of your project's Phase 2 handoff until approval. Existing `CODEX-AUDIT-PROMPT.md` files are also accepted. |
 
-Preserve prior runs and keep each PDF and stylesheet together in a fresh versioned folder. Have designated project specialists review the source, rendered evidence and coverage one at a time. Record any unavailable review, disagreement or unresolved gap and its impact. Check the PDF against the CSS, then render and inspect every PDF page for legibility, clipping and missing evidence.
+When reviewing a table, try comparing two pages with different records. Do the borders, headings, rows and page controls line up? For amounts, look at the same invoice in two locales. Your project keeps the examples, field meanings, component and formatting rules, and approved exceptions alongside the stylesheet for future checks. [Owner guide](../../skills/web-style-system/references/component-standard.md) · [Cedar Studio decisions PDF](../examples/cedar-studio/COMPONENT-DECISIONS.pdf)
 
-Give the owner direct clickable links to both files and ask which rules to approve or revise. Until that decision, mark the pair “Proposed — awaiting [owner]’s approval,” substituting the owner's name. Record explicit approval against the exact version, PDF, stylesheet and rule scope. If a table-fit decision stays open, record it alongside the approved typography rules. A revision gets its own version for review.
+The project's designated specialists review the source, rendered pages and coverage one at a time. The assistant explains any disagreements, missing reviews or open questions. It checks that the PDF and stylesheet agree and inspects every rendered PDF page for readability, clipping and missing evidence.
 
-Ask the owner to compare two tables holding different records, then point to the same borders, header, row and page controls on each. Beside those samples, show an input and its expected display, such as an invoice amount in two locales. Record approved choices, field meanings, fixture examples, component/formatter bindings and exceptions alongside the versioned stylesheet in the application's repository. A later page can reuse that record without repeating the review. [Owner guide](../../skills/web-style-system/references/component-standard.md) · [Cedar Studio decisions PDF](../examples/cedar-studio/COMPONENT-DECISIONS.pdf)
+You receive direct links to both files, labeled “Proposed — awaiting [owner]’s approval” with your name. You can approve typography and leave table fit open, for example. The assistant saves each revision in a fresh folder and records exactly which version, PDF, stylesheet, rules and scope you approve.
+
+A Phase 1-only request ends with the standard ready for your review. In a guided review, you consider one choice at a time by default and receive the revised package. If you approve that version and scope and authorize Phase 2, the assistant begins the audit. [Guided review](../../skills/web-style-system/references/guided.md)
 
 ## Cedar Studio sample
 
@@ -56,6 +60,4 @@ Ask the owner to compare two tables holding different records, then point to the
 - [Read the sample Codex audit prompt](../examples/cedar-studio/01-CODEX-AUDIT-PROMPT.md).
 - [See the fictional example and disclosure](../examples/cedar-studio/README.md).
 
-The example uses pine, warm neutral surfaces and a clay accent, with a 28/22/18/16px hierarchy. Those are Cedar Studio's example choices, not universal Web Style System defaults. Its owner approval is an illustrative scenario and never authorizes changes to another application.
-
-A Stage 1-only request ends with the standard presented for owner review. In [guided review](../../skills/web-style-system/references/guided.md), the owner considers one choice at a time, receives the complete revised package, then can approve both its exact scope and immediate continuation to Stage 2.
+Cedar Studio uses pine, warm neutrals and a clay accent. Its heading sizes are 28, 22 and 18 px, with 16 px body text. These choices and the illustrative approval apply only to the fictional sample. You choose the values and authorize changes for your own site.

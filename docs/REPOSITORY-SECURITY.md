@@ -1,48 +1,54 @@
 # Repository security checks
 
-Web Style System uses GitHub's free public-repository security features and standard GitHub-hosted Ubuntu runners. These checks protect this repository and its downloadable packages. Installing the skill does not install these workflows into a target application.
+These checks cover the Web Style System repository and its downloadable packages. They use GitHub's free security features for public repositories and standard GitHub-hosted Ubuntu runners. The skill installer doesn't add these workflows to your application.
 
 ## What runs
 
 | Check | Coverage | When |
 | --- | --- | --- |
-| Node tests | Runtime helpers, installers, reports and refusal paths | Pull requests, main pushes, weekly, manual |
-| CodeQL | GitHub-managed JavaScript/TypeScript and Python analysis, with extended queries | Default/protected branch pushes and in-repository PRs; weekly starts after a post-setup push or PR |
-| Gitleaks | Reachable Git history using upstream rules, with findings redacted | Pull requests, main pushes, weekly, manual |
-| Python dependency audit | All direct and transitive packages in the hashed documentation lock | Pull requests, main pushes, weekly, manual |
-| Dependency review | Newly introduced known vulnerable dependencies; fails at low severity or higher | Pull requests |
-| ClamAV | Checked-out source, images, PDFs and archives; published ZIP/PDF assets on release/manual/weekly runs | Pull requests, main pushes, releases, weekly, manual |
-| Dependabot | Known vulnerability alerts, security-update proposals and weekly version-update proposals for Actions, Python and optional video tooling | GitHub monitoring and configured update schedule |
+| Node tests | Runtime helpers, installers, reports and cases where a helper should refuse an operation | Pull requests, pushes to main, weekly and on demand |
+| CodeQL | GitHub-managed JavaScript/TypeScript and Python analysis with extended queries | Pushes to default or protected branches and pull requests from this repository. Weekly scans start after a qualifying push or pull request following setup. |
+| Gitleaks | Reachable Git history using upstream rules, with findings redacted | Pull requests, pushes to main, weekly and on demand |
+| Python dependency audit | All direct and transitive packages in the documentation lockfile, which includes hashes | Pull requests, pushes to main, weekly and on demand |
+| Dependency review | Fails if a change introduces a dependency with a known vulnerability rated low or higher | Pull requests |
+| ClamAV | Checked-out source, images, PDFs and archives. Release, weekly and on-demand scans also cover published ZIP and PDF assets. | Pull requests, pushes to main, releases, weekly and on demand |
+| Dependabot | Vulnerability alerts and proposals for security updates. It also proposes weekly version updates for Actions, Python and optional video tools. | GitHub monitoring and the configured update schedule |
 | GitHub secret scanning and push protection | Supported provider-secret patterns | GitHub monitoring and pushes |
 
-See [Actions](https://github.com/ThoseGormans/web-style-system/actions) for actual run results and [Security](https://github.com/ThoseGormans/web-style-system/security) for alerts visible to your account. A scheduled scan can reveal a new advisory without any source change. Security fixes and dependency proposals require review; there is no automatic merge or deployment.
+You can check the results of each run and see the security alerts available to your account. [Actions](https://github.com/ThoseGormans/web-style-system/actions) · [Security](https://github.com/ThoseGormans/web-style-system/security)
+
+A new advisory can trigger an alert even if the source hasn't changed. Security fixes and dependency updates require review. Merges and deployments are manual.
 
 ## Execution boundaries and cost
 
-The checked-in custom workflows use standard `ubuntu-24.04` runners, job timeouts and cancellation of superseded runs. Their actions are pinned to full commit SHAs. The repository allowlist permits only specific official actions; updated SHAs still require review. Checkout does not retain credentials. Workflow tokens default to read-only and cannot approve PRs. Fork PRs receive no repository secrets, and external-contributor runs require approval. There is no `pull_request_target` execution. CodeQL uses GitHub-managed default setup with standard runners, separately from those custom workflows.
+The custom workflows run on standard `ubuntu-24.04` runners. Jobs time out and newer runs cancel those they supersede. The repository allows only specified official actions, each pinned to a full commit SHA. Changes to those pins require review.
 
-The custom workflows do not upload artifacts, cache dependencies, use larger or self-hosted runners, or publish packages. They are limited to public repositories to avoid accidentally relying on public-repository pricing after a visibility change. Those custom controls do not describe GitHub-managed CodeQL internals. CodeQL is configured for standard runners and extended queries on this public repository. [Standard hosted compute is free for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions); paid AI Scan, agentic autofix and paid secret-detection extensions are outside this setup. [Classic Copilot Autofix](https://docs.github.com/en/code-security/concepts/code-scanning/autofix-for-code-scanning) is included for eligible public CodeQL alerts and is distinct from paid agentic features; a suggested patch still needs review.
+Checkout discards credentials. Workflow tokens default to read-only access and can't approve pull requests. Pull requests from forks receive no repository secrets, and runs from external contributors require approval. The workflows don't use `pull_request_target`.
 
-Branch and version-tag protections, private vulnerability reporting and immutable releases remain in place. No CODEOWNERS file or additional maintainer is introduced. Workflow changes never grant an assistant permission to create branches, merge or release outside the user's approval.
+Standard hosted compute is free for public repositories. The custom workflows run only while the repository is public. They don't upload artifacts, cache dependencies, publish packages or use larger or self-hosted runners. [GitHub Actions pricing for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+
+GitHub manages CodeQL separately through its default setup, with standard runners and extended queries. The custom workflow controls don't govern how GitHub runs CodeQL. This setup excludes paid AI Scan, agentic autofix and paid secret-detection extensions. Classic Copilot Autofix is included for eligible public CodeQL alerts. Review any patch it suggests. [Classic Copilot Autofix](https://docs.github.com/en/code-security/concepts/code-scanning/autofix-for-code-scanning)
+
+The repository has branch and version-tag protections, private vulnerability reporting and immutable releases. The setup adds no CODEOWNERS file or additional maintainer. Assistants still need the user's approval to create branches, merge or release.
 
 ## Understand the limits
 
-- CodeQL and vulnerability databases cover recognized patterns and published advisories. They do not assess the full meaning of skill instructions or replace review of authorization boundaries.
-- GitHub-managed CodeQL excludes fork PRs. An initial setup scan does not start its weekly schedule; a later push or in-repository PR scan must trigger first. Do not publish an advanced CodeQL workflow while managed setup is enabled: GitHub rejects those competing uploads. A future authorized migration must disable managed setup and verify the replacement analysis. [Setup behavior](https://docs.github.com/en/code-security/concepts/code-scanning/setup-types)
-- Gitleaks is pattern detection, with redacted findings and no report upload. GitHub push protection covers supported provider patterns. A clean result is not proof that arbitrary private content cannot exist.
-- ClamAV uses official signatures refreshed on each run. Updates, scan errors, stale signatures, encrypted inputs and exceeded scan limits fail the job. Its result means no signature was found within the successful scan's coverage, not proof that a file is harmless.
-- Release downloads accept only this repository's public ZIP/PDF assets and GitHub release CDN redirects. Downloads are bounded to 25 MiB per asset and 100 MiB total. Files are not extracted or executed by the downloader. Unrecognized release types and historical releases are outside its scheduled latest-release coverage.
-- FreshClam or GitHub can rate-limit shared runners. A failed download is reported as a failure, never as a clean scan. ClamAV is initially advisory for merge protection while hosted reliability is assessed.
-- Tests validate package behavior. They do not claim live client, authenticated website, browser or PDF visual acceptance.
+- CodeQL and vulnerability databases check for known patterns and published advisories. A reviewer still needs to read the skill instructions and assess what they authorize.
+- GitHub-managed CodeQL excludes pull requests from forks. A scan after setup, triggered by a qualifying push or a pull request from this repository, starts the weekly schedule. Keep only one CodeQL setup active. GitHub rejects uploads from an advanced workflow while managed setup is enabled. An authorized migration must disable managed setup and verify the replacement analysis. [Setup behavior](https://docs.github.com/en/code-security/concepts/code-scanning/setup-types)
+- Gitleaks redacts findings and uploads no report. Both Gitleaks and GitHub push protection look for specific patterns, so private content can escape detection.
+- ClamAV refreshes official signatures on every run. A failed update, stale signatures, a scan error, encrypted input or an exceeded scan limit fails the job. A successful scan means the files checked had no signature matches. Harmful files can still go undetected.
+- The release downloader accepts only public ZIP and PDF files from this repository and redirects to GitHub's release CDN. It allows up to 25 MiB per file and 100 MiB in total, and neither extracts nor runs the files. Scheduled scans cover the latest release only and skip other file types.
+- FreshClam or GitHub may rate-limit shared runners. If a download fails, the scan fails. ClamAV is initially advisory for merge protection while the project assesses the reliability of hosted scans.
+- Package tests check the skill's behavior. Live assistant sessions, signed-in sites, browser rendering and visual acceptance of PDFs require separate checks.
 
 ## Maintain the dependency lock
 
-`tools/requirements-docs.txt` is the five-package, cross-platform documentation setup. `tools/requirements-docs.lock.txt` contains the resolved dependencies and wheel hashes for **CPython 3.13 on Ubuntu x86_64**. Other platforms may need different wheels; use the direct requirements for local PDF setup on those platforms. The runtime Node helpers have no npm dependencies.
+`tools/requirements-docs.txt` lists the five direct packages for building documentation across platforms. `tools/requirements-docs.lock.txt` records the resolved versions and wheel hashes for CPython 3.13 on Ubuntu x86_64. If your platform needs different wheels, use the direct requirements to build PDFs locally. The Node helpers have no runtime npm dependencies.
 
-For a dependency change:
+When updating a dependency, follow these steps.
 
-1. Review the proposed direct pins and relevant advisories. Use a disposable Linux/Python 3.13 environment without production credentials.
-2. Resolve from PyPI using wheels only. For example, use a reviewed `pip-tools` installation in that environment, then run:
+1. Review the proposed versions of the direct dependencies and any relevant advisories. Use a disposable Linux environment with Python 3.13 and no production credentials.
+2. Resolve dependencies from PyPI using wheels only. With a reviewed installation of `pip-tools`, you can run the following commands.
 
    ```sh
    pip-compile --generate-hashes --no-emit-index-url --no-emit-trusted-host \
@@ -54,12 +60,16 @@ For a dependency change:
      -r tools/requirements-docs.lock.txt
    ```
 
-3. Review every added, removed or changed transitive package and hash. The restricted input validator accepts exact pins and SHA-256 hashes, rejects URLs, VCS/editable installs, custom indexes and directives, and verifies that the five direct versions agree. Changing the direct package set requires an explicit policy/code review too.
-4. Run the tests and `pip-audit==2.10.1` with `--strict --no-deps --disable-pip -r tools/requirements-docs.lock.txt` in an isolated audit environment. CI downloads wheels to verify the complete dependency closure before this audit; it does not install documentation packages or execute their build hooks.
-5. For changes that affect rendered documents, rebuild and inspect every changed PDF page as described in the [process guide](README.md#rebuild-the-example-documents). Commit the reviewed manifest and lock together. Keep the PR open if checks fail.
+3. Review every transitive package and hash added, removed or changed. The input validator accepts exact versions and SHA-256 hashes and checks that the five direct versions match the manifest. It rejects URLs, VCS and editable installs, custom indexes and directives. Changing the set of direct dependencies also requires an explicit review of the policy and code.
+4. Run the tests and `pip-audit==2.10.1` with `--strict --no-deps --disable-pip -r tools/requirements-docs.lock.txt` in an isolated audit environment. Before the audit, CI downloads the wheels to check that the lockfile covers all dependencies. It runs this check without installing the documentation packages or executing their build hooks.
+5. If the update affects rendered documents, rebuild them and inspect every changed PDF page. Commit the reviewed manifest and lockfile together. Keep the pull request open if checks fail. [Process guide](README.md#rebuild-the-example-documents)
 
-Dependabot can propose manifest or Action-pin updates; it may not regenerate this custom hash lock correctly. A failing lock check requires regeneration and review, never removal of the guard. Its proposals do not authorize automatic acceptance. The inline Gitleaks version/checksum and pip-audit bootstrap pin require periodic manual review against official releases. Review those scanner versions at least monthly and after security advisories; update pins and verified checksums together.
+Dependabot can propose updates to the manifest or pinned actions, but it may produce an incorrect lockfile. If the lock check fails, regenerate and review the lockfile. Keep the check enabled and review each proposal before accepting it.
+
+At least once a month and after security advisories, check the pinned Gitleaks version and checksum and the pip-audit bootstrap version against their official releases. Update version pins and verified checksums together.
 
 ## Report and respond
 
-Follow [SECURITY.md](../SECURITY.md) for private reporting. Inspect an alert, reproduce it with synthetic data, review the fix and rerun relevant checks before merging. Never paste a real secret into an issue or CI log. Revoke exposed credentials at their issuer; removing a file or passing a later scan does not revoke them.
+Use the private reporting process for vulnerabilities. [SECURITY.md](../SECURITY.md)
+
+Inspect the alert, reproduce the issue with synthetic data, review the fix and rerun the relevant checks before merging. Keep real secrets out of issues and CI logs. Revoke an exposed credential with its issuer even if you've removed the file and later scans pass.

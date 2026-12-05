@@ -2,45 +2,49 @@
 
 # 03 - Implement and compare locally
 
-**The owner should see the approved reference beside the actual result and understand what changed, what passed and what remains open.**
+Your assistant makes the fixes you selected. You see each updated page beside the approved reference, with an explanation of what changed and what still needs attention.
 
 ![Preview of the human implementation review](../assets/sample03-preview.png)
 
-Read the target project's current instructions and working tree, Stage 1's selected style version and Stage 2's finding ledger. Prepare the change plan and impact check before editing. Use the designated existing branch; create another branch only when the owner explicitly authorizes it.
+Before editing, the assistant reads your project instructions and checks for work already in progress. It uses the approved Phase 1 styles and Phase 2 findings to plan the changes and identify which pages they affect. Work stays on the designated branch unless you authorize a new one.
 
 ## Fix the system, then its consumers
 
-Map findings to existing shared styles and components. Apply approved tokens and variants at their owning layer, then check each affected page. A new one-off override per page usually recreates the inconsistency the standard is meant to remove.
+If several pages use the same table header, the assistant fixes the shared rule and checks each page that uses it. Separate overrides on every page make it easy for the headers to drift apart again.
 
-| Change family | Verify locally |
+| Area | What the assistant checks locally |
 | --- | --- |
-| Typography and color | Exact role values, text descendants, state colors, body/button size and legibility |
-| Tables | Compare frame, borders, headers, rows and paginator on the edited page and another page using that variant, where available. Use known records to check page size changes, sorting, ranges and the final partial page. |
-| Date and money formatting | Trace a UTC instant to the approved local display, verify that a calendar date retains its day, and follow a known monetary amount and currency through list and detail. Use a storage readback for a persistence claim. |
-| Cards and controls | Approved symmetry groups, padding/gutters, aligned actions and varied content lengths |
-| Header and footer | Shared consumers, selected navigation, responsive layout, fixed-position clearance and report-specific exceptions |
-| Forms and feedback | On a disposable local fixture, submit valid values, trigger a field error, correct it and retry. Exercise keyboard activation and rapid taps while Save is pending. Count resulting writes and check input retention and recovery. |
+| Typography and color | Compare the visible text, including nested labels, with the approved values for each role and state. Check body and button sizes and legibility. |
+| Tables | Compare the frame, borders, headers, rows and page controls on the edited page and another page using the same table design, if available. Use known records to test sorting, changes in page size, record ranges and the last partial page. |
+| Dates and money | Trace a UTC instant to the time shown locally. Check that a calendar date keeps its day and that a known amount and currency agree in list and detail views. Read the saved value back before claiming it was stored correctly. |
+| Cards and controls | Check spacing, padding and alignment within each group, using short and long content. |
+| Headers and footers | Check shared layouts, selected navigation and report exceptions at different widths. Confirm that fixed elements leave room for the content. |
+| Forms and feedback | Use disposable local records. Submit valid values, trigger an error, correct it and retry. Try the keyboard and rapid taps while Save is pending. Count how many times the application saves and check that input survives an error. |
 
-Preserve uncertainty in the data. A completed read with an unresolved field is different from a request failure. Keep known values visible, uncertain totals unconfirmed and genuine recovery actions usable. Changing presentation must not invent success, hide a broken request or reinterpret business rules.
+Suppose a request succeeds but one item has no recorded price. A presentation change should keep the known amounts visible and flag the uncertain total. If the request itself fails, the page should show the failure and offer the existing way to retry. The fix must preserve those distinctions and the underlying business rules.
 
 ## Compare under equivalent conditions
 
-Use the supplied or latest approved reference and the actual rendered implementation with matching viewport, fixture, state and scroll conditions. Inspect full scroll ranges and relevant interactions. Explain legitimate dynamic-data and browser differences. If either side is unavailable, record that limit and do not claim a match.
+The assistant renders the local page and compares it with the supplied reference or the latest approved design. It uses the same test data, screen size, state and scroll position, then checks the full page and relevant interactions. It explains differences due to live data or browser rendering. If either view is missing, the comparison stays unverified.
 
-Review text, layout, spacing, color, icons/imagery, selected states, focus, overflow and motion where applicable. Fix observable mismatches within the approved scope, recapture and compare again. An unresolved fit or layout decision stays open; a correct font size alone does not close it.
+The review covers layout, text, spacing, colors, icons, images, selected states, keyboard focus, overflow and motion where relevant. For any mismatch within the approved scope, the assistant corrects it, captures the page again and repeats the check. If the font is the right size but the label still clips, the fit issue stays open.
 
-Update the original finding IDs with factual status: applied, verified for a recorded context, decision needed, blocked or still unverified. Implementation is not automatically owner acceptance. Do not delete unresolved members of a shared finding after testing only one consumer.
+Each finding keeps its original ID. You can see whether the fix was applied, verified for a particular page and state, blocked, awaiting a decision or still unverified. A shared component may pass on one page while another page still needs review. You decide whether to accept the result.
 
 ## The handoff
 
+At the end of Phase 3, the assistant checks the project's Verify setting for future edits. If the rule is missing and instruction updates are allowed, it saves the rule once. If you turned it off, it stays off. The assistant confirms the setting or explains why it couldn't save it.
+
 | Deliverable | Purpose |
 | --- | --- |
-| `IMPLEMENTATION-PLAN.md` | Approved batches, component impact, branch and regression checks |
-| `IMPLEMENTATION-REVIEW.pdf` | Annotated reference/result comparisons and human-readable outcomes |
-| Updated finding ledger and local evidence | Exact applied source, measured checks, failures and remaining coverage |
-| `AI-RELEASE-PROMPT.md` | Concrete release preparation, destination and verification handoff; existing `CODEX-RELEASE-PROMPT.md` remains an accepted alias |
+| `IMPLEMENTATION-PLAN.md` | The approved groups of fixes, affected components, branch and regression checks |
+| `IMPLEMENTATION-REVIEW.pdf` | Annotated comparisons of the reference and local result, with an explanation of what passed or still needs work |
+| Updated finding ledger and local evidence | The exact source version, measurements, failures and outstanding checks |
+| `AI-RELEASE-PROMPT.md` | Proposed release scope, destination and verification steps. Existing `CODEX-RELEASE-PROMPT.md` files are also accepted. |
 
-Run the build and meaningful checks appropriate to the actual change. Record failed, skipped and preexisting failures separately. Keep raw working evidence ignored; only reviewed sanitized material belongs in the project documentation.
+The assistant runs the build and checks relevant to the changes, distinguishing new failures from pre-existing failures and skipped checks. Raw evidence stays in an ignored working folder. Project documentation includes only reviewed, sanitized material.
+
+Once the selected work is verified locally, the assistant presents the inspected PDF, any remaining gaps and the version you could release. In a guided run, it asks whether to deploy that version and the stated scope to the named testing environment. Work stays queued until you authorize the release under your project's rules.
 
 ## Cedar Studio sample
 
@@ -48,6 +52,4 @@ Run the build and meaningful checks appropriate to the actual change. Record fai
 - [Read the sample release-preparation prompt](../examples/cedar-studio/03-CODEX-RELEASE-PROMPT.md).
 - [Inspect the aligned demonstration](../../examples/cedar-studio/after/overview.html).
 
-The fictional before/after pages demonstrate the same content and navigation with different presentation. Their examples do not establish a match for a private application's renderer. The sample release prompt is explicitly simulated; it cannot authorize a real push or deployment.
-
-**Ready for Stage 4:** authorized changes are locally verified to their stated scope, the human PDF exposes remaining limits, and the owner has a concrete release candidate to review. Keep changes queued until the project's separate release authorization is given.
+The two fictional versions of Cedar Studio use the same content and navigation. Compare them to see how presentation changed. Your own application needs a separate comparison in its renderer. The sample release prompt is simulated and gives no permission to push or deploy.

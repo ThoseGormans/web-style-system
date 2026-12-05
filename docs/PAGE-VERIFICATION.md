@@ -1,50 +1,54 @@
 # Verify a page after editing
 
-Use this focused check while building or reworking a page, after the owner has approved Step 1's style pack. It compares the updated page with that exact standard. You do not need a completed Stage 2 website audit to use it, and it does not replace that audit's wider coverage.
+Once you approve a style standard in Phase 1, you can check a new or revised page against that version. Verify shows the updated page beside the approved design and flags differences. You can use it before the broader Phase 2 audit.
 
 ## Manage Verify after page edits
 
-In your application repository, say **“Use $web-style-system to start Phase 1.”** This sets up automatic Verify for a guided review or a Phase 1-only request. You can also activate the skill for the project before starting Phase 1. In Codex, you’ll find this line in the project instructions.
+Open your project in Codex and say “Use $web-style-system to start Phase 1.” Both the guided review and Phase 1 on its own set up automatic Verify. You can also activate the skill before Phase 1. When Verify is on, the project instructions include this line.
 
 > Use $web-style-system to turn on Verify after every page edit for this project.
 
-The assistant writes it once, keeps your other instructions, and confirms the saved setting in chat.
+The assistant adds the rule once, preserves your other instructions and confirms the setting in chat.
 
 > Verify after page edits is on for this project. Once you approve the Phase 1 styles, I’ll check each page I edit against its approved reference and show you the comparison. Say “Turn off Verify after page edits” at any time.
 
-If your style is already approved, the next eligible edit gets checked. For a URL-only review, read-only project instructions, or a request to leave those instructions untouched, the assistant explains why setup was skipped. Installing the skill, asking for help or status, and requesting a one-time Verify check all leave the preference as it was.
+If you’ve already approved the styles for a page, checks begin with your next edit. At the end of Phase 3, the assistant checks the setting again and adds a missing rule if the project allows it. If you’ve turned it off, it stays off.
+
+The assistant tells you if it can’t save the setting because it has only a URL, the instructions are read-only or you’ve asked it to leave them alone. Installing the skill, asking for help or status, and running a one-time check all preserve your preference.
 
 | Say this in your project | What happens |
 | --- | --- |
 | “Is Verify after page edits on?” | The assistant checks the saved preference. You can ask this before activating the skill. |
-| “Turn off Verify after page edits.” | Automatic checks stop. The assistant saves your choice through later sessions and Phase 1 restarts. You can still request a one-time check. |
+| “Turn off Verify after page edits.” | Automatic checks stop. You can still ask for a one-time check. Your choice carries over to later sessions and Phase 1 restarts. |
 | “Turn on Verify after page edits.” | Automatic checks resume for pages and rules covered by your Phase 1 approval. |
 
-The setting lives in the project instructions your assistant reads, usually `AGENTS.md` for Codex or `CLAUDE.md` for Claude Code. If you use both, choose an instruction file both assistants already read. Assistants with separate instruction files have separate settings. The assistant checks edits during its working session. For changes you made outside that session, ask for a one-time check. The original `v0.3.1` release predates this setting. [Update an older installation](BEGINNERS-GUIDE.md#update-an-existing-installation)
+Codex usually reads `AGENTS.md` and Claude Code reads `CLAUDE.md`. If both assistants already read a shared file, save the rule there. Otherwise, each file has its own setting.
+
+Automatic checks cover edits the assistant makes during a session. For edits made elsewhere, request a one-time check. If you installed `v0.3.1`, update from `main` to get this setting. [Update an older installation](BEGINNERS-GUIDE.md#update-an-existing-installation)
 
 **What happens on your next edit**
 
-1. Ask for your page change normally. With an applicable Phase 1 approval on record, the assistant checks the final local render before handing back each completed edit. Say “try that again with the approved compact table” and the revised page gets checked again. A change to a shared table, header or stylesheet also calls for checking the pages it affects. The report names each page checked and any that could not be inspected.
-2. Look for **Approved reference** beside **Updated page** in the reply. They should use comparable data, viewport, state and scroll position. When possible, the assistant also captures **Before this edit** ahead of the change so you can see what moved. If the approved specimen covers just a button, the comparison describes that button's result. Direct image and report links let you open the evidence even when your chat cannot display it inline.
-3. Review the differences and any gaps. An absent approval, changed stylesheet hash, missing reference or unreachable state is reported explicitly. A partial approval covers only the named pages and rules. Without a Phase 1 approval, the setting waits for one. Turning it on authorizes the read-only check. Any additional fixes follow the scope you authorized.
+1. Ask for the change as usual. The assistant checks the result in the local application each time it finishes an edit. If you say “try that again with the approved compact table,” it checks the revision too.
+2. Look for **Approved reference** beside **Updated page**. The data, screen size, page state and scroll position should be comparable. When available, **Before this edit** shows what changed. If your chat can’t display the images, open them and the report from the links in the reply.
+3. Check the scope. If you approved only the Save button, the comparison covers that button. The report flags missing approvals or references, a stylesheet whose digital fingerprint differs from the approved one, and any state the assistant couldn’t reach. Verify is read-only. You decide which fixes to authorize.
 
-For example, if you update a shared header used on Orders and Returns, you should see which page and state each image represents. If the Returns test account cannot open the page, the assistant reports the Orders result and the Returns access gap.
+Changing a shared table, header or stylesheet brings every affected page into the review. Suppose Orders and Returns share a header and the test account can only open Orders. You’ll see the Orders result, labeled by page and state, and the report will list Returns as blocked.
 
 ## The short request
 
-In Codex, paste:
+In Codex chat, enter the following request.
 
 ```text
 $web-style-system verify
 ```
 
-The assistant should use the current task's page and the project's recorded approval. If those cannot be identified reliably, it should ask for the missing page or approved style record before making a conformance claim.
+The assistant uses the page you’re working on and the approval saved in your project. If either is unclear, it asks you to identify it before judging whether the page matches.
 
-In Claude Code, use `/web-style-system verify …` with the same request. For another assistant, [load the complete skill](AI-COMPATIBILITY.md#assistants-without-a-skill-loader), then request its verify mode. This is natural-language routing within the existing skill; there is no `verify` terminal command or additional subskill to install. An existing installation needs the updated skill files before it has this guidance; preserve its previous version when updating.
+In Claude Code, use `/web-style-system verify …`. The `verify` request runs in chat as part of the skill you installed. If your copy predates Verify, back it up and install the updated skill. With another assistant, load the complete skill before asking it to check a page. [Manual loading instructions](AI-COMPATIBILITY.md#assistants-without-a-skill-loader)
 
 ## A request with explicit inputs
 
-Replace the bracketed values with your actual project paths and URLs:
+Use the longer request to specify the page, approved version and checks. Replace the bracketed values with details from your project.
 
 ```text
 $web-style-system verify [local URL/route] after my latest changes.
@@ -67,36 +71,36 @@ Report matches, required adjustments, inaccessible states and missing rules.
 Do not edit application source, commit, push or deploy.
 ```
 
-Use the existing project access process or a browser sign-in handoff. Keep passwords and session material out of prompts and reports. Raw evidence belongs in ignored working storage; only reviewed, sanitized documents belong in the project's documentation folder.
+Use your project’s approved sign-in process or ask for a browser handoff. Keep passwords and session details out of prompts and reports. Save raw evidence in a working folder excluded from version control. Review the documents and remove sensitive data before adding them to the project’s documentation.
 
 ## What the check means
 
-The assistant uses permitted browser tools to inspect the real rendered page and computed styles, including text leaves rather than only their containers. Source inspection supports those observations; it cannot prove a rendered match by itself. This mode is agent-operated, not an autonomous authenticated crawler.
+The assistant inspects the running page using the browser tools and access you’ve authorized. It checks the styles the browser applies to the text itself. A button, for instance, can specify the right font size while its label uses a smaller one. Source code can help explain the difference. Confirming the match requires evidence from the rendered page.
 
 | The report records | What to look for |
 | --- | --- |
-| Standard and approval | The exact style version, stylesheet/component bindings, accepted rules and named exceptions. |
-| Each object and role | Page title versus H2/H3/body, primary versus secondary action, table variant, link or another defined component. |
-| Observed and expected | Actual font, size, weight, color, token/class or applicable component properties beside the approved values. |
-| Disposition | A match, an adjustment needed, or an unverified/blocked area with its reason and evidence. |
-| Visual comparison | Approved reference and actual page together under comparable conditions, with object callouts where helpful. |
-| Tables and pagination | Header-to-paginator comparison, per-variant visual differences, available page sizes and safe navigation results under the same filter and sort. |
-| Dates and money | Known fixture values, effective locale, time zone and currency, displayed results and evidence for UTC persistence. An invoice due date keeps its calendar day. |
-| Interaction evidence | Keyboard focus, validation feedback and recovery. Cite current local test results for effects such as duplicate saves. Record missing evidence as Unverified. |
-| Coverage and impact | Viewports, states, scroll range, shared components/consumers affected and checks that were not performed. |
+| Approved standard | Version, accepted rules and named exceptions, with the stylesheet and components they apply to. |
+| Role of each item | Whether text serves as a heading (H1, H2 or H3) or body copy. Whether actions, links and tables use the appropriate style for their purpose. |
+| Measured and approved values | Font, size, weight, color and other relevant properties side by side, with the design token or CSS class. |
+| Result | Match, Adjust or Unverified, with evidence and a reason for any blocked check. |
+| Visual comparison | The approved reference and actual page under comparable conditions, with callouts for specific items. |
+| Tables and pagination | Borders, headers, rows and page controls for each table style. Page size options and navigation should work with the same filters and sort order. |
+| Dates and money | Expected and displayed values for the user’s locale, time zone and the record’s currency. Look for evidence that timestamps are stored in UTC. A date-only value, such as an invoice due date, keeps its calendar day. |
+| Interactions | Keyboard focus, validation messages and recovery. Confirming that a second click won’t save twice requires current local test results. Without that evidence, the check is Unverified. |
+| Coverage | Screen sizes, page states, how far the assistant scrolled, other pages using the changed component and any checks it skipped. |
 
-For example, a Cancel button is an enabled secondary action. It should be compared with the approved secondary-button rule, not required to look like the primary Save button. A correct font size also does not excuse clipped text. Brand conformance, readable fit, accessibility and owner acceptance remain separate findings.
+On a form where Save is the primary action, Cancel is an enabled secondary action. Each should match its approved button style. Even at the approved size, a label can get cut off. The report treats style, readability, accessibility and your acceptance of the change as separate questions.
 
-An invoice list and invoice detail can both display a correctly styled amount while one uses the wrong currency. Include the expected currency from the test record and the displayed amount from both views. For a read-only page check, use existing authorized evidence for saved values and run new submissions only during a separately authorized local build with disposable data. [Owner guide](../skills/web-style-system/references/component-standard.md)
+The amount on an invoice can look right and use the wrong currency. Compare both the list and the detail view with the currency on the test record. During a read-only check, the assistant uses existing, authorized evidence for saved values. New submissions require separate permission to test locally with disposable data. [Component and formatting guide](../skills/web-style-system/references/component-standard.md)
 
-The PDF is the human review copy; Markdown and JSON retain the detailed results for the next assistant task. `AI-FIX-PROMPT.md` describes the remaining corrections but grants no permission to apply them. A missing approved rule is a decision to resolve, not permission to invent a new style. Without approved reference material or actual rendering, the report states the limit and does not claim a visual match.
+Open the PDF for the illustrated review. The Markdown and JSON files keep the detailed results for later work. If the reference or actual view is missing, the comparison stays unverified. If a style rule is missing, the decision comes back to you. `AI-FIX-PROMPT.md` lists proposed corrections for your approval.
 
 ## Review, correct and check again
 
-1. Open the PDF and inspect the labeled reference/current comparisons. Review adjustments and coverage gaps rather than treating a passing build as visual acceptance.
-2. If you want corrections, authorize their exact scope. For example: “Use `$web-style-system verify and fix` for the reported heading/body font and button-color mismatches on this page, using approved rules [actual IDs]. Preserve layout, copy, icons and workflows. Keep other recommendations pending. Test locally and rerun verification.”
-3. Review the refreshed captures and results from the updated local page. Previous evidence is not proof that the latest edit passed. Shared-style changes require checking their affected consumers or explicitly recording the coverage gap.
+1. Review the comparisons, suggested changes and gaps in the PDF, even if the build passed.
+2. Tell the assistant exactly which fixes you approve. You might say, “Use `$web-style-system verify and fix` for the reported heading/body font and button-color mismatches on this page, using approved rules [actual IDs]. Preserve layout, copy, icons and workflows. Keep other recommendations pending. Test locally and rerun verification.”
+3. Check the new screenshots and test results from the local page. If the fix changes a shared style, look for results from each affected page or an explanation of what the assistant couldn’t check.
 
-Keep each run identifiable so the result is bound to the source state actually inspected. The owner retains final visual and usability acceptance. This check never grants branch creation, commit, push, Actions or deployment permission; those follow the project's separate authorization rules.
+Each report should identify the exact source version checked, including local edits. You decide whether the page looks and works as intended. Creating branches, committing, pushing, running Actions and deploying all require separate authorization under your project’s rules.
 
-For execution details, read the skill's [verification procedure](../skills/web-style-system/references/verify.md) and [page-verification prompt template](../skills/web-style-system/templates/VERIFY-PAGE.md). To inspect the wider application instead, continue with [Stage 2](process/02-audit.md).
+For a broader review, request the [Phase 2 audit](process/02-audit.md). For a single page, see the [verification procedure](../skills/web-style-system/references/verify.md) and [prompt template](../skills/web-style-system/templates/VERIFY-PAGE.md).
