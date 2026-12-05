@@ -147,17 +147,11 @@ For a smaller review, say “Limit Stage 1 to the invoice list and detail pages.
 
 ## Verify a page after editing
 
-Once the Step 1 style pack is approved, use **verify** while working on an individual page. You do not need to repeat the full website audit after every edit. In Codex:
+**Starting Phase 1 sets up Verify after page edits automatically.** In a writable project, either the guided review or “Phase 1 only” saves the rule in your assistant’s project instructions. The assistant tells you whether it’s on or you’ve previously turned it off. Checks begin once you approve the Phase 1 styles that apply to the edited page.
 
-```text
-$web-style-system verify
-```
+After each page edit or rework, you see the **Approved reference** beside the **Updated page**, with links to the visuals and report. A comparable **Before this edit** capture shows what changed when available. Edits to a shared header or table also bring its affected pages into scope.
 
-The assistant checks the actual rendered page against the approved rules: heading/body sizes, colors, button roles, links, forms, tables and other applicable components. It shows the approved reference beside the current page and records matches, adjustments and unverified areas. Missing approval, reference material or browser access cannot produce a passing result.
-
-Verification is read-only by default. Ask for **verify and fix** with the exact authorized presentation scope if you also want corrections. Neither invocation authorizes a commit, push or deployment. Use `/web-style-system verify …` in Claude Code; other assistants can load the same skill and request this mode. These are assistant instructions, not terminal commands or a separate skill installation.
-
-See [the page-verification guide](docs/PAGE-VERIFICATION.md) for the fuller prompt, report outputs and repeat-review process.
+Prefer checks on demand? Say **“Turn off Verify after page edits.”** The assistant remembers that choice in the project instructions it reads. Say **“Turn on Verify after page edits”** to restore it. You can always request a one-time check with `$web-style-system verify` in Codex or `/web-style-system verify` in Claude Code. [Manage Verify after page edits](docs/PAGE-VERIFICATION.md#manage-verify-after-page-edits)
 
 ## One standard, four clear stages
 

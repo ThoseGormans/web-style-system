@@ -2,6 +2,34 @@
 
 Use this focused check while building or reworking a page, after the owner has approved Step 1's style pack. It compares the updated page with that exact standard. You do not need a completed Stage 2 website audit to use it, and it does not replace that audit's wider coverage.
 
+## Manage Verify after page edits
+
+In your application repository, say **“Use $web-style-system to start Phase 1.”** This sets up automatic Verify for a guided review or a Phase 1-only request. You can also activate the skill for the project before starting Phase 1. In Codex, you’ll find this line in the project instructions.
+
+> Use $web-style-system to turn on Verify after every page edit for this project.
+
+The assistant writes it once, keeps your other instructions, and confirms the saved setting in chat.
+
+> Verify after page edits is on for this project. Once you approve the Phase 1 styles, I’ll check each page I edit against its approved reference and show you the comparison. Say “Turn off Verify after page edits” at any time.
+
+If your style is already approved, the next eligible edit gets checked. For a URL-only review, read-only project instructions, or a request to leave those instructions untouched, the assistant explains why setup was skipped. Installing the skill, asking for help or status, and requesting a one-time Verify check all leave the preference as it was.
+
+| Say this in your project | What happens |
+| --- | --- |
+| “Is Verify after page edits on?” | The assistant checks the saved preference. You can ask this before activating the skill. |
+| “Turn off Verify after page edits.” | Automatic checks stop. The assistant saves your choice through later sessions and Phase 1 restarts. You can still request a one-time check. |
+| “Turn on Verify after page edits.” | Automatic checks resume for pages and rules covered by your Phase 1 approval. |
+
+The setting lives in the project instructions your assistant reads, usually `AGENTS.md` for Codex or `CLAUDE.md` for Claude Code. If you use both, choose an instruction file both assistants already read. Assistants with separate instruction files have separate settings. The assistant checks edits during its working session. For changes you made outside that session, ask for a one-time check. The original `v0.3.1` release predates this setting. [Update an older installation](BEGINNERS-GUIDE.md#update-an-existing-installation)
+
+**What happens on your next edit**
+
+1. Ask for your page change normally. With an applicable Phase 1 approval on record, the assistant checks the final local render before handing back each completed edit. Say “try that again with the approved compact table” and the revised page gets checked again. A change to a shared table, header or stylesheet also calls for checking the pages it affects. The report names each page checked and any that could not be inspected.
+2. Look for **Approved reference** beside **Updated page** in the reply. They should use comparable data, viewport, state and scroll position. When possible, the assistant also captures **Before this edit** ahead of the change so you can see what moved. If the approved specimen covers just a button, the comparison describes that button's result. Direct image and report links let you open the evidence even when your chat cannot display it inline.
+3. Review the differences and any gaps. An absent approval, changed stylesheet hash, missing reference or unreachable state is reported explicitly. A partial approval covers only the named pages and rules. Without a Phase 1 approval, the setting waits for one. Turning it on authorizes the read-only check. Any additional fixes follow the scope you authorized.
+
+For example, if you update a shared header used on Orders and Returns, you should see which page and state each image represents. If the Returns test account cannot open the page, the assistant reports the Orders result and the Returns access gap.
+
 ## The short request
 
 In Codex, paste:

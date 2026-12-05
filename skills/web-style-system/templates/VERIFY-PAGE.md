@@ -28,7 +28,7 @@ Use the approved [component and formatting decisions](../references/component-st
 
 - PAGE-VERIFICATION.md and an illustrated offline PAGE-VERIFICATION.pdf; render and inspect every PDF page, or report its unfinished gate.
 - page-verification.json following the verification procedure's evidence contract, with truthful outcomes and coverage gaps.
-- Paired actual reference/rendered comparison evidence at the recorded conditions.
+- Show the labeled approved reference beside the actual updated page in the response and provide direct image links. For [Verify after edits](../references/verify.md#turn-on-verify-after-edits), also show the before-edit capture when available. State what changed and identify any missing view.
 - AI-FIX-PROMPT.md for remaining confirmed adjustments, tied to the exact rules/properties/candidate and marked awaiting authorization unless already granted.
 
 Use fresh run paths and sanitize all shared material. Finish with the scoped outcome, differences, limitations, report links and owner decisions. This mode does not require the full Stage 2 audit. It grants no branch, commit, push, Actions, merge or deployment permission and produces no automatic release handoff.
