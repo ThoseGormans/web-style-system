@@ -1,0 +1,159 @@
+#!/usr/bin/env node
+/** Persist the owner's Verify preference in an assistant's project instructions. */
+import { createHash, randomUUID } from 'node:crypto';
+import { link, lstat, open, readFile, realpath, rename, unlink } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const template = new URL('../templates/VERIFY-AFTER-EDITS.md', import.meta.url);
+const prefix = 'web-style-system:verify-after-edits:';
+const begin = '<!-- ' + prefix + 'begin -->';
+const end = '<!-- ' + prefix + 'end -->';
+const off = '<!-- ' + prefix + 'off -->';
+// The previous packaged instruction block, normalized to LF from begin through end.
+const previousBlockSha256 = '36ab2dabc3901be8585e5ab3439219b74142f670119e64bc6c886366b1093a8d';
+const normalLines = text => text.replace(/\r\n|\r/g, '\n');
+
+async function instructionPath(project, file) {
+  if (!project || !file) throw Error('Supply --project ROOT and --file RELATIVE.md.');
+  const parts = file.split(/[/\\]/);
+  if (!/\.md$/i.test(file) || parts.some(p => !p || p === '.' || p === '..' || p.toLowerCase() === '.git' ||
+      /[:\x00-\x1f]|[. ]$/.test(p) || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(p))) {
+    throw Error('Use a project-relative Markdown instruction file without traversal or special paths.');
+  }
+  const target = path.resolve(project, ...parts);
+  const parent = path.dirname(target);
+  // The canonical parent check covers a link or junction anywhere in the supplied project path.
+  if (path.relative(parent, await realpath(parent)) !== '' || !(await lstat(parent)).isDirectory()) {
+    throw Error('Choose an existing instruction directory without linked ancestors.');
+  }
+  return target;
+}
+
+async function snapshot(target) {
+  try {
+    const info = await lstat(target);
+    if (!info.isFile() || info.isSymbolicLink() || info.nlink !== 1) {
+      throw Error('The instruction path must be an ordinary file without links.');
+    }
+    return {info, bytes:await readFile(target)};
+  } catch (err) {
+    if (err.code === 'ENOENT') return null;
+    throw err;
+  }
+}
+
+function managedSetting(body, block) {
+  if (!body.includes(prefix)) return null;
+  const disabled = body.includes(off);
+  const start = body.indexOf(disabled ? off : begin);
+  const lastMarker = disabled ? off : end;
+  const stop = body.indexOf(lastMarker) + lastMarker.length;
+  const expected = disabled ? off : block;
+  const saved = normalLines(body.slice(start, stop));
+  const legacy = !disabled && saved !== expected &&
+    createHash('sha256').update(saved).digest('hex') === previousBlockSha256;
+  if (start < 0 || (saved !== expected && !legacy) ||
+      body.split(prefix).length !== (disabled ? 2 : 3) ||
+      (start > 0 && !/[\r\n]/.test(body[start - 1])) ||
+      (stop < body.length && !/[\r\n]/.test(body[stop]))) {
+    throw Error('The managed block is incomplete, duplicated or locally edited. Review it before updating the file.');
+  }
+  return {start, stop, status:disabled ? 'disabled' : 'enabled', legacy};
+}
+
+function change(bytes, block, action) {
+  const original = bytes?.toString('utf8') ?? '';
+  if (original.includes('\0') || (bytes && !Buffer.from(original, 'utf8').equals(bytes))) {
+    throw Error('Preserve this file manually or supply UTF-8 Markdown.');
+  }
+  const bom = original.startsWith('\uFEFF') ? '\uFEFF' : '';
+  const body = original.slice(bom.length);
+  const current = managedSetting(body, block);
+  const result = {status:current?.status ?? 'disabled', configured:current !== null};
+  if (action === 'status' || (action === 'activate' && current?.status === 'disabled')) return result;
+
+  const intended = action === 'disable' ? 'disabled' : 'enabled';
+  if (intended === current?.status && !current.legacy) return result;
+  const eol = body.match(/\r\n|\r|\n/)?.[0] ?? '\n';
+  const replacement = intended === 'disabled' ? off : block.replaceAll('\n', eol);
+  const next = current
+    ? body.slice(0, current.start) + replacement + body.slice(current.stop)
+    : body + (body ? eol : '') + replacement + eol;
+  return {...result, intended, bytes:Buffer.from(bom + next)};
+}
+
+export async function configureProjectVerify(action, {project, file, dryRun = false}) {
+  if (!['activate', 'enable', 'disable', 'status'].includes(action)) throw Error('Choose activate, enable, status or disable.');
+  const target = await instructionPath(project,file);
+  const block = normalLines(await readFile(template,'utf8')).replace(/\n$/, '');
+  if (!block.startsWith(begin + '\n') || !block.endsWith('\n' + end) || block.split(prefix).length !== 3) {
+    throw Error('The packaged Verify instruction template is invalid.');
+  }
+  const original = await snapshot(target);
+  const update = change(original?.bytes, block, action);
+  const result = {file, status:update.status, configured:update.configured, changed:false};
+  if (!update.bytes) return result;
+  if (dryRun) return {...result, wouldChange:true, proposedStatus:update.intended, proposedConfigured:true};
+  if (original) {
+    // A writable parent can permit rename over a protected file. Require access to the file itself.
+    if (!(original.info.mode & 0o222)) throw Error('The project instruction file is read-only.');
+    const writable = await open(target, 'r+');
+    await writable.close();
+  }
+
+  const parent = path.dirname(target);
+  const lockPath = target + '.wss-verify.lock';
+  const temporary = path.join(parent, '.wss-verify-' + randomUUID() + '.tmp');
+  const lock = await open(lockPath, 'wx').catch(err => {
+    if (err.code === 'EEXIST') throw Error('Another instruction update holds the project Verify lock. Retry when it finishes.');
+    throw err;
+  });
+  let tempHandle;
+  try {
+    tempHandle = await open(temporary, 'wx', original?.info.mode ?? 0o666);
+    await tempHandle.writeFile(update.bytes);
+    if (original) await tempHandle.chmod(original.info.mode & 0o777);
+    await tempHandle.close();
+    await instructionPath(project,file);
+    const current = await snapshot(target);
+    if (original ? (!current || current.info.ino !== original.info.ino ||
+        current.info.mode !== original.info.mode || !original.bytes.equals(current.bytes)) : current) {
+      throw Error('Project instructions changed during this update. Inspect the latest file and retry.');
+    }
+    if (original) await rename(temporary,target);
+    else await link(temporary,target); // Exclusive create: never replace a concurrently created instruction file.
+    const message = update.intended === 'enabled'
+      ? 'Verify after page edits is on. Once Phase 1 is approved, I’ll check each affected page against the approved style and show you the visual comparison. Say “Turn off Verify after page edits” at any time.'
+      : 'Verify after page edits is off. You can still ask for a one-time Verify. Say “Turn on Verify after page edits” to enable automatic checks again.';
+    return {file, status:update.intended, configured:true, changed:true, message};
+  } finally {
+    if (tempHandle) {
+      await tempHandle.close();
+      await unlink(temporary).catch(err => { if (err.code !== 'ENOENT') throw err; });
+    }
+    await lock.close();
+    await unlink(lockPath);
+  }
+}
+
+async function cli(args) {
+  if (args.length === 0 || args.includes('--help')) {
+    console.log('Usage: node project-verify.mjs activate|enable|status|disable --project ROOT --file RELATIVE.md [--dry-run]');
+    return;
+  }
+  const [action,...options] = args;
+  const config = {};
+  for (let i = 0; i < options.length; i++) {
+    const key = options[i];
+    if (key === '--dry-run' && !config.dryRun) config.dryRun = true;
+    else if (['--project','--file'].includes(key) && config[key.slice(2)] === undefined &&
+             options[i+1] && !options[i+1].startsWith('--')) config[key.slice(2)] = options[++i];
+    else throw Error('Unexpected or repeated argument. See --help.');
+  }
+  console.log(JSON.stringify(await configureProjectVerify(action,config)));
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  cli(process.argv.slice(2)).catch(err => { console.error(err.message); process.exitCode = 1; });
+}

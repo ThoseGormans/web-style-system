@@ -55,7 +55,79 @@ class Stage1Tests(unittest.TestCase):
 
     def command(self, *args):
         return subprocess.run([sys.executable, "-B", "-S", str(SCRIPTS / "stage1.py"), *map(str, args)],
-                              capture_output=True, text=True)
+                              capture_output=True, encoding="utf-8")
+
+    def start_worksheet(self, output, *options):
+        return self.command("init", "--project", "Fictional studio", "--owner", "Example owner",
+                            "--version", "v1", "--out", self.root / output, *options)
+
+    def test_phase_one_start_sets_verify_once_and_guided_restart_respects_off(self):
+        instructions = self.root / "AGENTS.md"
+        existing = b"# Fictional studio\r\nPreserve page wording.\r\n"
+        instructions.write_bytes(existing)
+        options = ("--project-root", self.root)
+        first = self.start_worksheet("first.json", *options)
+        self.assertEqual(first.returncode, 0, first.stderr)
+        status = json.loads(first.stdout)
+        self.assertEqual((status["file"], status["status"], status["changed"]), ("AGENTS.md", "enabled", True))
+        active = instructions.read_bytes()
+        self.assertTrue(active.startswith(existing))
+        restart = self.start_worksheet("second.json", *options, "--guided")
+        self.assertEqual(json.loads(restart.stdout)["changed"], False)
+        self.assertEqual(instructions.read_bytes(), active)
+
+        subprocess.run(["node", str(SCRIPTS / "project-verify.mjs"), "disable", "--project", str(self.root),
+                        "--file", "AGENTS.md"], capture_output=True, check=True)
+        opted_out = instructions.read_bytes()
+        restart = self.start_worksheet("third.json", *options, "--guided")
+        self.assertEqual(restart.returncode, 0, restart.stderr)
+        self.assertEqual(json.loads(restart.stdout), {"file": "AGENTS.md", "status": "disabled",
+                                                     "changed": False, "configured": True})
+        self.assertEqual(instructions.read_bytes(), opted_out)
+
+    def test_phase_one_uses_explicit_instruction_scope_and_keeps_worksheet_on_block(self):
+        instructions = self.root / "CLAUDE.md"
+        instructions.write_text("# Fictional instructions\n", encoding="utf-8")
+        options = ("--project-root", self.root, "--instruction-file", "CLAUDE.md")
+        setup = self.start_worksheet("custom.json", *options)
+        self.assertEqual(setup.returncode, 0, setup.stderr)
+        self.assertEqual(json.loads(setup.stdout)["file"], "CLAUDE.md")
+        self.assertFalse((self.root / "AGENTS.md").exists())
+
+        damaged = "<!-- web-style-system:verify-after-edits:begin -->\nOwner is editing this."
+        instructions.write_text(damaged, encoding="utf-8")
+        blocked = self.start_worksheet("blocked.json", *options)
+        self.assertEqual(blocked.returncode, 0, blocked.stderr)
+        self.assertIn("setup is blocked", blocked.stderr)
+        self.assertEqual(blocked.stdout, "")
+        self.assertEqual(instructions.read_text(encoding="utf-8"), damaged)
+        self.assertEqual(json.loads((self.root / "blocked.json").read_bytes())["status"], "Proposed")
+
+    def test_phase_one_skips_persistence_without_configuration_or_in_fictional_mode(self):
+        instructions = self.root / "AGENTS.md"
+        instructions.write_bytes(b"Existing instructions")
+        for output, options in [("only.json", ()), ("demo.json", ("--mode", "fictional", "--project-root", self.root))]:
+            result = self.start_worksheet(output, *options)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout, "")
+            self.assertEqual(instructions.read_bytes(), b"Existing instructions")
+        missing_root = self.start_worksheet("invalid.json", "--instruction-file", "AGENTS.md")
+        self.assertNotEqual(missing_root.returncode, 0)
+        self.assertIn("--instruction-file requires --project-root", missing_root.stderr)
+        self.assertFalse((self.root / "invalid.json").exists())
+        for options in [("--project-root", ""), ("--project-root", self.root, "--instruction-file", "")]:
+            missing_path = self.start_worksheet("invalid.json", *options)
+            self.assertNotEqual(missing_path.returncode, 0)
+            self.assertIn("nonempty paths", missing_path.stderr)
+            self.assertFalse((self.root / "invalid.json").exists())
+
+    def test_invalid_or_existing_worksheet_cannot_change_instructions(self):
+        existing_worksheet = self.manifest.read_bytes()
+        for output in [self.manifest.name, "AGENTS.md", "missing/worksheet.json"]:
+            result = self.start_worksheet(output, "--project-root", self.root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse((self.root / "AGENTS.md").exists())
+        self.assertEqual(self.manifest.read_bytes(), existing_worksheet)
 
     def test_stdlib_cli_prepares_and_checks_without_pdf_dependencies(self):
         init = self.root / "blank.json"

@@ -10,6 +10,29 @@ Infer the current page, local runtime, candidate and style paths from the task a
 
 Default to **read-only**: inspect and report without editing application code, styles or data. A `verify and fix` request must identify or inherit a concrete authorized presentation scope. Reuse that authorization without asking again, follow the implementation and check requirements in [apply.md](apply.md), and leave new rules or broader changes pending. Retain this mode's verification reports rather than automatically generating the full Stage 3 package or a release handoff. A style approval, failed check or fix prompt alone is not permission to implement. No mode implicitly creates branches, commits, pushes, runs Actions, merges or deploys.
 
+## Turn on Verify after edits
+
+When the owner starts or restarts Phase 1 in a project, default Verify after page edits to on. The [Phase 1 project startup command](phase-one-source-and-visual.md#build-and-check-the-worksheet) calls `activate` once for both guided and standalone worksheet setup. Use `activate` directly for project activation outside Phase 1. A saved opt-out stays off. An explicit request to turn this off uses `disable` when instruction writes are allowed. Installation, help, a status question, a one-time Verify and work on the skill itself leave project instructions alone. Honor requests that limit writable files or prohibit setup.
+
+Read the target project's instructions first. Use the instruction file the active assistant actually loads, typically `AGENTS.md` for Codex or `CLAUDE.md` for Claude Code. Respect more specific instructions and an owner's existing preference for manual checks. For assistants that share an instruction file through imports, manage the setting once in that shared file. Separate files have separate preferences. Apply a requested multi-assistant change to each selected independent file and report the result for each.
+
+Run the helper from the installed skill directory, supplying the project root and selected instruction file.
+
+```sh
+node scripts/project-verify.mjs activate --project PROJECT --file AGENTS.md
+node scripts/project-verify.mjs status --project PROJECT --file AGENTS.md
+node scripts/project-verify.mjs disable --project PROJECT --file AGENTS.md
+node scripts/project-verify.mjs enable --project PROJECT --file AGENTS.md
+```
+
+On first activation the helper saves the [Verify instruction](../templates/VERIFY-AFTER-EDITS.md). Confirm successful setup to the owner, for example, “Verify after page edits is on. Once your Phase 1 styles are approved, I’ll check each page change and show it beside the approved design. Say ‘Turn off Verify after page edits’ anytime.” If Phase 1 is already approved, describe what they will see on their next edit. An existing enabled setting can be described as already on. A dry run or failed write cannot establish that the setting took effect.
+
+“Turn off Verify after page edits” uses `disable`. It replaces the active instruction with an off marker that survives later activations. Honor it immediately in the current chat. Other project review requirements still apply. “Turn on Verify after page edits” uses `enable` to restore it. A status question uses `status` and distinguishes on, explicitly off and no saved setting. Older versions removed the instruction on disable, so an absent marker cannot establish the owner's previous choice. When off, the owner can still request a one-time Verify. Report the affected file on changes and preserve earlier reports and approvals. If setup is blocked or the managed instruction has local edits, explain what was saved and leave the owner's text intact. A host that caches instructions may need to reload the project.
+
+**On each edit.** Determine which pages the change can affect before editing, including visible copy, templates, assets, shared components, layouts and theme tokens. Capture the pre-edit view where possible. After a coherent edit is ready to render and before presenting it to the owner, run the usual read-only Verify on each affected page and relevant state within the approved scope. Several file saves for the same iteration can share one run. A subsequent edit, including a correction prompted by Verify, needs fresh evidence of the resulting candidate. Trace shared consumers and account for those unavailable to inspect. One screenshot cannot clear other consumers. Edits to reports or verification evidence alone do not retrigger the check. Explicit limits and stop/quit still apply.
+
+**Resolve approval each time.** Use the project's approval index or recorded final decision. A newer proposal or the mere presence of `proposed.css` is insufficient. For a guided checkpoint, use `python scripts/guided_packages.py verify-standard PROJECT --checkpoint STATE.json`. For a frozen approval exported from that checkpoint, use `--approval P1.json`. The command validates the version and hashes and prints the selected rules, scopes and references. It does not advance the guided workflow. For a legacy or standalone project record, verify the equivalent approval, version and immutable stylesheet identity directly. Confirm that the record is still authoritative for this page. If the approved scope is partial, check just that scope. If no applicable approval exists, report the gap without starting Phase 1. The setting stays enabled for later edits.
+
 ## Bind the approved standard and candidate
 
 Record these inputs before judging conformance:
@@ -50,6 +73,8 @@ If shared CSS/components changed, identify their known consumers. Include releva
 
 ## Evidence and outcomes
 
+For an enabled project, present the change to the owner on every applicable iteration. Show **Approved reference** and **Updated page** together, then **Before this edit** alongside the update when available. A three-panel view or two labeled pairs both work. Use one scale and match the actual viewport, engine, data, state and scroll. Describe the visible difference in a sentence. For a new page or a change already made, record why the pre-edit view is unavailable. A missing pre-edit view limits the change comparison; a missing approved reference limits conformance. Show each view that was actually captured and label its provenance. Supply an inline visual where supported plus clickable, sanitized image and report links. See [how to make the comparison image](verify-visual.md).
+
 Capture the approved reference and actual updated page at matching viewport, theme, state and scroll conditions. Show them together, clearly labeled, with object callouts and observed/expected details. Component-only approved references can support their matching objects; they do not establish a complete page match. Record missing equivalence and legitimate dynamic/browser differences. Use actual button crops for button-only sheets; do not reconstruct controls or include unrelated application frames in those sheets.
 
 Assign each object/rule check one outcome:
@@ -82,7 +107,7 @@ Keep the ledger portable and explicit:
 | `standard` | Exact version, paths/digest/revision, approved rule IDs, exceptions and approval evidence |
 | `scope` | Page, viewports, themes, roles/states, required checks and included shared consumers |
 | `checks` | Stable ID, object/selector/component, intended/observed roles, rule ID, approval status, capture conditions, observed/expected values, Match/Adjust/Unverified, evidence, reason/recommendation; `ruleId: null` when missing |
-| `comparison` | Reference/actual provenance and paths, matched conditions, verified or unverified disposition and differences |
+| `comparison` | Approved reference and updated capture with paths, hashes, conditions, disposition and differences. For Verify after edits, also record the before-edit source/capture and hash or the reason it was unavailable. |
 | `impact` | Changed shared components, known consumers, regression results and unverified consumers |
 | `summary` | Scoped overall result, outcome counts, fit/accessibility concerns, coverage gaps, PDF status and owner acceptance separately |
 | `fixes` | For authorized repairs only: exact properties/files, authorization source, check IDs and post-fix re-verification evidence |

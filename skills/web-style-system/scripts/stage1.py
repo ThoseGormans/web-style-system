@@ -51,6 +51,13 @@ def metadata(data):
 
 
 def initialize(args):
+    if any(value is not None and not value.strip() for value in (args.project_root, args.instruction_file)):
+        raise ValueError("Supply nonempty paths for project setup or omit the options.")
+    if args.instruction_file is not None and args.project_root is None:
+        raise ValueError("--instruction-file requires --project-root.")
+    instruction_file = args.instruction_file or "AGENTS.md"
+    if args.project_root is not None and args.out.resolve() == (Path(args.project_root) / instruction_file).resolve():
+        raise ValueError("Choose separate paths for the worksheet and the project instructions.")
     data = read_json(HERE.parent / "templates" / "STAGE1-WORKSHEET.json")
     data.update(version=args.version, project={"name": args.project})
     ws = data["worksheet"]
@@ -63,6 +70,17 @@ def initialize(args):
     ws["topicGaps"] = {topic: "Evidence pending." for topic in topics}
     metadata(data)
     write_json(args.out, data)
+    if args.project_root is None or args.mode == "fictional":
+        return
+
+    # Preserve the worksheet if the separate project preference cannot be saved.
+    # The helper owns opt-out, migration, locking and the successful status message.
+    try:
+        subprocess.run(["node", str(HERE / "project-verify.mjs"), "activate", "--project",
+                        args.project_root, "--file", instruction_file], check=True)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        print(f"Worksheet created. Verify after edits setup is blocked for {instruction_file}: {exc}. "
+              "After resolving the issue, retry project-verify.mjs activate for this project.", file=sys.stderr)
 
 
 def checked(manifest):
@@ -428,6 +446,9 @@ def main():
     for name in ("version", "owner", "project"):
         start.add_argument("--" + name, required=True)
     start.add_argument("--mode", choices=("application", "fictional"), default="application")
+    start.add_argument("--project-root",
+                       help="Target application checkout for Verify setup. Omit for a worksheet-only run.")
+    start.add_argument("--instruction-file", help="Project-relative assistant instructions (default: AGENTS.md)")
     start.add_argument("--guided", action="store_true", help="Include the complete guided review's additional topics")
     start.add_argument("--scope", choices=("full", "scoped"), default="full")
     start.add_argument("--out", type=Path, required=True)

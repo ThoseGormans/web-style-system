@@ -98,6 +98,36 @@ class PackageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Frozen css"):
             gp.audit_seed(self.root, self.style)
 
+    def test_verify_after_edit_checks_held_style_approval_without_advancing(self):
+        import guided
+        checkpoint = self.root / "guided.json"
+        state = guided.init(checkpoint, self.root, "Fictional owner")
+        def check(*args, project=self.root):
+            return subprocess.run([sys.executable, "-B", str(Path(gp.__file__)), "verify-standard",
+                                   str(project), *map(str, args)], capture_output=True, text=True)
+
+        self.assertNotEqual(check("--checkpoint", checkpoint).returncode, 0)
+        state.update(step="held", approvals={"1": {**self.style, "advance": False}})
+        guided.store(checkpoint, state)
+        before = checkpoint.read_bytes()
+        result = check("--checkpoint", checkpoint)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        packet = json.loads(result.stdout)
+        self.assertEqual(set(packet), {"style", "references"})
+        self.assertEqual([rule["id"] for rule in packet["style"]["rules"]], self.style["ids"])
+        self.assertEqual(packet["style"]["approval"]["scope"], self.style["scope"])
+        self.assertEqual(checkpoint.read_bytes(), before)
+
+        exported = self.root / "approved.json"
+        gp.write_json(exported, state["approvals"]["1"])
+        self.assertEqual(json.loads(check("--approval", exported).stdout), packet)
+        self.assertIn("different project", check("--checkpoint", checkpoint, project=self.root.parent).stderr)
+        guided.steering(checkpoint, "stop", "Stop")
+        self.assertIn("stopped", check("--checkpoint", checkpoint).stderr)
+        css = self.root / packet["style"]["path"]
+        css.write_text("/* a different version */", encoding="utf-8")
+        self.assertIn("Frozen css changed", check("--approval", exported).stderr)
+
     def test_audit_and_implementation_from_real_style_pack(self):
         seed = gp.audit_seed(self.root, self.style)
         folder = self.root / "audit-v2"

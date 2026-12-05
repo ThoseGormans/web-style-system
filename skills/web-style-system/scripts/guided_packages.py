@@ -1,6 +1,7 @@
 """Bind guided approvals to the actual reviewed files. Offline; no application actions."""
 
 import argparse
+import json
 from pathlib import Path
 import re
 import shutil
@@ -150,9 +151,10 @@ def verify_frozen(root, approval):
     return bundle
 
 
-def audit_seed(root, approval):
+def approved_style(root, approval):
+    """Read the frozen rules and their evidence without authorizing or starting a phase."""
     bundle = verify_frozen(root, approval)
-    require(bundle["phase"] == 1, "Phase 2 requires a frozen style approval.")
+    require(bundle["phase"] == 1 and approval["ids"], "Verify needs a final Phase 1 approval with selected rules.")
     rules = []
     tokens = {t["name"]: t["value"] for t in bundle["tokens"]}
     for key in approval["ids"]:
@@ -184,10 +186,16 @@ def audit_seed(root, approval):
                  approval={key: approval[key] for key in ("by", "at", "scope")})
     if worksheet_data["worksheet"].get("captureProtocol") == "measured/1":
         style["captureProtocol"] = "measured/1"
+    return style, references
+
+
+def audit_seed(root, approval):
+    style, references = approved_style(root, approval)
+    bundle = approval["bundle"]
     conditions = ("id", "system", "page", "component", "state", "role", "fixture", "viewport")
     inventory = [{**{k: row[k] for k in conditions if k in row}, "disposition": "not-inspected"}
                  for row in bundle["inventory"]]
-    return dict(style=style, inventory=inventory, references=references, handoff=files["handoff"],
+    return dict(style=style, inventory=inventory, references=references, handoff=bundle["artifacts"]["handoff"],
                 instructions="Apply each rule only where its individual AND final scope both apply. Reconcile every "
                              "seed with current navigation and source. Begin every check uninspected.")
 
@@ -507,9 +515,28 @@ def main():
     seed.add_argument("checkpoint", type=Path)
     seed.add_argument("--phase", type=int, choices=(2, 3), required=True)
     seed.add_argument("--out", type=Path, required=True)
+    verify = commands.add_parser("verify-standard", help="Read the approved style for a page check; leave phase authorization unchanged.")
+    verify.add_argument("project", type=Path)
+    source = verify.add_mutually_exclusive_group(required=True)
+    source.add_argument("--checkpoint", type=Path)
+    source.add_argument("--approval", type=Path)
     args = parser.parse_args()
     if args.command == "render-inspection":
         render_inspection(args.pdf, args.out, args.previous_pdf, args.previous_inspection)
+    elif args.command == "verify-standard":
+        root = args.project.resolve(strict=True)
+        if args.checkpoint:
+            from guided import load, project
+            state = load(args.checkpoint)
+            require(project(state, args.checkpoint) == root, "The checkpoint belongs to a different project.")
+            require(not state["stopped"], "Review stopped. Wait for an explicit resume.")
+            approval = state["approvals"].get("1")
+        else:
+            approval = read_json(args.approval)
+        style, references = approved_style(root, approval)
+        if args.checkpoint:
+            require(load(args.checkpoint)["revision"] == state["revision"], "Checkpoint changed. Recheck before verifying.")
+        print(json.dumps(dict(style=style, references=references), indent=2))
     else:
         from guided import active_approval, load, lock
         revision = load(args.checkpoint)["revision"]

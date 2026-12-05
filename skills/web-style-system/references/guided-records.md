@@ -4,7 +4,7 @@ Run these helpers from the skill directory with Python 3.11+ and the Phase 1 PDF
 
 ## Open or recover a review
 
-Run `python scripts/guided.py init STATE --root PROJECT --owner NAME` once. Use an ignored private path for STATE. On every later turn read `python scripts/guided.py status STATE`. Respect `stopped`, outstanding operations, `current` and `nextAction`. Initialize the private [worksheet](phase-one-source-and-visual.md) with `stage1.py init --guided`. Give each version its own manifest, pack folder and PDF inspection folder so earlier artifacts remain reproducible.
+Run `python scripts/guided.py init STATE --root PROJECT --owner NAME` once. Use an ignored private path for STATE. On every later turn read `python scripts/guided.py status STATE`. Respect `stopped`, outstanding operations, `current` and `nextAction`. Initialize the private worksheet with the [Phase 1 project startup command](phase-one-source-and-visual.md#build-and-check-the-worksheet) and add `--guided`. Give each version its own manifest, pack folder and PDF inspection folder so earlier artifacts remain reproducible.
 
 Submit one JSON event with `python scripts/guided.py event STATE EVENT.json`. Each event has a `type` and `atRevision` copied from the last status. A stale event must be reconsidered against the latest state. For example, after delivering the current card and receiving its reply, an individual choice could look like this:
 

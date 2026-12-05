@@ -44,6 +44,8 @@ this chat. Ask me separately before deploying anything.
 
 ### Phase 1 · Choose the style
 
+When you start Phase 1 in your project, the assistant saves **Verify after page edits** in the project instructions and confirms the setting. This also happens when you request Phase 1 by itself. After you approve the styles, each page edit comes back with the approved reference beside the updated page. Say **“Turn off Verify after page edits”** to keep checks on demand. Restarting Phase 1 respects that choice. A URL-only review has no project instructions to update. [Manage page verification](PAGE-VERIFICATION.md#manage-verify-after-page-edits)
+
 Open **`STYLE-STANDARD.pdf`** and the matching **`proposed.css`**. The PDF shows the current interface beside the proposal. Look for familiar wording and icons, clear main and secondary actions, consistent text sizes, and a complete table with its header, rows and pagination controls. Check that the examples cover the pages and screen sizes that matter to you. [Sample style PDF](examples/cedar-studio/01-STYLE-STANDARD.pdf)
 
 The assistant shows one illustrated choice at a time. You can approve it, request a different example, retain an existing approved exception, or defer it. You can also say **“Show me the next two choices together.”** Name each choice in your reply so the assistant can record its scope. Here is a fictional exchange.
@@ -71,7 +73,7 @@ Guided implementation ends with a separate deployment question. Check the **exac
 ### Stop, resume or check one page
 
 - **“Stop”** or **“Quit”** pauses the workflow and saves a checkpoint. You can ask what was completed while it is paused. Say **“Resume the guided review from the saved checkpoint”** when you are ready.
-- After Phase 1 approval, use **`$web-style-system verify`** in Codex or **`/web-style-system verify`** in Claude Code while editing a single page. The assistant checks that page against the saved standard. [Page verification guide](PAGE-VERIFICATION.md)
+- For a one-time page check, use `$web-style-system verify` in Codex or `/web-style-system verify` in Claude Code. Your saved preference stays as you set it.
 
 ## 2. Paste this basic Stage 1 prompt
 

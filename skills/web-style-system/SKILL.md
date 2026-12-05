@@ -1,6 +1,6 @@
 ---
 name: web-style-system
-description: Guide an owner through visual standards, page audits and local fixes with illustrated approval decisions. Also run a single phase or verify an edited page against approved styles.
+description: Guide an owner through visual standards, page audits and local fixes. Starting Phase 1 in a project sets up visual Verify after page edits, respects a saved opt-out and supports one-time page checks.
 ---
 
 # Web Style System
@@ -35,6 +35,10 @@ Phase 1 defines styles, Phase 2 audits their use, Phase 3 implements approved lo
 Read the target repository's current instructions before acting. An audit request does not authorize application edits; a design approval does not authorize a push or release. The reusable package contains no target application's private design or access rules.
 
 ### Verify a page while you work
+
+Starting Phase 1 in a project sets up [Verify after edits](references/verify.md#turn-on-verify-after-edits), including “Phase 1 only” and restarts. Read the project instructions, then use the [repository worksheet startup command](references/phase-one-source-and-visual.md#build-and-check-the-worksheet) with the target root and the instruction file this assistant reads. Tell the owner which file holds the setting, whether it is on or off, and how to turn it off. A saved opt-out survives a restart. Explicit project activation also supports setup. URL-only reviews, one-time Verify and requests forbidding instruction edits leave the setting alone.
+
+Once applicable Phase 1 styles are approved and the setting is on, run Verify at the end of each page-changing iteration. Include affected consumers of shared UI. Show the labeled approved reference and updated page together, with the pre-edit view when available.
 
 After Step 1 approval, invoke `$web-style-system verify` in Codex or `/web-style-system verify` in Claude Code. Infer the page, local runtime and approved style paths from the current task. Ask for missing inputs when needed. Read the [verification guide](references/verify.md) and use the [page verification template](templates/VERIFY-PAGE.md).
 

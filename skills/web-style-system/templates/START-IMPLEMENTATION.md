@@ -24,6 +24,8 @@ Exercise the approved [control states and acceptance cases](../references/contro
 
 ## Outputs
 
+Follow the [Phase 3 handoff](../references/apply.md#report-and-handoff) to confirm the project's Verify setting for future page edits before sealing the tested checkpoint. Include the saved setting or setup limitation when presenting the implementation results.
+
 - `IMPLEMENTATION-REVIEW.pdf`: human-readable before/after pages and object callouts, applied rules, exact differences, checks, preserved behavior, fit/coverage gaps and owner decisions.
 - Updated ledger and plan with separate counts for approved groups implemented, verified pages/consumers/states, automated test results, PDF pages inspected and owner visual acceptance. List blocked, deferred, excluded and uninspected checks.
 - `AI-RELEASE-PROMPT.md` from the release template, identifying the proposed testing environment, tested version, complete release scope, exclusions and target project's delivery rules. The prompt itself grants no delivery authority.
