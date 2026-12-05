@@ -149,7 +149,11 @@ For a smaller review, say “Limit Stage 1 to the invoice list and detail pages.
 
 **Starting Phase 1 sets up Verify after page edits automatically.** In a writable project, either the guided review or “Phase 1 only” saves the rule in your assistant’s project instructions. The assistant tells you whether it’s on or you’ve previously turned it off. Checks begin once you approve the Phase 1 styles that apply to the edited page.
 
-After each page edit or rework, you see the **Approved reference** beside the **Updated page**, with links to the visuals and report. A comparable **Before this edit** capture shows what changed when available. Edits to a shared header or table also bring its affected pages into scope.
+**When Phase 3 is complete**, the assistant shows the changed pages beside their approved references and reports any remaining differences or gaps. It also checks your project instructions, usually `AGENTS.md` for Codex or `CLAUDE.md` for Claude Code. If the Verify rule is missing, the assistant adds it once and tells you where it was saved. If the file is read-only, it tells you. If you turned Verify off, it stays off. In Codex, the saved rule includes this line.
+
+> Use $web-style-system to turn on Verify after every page edit for this project.
+
+**On your next page edit**, with Verify on, the assistant checks the result against the approved stylesheet and visual reference. For example, if you change a shared table header, it checks the affected pages and shows the **Approved reference** beside the **Updated page**, with a **Before this edit** capture when available. The report links the visuals and lists any pages or states it could not check.
 
 Prefer checks on demand? Say **“Turn off Verify after page edits.”** The assistant remembers that choice in the project instructions it reads. Say **“Turn on Verify after page edits”** to restore it. You can always request a one-time check with `$web-style-system verify` in Codex or `/web-style-system verify` in Claude Code. [Manage Verify after page edits](docs/PAGE-VERIFICATION.md#manage-verify-after-page-edits)
 
@@ -161,7 +165,7 @@ Prefer checks on demand? Say **“Turn off Verify after page edits.”** The ass
 | --- | --- | --- | --- |
 | **1 · Define** | Map the source to rendered pages and states, document gaps, and present the proposed standard and matching stylesheet for owner approval. | [Style Standard PDF](docs/examples/cedar-studio/01-STYLE-STANDARD.pdf) | [Audit prompt](docs/examples/cedar-studio/01-CODEX-AUDIT-PROMPT.md) |
 | **2 · Audit** | Freeze that standard. Inspect every in-scope page, component family, state and scroll range; record drift and coverage gaps. | [Page Audit PDF](docs/examples/cedar-studio/02-PAGE-AUDIT.pdf) | [Implementation prompt](docs/examples/cedar-studio/02-CODEX-IMPLEMENTATION-PROMPT.md) |
-| **3 · Implement** | Plan shared-component impact, apply authorized changes locally, and compare the real rendered pages with the reference. | [Implementation Review PDF](docs/examples/cedar-studio/03-IMPLEMENTATION-REVIEW.pdf) | [Release prompt](docs/examples/cedar-studio/03-CODEX-RELEASE-PROMPT.md) |
+| **3 · Implement** | Apply selected fixes locally, compare affected pages with the approved design, and confirm the project's [Verify setting for future edits](#verify-a-page-after-editing). | [Implementation Review PDF](docs/examples/cedar-studio/03-IMPLEMENTATION-REVIEW.pdf) | [Release prompt](docs/examples/cedar-studio/03-CODEX-RELEASE-PROMPT.md) |
 | **4 · Release** | Follow explicit project authorization, verify source/deployment identity and availability, and record acceptance or recovery needs. | [Release Handoff PDF](docs/examples/cedar-studio/04-RELEASE-HANDOFF.pdf) | [Continuation prompt](docs/examples/cedar-studio/04-CODEX-CONTINUATION-PROMPT.md) |
 
 Each stage records what is **observed**, **proposed**, **approved**, **verified**, or **still unknown**. Tests provide evidence; the owner retains acceptance. An audit does not authorize implementation, and implementation does not authorize deployment.
