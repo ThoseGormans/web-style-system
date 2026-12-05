@@ -2,33 +2,25 @@
 
 [Repository home](../README.md) · [Beginner guide](BEGINNERS-GUIDE.md) · [Process guide](README.md) · [Validation](../VALIDATION.md)
 
-Web Style System has one shared workflow and one installable folder. The [README installation table](../README.md#install-for-your-ai-assistant) provides pinned Skills CLI commands for Codex, Claude Code, Cursor, GitHub Copilot and Gemini CLI. Assistants can also load the same instructions manually if they can access the files. The model name does not determine whether an audit is complete; the tools, evidence and recorded coverage do.
+Use `main` for new installs and updates. Codex, Claude Code and other assistants use the same skill files. Where you install them and how you start a review depend on your assistant. For a full visual review, you’ll need a browser that can open your site and a way to render the reports. [Installation options](../README.md#install-for-your-ai-assistant)
 
 ## Choose a loading method
 
-| Assistant | How to load it | How to start | Support boundary |
+| Assistant | Where to install | How to start | What to check |
 | --- | --- | --- | --- |
-| Codex | Copy the full folder to a deliberately selected Codex skills location with `install-codex.mjs`. | `Use $web-style-system for Stage 1 only.` | Existing Codex workflow; see the validation record for checks actually run. |
-| Claude Code | Copy the same folder to the project's `.claude/skills/web-style-system` or your personal `~/.claude/skills/web-style-system` with `install-claude.mjs`. | `/web-style-system Stage 1 only.` | Native folder and invocation follow Claude Code's documentation. Package/install checks do not establish a live Claude Code audit. |
-| Cursor | Use the README's `--agent cursor` command; the current Skills CLI uses the shared project `.agents/skills/` directory. | Ask the agent to use `web-style-system` for Stage 1 only. | Confirm discovery and permitted browser/document tools in the installed client. No live Cursor audit is claimed. |
-| GitHub Copilot | Use the README's `--agent github-copilot` command; the current Skills CLI uses the shared project `.agents/skills/` directory. | Ask the coding agent to use `web-style-system` for Stage 1 only. | [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) supports shared project skill folders. IDE/cloud availability must be checked for the specific Copilot surface. |
-| Gemini CLI | Use the README's `--agent gemini-cli` command; the current Skills CLI uses the shared project `.agents/skills/` directory. | Confirm `/skills list`, then ask to use `web-style-system` for Stage 1 only. | [Gemini CLI](https://geminicli.com/docs/cli/skills/) recognizes the shared project alias. This does not configure the Gemini web app. |
-| Another assistant with a skill loader | Use its documented skill directory and `install-skill.mjs`, preserving the full folder. | Use that client's invocation syntax. | Discovery and runtime tools must be checked in that client; the package does not configure them. |
-| An assistant without a skill loader | Give it access to `SKILL.md`, references, templates and required helpers, then use the loading prompt below. | Ask it to read the shared skill before the requested stage. | Manual instruction loading; browser inspection, code changes and PDF generation require corresponding permitted tools. |
+| Codex | Use `install-codex.mjs` with the full path to a Codex skill folder. | `Use $web-style-system for Stage 1 only.` | See the validation record for the Codex checks we ran. |
+| Claude Code | Use `install-claude.mjs` with `.claude/skills/web-style-system` in your project or `~/.claude/skills/web-style-system` for a personal install. | `/web-style-system Stage 1 only.` | Confirm that the skill appears in your local session. |
+| Cursor | The Skills CLI uses `.agents/skills/` in the project for `--agent cursor`. | Ask the agent to use `web-style-system` for Stage 1 only. | Check that Cursor finds the skill and can use the browser and document tools. |
+| GitHub Copilot | The Skills CLI uses `.agents/skills/` in the project for `--agent github-copilot`. | Ask the coding agent to use `web-style-system` for Stage 1 only. | Copilot CLI supports shared skill folders. For an IDE or cloud session, check which folders it reads. [Copilot CLI guide](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) |
+| Gemini CLI | The Skills CLI uses `.agents/skills/` in the project for `--agent gemini-cli`. | Run `/skills list`, then ask to use `web-style-system` for Stage 1 only. | Gemini CLI recognizes this shared folder. The Gemini web app has a separate setup. [Gemini CLI guide](https://geminicli.com/docs/cli/skills/) |
+| Another assistant with a skill loader | Use `install-skill.mjs` to copy the folder to a location the assistant supports. | Use the assistant’s skill command. | Confirm that the assistant finds the skill and has the tools for your task. |
+| An assistant without a skill loader | Give it access to `SKILL.md`, the references, templates and helpers. | Use the prompt below. | Check which tools it has permission to use for browsing, editing files and making PDFs. |
 
-Claude Code's [official skills guide](https://code.claude.com/docs/en/skills) documents personal and project locations and `/skill-name` invocation. These instructions cover **local Claude Code sessions**. A local personal install does not by itself configure Claude.ai, Cowork or a cloud session; follow that product's current loading instructions separately. This release does not claim those distribution paths were tested.
-
-## Install through the Skills CLI
-
-The README commands use the published **Skills CLI 1.9.1**, whose npm package requires **Node.js 22.20+**. The bundled Node helpers require Node.js 22+. The source `ThoseGormans/web-style-system@v0.3.1` selects the reviewed release rather than following `main`; `--agent` selects the client and `--copy` preserves a complete independent folder. Project scope is the default. [CLI reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md)
-
-Choose one agent, run the command in the intended project and review the destination before confirming. The CLI may replace an existing same-name skill. For preservation guarantees, use the bundled `--dry-run` and refusing installers below. Do not use a non-interactive install or update over an existing skill without reviewing its differences. Installing multiple clients into the shared project directory can make the same skill visible to more than one assistant.
-
-The [official agent list](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) describes other targets and personal paths. A personal installation is a separate choice using the CLI's `--global` flag; the README examples deliberately use project scope. Installing files neither installs the AI client nor provides its required browser, terminal or PDF tools. The CLI's [telemetry documentation](https://www.skills.sh/docs/cli#telemetry) describes its discovery metrics and opt-out.
+Claude Code supports personal and project skills in local sessions. You invoke them with `/skill-name`. Claude.ai, Cowork and cloud sessions have their own setup requirements. We haven’t tested those options. [Claude Code skills guide](https://code.claude.com/docs/en/skills)
 
 ## Install without replacing an existing skill
 
-From the Web Style System checkout, select the wrapper for your client and an explicit destination:
+You’ll need Node.js 22+ for the bundled installers. From the root of your Web Style System checkout on `main`, choose the command for your assistant and replace the example destination with a full path.
 
 ```sh
 # Codex
@@ -41,19 +33,27 @@ node skills/web-style-system/scripts/install-claude.mjs --dest /YOUR/PROJECT/.cl
 node skills/web-style-system/scripts/install-skill.mjs --dest /YOUR/ASSISTANT/SKILLS/web-style-system --dry-run
 ```
 
-Replace the placeholders with real paths. After reviewing the dry run, repeat your chosen command without `--dry-run`. The destination must end in `web-style-system` and must not already exist. Keep an existing installation until you have reviewed the differences and chosen an update plan; these installers do not overwrite it.
+The destination must end in `web-style-system`. The installer stops if the folder already exists. Review the dry run, then repeat the command without `--dry-run`. Keep any previous copy until you’ve compared the versions and decided how to update.
 
-For a **personal Claude Code install**, use the full path corresponding to `~/.claude/skills/web-style-system`, such as `C:/Users/YOUR-NAME/.claude/skills/web-style-system` on Windows or `/Users/YOUR-NAME/.claude/skills/web-style-system` on macOS. Replace `YOUR-NAME`; do not pass a literal `~` to the Node installer and assume it expands your home directory. Project installs are scoped to that repository; personal installs can be available across projects.
+A personal Claude Code installation can serve multiple projects. Expand `~/.claude/skills/web-style-system` to a full path such as `C:/Users/YOUR-NAME/.claude/skills/web-style-system` on Windows or `/Users/YOUR-NAME/.claude/skills/web-style-system` on macOS. Replace `YOUR-NAME` with your username. The Node installer takes `~` literally.
 
-The commands copy instructions and resources only. They do not replace `AGENTS.md` or `CLAUDE.md`, change a model, install browser connectors, grant access, configure hosting or edit application source. `agents/openai.yaml` is Codex display metadata; the shared workflow remains in `SKILL.md` and its references.
+The installers copy the skill files. `SKILL.md` and its references define the shared workflow. `agents/openai.yaml` controls how Codex displays the skill. Installation leaves your model, access permissions, connectors, hosting and application files alone. The assistant checks `AGENTS.md` or `CLAUDE.md` for the Verify setting when you start Phase 1.
 
-Open a new session if a newly installed skill is not listed. In Claude Code, confirm that the expected `web-style-system` skill is available before using `/web-style-system`. If an administrator or client setting prevents local skills from loading, use the environment's approved process; do not bypass that restriction.
+If the skill doesn’t appear, open a fresh session. In Claude Code, check that `web-style-system` is listed before you invoke `/web-style-system`. If your administrator restricts local skills, follow the approved setup process.
+
+## Install through the Skills CLI
+
+For your first install, use the bundled installer above. If you already use Skills CLI 1.9.1, you'll need Node.js 22.20+ and `main` as the skill source. The `ThoseGormans/web-style-system@v0.3.1` commands in the README are a record of tests on an earlier release. [CLI reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md)
+
+Run the CLI from your project. Use `--agent` to choose the assistant and `--copy` to make an independent copy. Check the destination before you confirm. The CLI can replace a skill with the same name. If you already have a copy, review the differences first or use the bundled installers with `--dry-run`.
+
+The CLI installs to the current project by default. Several assistants may share that folder. Use `--global` for a personal installation. You’ll still need the assistant and any browser, terminal or PDF tools your review calls for. [Supported agents and paths](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) · [CLI usage metrics and opt-out](https://www.skills.sh/docs/cli#telemetry)
 
 ## Assistants without a skill loader
 
-Keep the full [`skills/web-style-system`](../skills/web-style-system) folder accessible in the current workspace, or supply its files through the assistant's approved attachment mechanism. Do not paste only the frontmatter or omit the references needed for the requested stage. A single copy of `SKILL.md` is not the complete package.
+Give the assistant access to the complete [`skills/web-style-system`](../skills/web-style-system) folder in the workspace or through an approved attachment method. `SKILL.md` refers to other files the assistant will need.
 
-Replace the path and site URL before using this prompt:
+Replace the folder path and website URL in this request.
 
 ```text
 Read <full skill folder>/SKILL.md and the supporting references it selects.
@@ -70,24 +70,24 @@ inspect or produce; do not substitute an invented observation or PDF link.
 Stop after Stage 1 for owner review.
 ```
 
-If the assistant can read documents but cannot browse, it can help review supplied evidence and draft a standard. It must label that work **source/evidence review**, leave live rendering unverified and avoid calling it a completed browser audit. If it cannot create or render a PDF, it should report that missing output and provide a handoff to a capable environment. Renaming an HTML file to `.pdf` is not PDF generation.
+Without browser access, the assistant can draft a standard from supplied material. It should label the work **source/evidence review** and mark the live pages unverified. If it can’t generate or inspect a PDF, ask it to record the missing step for someone with the right tools. Changing an HTML file’s extension to `.pdf` won’t produce a PDF.
 
 ## Check capabilities before each stage
 
-| Work | Needed capability | If unavailable |
+| Task | What the assistant needs | If it’s missing |
 | --- | --- | --- |
-| Load the workflow | Read the shared skill and stage-specific resources. | Request the missing authorized resources; do not invent their contents. |
-| Inspect live pages | A permitted browser with the required account/role, viewport, state and scroll access; computed-style inspection for measured CSS claims. | Record the blocked pages/checks and evidence limits. A screenshot alone does not reveal exact CSS bindings. |
-| Use package helpers | Node.js 22+; Python and the renderer's documented dependencies for optional PDF helpers. | Use another permitted document tool when appropriate, or record the missing output. Helpers do not browse or grant approvals. |
-| Verify visual output | Actual rendered application/reference captures and completed PDF page rendering. | Keep visual/PDF verification pending; source inspection or file existence is insufficient. |
-| Implement approved changes | Authorized repository access, local editing and relevant project checks. | Produce a precise handoff; do not claim a fix was applied. |
-| Release | Separate project authorization and permitted delivery/version checks. | Keep the candidate queued. A skill invocation or passing test does not authorize publication. |
+| Load the workflow | Access to the skill and the files for this phase. | Ask for the missing files through an approved channel. |
+| Inspect pages | Browser access with the right account, role, viewport, page state and scroll position. Exact CSS measurements also require access to computed styles. | List the pages and checks that were blocked. A screenshot alone can’t identify the CSS rules in use. |
+| Run helpers | Node.js 22+ for the bundled scripts. The optional PDF tools require Python and the dependencies listed for each renderer. | Use another permitted document tool or report the missing output. Helpers can’t browse the site or grant approval. |
+| Verify visuals | Comparable captures of the reference and the rendered page. Each final PDF page must also be rendered and inspected. | Mark the comparison or PDF inspection as pending. |
+| Apply fixes | Permission to edit the project locally and run the relevant checks. | Record what remains to be done in the handoff. |
+| Release | Separate authorization and a way to verify the delivered version. | Keep the changes queued. |
 
-Use the active environment's permitted tools and authentication process. Do not move credentials, cookies or session material between assistants in a handoff. The [beginner guide](BEGINNERS-GUIDE.md#1-prepare-your-project-and-access) explains safe access choices.
+Follow the project’s sign-in process in each assistant. Keep passwords, cookies and session data out of handoffs. [Access and sign-in options](BEGINNERS-GUIDE.md#1-prepare-your-project-and-access)
 
 ## Continue with a different assistant
 
-New runs use these assistant-neutral handoff names:
+In a guided run, the assistant uses the handoff after you approve the transition. If you switch assistants, point the new one to the handoff for the phase you just finished. It can read either filename.
 
 | Stage just completed | Next-stage handoff | Accepted earlier name |
 | --- | --- | --- |
@@ -96,14 +96,14 @@ New runs use these assistant-neutral handoff names:
 | 3 · Implement | `AI-RELEASE-PROMPT.md` | `CODEX-RELEASE-PROMPT.md` |
 | 4 · Release | `AI-CONTINUATION-PROMPT.md` | `CODEX-CONTINUATION-PROMPT.md` |
 
-The page-audit helper also writes `CODEX-HANDOFF.md` as a compatibility alias for `AI-HANDOFF.md`. Existing Codex-named sample documents and reviewed PDFs are retained; their names do not restrict which assistant may read the underlying records. Do not create competing decision ledgers merely to change a filename.
+The page-audit helper writes the same handoff to `AI-HANDOFF.md` and `CODEX-HANDOFF.md`. Any assistant that can read the files can use the earlier Codex examples and reviewed PDFs. Keep one decision record across assistants.
 
-Carry over the actual selected style version, rule decisions, finding IDs, source/evidence paths, coverage gaps, test results and current branch/release instructions. The next assistant must read those records and verify its own access and tools. It must not infer approval from the previous assistant's name or treat a draft handoff as permission to act.
+Pass on the selected style version, rule decisions, finding IDs, paths to source and evidence, coverage gaps, test results, and branch and release instructions. The next assistant checks its access and tools and continues only within the recorded approvals. A draft handoff grants no permission to proceed.
 
 ## What is and is not verified
 
-On December 1, 2026, actual project-local Skills CLI 1.9.1 installs of `ThoseGormans/web-style-system@v0.3.1` passed for `codex`, `claude-code`, `cursor`, `github-copilot` and `gemini-cli`, using `--copy` in fresh folders. All 35 delivered files, supporting resources and the license matched reviewed release commit `8b531e20823e6f1f222ddbe5e6b5742e0fffbf0f` byte for byte. The installed validator accepted the reviewed demo, and the installed report helper's help command worked. Relevant existing global installation directories and the global Skills lock were unchanged. Telemetry was disabled for these checks. No assistant application or model session was launched.
+On December 1, 2026, we tested Skills CLI 1.9.1 with `ThoseGormans/web-style-system@v0.3.1` in fresh project folders for `codex`, `claude-code`, `cursor`, `github-copilot` and `gemini-cli`. We used `--copy` and disabled telemetry. All five installations passed.
 
-See [VALIDATION.md](../VALIDATION.md) for the exact package and behavioral checks. The portable instructions, installer wrappers and helper outputs can be checked locally without running another model. Those checks do **not** prove the skill has completed an audit inside every assistant.
+In each installation, all 35 files, including the supporting resources and license, matched commit `8b531e20823e6f1f222ddbe5e6b5742e0fffbf0f` byte for byte. The installed validator accepted the reviewed demo, and the report helper displayed its help. Existing global installations and the global Skills lock were unchanged. [Detailed test results](../VALIDATION.md)
 
-Claude Code's native integration is documented against its official skill format. A live Claude Code end-to-end audit and other clients' discovery/runtime behavior remain separate trials unless the validation record explicitly reports them. No model subscription, model switch or particular model is required by the workflow itself; use a model and tool environment capable of the requested stage.
+These tests ran without launching an assistant or model. Check the validation record for any tests of skill discovery or a full audit inside a particular client. Web Style System itself requires no particular model, model switch or subscription. What the assistant can verify depends on the tools and evidence available in your session.

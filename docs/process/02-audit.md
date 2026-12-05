@@ -2,47 +2,49 @@
 
 # 02 - Audit every in-scope page
 
-**The owner should know exactly which pages need adjustment, which objects differ, and which areas could not be verified.**
+The audit shows you where the site differs from the approved design and how each difference affects the page. It also lists the pages and states the assistant couldn't check.
 
 ![Preview of the human page audit](../assets/sample02-preview.png)
 
-Freeze Stage 1's selected version and per-rule approval state before starting. Discover routes and templates through the repository, navigation and available sitemap evidence. Reconcile that list with rendered inspection; finding a route in source is not proof that the page was reviewed.
+The assistant checks the Phase 1 version, approved rules and scope. The stylesheet's SHA-256 hash must match the approval and build records before the audit proceeds. In a partial approval, only the rules and pages you approved can be judged against that standard.
 
 ## Build the coverage ledger first
 
-Record the page/template, navigation entry, role, viewport, state and scroll coverage. Include shared-component consumers and dynamic-record limits. Templates can consolidate repeated explanations, but must not erase their pages or uninspected instances.
+The assistant compares the routes and templates in the repository with the site's navigation and any available sitemap. Every check starts as uninspected, even if the same component appeared in Phase 1.
 
-For each context use a factual disposition: **reviewed**, **needs adjustment**, **blocked**, **source-only** or **uninspected**, with a reason and evidence. A page count alone cannot establish complete coverage. Forms, menus and portals mounted outside a page container still belong to the audit.
+For each page, the ledger records how to reach it, the template, user role, screen size, state and how far the assistant scrolled. It lists each page that uses a shared component and any limits on records inspected. It includes forms, menus and dialogs even when the application renders them outside the main page container.
 
-| Check | What to compare against the selected standard |
+A check is **reviewed**, **needs adjustment**, **blocked**, **source-only** or **uninspected**. Each entry gives the reason and supporting evidence. Finding a route in the source or seeing a loading screen leaves the populated page unverified.
+
+| Check | What the assistant compares with the approved design |
 | --- | --- |
-| Type | Exact assigned role, text-leaf values, heading meaning, body/button parity and named exceptions |
-| Components | Button/link recognition, state styling, table variants, form labels/help/errors and chart text |
-| Table and paginator | Compare the full component on pages sharing its variant. Inspect borders, header and row formatting, sort, range, page sizes and boundary controls. |
-| Displayed values | Compare the same known text, date, time or monetary value across views under the same locale, zone and currency. Record display evidence independently from evidence of storage. |
-| Symmetry | Named repeated groups, page edges, gutters, control baselines, shared header/footer and responsive transitions |
-| Readable fit | Wrapping, clipping, overflow, fixed-footer clearance and long/empty content |
-| Preservation | Copy, data values, icons/images, meaningful colors, order and behavior |
-| Safe states | Populated, loading, empty, unavailable/error, selected, disabled, focus and safe dialogs where reachable |
+| Type | Does the text serve as a heading, label or body copy? Check the actual font values of the visible text, the size of button labels relative to body text and any approved exceptions. |
+| Components | Can people recognize buttons, links and their states? Check table variants, form labels, help and error messages, and chart text. |
+| Table and paginator | Compare the whole table across pages that use the same design. Check borders, headers, rows, sorting, record ranges, page sizes and controls at the first and last pages. |
+| Displayed values | Compare known text, dates, times and amounts across views with the same locale, time zone and currency. Check how the application stores a value separately from how it displays it. |
+| Alignment | Check page edges, gutters, control baselines and shared headers and footers at different screen sizes. Compare groups of elements that should line up. |
+| Fit | Check long and empty content for wrapping, clipping or overflow. Can people reach the content above a fixed footer? |
+| Preservation | Check wording, values, images, icons, meaningful colors, order and behavior. |
+| States | Inspect populated, loading, empty, unavailable, error, selected, disabled and focus states. Open dialogs when safe. |
 
-An object can match its font token and still fail readable fit. Keep both results. Do not shrink a table label to conceal clipping, or treat a mathematically equal card height as a success when text is cut off.
+A table label can be the right size and still get cut off. Record both observations. Shrinking the label would hide the layout problem. The same applies to matching card heights when longer text no longer fits.
 
 ## Make findings actionable
 
-Each finding needs a stable ID, page/context, object/component binding, observed value, expected rule, evidence, recommended correction, approval status and verification condition. Separate a confirmed mismatch from a context decision or unverified observation. Shared fixes retain the affected consumers.
+Each finding has an ID you can follow through the repair. It names the page, state and component, shows the measured value beside the approved rule and links to the evidence. It also gives a recommended fix, your decision and a way to verify the result. If the component is shared, the finding lists the affected pages.
 
-For example, a financial table may correctly use a different header treatment from a project data table. The question is whether it matches its **named approved variant**, not whether every table has the same background.
+A confirmed mismatch needs a correction. Other observations may need a design decision or more evidence. A financial table, for instance, can have a different header from a project table if both follow their approved designs.
 
-For controls that write immediately, such as an autosaving switch, use observations and current local test evidence in the read-only audit. Record an untested save, error or retry as a coverage gap and carry the necessary fixture into the build handoff.
-
-The human PDF groups findings by page and importance, shows the object on the page, explains the inconsistency in plain language and lists pending decisions. The machine-readable ledger carries the exact bindings and evidence needed for implementation.
+The audit is read-only. For a control that saves immediately, the assistant uses observations and existing local tests. If it can't verify a save, error or retry, it records the gap and specifies the disposable test data needed during implementation.
 
 | Deliverable | Purpose |
 | --- | --- |
-| `PAGE-AUDIT.pdf` | Human findings, page images, priorities and coverage |
-| `AFFECTED-PAGES.md` / HTML | Page-by-page adjustment inventory |
-| `page-audit.json` | Finding IDs, expected rules, evidence and coverage dispositions |
-| `AI-HANDOFF.md` | Scoped implementation prompt and acceptance conditions; the helper also writes the identical `CODEX-HANDOFF.md` compatibility alias |
+| `PAGE-AUDIT.pdf` | Illustrated findings grouped by page and priority, with plain-language explanations, coverage and decisions for you |
+| `AFFECTED-PAGES.md` / HTML | A page-by-page list of proposed adjustments |
+| `page-audit.json` | Finding IDs, component and source references, expected rules, evidence and the status of each check |
+| `AI-HANDOFF.md` | Proposed implementation scope and the checks each fix must pass. The helper also writes an identical copy named `CODEX-HANDOFF.md` for compatibility. |
+
+Before Phase 3, every check in scope needs an entry in the ledger, including those still open. In a guided review, you see the full report, review the findings and choose which fixes to make. The assistant updates the plan and handoff against the approved style version. It begins editing source only after you approve the selected scope and authorize implementation.
 
 ## Cedar Studio sample
 
@@ -50,6 +52,4 @@ The human PDF groups findings by page and importance, shows the object on the pa
 - [Read the sample implementation prompt](../examples/cedar-studio/02-CODEX-IMPLEMENTATION-PROMPT.md).
 - [Inspect the intentionally inconsistent pages](../../examples/cedar-studio/before/overview.html).
 
-The fictional sample defines five templates: Overview, Projects, Project detail, Invoices and Settings. Its stated browser coverage must be read with the generated validation record; screenshots of default states do not certify keyboard behavior, native Safari, all records or every dialog outcome. No private application is included.
-
-**Ready for Stage 3:** the frozen style version, complete finite coverage ledger, vetted findings, unresolved decisions, human PDF and filled implementation handoff are available. The audit itself remains read-only and does not authorize source edits.
+Cedar Studio has five fictional page templates. They cover Overview, Projects, Project detail, Invoices and Settings. Use the validation record to see which browser checks ran. A screenshot of a page in its default state can't establish how the keyboard works, how native Safari renders the page or what happens with every record and dialog. The example contains no private application data.

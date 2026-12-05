@@ -2,50 +2,50 @@
 
 # Cedar Studio: a fictional consistency review
 
-This example follows a small creative-project workspace through all four stages. It is purpose-built, share-ready demonstration material with synthetic projects, clients and amounts. Its branding and page design are independent of the private application used while developing the skill. The skill repository remains private under the owner's current decision.
+Cedar Studio is a fictional workspace for managing creative projects. Follow the review from the proposed styles through a simulated release, or open the before and after pages to see what changed.
 
-**The work-in-progress private application is not shown.** No private product screenshots, implementation, account data or design pack is included here. Sample owner approvals are illustrative scenario records. The final release handoff is simulated and deploys nothing.
+The application that inspired this project is still in development and stays private. Cedar Studio uses its own design, code and screenshots. All clients, projects, account details and amounts are fictional. The sample prompts reflect the repository’s privacy settings when these examples were created. The owner approvals and release are simulated.
 
 ## Follow the four owner documents
 
-| Stage | Download the PDF | Read its purpose |
+| Stage | Download the PDF | What to look for |
 | --- | --- | --- |
-| 1 | [Style standard](01-STYLE-STANDARD.pdf) | Establish colors, typography, action roles, table variants, shared chrome and symmetry rules |
-| 2 | [Page audit](02-PAGE-AUDIT.pdf) | Identify inconsistent objects/pages against that selected version, with coverage and decisions |
-| 3 | [Implementation review](03-IMPLEMENTATION-REVIEW.pdf) | Compare the reference and aligned result, and report local verification and limits |
-| 4 | [Release handoff](04-RELEASE-HANDOFF.pdf) | Show a prepared, simulated release record without claiming a live deployment |
+| 1 | [Style standard](01-STYLE-STANDARD.pdf) | Colors, typography, button roles, tables and alignment rules for shared layouts |
+| 2 | [Page audit](02-PAGE-AUDIT.pdf) | Which pages were checked, how they differed from the chosen standard and what the owner decided |
+| 3 | [Implementation review](03-IMPLEMENTATION-REVIEW.pdf) | The updated pages beside the reference, local test results and remaining gaps |
+| 4 | [Release handoff](04-RELEASE-HANDOFF.pdf) | The simulated release record |
 
 [![Preview of the Cedar Studio style standard](../../assets/sample01-preview.png)](01-STYLE-STANDARD.pdf)
 
 ## Explore the same pages before and after
 
-| Page | Inconsistent baseline | Aligned example | Object families |
-| --- | --- | --- | --- |
-| Overview | [Before](../../../examples/cedar-studio/before/overview.html) | [After](../../../examples/cedar-studio/after/overview.html) | Headings, summary cards, charts/statuses and shared navigation |
-| Projects | [Before](../../../examples/cedar-studio/before/projects.html) | [After](../../../examples/cedar-studio/after/projects.html) | Data table, row actions and table/header alignment |
-| Project detail | [Before](../../../examples/cedar-studio/before/project.html) | [After](../../../examples/cedar-studio/after/project.html) | Detail text, cards, primary/secondary actions and content groups |
-| Invoices | [Before](../../../examples/cedar-studio/before/invoices.html) | [After](../../../examples/cedar-studio/after/invoices.html) | Financial/report table, numeric alignment and totals |
-| Settings | [Before](../../../examples/cedar-studio/before/settings.html) | [After](../../../examples/cedar-studio/after/settings.html) | Form labels, help, controls and action grouping |
+To preview the pages on your computer, run `npm run demo:site` from the repository root. The server listens only on the local loopback address. [Open the revised Overview](http://127.0.0.1:4369/examples/cedar-studio/after/overview.html)
 
-The intentionally inconsistent pages are evidence for an example audit, not recommended patterns. The aligned pages demonstrate the selected fictional standard. Their records and screenshots describe the actual finite checks performed; they do not imply an unattended crawler, full accessibility conformance, every possible state or native iPhone/Safari testing.
+| Page | Original | Revised | What to compare |
+| --- | --- | --- | --- |
+| Overview | [Before](../../../examples/cedar-studio/before/overview.html) | [After](../../../examples/cedar-studio/after/overview.html) | Headings, summary cards, charts, status indicators and navigation |
+| Projects | [Before](../../../examples/cedar-studio/before/projects.html) | [After](../../../examples/cedar-studio/after/projects.html) | Row actions and alignment between table headings and cells |
+| Project detail | [Before](../../../examples/cedar-studio/before/project.html) | [After](../../../examples/cedar-studio/after/project.html) | Text, cards, content groups and primary and secondary actions |
+| Invoices | [Before](../../../examples/cedar-studio/before/invoices.html) | [After](../../../examples/cedar-studio/after/invoices.html) | Report tables, number alignment and totals |
+| Settings | [Before](../../../examples/cedar-studio/before/settings.html) | [After](../../../examples/cedar-studio/after/settings.html) | Field labels, help text, controls and how actions are grouped |
+
+The original pages contain deliberate inconsistencies. The revised pages show how the same content looks under the Cedar Studio standard. The screenshots and review records cover only the pages and states inspected. They don’t establish full accessibility conformance, an unattended crawl, or testing on an iPhone or in Safari.
 
 ## The Codex handoffs
 
-Each human document is paired with a concrete next-task prompt:
+Each PDF has a matching prompt for the next task.
 
-1. [Stage 1 to Stage 2: audit prompt](01-CODEX-AUDIT-PROMPT.md).
-2. [Stage 2 to Stage 3: implementation prompt](02-CODEX-IMPLEMENTATION-PROMPT.md).
-3. [Stage 3 to Stage 4: release-preparation prompt](03-CODEX-RELEASE-PROMPT.md).
-4. [Stage 4 onward: continuation prompt](04-CODEX-CONTINUATION-PROMPT.md).
+1. [Stage 1 to Stage 2 · Audit the pages](01-CODEX-AUDIT-PROMPT.md)
+2. [Stage 2 to Stage 3 · Implement the selected fixes](02-CODEX-IMPLEMENTATION-PROMPT.md)
+3. [Stage 3 to Stage 4 · Prepare the release](03-CODEX-RELEASE-PROMPT.md)
+4. [After Stage 4 · Continue the review](04-CODEX-CONTINUATION-PROMPT.md)
 
-These prompts are bound to the demo and explicitly preserve its simulated approval/release status. For a real application, generate a new project-filled handoff from that project's actual approved version, finding ledger, branch rules, access constraints and current verification. Copying a fictional approval does not approve your design or authorize a release.
+These prompts apply only to the fictional review. For your site, have the assistant prepare a handoff using your approved style version, findings, test results, branch rules and access limits. Your own approvals govern design changes and release.
 
 ## What the example is intended to teach
 
-The style pack defines a role for every ordinary object, then checks usage and fit. A project table and an invoice table can look different when they use different named variants; both still follow the same base typography and aligned column rules. Equal card tracks and shared gutters create intentional symmetry, while longer content remains readable. Buttons retain distinct action roles, and headers/footers remain consistent across their consumers.
+Compare Projects with Invoices. Each table has its own named style, and both follow the same rules for text and column alignment. The standard defines a role for each common element and checks how it fits. Cards share widths and gutters so they line up while longer text stays readable. Buttons signal which action is primary, and pages reuse the same header and footer.
 
-The example palette is pine `#14594C`, warm surface `#F5F6F2`, text `#1B2C29` and clay accent `#A13F28`. Its H1/H2/H3/body sizes are 28/22/18/16px. These are fictional site choices, not mandatory values for other applications.
+Cedar Studio uses pine `#14594C`, a warm background `#F5F6F2`, dark text `#1B2C29` and a clay accent `#A13F28`. The heading sizes are 28 px for H1, 22 px for H2 and 18 px for H3. Body text is 16 px. Choose the values that suit your site.
 
-The exact example contract is [style-standard.json](../../../examples/cedar-studio/style-standard.json), version `1.0.0`, bound to [styles.css](../../../examples/cedar-studio/styles.css) by its recorded SHA-256. Both before and after pages load that shared CSS; the baseline also loads `before.css` to introduce the intentional defects. The [example finding ledger](../../../examples/cedar-studio/page-audit.json) carries the seeded comparison bindings and their stated evidence scope.
-
-From the repository root, run `npm run demo:site` and open [the local aligned Overview](http://127.0.0.1:4369/examples/cedar-studio/after/overview.html). The server binds to loopback. It is a local preview, not an application deployment.
+Version `1.0.0` of the example standard records the SHA-256 hash of the stylesheet. Both sets of pages load it. The original pages also load `before.css` to introduce the differences. The finding ledger links each example comparison to its rules and records what the evidence covers. [style-standard.json](../../../examples/cedar-studio/style-standard.json) · [styles.css](../../../examples/cedar-studio/styles.css) · [Finding ledger](../../../examples/cedar-studio/page-audit.json)
