@@ -14,6 +14,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 try:
     from PIL import Image, ImageDraw
@@ -233,6 +234,158 @@ class VisualAtlasTests(unittest.TestCase):
         default = atlas.Atlas(self.data, self.root)
         default.build()
         self.assertEqual(explicit.records, default.records)
+
+    def worksheet_fixture(self):
+        """Renderer inputs. The coordinator tests exercise the upstream worksheet validators."""
+        modules = patch.object(sys, "path", [str(SCRIPT.parent), *sys.path])
+        modules.start()
+        self.addCleanup(modules.stop)
+        sheet = self.data["sheets"][0]
+        sheet["callouts"] = sheet["callouts"][:1]
+        callout = sheet["callouts"][0]
+        callout["unavailableStyles"] = {"text-align": "synthetic measurement unavailable"}
+        sheet["presentation"] = "specimens-only"
+        sheet["provenance"] = {"system": "signed-in", "renderer": "fixture", "engine": "test renderer",
+                               "role": "reader", "theme": "day", "fixture": "generated-row", "scroll": {"x": 0, "y": 0}}
+        current = {**callout, "bounds": {"x": 14, "y": 108, "width": 182, "height": 30},
+                   "styles": {"color": "#112233", "font-size": "14px"}}
+        sheet["reference"] = {"image": sheet["image"], "label": "Fictional current", "state": sheet["state"],
+                              "viewport": sheet["viewport"], "callouts": [current]}
+        self.data["worksheet"] = {
+            "owner": "Fictional Approver", "date": "2025-01-01", "evidenceMode": "fictional", "bodySizeToken": "--body",
+            "tokens": [{"name": "--body", "value": "16px", "role": "Body", "useWhen": "Ordinary text"},
+                       {"name": "--ink", "value": "#b32d28", "role": "Accent", "useWhen": "Action text"}],
+            "rules": [{"id": callout["ruleId"], "name": "Secondary action", "topics": ["button-secondary"],
+                       "selector": callout["selector"], "styles": {"font-size": "var(--body)"}, "useWhen": "Enabled cancellation",
+                       "interaction": "actionable", "purpose": "cancel", "exception": {"name": "Fixture exception", "reason": "Example only"},
+                       "example": {"input": "TEST_INPUT", "context": "TEST_CONTEXT", "display": "TEST_DISPLAY"}}],
+            "topicGaps": {"table-empty": "Fixture has no empty view"},
+            "coverage": {"systems": {"signed-in": {"basis": "Disposable fixture routes"}},
+                         "rows": [{"id": "ROW-1", "system": "signed-in", "page": "/fixture", "component": "button",
+                                   "state": "disabled", "fixture": "generated-row", "role": "reader", "disposition": "blocked",
+                                   "sourceGap": "Source unavailable", "viewport": None, "reason": "Missing disabled render",
+                                   "approvalImpact": "Disabled scope pending"}]}}
+        return {"mode": "fictional", "scope": "scoped", "reviewed": 0, "total": 1, "excluded": 0,
+                "unknownSystems": [], "complete": False, "siteWide": False,
+                "systems": {"signed-in": {"reviewed": 0, "total": 1, "excluded": 0, "inventory": "enumerated"}},
+                "applicationScreenshots": 0, "outputCaptures": 0, "fictionalCaptures": 1, "matchedPairs": 1,
+                "comparisonGaps": 0, "sourceGaps": 1, "gaps": ["Missing disabled render"], "cssSha256": "a" * 64}
+
+    def test_worksheet_retains_canonical_rule_values_and_each_controls_own_crop(self):
+        stats = self.worksheet_fixture()
+        path = self.root / "worksheet.pdf"
+        pages = atlas.render_worksheet_pdf(self.data, self.root, path, stats)
+        report = PdfReader(path)
+        self.assertEqual(pages, len(report.pages))
+        text = "\n".join(page.extract_text() for page in report.pages)
+        for field in ["--body", "16px", "--ink", "Action text", "Fixture exception", "Enabled cancellation",
+                      "TEST_INPUT", "TEST_CONTEXT", "TEST_DISPLAY", "Missing disabled render", "0 of 1",
+                      "Source unavailable", "Disabled scope pending", "text-align unavailable", "sha-256",
+                      "fictional approver", "Current", "Proposed", "#112233", "Stage 1"]:
+            self.assertIn(field.lower(), text.lower())
+        self.assertTrue(all("FICTIONAL DEMONSTRATION" in page.extract_text() for page in report.pages))
+        self.assertIn(f"0 of {pages}", report.pages[-1].extract_text())
+        specimens = [page for page in report.pages if "CONTROL SPECIMENS" in page.extract_text()]
+        self.assertEqual(len(specimens), 1)
+        sizes = [(im.image.width, im.image.height) for im in specimens[0].images]
+        expected = []
+        sheet = self.data["sheets"][0]
+        for capture in [sheet["reference"], sheet]:
+            x1, y1, x2, y2 = atlas.css_to_raster(capture["callouts"][0]["bounds"], atlas.capture_rect(capture), (375, 811))
+            expected.append((x2 - x1, y2 - y1))
+        self.assertCountEqual(sizes, expected)
+        with self.assertRaises(FileExistsError):
+            atlas.render_worksheet_pdf(self.data, self.root, path, stats)
+
+    def test_observed_native_measurements_are_printed_without_css_and_notes_flow(self):
+        stats = self.worksheet_fixture()
+        rule = self.data["worksheet"]["rules"][0]
+        rule["binding"] = "native"
+        sheet = self.data["sheets"][0]
+        sheet.pop("reference")
+        sheet["status"] = "Observed"
+        sheet["comparisonGap"] = "Proposed native renderer unavailable."
+        sheet["notes"] = ["context " * 3000 + "END_OF_LONG_CONTEXT"]
+        out = self.root / "native-current.pdf"
+        atlas.render_worksheet_pdf(self.data, self.root, out, stats)
+        report = PdfReader(out)
+        text = "\n".join(page.extract_text() for page in report.pages)
+        for required in ["Current (observed)", "END_OF_LONG_CONTEXT", "Missing comparison",
+                         "Proposed native renderer unavailable.", "text-align unavailable", "Role: Secondary action"]:
+            self.assertIn(required, text)
+        self.assertNotIn("Proposed declaration", text)
+        self.assertNotIn("No CSS excerpt supplied.", text)
+
+    def measured_specimens(self):
+        stats = self.worksheet_fixture()
+        self.data["worksheet"]["captureProtocol"] = "measured/1"
+        sheet = self.data["sheets"][0]
+        for side, name, right in ((sheet["reference"], "current.png", 190), (sheet, "proposal.png", 320)):
+            with Image.new("RGB", (390, 844), "#f4f7fc") as im:
+                draw = ImageDraw.Draw(im)
+                draw.rectangle((0, 0, 389, 49), fill="#172842")
+                draw.text((20, 66), "Fictional entry form", fill="#172842")
+                draw.rectangle((16, 100, right-1, 143), fill="white", outline="#993329", width=2)
+                draw.text((30, 114), "Cancel", fill="#993329")
+                im.save(self.root / name)
+            side.update(image=name, provenance={**sheet["provenance"], "engine":"Fictional renderer"})
+            side["callouts"][0]["bounds"] = {"x":16, "y":100, "width":right-16, "height":44}
+        return stats
+
+    def test_complete_specimens_and_page_context_occupy_distinct_pages(self):
+        stats = self.measured_specimens()
+        sheet = self.data["sheets"][0]
+        path = self.root / "context.pdf"
+        atlas.render_worksheet_pdf(self.data, self.root, path, stats)
+        pages = list(PdfReader(path).pages)
+        context = next(page for page in pages if "CURRENT AND PROPOSED" in page.extract_text())
+        crops = next(page for page in pages if "CONTROL SPECIMENS" in page.extract_text())
+        self.assertTrue(all(im.image.size == (390, 844) for im in context.images))
+        self.assertCountEqual([im.image.size for im in crops.images], [(174, 44), (304, 44)])
+        for img in crops.images:
+            with img.image.convert("RGB") as specimen:
+                self.assertTrue(all(specimen.getpixel((x, y)) == (153, 51, 41)
+                                    for x in (0, specimen.width-1) for y in (0, specimen.height-1)))
+        sheet["callouts"][0]["bounds"]["x"] = -4
+        with self.assertRaisesRegex(ValueError, "complete object"):
+            atlas.validate_manifest(self.data, self.root, worksheet=True)
+
+    def test_comparison_annotates_current_measurements_without_inventing_a_proposed_value(self):
+        stats = self.worksheet_fixture()
+        sheet = self.data["sheets"][0]
+        sheet["presentation"] = "annotated"
+        current = sheet["reference"]["callouts"][0]
+        current.update({"bounds": {"x": -2, "y": 108, "width": 182, "height": 30}, "css": "IGNORED_DUPLICATE"})
+        sheet["reference"]["notes"] = ["Measured current size before this proposal."]
+        self.data["worksheet"]["rules"][0]["media"] = "(min-width: 20rem)"
+        path = self.root / "comparison.pdf"
+        atlas.render_worksheet_pdf(self.data, self.root, path, stats)
+        pages = [p.extract_text() for p in PdfReader(path).pages]
+        baseline = next(p for p in pages if "Current (observed)" in p and "ANNOTATED RENDERED EVIDENCE" in p)
+        proposed = next(p for p in pages if "Proposed declaration" in p)
+        self.assertIn("visible intersection", baseline)
+        self.assertIn("#112233", baseline)
+        self.assertNotIn("Proposed declaration", baseline)
+        self.assertIn("@media (min-width: 20rem)", proposed)
+        self.assertTrue(any("CURRENT AND PROPOSED" in p and "Measured current size" in p for p in pages))
+        self.assertNotIn("IGNORED_DUPLICATE", "\n".join(pages))
+
+    def test_worksheet_all_blocked_has_no_invented_images_and_requires_validated_entry(self):
+        stats = self.worksheet_fixture()
+        self.data["sheets"] = []
+        self.data["worksheet"]["rules"][0]["evidenceGap"] = "No current or proposed secondary specimen."
+        stats.update({"fictionalCaptures": 0, "matchedPairs": 0})
+        with self.assertRaisesRegex(ValueError, "stage1.py"):
+            atlas.Atlas(self.data, self.root)
+        path = self.root / "pending.pdf"
+        atlas.render_worksheet_pdf(self.data, self.root, path, stats)
+        reader = PdfReader(path)
+        self.assertEqual(sum(len(page.images) for page in reader.pages), 0)
+        text = "\n".join(page.extract_text() for page in reader.pages)
+        self.assertIn("Scoped coverage: incomplete", text)
+        self.assertIn("Fixture has no empty view", text)
+        self.assertIn("Evidence gap: No current or proposed secondary specimen.", text)
+        self.assertIn("Document readiness:", text)
 
 
 if __name__ == "__main__":

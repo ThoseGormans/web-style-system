@@ -2,11 +2,11 @@
 
 **Agree on the standard. Find the drift. Apply the approved changes. Verify the release.**
 
-New to the workflow? Start with the [beginner guide](BEGINNERS-GUIDE.md): a copyable first prompt, safe sign-in choices and what to review at every stage. Use the [AI compatibility guide](AI-COMPATIBILITY.md) to choose Codex, Claude Code or another assistant.
+For your first run, open the owner walkthrough. It includes a prompt for the complete process, sign-in options and examples of how to approve, revise or defer a choice. [Owner walkthrough](BEGINNERS-GUIDE.md#start-the-guided-review) · [AI setup](AI-COMPATIBILITY.md)
 
 Web Style System gives the owner a visual document at each stage and gives the assistant a precise handoff for the next one. It helps repeated AI-assisted edits remain consistent across a website without redesigning the application's workflows.
 
-![Four stages: define, audit, implement and release](assets/workflow.svg)
+[![Review the proposed style, approve the audit, select fixes for local implementation, then decide separately whether to deploy.](assets/guided-owner-workflow.png)](assets/guided-owner-workflow.png)
 
 | Stage | What the owner reviews | What the assistant receives | Guide |
 | --- | --- | --- | --- |
@@ -55,6 +55,8 @@ Run these commands from the repository root. They rebuild the four example PDFs 
 **Privacy note:** The application used during development of this skill is still being worked on and is not shown here. These public examples use fictional branding, synthetic content and purpose-built demonstration pages. They do not reveal a private application's design, source, account data or screenshots. Example approvals are illustrative; the example release is simulated and does not deploy anything.
 
 ## The three decisions that matter
+
+To walk through these decisions one at a time, ask for the [complete guided review](../skills/web-style-system/references/guided.md). You receive each full PDF before discussing its individual choices and a revised package before approving the next phase.
 
 1. **Select the standard.** The owner chooses the version and approves individual rules or records exceptions. A common value observed on the current site is not automatically an approved design.
 2. **Authorize the changes.** An audit reports what differs. It does not grant permission to edit source, change layout, create a branch or publish.

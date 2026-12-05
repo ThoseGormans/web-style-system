@@ -2,7 +2,7 @@
 
 These roles define responsibility, not mandatory separate agents or model installations. Use the models and delegation available in the current assistant environment. Do not claim that a named model is the best, assign unsupported capabilities, or silently switch the user's chosen model.
 
-Scale the team to the work. An existing-site audit and substantial refresh benefit from distinct design, engineering, and verification perspectives. A small presentation fix may need only short, explicit role passes. Delegate independent work in parallel when it saves time or improves quality. Do not spawn all roles mechanically.
+Use the project's designated specialists and required sequence. When implementation, visual and QA reviews must run in order, hand the same tested checkpoint and preceding findings to each reviewer. Record the reviewer, outcome and evidence. Correct confirmed in-scope defects and repeat affected reviews on the resulting checkpoint. Report any required pass that could not run. Where parallel review is permitted, split independent checks. The coordinator owns the [guided checkpoint](guided.md), follows the owner's review format and propagates stop/quit to active workers.
 
 ## Coordinator and visual auditor
 
@@ -41,6 +41,8 @@ Report observable mismatches, regressions, coverage gaps, and check results with
 When feasible, a different agent performs this pass from the implementation agent. If the same agent performs both, call it a verification pass and disclose that it was not independent. Human final visual and usability acceptance remains with the project owner or designated design approver.
 
 ## Suggested sequence
+
+If the project requires sequential reviews, list its role names in order in the Phase 2 plan's `specialistSequence`. In the Phase 3 ledger, `specialistReviews` has one row for each required role in that order. A completed row records `role`, `reviewer`, `status` (`passed` or `failed`), `startedAt` and `finishedAt` with time zone, `sourceSha256` and the project-relative `evidence` file. Use `blocked` or `uninspected` with a reason for an outstanding review. The finish gate checks the order, timing, source identity and evidence before accepting verified findings.
 
 1. Coordinator establishes scope and gathers evidence.
 2. Designer proposes the visual standard; accessibility review can run alongside that work where independent.

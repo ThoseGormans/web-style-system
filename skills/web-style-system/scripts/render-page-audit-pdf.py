@@ -8,6 +8,7 @@ network access or application mutation occurs. Existing PDFs are not replaced.
 from __future__ import annotations
 import argparse
 from io import BytesIO
+from math import isfinite
 import json
 from pathlib import Path
 import shutil
@@ -24,6 +25,8 @@ from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, LongTable, TableStyle, PageBreak, Image, KeepTogether
+from worksheet_io import file_hash, write_json
+from worksheet_evidence import audit_capture_check
 
 
 def local_file(root: Path, value: str) -> Path:
@@ -43,6 +46,38 @@ def register_fonts():
             pdfmetrics.registerFont(TTFont("AuditReadingBold",str(bold)))
             return "AuditReading","AuditReadingBold",True
     return "Helvetica","Helvetica-Bold",False
+
+
+def embedded_evidence(path, max_width, max_height, *, common_box=False):
+    with PillowImage.open(path) as source:
+        source.load()
+        image_data = BytesIO()
+        source.convert("RGB").save(image_data, format="PNG")
+        width, height = source.size
+    ratio = min(max_width / width, max_height / height)
+    if not common_box:
+        ratio = min(ratio, 1.5)
+    image_data.seek(0)
+    return Image(image_data, width=width * ratio, height=height * ratio)
+
+
+def paired_figures(data, finding, pair, root, max_width, max_height):
+    """Use one physical scale per capture coordinate unit, including different raster resolutions."""
+    context = pair.get("context", {})
+    audit_capture_check(data, finding, pair, root)
+    bounds = context.get("imageCssBounds", context["viewport"])
+    width, height = bounds["width"], bounds["height"]
+    if any(type(v) not in (int, float) or not isfinite(v) or v <= 0 for v in (width, height)):
+        raise ValueError("Use the measured capture dimensions for the comparison.")
+    scale = min(max_width / width, max_height / height)
+    pictures = []
+    for side in ("reference", "current"):
+        path = local_file(root, pair[side])
+        with PillowImage.open(path) as capture:
+            if abs(capture.width * height - capture.height * width) > width + height:
+                raise ValueError("Image and caption geometry disagree. Record the measured crop or a comparison gap.")
+        pictures.append(embedded_evidence(path, width * scale, height * scale, common_box=True))
+    return pictures
 
 
 def render_pdf(data: dict, root: Path, page_size="a4") -> tuple[bytes,dict]:
@@ -73,6 +108,14 @@ def render_pdf(data: dict, root: Path, page_size="a4") -> tuple[bytes,dict]:
     story.append(P("Application edits, branch creation, commits, pushes, Actions and deployment require their separate authorization."))
     story.append(P("Coverage summary","Heading1"))
     for label,value in [("Discovered ledger entries",summary["discoveredPages"]),("Source-family seeds (not runtime inspections)",summary["sourceFamilySeeds"]),("Runtime route/screen entries",summary["runtimePageEntries"]),("Reviewed pages",summary["reviewedPages"]),("Reviewed checks",summary["reviewedChecks"]),("Recorded findings",summary["findings"]),("Discovery settled","yes" if summary["discoveryComplete"] else "no")]:story.append(P(label+": "+str(value)))
+    if "inventoryReconciliation" in data:
+        total_checks = sum(len(p["roles"]) * len(p["expectedStates"]) * len(data["scope"]["viewports"]) for p in data["pages"])
+        story.append(P(f"Local checks reviewed: {summary['reviewedChecks']} of {total_checks} expected."))
+        links = data["inventoryReconciliation"]
+        story.append(P(f"Inherited conditions mapped to current checks: {sum(bool(row['checkIds']) for row in links)} of {len(links)}. A mapping identifies a check to inspect."))
+        for link in links:
+            if link.get("reason"):
+                story.append(P(link["id"] + " · " + link["reason"]))
     story.append(PageBreak())
     story.append(P("Initial review and full-page audit process","Heading1"))
     if data.get("notes"):
@@ -111,6 +154,15 @@ def render_pdf(data: dict, root: Path, page_size="a4") -> tuple[bytes,dict]:
     story.append(PageBreak());story.append(P("Findings and recommended adjustments","Heading1"))
     story.append(P("Recommendation approval defaults to pending. Confirmed evidence means the current appearance was observed; it does not mean the issue was repaired. This read-only audit does not implement or verify fixes."))
     if not data["findings"]:story.append(P("No findings have been collected. Execute the audit before reaching conclusions." if brief else "No findings are recorded. Interpret this only alongside the coverage ledger and uninspected or blocked states."))
+    decisions = data.get("decisionHistory", {})
+    if isinstance(decisions, dict) and decisions.get("items"):
+        story.append(P("Choices reviewed with the owner", "Heading2"))
+        for decision in decisions["items"]:
+            story.append(P(f"{decision['id']} · {decision['choice']} · {', '.join(decision['members'])}"))
+            if decision.get("terms"):
+                story.append(P(decision["terms"]))
+            if decision.get("scope"):
+                story.append(P("Applies to " + decision["scope"]))
     images=0
     for f in data["findings"]:
         story.append(P(f["id"]+" - "+f["object"],"Heading2"))
@@ -119,13 +171,37 @@ def render_pdf(data: dict, root: Path, page_size="a4") -> tuple[bytes,dict]:
         for group in ("current","expected"):
             if f[group].get("styles"):story.append(P(group+" values: "+json.dumps(f[group]["styles"],ensure_ascii=False)))
         if f.get("sharedComponent"):story.append(P("Shared component: "+f["sharedComponent"]))
+        comparison = f.get("comparison", {})
+        paired = set()
+        if comparison.get("gap"):
+            story.append(P("Comparison unavailable · " + comparison["gap"]))
+        elif comparison.get("reference") and comparison.get("current"):
+            paths = [comparison["reference"], comparison["current"]]
+            pictures = paired_figures(data, f, comparison, root, available/2 - 14, height*.52)
+            context = comparison["context"]
+            unit = "pt" if context.get("coordinateUnits") == "pdf-pt" else "CSS px"
+            label = "Fictional illustration" if context.get("origin") == "fictional-render" else "Current local render"
+            ref_label = "Approved fictional specimen" if context.get("origin") == "fictional-render" else "Approved reference"
+            view = context["viewport"]
+            scroll = context["scroll"]
+            caption_text = (f"{context['page']} · {context['state']} · {context['role']} · {context['fixture']} · "
+                            f"{context['engine']} · {view['width']} × {view['height']} {unit} · "
+                            f"scroll {scroll['x']}, {scroll['y']}")
+            if "imageCssBounds" in context:
+                box = context["imageCssBounds"]
+                caption_text += f" · capture {box['width']} × {box['height']} {unit} at {box['x']}, {box['y']}"
+            pair_table = LongTable([[C(ref_label, True), C(label, True)], pictures],
+                                   colWidths=[available/2, available/2], hAlign="LEFT")
+            pair_table.setStyle(TableStyle([("VALIGN", (0,0), (-1,-1), "TOP")]))
+            story.append(KeepTogether([Paragraph(escape(caption_text), caption), pair_table]))
+            if comparison.get("differences"):
+                story.append(P(comparison["differences"]))
+            images += 2
+            paired.update(paths)
         for e in f["evidence"]:
             story.append(Paragraph(escape(e["note"]+(" | "+e["path"] if e.get("path") else "")),caption))
-            if e.get("path") and Path(e["path"]).suffix.lower() in (".png",".jpg",".jpeg",".webp"):
-                image_path=local_file(root,e["path"])
-                with PillowImage.open(image_path) as im:
-                    im.load();image_data=BytesIO();im.convert("RGB").save(image_data,format="PNG");w,h=im.size
-                ratio=min(available/w,(height-150)/h,1.5);image_data.seek(0);story.append(Image(image_data,width=w*ratio,height=h*ratio));images+=1
+            if e.get("path") and e["path"] not in paired and Path(e["path"]).suffix.lower() in (".png",".jpg",".jpeg",".webp"):
+                story.append(embedded_evidence(local_file(root,e["path"]), available, height-150));images+=1
         story.append(Spacer(1,12))
     story.append(P("AI handoff and next steps","Heading1"))
     story.append(P("Read AI-HANDOFF.md together with page-audit.json and this PDF. Existing CODEX-HANDOFF.md files remain valid legacy aliases. A run brief launches read-only inspection; an audit-result handoff prepares a later implementation plan. Neither grants application-change or release permission."))
@@ -145,9 +221,24 @@ def main(argv=None):
     validator=Path(__file__).with_name("page-audit.mjs")
     check=subprocess.run([node,str(validator),"validate",str(args.record.resolve())],capture_output=True,text=True,encoding="utf-8")
     if check.returncode:raise ValueError(check.stderr.strip() or check.stdout.strip() or "Page audit validation failed.")
-    data=json.loads(args.record.read_text(encoding="utf-8"));result,summary=render_pdf(data,args.record.resolve().parent,args.page_size)
+    data=json.loads(args.record.read_text(encoding="utf-8"))
+    root = args.record.resolve().parent
+    guided = "inventoryReconciliation" in data
+    receipt = args.out.parent / "audit-build.json"
+    if guided and receipt.exists():
+        raise ValueError("Preserve the existing guided audit build and choose a fresh version folder.")
+    def snapshot():
+        rows = [*data["findings"], *(c for p in data["pages"] for c in p["checks"])]
+        paths = {e["path"] for row in rows for e in row["evidence"] if e.get("path")}
+        return dict(auditSha256=file_hash(args.record), evidence={p: file_hash(local_file(root,p)) for p in sorted(paths)})
+    before = snapshot() if guided else None
+    result,summary=render_pdf(data,root,args.page_size)
+    if guided and before != snapshot():
+        raise ValueError("The audit changed during PDF generation. Rebuild the current input.")
     args.out.parent.mkdir(parents=True,exist_ok=True)
     with args.out.open("xb") as f:f.write(result)
+    if guided:
+        write_json(receipt, {**before, "pdfSha256": file_hash(args.out)})
     print(json.dumps({"output":str(args.out),"bytes":len(result),**summary}))
 
 

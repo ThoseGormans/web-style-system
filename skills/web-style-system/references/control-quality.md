@@ -8,7 +8,7 @@ Check when writes actually occur before interacting. Typing in an autosave field
 
 ## What to inspect
 
-Use the rows that apply to the site's actual controls. Include default and used states, then prioritize cases where a mistake could hide information, lose work, activate the wrong action or create a duplicate.
+For each changed control, check its enabled, genuinely unavailable, processing, selected, validation-error and recovery states wherever applicable. In the processing state, verify feedback and the intended activation count while the operation is pending. In the unavailable state, record what prerequisite or permission prevents the action. Check focus, keyboard operation and recovery under the site's approved rules. Reach states through the application using approved access and disposable fixtures. Editing a DOM attribute, forcing a class or bypassing a permission cannot establish behavior. Give an inapplicable case its reason. A relevant state you cannot reach stays a coverage gap. Link results to the [final implementation receipts](implementation-evidence.md).
 
 | Family | What to show the owner or exercise in QA |
 | --- | --- |

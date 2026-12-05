@@ -1,5 +1,10 @@
 # Web Style System
 
+> [!IMPORTANT]
+> **Installed an earlier copy from `main`?** I accidentally pushed a change that broke the review workflow before I realized people were already trying it. Thank you for giving it a try. This checkout contains the corrected workflow. You can keep your old copy while switching to the update. — David
+>
+> [Update an existing installation](docs/BEGINNERS-GUIDE.md#update-an-existing-installation)
+
 **Unslopping AI: bringing design consistency to vibe-coded web applications.**
 
 Created by [David Gorman](https://www.linkedin.com/in/davidlgorman/).
@@ -10,18 +15,16 @@ Created by [David Gorman](https://www.linkedin.com/in/davidlgorman/).
 
 ## Overview
 
-AI-assisted development—often called *vibe coding*—makes it easy to build pages quickly. Over time, those pages can drift: different fonts, inconsistent buttons, mismatched tables, uneven spacing and fragmented branding.
+After a few rounds of AI edits, the same Save button can look different on two pages. A table label can shrink on mobile while the same label in a chart stays readable. Web Style System helps you decide how each should look and find the places that have drifted.
 
-Web Style System is a **shared skill for Codex, Claude Code and other AI coding assistants**. It defines a visual standard, audits an existing website against it, guides approved changes and verifies the release. One set of brand, theme, typography and component rules carries through the work, whichever capable assistant you use.
+In **Codex, Claude Code or another capable assistant**, you review illustrated examples from your site, approve a style standard, and choose which findings to fix. The assistant carries those decisions forward and shows you the local result beside the approved reference.
 
-**One brand. One theme. One consistent experience.** The selected style standard becomes the source of truth for the application's visual identity. Owners receive illustrated PDFs; the assistant receives the same decisions, evidence, coverage records and a ready-to-use prompt for the next stage.
-
-The goal is to preserve the speed of AI-assisted development while improving design quality, visual symmetry and long-term maintainability. As the guiding philosophy puts it: **“AI can generate the code, but consistency defines the experience.”**
-
-**New here?** Start with the [beginner guide](docs/BEGINNERS-GUIDE.md) for a copyable prompt, safe sign-in options and the owner review steps. The [process guide](docs/README.md) explains the full workflow.
+**New here?** Open the owner guide for a prompt you can paste into your project and examples of how to answer each review question. [Start the guided review](docs/BEGINNERS-GUIDE.md#start-the-guided-review)
 
 ## Contents
 
+- [Owner walkthrough and workflow image](docs/BEGINNERS-GUIDE.md#start-the-guided-review)
+- [Update an existing installation](docs/BEGINNERS-GUIDE.md#update-an-existing-installation)
 - [Install for your AI assistant](#install-for-your-ai-assistant)
 - [Install in Codex](#install-in-codex)
 - [Install in Claude Code](#install-in-claude-code)
@@ -46,7 +49,9 @@ The goal is to preserve the speed of AI-assisted development while improving des
 
 Install your chosen AI coding assistant first. The same Web Style System folder works across clients; installation does not provide an AI subscription, browser access or website credentials.
 
-For the [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md), use **Node.js 22.20+** and run **one** command below from your target project's folder. The commands pin the installer and the reviewed skill release, use project scope and copy the supporting files together.
+**For the guided workflow described here**, open the repository revision that contains the [implementation evidence guide](skills/web-style-system/references/implementation-evidence.md). If you need a local copy, choose **Code → Download ZIP** on that revision and extract it. From the extracted folder or your checkout, follow the instructions for [Codex](#install-in-codex), [Claude Code](#install-in-claude-code) or [another assistant](#use-another-ai-assistant).
+
+**For the earlier tagged release**, the commands below install `v0.3.1`, which predates this guided update. They use Node.js 22.20+ and Skills CLI 1.9.1. Run one command from the project where you want to use that release. [Skills CLI reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md)
 
 | Assistant | Install into the current project | Start Stage 1 |
 | --- | --- | --- |
@@ -64,7 +69,7 @@ npx skills@1.9.1 add ThoseGormans/web-style-system@v0.3.1 --list
 
 Review the CLI's destination summary before confirming. It can replace a same-name skill; if you already have an installation to preserve, use the bundled installers below, which refuse an existing destination. Omit `--global` to keep this installation in the current project. See the CLI's [agent directory reference](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) for other clients and personal installation locations.
 
-Open a fresh assistant session, confirm the skill is available and use the [Stage 1 prompt](#start-with-a-clear-request). These are installation targets, not claims that a live audit has been completed in every client. [AI compatibility](docs/AI-COMPATIBILITY.md) explains verification, tool requirements and manual loading for other assistants.
+Open a fresh assistant session and confirm which copy it loaded. For the tagged release, use the Stage 1 request in the table. See the compatibility guide for tool requirements and manual loading. [AI compatibility](docs/AI-COMPATIBILITY.md)
 
 **Installation verified:** all five commands were tested in fresh project folders on Windows with Skills CLI 1.9.1 and release `v0.3.1`. Each delivered the complete 35-file skill and ran its installed helpers successfully. Existing global installations were unchanged. These checks verify installation and helper delivery; live audits in those five applications are separate trials.
 
@@ -72,14 +77,7 @@ Open a fresh assistant session, confirm the skill is available and use the [Stag
 
 Requires **Node.js 22+** for dependency-free runtime helpers. PDF generation uses the optional Python dependencies documented in the [process guide](docs/README.md).
 
-Clone a reviewed release if you do not already have a checkout. Version tags identify the source used for installation; review changes before replacing an existing skill.
-
-```sh
-git clone --branch v0.3.1 --depth 1 https://github.com/ThoseGormans/web-style-system.git
-cd web-style-system
-```
-
-Keep the entire [`skills/web-style-system`](skills/web-style-system) folder together. Choose a new destination in your Codex skills directory, or a deliberately selected project-local `.agents/skills/web-style-system` directory:
+Run these commands from the root of the reviewed Web Style System checkout. For the updated workflow, first check that `skills/web-style-system/references/implementation-evidence.md` is present. Choose a new destination in your Codex skills directory or a project-local `.agents/skills/web-style-system` directory. The installer copies the entire skill folder.
 
 ```sh
 node skills/web-style-system/scripts/install-codex.mjs --help
@@ -88,8 +86,6 @@ node skills/web-style-system/scripts/install-codex.mjs --dest /YOUR/CODEX/SKILLS
 ```
 
 Replace the destination with your actual path. The installer refuses an existing installation and does not alter application source. Preserve an existing version rather than copying over it. Start a fresh Codex session if a new installation is not listed.
-
-The pinned `v0.3.1` release predates the combined source and visual review and the component verification rules. For these features, use the bundled installer from a reviewed checkout containing the [Phase 1 procedure](skills/web-style-system/references/phase-one-source-and-visual.md) and [component standard](skills/web-style-system/references/component-standard.md).
 
 Invoke it with `Use $web-style-system …`. The installer keeps the shared skill and its supporting resources together; `agents/openai.yaml` supplies Codex-specific display metadata.
 
@@ -121,7 +117,18 @@ The workflow is portable; execution depends on the assistant's file, browser, te
 
 ## Start with a clear request
 
-Replace the site placeholder in the [beginner guide's Stage 1 prompt](docs/BEGINNERS-GUIDE.md#2-paste-this-basic-stage-1-prompt), or adapt this short request. In Claude Code, replace the first line with `/web-style-system Stage 1 of my existing website.` Other assistants should load the shared skill first as described above.
+Open your application project and paste this into **Codex chat**. In Claude Code, begin with `/web-style-system`.
+
+```text
+Use $web-style-system to guide me through the complete visual review of this
+project. Show me the illustrated proposal, then walk me through one choice
+at a time. Preserve the wording and workflows. Use my approved choices to
+audit the pages, and let me select the fixes before you change the application.
+```
+
+First you’ll receive `STYLE-STANDARD.pdf` and `proposed.css`. You can say “Approve this for entry forms,” “Show me a different option,” “Keep the existing exception,” or “Leave this for later.” After you see the revised package, you decide whether to approve that version and start the audit. After the audit, you decide which fixes can be implemented. The assistant handles the handoffs. [Walk through the decisions](docs/BEGINNERS-GUIDE.md#start-the-guided-review)
+
+**For Stage 1 only**, adapt this shorter request or use the owner guide’s version with sign-in instructions. [Stage 1 prompt](docs/BEGINNERS-GUIDE.md#2-paste-this-basic-stage-1-prompt)
 
 ```text
 Use $web-style-system for Stage 1 of my existing website.
@@ -154,7 +161,7 @@ See [the page-verification guide](docs/PAGE-VERIFICATION.md) for the fuller prom
 
 ## One standard, four clear stages
 
-![Four stages with owner reviews and assistant handoffs](docs/assets/workflow.svg)
+[![Guided workflow. Approve the revised style to start the audit, approve selected fixes to begin local work, then review the result and decide separately whether to deploy.](docs/assets/guided-owner-workflow.png)](docs/assets/guided-owner-workflow.png)
 
 | Stage | What happens | Owner document | Example handoff |
 | --- | --- | --- | --- |

@@ -18,7 +18,7 @@ Load the selected [component and formatting decisions](../references/component-s
 
 Read the repository's current instructions, the installed skill, its page-audit guidance, the selected stylesheet/tokens, real component implementations and approval record. Confirm the branch and baseline version without switching or creating branches. Preserve existing work.
 
-Freeze the selected style version for this run. Do not redefine its rules while auditing. Pending fit/layout decisions remain pending; a selected typography scale does not approve its unrelated recommendations. If a required button/link rule is missing, record a rule-gap recommendation rather than inventing an approved appearance.
+In a guided run, verify the actual stylesheet SHA-256 against the build and final approval record. Resolve a missing approval or mismatched digest before auditing. Start every check as uninspected. Freeze the selected style version for this run. Do not redefine its rules while auditing. Pending fit/layout decisions remain pending; a selected typography scale does not approve its unrelated recommendations. If a required button/link rule is missing, record a rule-gap recommendation rather than inventing an approved appearance.
 
 ## Discover and account for every page
 
@@ -63,4 +63,4 @@ Each finding needs a stable ID, page/state/viewport, safe object/selector, evide
 
 Render and inspect every PDF page. Check HTML and handoff links, evidence completeness, readability, missing/clipped images, privacy and consistency with the structured record. Mark complete only when the defined coverage gate is satisfied. Otherwise use an in-progress or complete-with-gaps status with counts and reasons. A prepared ledger is not an executed audit and must not contain fabricated pass/no-change findings.
 
-This task produces review documents and recommendations. Leave application source unchanged. Do not create branches, commit, push, merge, run GitHub Actions, deploy, upload material or begin Part 3 without its separate authorization. Finish with findings, coverage counts/gaps, unresolved decisions, deliverable links and the ready-to-use next AI-assistant prompt.
+Present direct links to the PDF, affected pages, ledger and handoff, along with application coverage and open decisions. For a Phase 2-only request, finish there. In the [guided process](../references/guided.md), review one finding or coherent group at a time by default. Use batches if requested, with a visual, tradeoff and scoped choice for each. Rebuild the audit PDF, reports and plan from the exact decision export in `page-audit.json`. After approval of the selected fixes and proceeding to Phase 3, consume the handoff and implement just those fixes. Follow project authorization for branch and release operations.

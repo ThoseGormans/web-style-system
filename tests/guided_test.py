@@ -1,0 +1,405 @@
+"""Offline controller tests. The separate package tests exercise real file generators and checks."""
+
+import base64
+from copy import deepcopy
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "web-style-system" / "scripts"))
+import guided
+
+
+PIXEL = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aWQAAAAASUVORK5CYII=")
+
+
+class GuidedTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.path = self.root / "review.json"
+        self.bundles = {}
+        guided.init(self.path, self.root, "Fictional owner")
+        receipt_reader = patch.object(guided, "inspect_bundle", side_effect=lambda r, p, d, *a: deepcopy(self.bundles[d["folder"]]))
+        receipt_reader.start()
+        self.addCleanup(receipt_reader.stop)
+        # File digests remain real here. Package-specific build and PDF inspection checks have their own tests.
+        def verify(root, approval):
+            for receipt in approval["bundle"]["artifacts"].values():
+                if guided.file_hash(root / receipt["path"]) != receipt["sha256"]:
+                    raise ValueError("Frozen file changed")
+        checker = patch.object(guided, "verify_frozen", side_effect=verify)
+        checker.start()
+        self.addCleanup(checker.stop)
+        pdf = patch.object(guided, "pdf_page_text", return_value="body label title caption link")
+        self.pdf_text = pdf.start()
+        self.addCleanup(pdf.stop)
+
+    def state(self):
+        return guided.load(self.path)
+
+    def apply(self, kind, **args):
+        return guided.apply(self.path, dict(type=kind, atRevision=self.state()["revision"], **args))
+
+    def package(self, version, ids, size="16px", **extra):
+        phase = self.state()["phase"]
+        folder = self.root / version
+        folder.mkdir()
+        files = {}
+        for name, body in {"page-1.png": PIXEL, "brief.pdf": version.encode(), "inspection.json": b"{}"}.items():
+            path = folder / name
+            path.write_bytes(body)
+            key = {"brief.pdf": "pdf", "inspection.json": "inspection"}.get(name, name)
+            files[key] = dict(path=version + "/" + name, sha256=guided.file_hash(path))
+        descriptor = dict(folder=version, inspection=version + "/inspection.json")
+        if phase == 1:
+            (folder / "source.json").write_text(json.dumps({"sheets":[
+                {"title":k, "callouts":[{"ruleId":k}], "image":"page-1.png"} for k in ids]}))
+            descriptor["manifest"] = version + "/source.json"
+        if phase == 2:
+            descriptor["plan"] = version + "/plan.json"
+        if phase == 3:
+            descriptor["environment"] = "Fictional test environment"
+            descriptor["releaseScope"] = "Fictional caption fix"
+        items = {k: {"id": k, "styles": {"font-size":"var(--ordinary)"}, "evidence": [{"path":"page-1.png"}]} for k in ids}
+        dec = self.state()["decisions"].values()
+        fixes = {m: {"id":m} for d in dec if d["choice"] == "approved" for m in d["members"]}
+        if phase == 2:
+            for d in dec:
+                for m in set(d["members"]).intersection(items):
+                    status = {"approved":"accepted", "retained":"retained", "deferred":"deferred"}.get(d["choice"])
+                    if status:
+                        items[m].update(recommendationStatus=status,
+                                        recommendationDecision={"scope":d["scope"], "by":"Fictional owner"})
+        self.bundles[version] = dict(phase=phase, owner="Fictional owner", descriptor=descriptor,
+            artifacts=files, version=version, itemIds=ids, items=items, pageCount=1, fixes=fixes,
+            tokens=[{"name":"--ordinary","value":size}],
+            decisionHistory=guided.decision_export(self.state()) if phase < 3 else [], **extra)
+        return descriptor
+
+    def present(self, ids=("body", "label"), dependent=False):
+        rows = [dict(id=k, members=[k], name=k, scope="fictional exhibit", terms=k + " appearance",
+                     dependsOn=[ids[0]] if dependent and i else []) for i, k in enumerate(ids)]
+        desc = self.package("initial" + str(self.state()["phase"]), list(ids))
+        self.apply("present", bundle=desc, items=rows)
+
+    def show(self, key, **kwargs):
+        desc = kwargs.get("bundle") or self.state()["initial"]["descriptor"]
+        return self.apply("show", id=key, visual=desc["folder"] + "/page-1.png", pdfPage=1, **kwargs)
+
+    def choose(self, key, choice="approve", reply="Yes", **kwargs):
+        return self.apply("choose", id=key, choice=choice, reply=reply,
+                          messageRef="message-" + str(self.state()["revision"]), **kwargs)
+
+    def final(self, version=None, **kwargs):
+        state = self.state()
+        desc = self.package(version or "final" + str(state["phase"]), state["initial"]["itemIds"], **kwargs)
+        return self.apply("final", bundle=desc)
+
+    def approve(self, ids, advance=True, reply="Yes"):
+        return self.apply("approve", ids=ids, scope="fictional exhibit", advance=advance, reply=reply,
+                          messageRef="message-" + str(self.state()["revision"]))
+
+    def select(self, keys):
+        for key in keys:
+            self.show(key)
+            self.choose(key)
+
+    def to_audit(self):
+        self.present()
+        self.select(["body","label"])
+        self.final()
+        self.approve(["body"])
+
+    def test_guided_end_to_end_recovery_partial_and_deployment_boundary(self):
+        self.to_audit()
+        root, frozen = guided.active_approval(self.path, 1)
+        self.assertEqual((root, frozen["ids"]), (self.root, ["body"]))
+        self.assertEqual(frozen["decisionScopes"], {"body":"fictional exhibit"})
+        self.present(("caption", "link"))
+        self.select(["caption"])
+        self.choose("link", "defer", "Defer the link", visualGap="Missing the restricted view")
+        self.final()
+        with self.assertRaisesRegex(ValueError, "individually approved"):
+            self.approve(["link"])
+        self.assertEqual(self.approve(["caption"])["step"], "implement")
+        with self.assertRaisesRegex(ValueError, "selected findings"):
+            self.apply("operation-start", id="edit", ids=["link"], description="Unselected")
+        self.apply("operation-start", id="edit", ids=["caption"], description="Modify the fictional caption")
+        self.apply("operation-end", id="edit", outcome="Completed and checked")
+        desc = self.package("delivery", ["caption"])
+        end = self.apply("finish", bundle=desc)
+        self.assertIn("Fictional test environment", end["question"])
+        self.assertIn("delivery", end["question"])
+        self.assertIn("Fictional caption fix", end["question"])
+        self.assertEqual(end["step"], "deployment-question")
+        with self.assertRaisesRegex(ValueError, "Deployment"):
+            self.apply("deploy")
+
+    def test_one_visual_one_decision_no_implicit_or_recycled_approvals(self):
+        self.present()
+        with self.assertRaisesRegex(ValueError, "working visual"):
+            self.choose("body")
+        with self.assertRaisesRegex(ValueError, "current decision"):
+            self.show("label")
+        self.show("body")
+        with self.assertRaisesRegex(ValueError, "Questions"):
+            self.choose("body", reply="Why is it larger?")
+        with self.assertRaisesRegex(ValueError, "Next only"):
+            self.choose("body", reply="Next")
+        self.apply("visual-failed", id="body", reason="Image did not display")
+        with self.assertRaisesRegex(ValueError, "working visual"):
+            self.choose("body")
+        self.show("body", nextMeansApprove=True)
+        self.choose("body", reply="Next")
+        with self.assertRaisesRegex(ValueError, "Individual decisions"):
+            self.approve(["body"])
+        self.select(["label"])
+        self.final()
+        for reply in ["Yes but don't start yet", "Yes, not now", "Looks good, but wait",
+                      "Yes to the standard, no to Phase 2.", "Approved, but skip Phase 2.", "Yes to the standard.",
+                      "When is this approved", "Next", "No thanks"]:
+            with self.subTest(reply=reply), self.assertRaises(ValueError):
+                self.approve(["body"], reply=reply)
+        ref = next(r["event"]["messageRef"] for r in self.state()["journal"] if r["event"]["type"] == "choose")
+        with self.assertRaisesRegex(ValueError, "already been used"):
+            self.apply("approve", ids=["body"], scope="exhibit", advance=True, reply="Yes", messageRef=ref)
+        held = self.approve(["body"], advance=False, reply="I approve the standard only")
+        self.assertEqual(held["step"], "held")
+        with self.assertRaisesRegex(ValueError, "not currently authorized"):
+            guided.active_approval(self.path, 1)
+        self.assertEqual(self.apply("proceed", reply="Please start Phase 2", messageRef="separate")["phase"], 2)
+
+    def test_trailing_quit_outranks_a_final_approval(self):
+        self.present(("body",))
+        self.select(["body"])
+        self.final()
+        for reply in ("Yes, quit.", "Yes, stop.", "Looks good but please stop"):
+            with self.subTest(reply=reply):
+                self.assertTrue(self.approve(["body"], reply=reply)["stopped"])
+                self.assertEqual(self.state()["approvals"], {})
+                guided.steering(self.path, "resume", "Resume")
+
+    def test_decision_visual_matches_pdf_page_and_rule_not_merely_sealed_bytes(self):
+        self.present(("body", "caption"))
+        unrelated = self.root / "initial1" / "unrelated.png"
+        unrelated.write_bytes(PIXEL)
+        with self.assertRaisesRegex(ValueError, "unrelated"):
+            self.apply("show", id="body", visual="initial1/unrelated.png", pdfPage=1)
+        state = self.state()
+        state["initial"]["pageCount"] = 3
+        guided.store(self.path, state)
+        with self.assertRaisesRegex(ValueError, "page number disagree"):
+            self.apply("show", id="body", visual="initial1/page-1.png", pdfPage=3)
+        self.pdf_text.return_value = "caption only"
+        with self.assertRaisesRegex(ValueError, "identifying this rule"):
+            self.show("body")
+
+    def test_reopen_revises_dependencies_and_compares_exact_token_values(self):
+        self.present(("title", "caption"), dependent=True)
+        self.select(["title", "caption"])
+        self.apply("reopen", id="title", reason="Owner wants a larger title")
+        self.assertEqual(self.state()["decisions"]["caption"]["choice"], "pending")
+        self.show("title")
+        request = "Yes but change the size to 18px"
+        before = self.state()
+        for reply in (request, "Approved, provided that the title is larger", "Yes, please make it larger"):
+            with self.subTest(reply=reply), self.assertRaisesRegex(ValueError, "revision"):
+                self.choose("title", reply=reply)
+        self.assertEqual(before, self.state())
+        self.choose("title", "adjust", request, amendment="Use 18px")
+        rule = self.state()["decisions"]["title"]["expected"]
+        self.apply("revise", id="title", expected=rule, tokens={"--ordinary":"18px"}, scope="Exhibit title", terms="18px title")
+        with self.assertRaisesRegex(ValueError, "fresh working package"):
+            self.show("title")
+        rev = self.package("revision", ["title","caption"], size="18px")
+        self.show("title", bundle=rev)
+        self.choose("title")
+        self.select(["caption"])
+        with self.assertRaisesRegex(ValueError, "token's value changed"):
+            self.final("stale-title")
+        with self.assertRaisesRegex(ValueError, "caption"):
+            self.final("stale-caption", size="18px")
+        self.apply("reopen", id="caption", reason="It shares the title token")
+        self.show("caption")
+        self.choose("caption", "defer", "Defer it")
+        self.assertEqual(self.final("reconciled", size="18px")["step"], "final")
+        chosen = self.approve(["title"])["approvals"]["1"]
+        self.assertEqual(chosen["decisionScopes"]["title"], "Exhibit title")
+        history = chosen["bundle"]["decisionHistory"]["history"]
+        self.assertTrue(any(row["event"]["type"] == "revise" for row in history))
+
+    def test_deferred_owner_selection_and_no_fix_terminal(self):
+        self.to_audit()
+        self.present(("caption",))
+        self.choose("caption", "defer", "Defer it", visualGap="Missing visual")
+        self.assertEqual(self.final()["step"], "no-fixes")
+        with self.assertRaises(ValueError):
+            self.approve(["caption"])
+
+    def test_no_rules_terminal(self):
+        self.present(("body",))
+        self.choose("body", "defer", "Defer", visualGap="No comparable view")
+        self.assertEqual(self.final()["step"], "no-rules")
+
+    def batch_cards(self, *ids):
+        folder = self.state()["initial"]["descriptor"]["folder"]
+        return [dict(id=key, visual=folder + "/page-1.png", pdfPage=1) for key in ids]
+
+    def test_batch_requires_owner_request_and_individual_visuals(self):
+        self.present(("body", "label"))
+        cards = self.batch_cards("body", "label")
+        with self.assertRaisesRegex(ValueError, "Request batch"):
+            self.apply("show-batch", cards=cards)
+        with self.assertRaisesRegex(ValueError, "clear owner request"):
+            self.apply("review-format", format="batch", reply="What is a batch?", messageRef="question")
+        self.apply("review-format", format="batch", reply="Can we see two at a time?", messageRef="format")
+        with self.assertRaisesRegex(ValueError, "real PDF page"):
+            self.apply("show-batch", cards=[cards[0], {**cards[1], "pdfPage": 90}])
+        self.apply("show-batch", cards=cards)
+        self.apply("visual-failed", id="label", reason="Could not open the second comparison")
+        with self.assertRaisesRegex(ValueError, "Present the requested batch"):
+            self.apply("choose-batch", reply="Approve both", messageRef="attempt", choices=[])
+        self.apply("show-batch", cards=cards)
+        choices = [{"id": key, "choice": "approve"} for key in ("body", "label")]
+        with self.assertRaisesRegex(ValueError, "clause"):
+            self.apply("choose-batch", choices=choices, reply="Yes", messageRef="vague")
+        with self.assertRaisesRegex(ValueError, "exactly the displayed"):
+            self.apply("choose-batch", choices=choices[:1], reply="Approve both", messageRef="wrong-map")
+        result = self.apply("choose-batch", choices=choices, reply="Approve both", messageRef="both")
+        self.assertEqual(result["step"], "rebuild")
+        self.assertEqual(result["approvals"], {})
+        self.final()
+        with self.assertRaisesRegex(ValueError, "already been used"):
+            self.apply("approve", reply="Approve both", messageRef="both", scope="listing", advance=True, ids=["body","label"])
+
+    def test_batch_preserves_quotes_adjustments_and_unanswered_items(self):
+        self.present(("body", "label", "title"))
+        self.apply("review-format", format="batch", reply="Please group the decisions.", messageRef="format")
+        self.apply("show-batch", cards=self.batch_cards("body", "label", "title"))
+        reply = "Body: approve; make label 18.5px"
+        choices = [{"id":"body", "choice":"approve", "quote":"Body: approve"},
+                   {"id":"label", "choice":"adjust", "quote":"make label 18.5px", "amendment":"Larger label"}]
+        with self.assertRaisesRegex(ValueError, "its own decision"):
+            self.apply("choose-batch", choices=[{**choices[0], "id":"title"}], reply=reply, messageRef="bad")
+        self.apply("choose-batch", choices=choices, reply=reply, messageRef="mixed")
+        state = self.state()
+        self.assertEqual(state["current"], "label")
+        self.assertEqual([row["choice"] for row in state["decisions"].values()], ["approved", "adjust", "pending"])
+        self.assertEqual(guided.decision_export(state)["history"][-1]["event"]["reply"], reply)
+
+    def test_batch_respects_prerequisites_and_stop(self):
+        self.present(("body", "label"), dependent=True)
+        self.apply("review-format", format="batch", reply="Review together", messageRef="format")
+        with self.assertRaisesRegex(ValueError, "prerequisite"):
+            self.apply("show-batch", cards=self.batch_cards("body", "label"))
+        self.assertTrue(self.apply("choose-batch", reply="Approve body, but quit.", messageRef="stop")["stopped"])
+        self.assertEqual(self.state()["decisions"]["body"]["choice"], "pending")
+
+    def test_retained_exception_freezes_the_style_and_stays_out_of_fixes(self):
+        rule = {"exception": {"name":"Captions", "reason":"Short captions"}, "approval":"Earlier owner decision",
+                "status":"Approved"}
+        def register(phase, member, extra):
+            desc = self.package("retained" + str(phase), [member])
+            self.bundles[desc["folder"]]["items"][member].update(extra)
+            self.apply("present", bundle=desc, items=[dict(id=member, members=[member], name=member,
+                       scope="caption", terms="Keep the compact caption")])
+            self.show(member)
+            self.choose(member, "retain", "Keep the caption exception")
+            final = self.package("retained-final" + str(phase), [member])
+            self.bundles[final["folder"]]["items"][member].update(extra)
+            return self.apply("final", bundle=final)
+        self.assertEqual(register(1, "caption", rule)["step"], "final")
+        frozen = self.approve(["caption"])["approvals"]["1"]
+        self.assertEqual(frozen["retainedExceptionIds"], ["caption"])
+        self.assertEqual(frozen["bundle"]["decisionHistory"]["items"][0]["choice"], "retained")
+        audit = {"classification":"exception", "exceptionApproval":{"by":"Fictional owner","scope":"caption","at":"today"}}
+        self.assertEqual(register(2, "caption", audit)["step"], "no-fixes")
+        with self.assertRaises(ValueError):
+            self.approve(["caption"])
+
+    def test_partial_final_approval_cannot_advance_broader_implementation(self):
+        self.to_audit()
+        self.present(("title", "caption"))
+        self.show("title")
+        with self.assertRaisesRegex(ValueError, "documented approved exception"):
+            self.choose("title", "retain", "Keep the new exception")
+        self.select(["title", "caption"])
+        wrong = self.package("wrong-outcome", ["title", "caption"])
+        self.bundles["wrong-outcome"]["items"]["caption"]["recommendationStatus"] = "deferred"
+        with self.assertRaisesRegex(ValueError, "Reconcile finding caption"):
+            self.apply("final", bundle=wrong)
+        self.final()
+        with self.assertRaisesRegex(ValueError, "explicitly named subset"):
+            self.approve(["title", "caption"], reply="Approve only caption and proceed")
+        with self.assertRaisesRegex(ValueError, "explicitly named subset"):
+            self.approve(["title", "caption"], reply="Approve caption and proceed")
+        with self.assertRaisesRegex(ValueError, "excluded decision"):
+            self.approve(["title", "caption"], advance=False, reply="Approve the plan except title")
+        for reply in ("Approve only the first one and proceed", "Approve the second and proceed",
+                      "Approve all but the last fix and proceed"):
+            with self.subTest(reply=reply), self.assertRaisesRegex(ValueError, "positional subset"):
+                self.approve(["title", "caption"], reply=reply)
+        self.assertEqual(self.state()["step"], "final")
+        self.approve(["caption"], reply="Approve only caption and proceed")
+        with self.assertRaisesRegex(ValueError, "selected findings"):
+            self.apply("operation-start", id="edit", ids=["title"], description="Unapproved")
+
+    def test_stop_quit_cancel_recovery_and_stale_writes(self):
+        self.apply("checkpoint", completed=["Fixture prepared"], remaining=["Review styles"])
+        self.apply("operation-start", id="look", description="Read fixture")
+        state = self.state()
+        # Even an obsolete generation and sensitive text cannot prevent a stop or enter the ledger.
+        stopped = guided.apply(self.path, dict(type="choose", atRevision=0, reply="Please stop password=fictional"))
+        self.assertTrue(stopped["stopped"])
+        self.assertNotIn("fictional", stopped["stopMessage"])
+        self.assertIn("look", stopped["operations"])
+        with self.assertRaisesRegex(ValueError, "stopped"):
+            self.apply("operation-start", id="bad", description="Extra work")
+        self.assertTrue(self.apply("checkpoint", completed=["Fixture prepared"], remaining=["Review styles"])["stopped"])
+        self.assertEqual(guided.summary(self.state())["nextAction"], "wait for an explicit resume")
+        self.apply("operation-end", id="look", outcome="Cancelled")
+        for msg in ("What is the status?", "Do not resume", "Can you continue?", "I wonder whether to resume",
+                    "Resume later", "Resume only after I confirm", "Continue in a few hours"):
+            with self.subTest(msg=msg), self.assertRaisesRegex(ValueError, "explicit"):
+                guided.steering(self.path, "resume", msg)
+            self.assertTrue(self.state()["stopped"])
+        self.assertFalse(guided.steering(self.path, "resume", "Please resume")["stopped"])
+        with self.assertRaisesRegex(ValueError, "Stale event"):
+            guided.apply(self.path, dict(type="present", atRevision=state["revision"]))
+        guided.steering(self.path, "quit", "Quit")
+        self.assertEqual(self.state()["remaining"], ["Review styles"])
+
+    def test_stop_arriving_during_validation_wins_atomic_update(self):
+        package = self.package("slow", [])
+        def inspect(*args):
+            guided.steering(self.path, "stop", "Stop")
+            return self.bundles["slow"]
+        with patch.object(guided, "inspect_bundle", side_effect=inspect), self.assertRaisesRegex(ValueError, "changed during"):
+            self.apply("present", bundle=package, items=[])
+        self.assertTrue(self.state()["stopped"])
+        self.assertIsNone(self.state()["initial"])
+
+    def test_changed_frozen_file_blocks_audit_and_downstream_work(self):
+        self.to_audit()
+        (self.root / "final1" / "brief.pdf").write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "Frozen"):
+            guided.active_approval(self.path, 1)
+        with self.assertRaisesRegex(ValueError, "Frozen"):
+            self.apply("operation-start", id="measure", description="Read exhibit")
+
+    def test_limited_modes_never_initialize_or_replace_a_guided_run(self):
+        for mode in ("verify", "phase-1", "phase-2", "phase-3"):
+            with self.subTest(mode=mode), self.assertRaisesRegex(ValueError, "limited request"):
+                guided.init(self.root / "other.json", self.root, "Example", mode)
+        with self.assertRaisesRegex(ValueError, "already exists"):
+            guided.init(self.path, self.root, "Example")
+        self.assertFalse((self.root / "other.json").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

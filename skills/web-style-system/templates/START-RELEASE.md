@@ -7,12 +7,12 @@ Load the complete skill using the current assistant's supported invocation or ex
 - Operation authorized in the current request: <EXPLICIT_RELEASE_AUTHORIZATION_OR_PREPARATION_ONLY>
 - Repository and existing designated branch: <REPOSITORY_AND_BRANCH>
 - Approved destination/environment: <EXACT_DESTINATION>
-- Frozen style version and tested implementation checkpoint: <STYLE_AND_IMPLEMENTATION_PATHS>
+- Frozen style version, final tested source checkpoint and verified implementation-report hashes: <STYLE_AND_IMPLEMENTATION_PATHS>
 - Source version to release, complete queued scope and exclusions: <VERSION_SCOPE_AND_EXCLUSIONS>
 - Required local/release checks and owner decisions: <CHECKS_AND_ACCEPTANCE>
 - Release output/artifact location: <REVIEWED_RELEASE_FOLDER>
 
-Read project instructions, the skill release guidance, implementation evidence and acceptance record. If the current request authorizes preparation only or leaves delivery authorization missing, prepare the concrete reviewable release plan and report **Not deployed**; do not deploy. A Git-only publication request does not authorize hosting. A prior release instruction is not standing permission when this project requires a fresh instruction for each release.
+A guided Phase 3 creates this as a proposal. Activate it only on a later explicit deployment instruction for the identified destination and scope. Read project instructions, the skill release guidance, implementation evidence and acceptance record. If the current request authorizes preparation only or leaves delivery authorization missing, prepare the concrete reviewable release plan and report **Not deployed**; do not deploy. A Git-only publication request does not authorize hosting. A prior release instruction is not standing permission when this project requires a fresh instruction for each release.
 
 For an explicitly authorized release, preserve all queued work, apply the project's complete-work/exclusion policy, confirm repository/branch/destination and use only its permitted delivery mechanism. Keep secrets, private captures/session material and machine-specific files out. New branches, Actions, merges, production or environment/access changes need their own authorization where required. Prevent unintended deployment side effects and do not create an extra hosted verification deployment when local testing is required.
 
