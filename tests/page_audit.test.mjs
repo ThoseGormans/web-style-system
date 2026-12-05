@@ -1,8 +1,41 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {mkdtemp,writeFile,readFile,rm,symlink} from 'node:fs/promises';
 import os from 'node:os';import path from 'node:path';
 import {validatePageAudit,renderPageAudit,summarizePageAudit,writePageAudit,validateEvidenceFiles} from '../skills/web-style-system/scripts/page-audit.mjs';
+
+test('measured browser findings identify the actual viewport, selector, style and screenshot', async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'wss-measured-audit-'));
+  t.after(() => rm(root, {recursive:true, force:true}));
+  const image = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgQIAff5wWQAAAABJRU5ErkJggg==','base64');
+  await writeFile(path.join(root, 'fictional.png'), image);
+  const viewport = {width:390, height:844};
+  const scroll = {x:0, y:24};
+  const finding = {id:'F-demo', selector:'.demo-label', evidence:[{path:'fictional.png'},{path:'dom.json'}],
+    current:{styles:{'font-size':'14px'}}, comparison:{current:'fictional.png', measurement:'dom.json',
+      context:{system:'signed-in', viewport, scroll}}};
+  const data = {pages:[], style:{captureProtocol:'measured/1'}, findings:[finding]};
+  const observed = {imageSha256:createHash('sha256').update(image).digest('hex'), viewport, scroll,
+    components:[{selector:'.demo-label', bounds:{width:48,height:22}, styles:{'font-size':'14px'}}]};
+  const save = value => writeFile(path.join(root,'dom.json'), JSON.stringify(value));
+  await save(observed);
+  assert.deepEqual(await validateEvidenceFiles(data,root), []);
+  for (const [override, expected] of [
+    [{viewport:{width:320,height:680}}, /viewport/], [{scroll:{x:0,y:0}}, /scroll/],
+    [{components:[{...observed.components[0],selector:'.old-label'}]}, /selector/],
+    [{components:[{...observed.components[0],styles:{'font-size':'16px'}}]}, /font-size/],
+    [{imageSha256:'0'.repeat(64)}, /different screenshot/],
+    [{storageState:{}}, /credential\/session key/],
+  ]) {
+    await save({...observed,...override});
+    assert.match((await validateEvidenceFiles(data,root)).join('\n'), expected);
+  }
+  delete finding.comparison.measurement;
+  assert.match((await validateEvidenceFiles(data,root)).join('\n'), /Link the current screenshot and DOM/);
+  finding.comparison = {gap:'This role cannot reach the fixture.'};
+  assert.deepEqual(await validateEvidenceFiles(data,root), []);
+});
 
 export function prepared(){return{schemaVersion:'page-audit/1.0',project:{name:'Example app',url:'https://example.invalid'},run:{id:'run-1',title:'Prepared full-page audit',createdAt:'2026-11-30T00:00:00Z',status:'prepared',kind:'run-brief'},style:{version:'candidate.4',path:'../style-packs/example/README.md',status:'selected',rules:[{id:'T-BODY',description:'All ordinary reading text and button labels share the chosen body size.',expected:{'font-size':'16px'}}]},scope:{coverage:'all-discovered-pages',allowedOrigins:['https://example.invalid'],roles:['standard'],viewports:[{width:390,height:844}],discoveryComplete:false,discoverySources:[{kind:'router',detail:'Discovery still needs reconciliation with rendered navigation.',status:'not-inspected'}]},pages:[{id:'P-ITEMS',name:'Items',route:'/items/:itemId',pageType:'detail',discoveryEvidence:'Sanitized source route pattern.',expectedStates:['default'],roles:['standard'],disposition:'not-inspected',reason:'Prepared scope only.',checks:[]}],findings:[],notes:['Derive and select a style first, then inspect the complete page and every distinct text/control role.'],nextSteps:['Execute the read-only audit.']};}
 export function completed(){const d=prepared();d.run.status='complete';d.run.kind='audit-results';d.scope.discoveryComplete=true;d.scope.discoverySources[0].status='reviewed';const p=d.pages[0];p.disposition='reviewed-findings';delete p.reason;p.checks=[{id:'C-ITEMS',role:'standard',state:'default',viewport:{width:390,height:844},disposition:'reviewed',coverage:{text:{status:'complete',inspected:5,discovered:5},controls:{status:'complete',inspected:2,discovered:2},scroll:{status:'complete',inspected:1,discovered:1}},evidence:[{path:'captures/items.png',note:'Sanitized local rendered fixture, full scroll inspected.'}],findingIds:['F-001']}];d.findings=[{id:'F-001',pageIds:['P-ITEMS'],checkIds:['C-ITEMS'],ruleId:'T-BODY',kind:'typography',priority:'medium',classification:'confirmed',object:'Table label',selector:'tbody th',current:{summary:'Rendered label uses 14px.',provenance:'rendered',styles:{'font-size':'14px'}},expected:{summary:'Use shared body role.',styles:{'font-size':'16px'}},recommendation:'Bind the existing label to the shared body-size token; preserve wording.',evidence:[{path:'captures/items.png',note:'Actual local fixture capture.'}]}];return d;}
@@ -69,5 +102,25 @@ test('existing portable handoff also prevents partial report replacement',async(
     assert.equal(await readFile(path.join(root,'AI-HANDOFF.md'),'utf8'),'prior assistant handoff');
     for(const file of ['AFFECTED-PAGES.md','AFFECTED-PAGES.html','CODEX-HANDOFF.md'])await assert.rejects(readFile(path.join(root,file)),{code:'ENOENT'});
   }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('a retained finding preserves its existing exception and owner scope in both handoffs', () => {
+  const audit = completed();
+  const finding = audit.findings[0];
+  const prior = {by:'Fixture owner', at:audit.run.createdAt, scope:'Print table captions'};
+  finding.recommendationStatus = 'retained';
+  finding.recommendationDecision = {...prior, scope:'Compact print table captions'};
+  assert.ok(validatePageAudit(audit).some(error => error.includes('existing approved exception')));
+  finding.classification = 'exception';
+  assert.ok(validatePageAudit(audit).some(error => error.includes('exception needs owner approval')));
+  finding.exceptionApproval = prior;
+  const {handoff, markdown, html} = renderPageAudit(audit);
+  assert.match(markdown, /Recommendation approval: retained/);
+  assert.match(html, /Recommendation approval: retained/);
+  const context = JSON.parse(handoff.match(/```json\n([\s\S]*?)\n```/)[1]);
+  assert.deepEqual(context.findings[0].exceptionApproval, prior);
+  assert.deepEqual(context.findings[0].retentionDecision, finding.recommendationDecision);
+  audit.inventoryReconciliation = [];
+  assert.match(renderPageAudit(audit).handoff, /Keep the approved exception within Compact print table captions/);
 });
 test('evidence file verification detects missing paths and keeps resources inside the record folder',async()=>{const root=await mkdtemp(path.join(os.tmpdir(),'page-audit-'));try{const d=completed();assert.ok((await validateEvidenceFiles(d,root)).some(e=>e.includes('Missing/outside')));d.findings[0].evidence[0].path='source.txt';d.pages[0].checks[0].evidence[0].path='source.txt';await writeFile(path.join(root,'source.txt'),'Sanitized fixture evidence');assert.deepEqual(await validateEvidenceFiles(d,root),[]);}finally{await rm(root,{recursive:true,force:true});}});

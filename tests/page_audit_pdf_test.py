@@ -61,5 +61,36 @@ class PageAuditPdfTest(unittest.TestCase):
             out.write_bytes(b'preserve existing')
             result,out=self.run_pdf(folder,prepared());self.assertNotEqual(result.returncode,0);self.assertEqual(out.read_bytes(),b'preserve existing')
 
+    def test_paired_captures_use_one_css_scale_and_check_the_printed_viewport(self):
+        sys.path.insert(0, str(SCRIPT.parent))
+        self.addCleanup(sys.path.remove, str(SCRIPT.parent))
+        spec = importlib.util.spec_from_file_location("audit_render_pair_test", SCRIPT)
+        renderer = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(renderer)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            Image.new("RGB", (100, 160), "#426").save(root / "before.png")
+            Image.new("RGB", (200, 320), "#538").save(root / "after.png")
+            viewport = {"width": 100, "height": 160}
+            check = dict(id="c1", viewport=viewport, role="reader", state="empty", disposition="reviewed",
+                         evidence=[{"path":"after.png"}])
+            audit = {"pages": [{"route": "/fiction", "checks": [check]}]}
+            pair = dict(reference="before.png", current="after.png",
+                        context=dict(page="/fiction", viewport=viewport, role="reader", state="empty"))
+            finding = {"checkIds":["c1"]}
+            images = renderer.paired_figures(audit, finding, pair, root, 300, 480)
+            self.assertEqual([(im.drawWidth, im.drawHeight) for im in images], [(300, 480)] * 2)
+            pair["context"]["viewport"] = {"width": 200, "height": 320}
+            with self.assertRaisesRegex(ValueError, "Comparison caption"):
+                renderer.paired_figures(audit, finding, pair, root, 300, 480)
+            context = pair["context"]
+            context.update(viewport=viewport, imageCssBounds={"x":0, "y":0, **viewport}, engine="Fictional engine")
+            measurement = {"context":dict(context), "imageSha256":renderer.file_hash(root / "after.png"), "rasterScale":2}
+            check["evidence"][0]["capture"] = measurement
+            renderer.paired_figures(audit, finding, pair, root, 300, 480)
+            measurement["context"]["engine"] = "Another engine"
+            with self.assertRaisesRegex(ValueError, "current capture measurement"):
+                renderer.paired_figures(audit, finding, pair, root, 300, 480)
+
 
 if __name__=='__main__':unittest.main()

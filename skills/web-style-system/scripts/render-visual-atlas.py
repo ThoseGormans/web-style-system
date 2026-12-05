@@ -216,6 +216,8 @@ def validate_manifest(data, root, *, worksheet=False):
             bounds = _rect(callout.get("bounds"), "callout.bounds")
             if not intersection(bounds, capture):
                 raise ValueError("Callout target is outside the captured CSS area: " + callout["id"])
+            if sheet.get("presentation") == "specimens-only" and partially_captured(bounds, capture):
+                raise ValueError("Capture the complete object before creating its specimen crop: " + callout["id"])
             styles = callout.get("styles")
             if not isinstance(styles, dict) or any(not isinstance(key, str) or not isinstance(value, (str, int, float, bool, type(None))) or isinstance(value, float) and not math.isfinite(value) for key, value in styles.items()):
                 raise ValueError("callout.styles must contain flat scalar computed values.")
@@ -600,11 +602,17 @@ class Atlas:
         for x, data, label in [(self.margin, reference, "Current" if worksheet else reference["label"]), (self.margin + box_width + gap, sheet, "Proposed" if worksheet else "Rendered example | " + sheet["status"])]:
             unit_label = "PDF page (pt)" if data.get("coordinateUnits", "css-px") == "pdf-pt" else "CSS px"
             info = f"{unit_label}: {data['viewport']['width']} x {data['viewport']['height']} | state: {data['state']}"
+            if data.get("provenance"):
+                info += " | " + data["provenance"]["engine"]
+            if "imageCssBounds" in data:
+                info += " | captured region: " + rect_label(capture_rect(data))
             captions.append((x, data, wrap(label, self.bold, 12, box_width), wrap(info, self.body, 10, box_width)))
         image_top = min(top - 16 * len(label) - 14 * len(info) - 4 for _, _, label, info in captions)
         if image_top < 152:
             raise ValueError("Use shorter comparison labels so both evidence images remain readable.")
-        for x, data, label, info in captions:
+        boxes = [capture_rect(data) for _, data, _, _ in captions]
+        scale = min(min(box_width / box["width"], (image_top - 60) / box["height"]) for box in boxes)
+        for (x, data, label, info), box in zip(captions, boxes):
             y = top
             for line in label:
                 self.line(line, x, y, self.bold, 12)
@@ -612,7 +620,9 @@ class Atlas:
             for line in info:
                 self.line(line, x, y, size=10, color=MUTED)
                 y -= 14
-            self.image(safe_local_path(self.root, data["image"]), (x, 60, box_width, image_top - 60))
+            width, height = box["width"] * scale, box["height"] * scale
+            self.image(safe_local_path(self.root, data["image"]),
+                       (x + (box_width - width) / 2, image_top - height, width, height))
 
     def specimen(self, sheet, callout, number):
         crop = self.crop(sheet, callout)
@@ -644,7 +654,10 @@ class Atlas:
         current = next(item for item in reference["callouts"] if item["id"] == proposed["id"])
         width = (self.width - 2 * self.margin - 28) / 2
         title = proposed["title"]
-        metadata = [f"{sheet['page']}  |  {sheet['state']}  |  {proposed['ruleId']}",
+        viewport = sheet["viewport"]
+        unit = "pt" if sheet.get("coordinateUnits") == "pdf-pt" else "CSS px"
+        metadata = [f"{sheet['page']}  |  {sheet['state']}  |  {proposed['ruleId']}  |  "
+                    f"View {viewport['width']} × {viewport['height']} {unit}",
                     *sheet.get("notes", []), *reference.get("notes", [])]
         top = self.begin(title, "CONTROL SPECIMENS", metadata)
         card_top = top - 126
@@ -659,12 +672,11 @@ class Atlas:
                 cards = self.card_parts(callout, number, width, card_top - 60)
                 sides.append((self.margin + i * (width + 28), crop, heading, callout["bounds"], cards))
             scale = min(2.5, *(min(width / box["width"], 92 / box["height"]) for _, _, _, box, _ in sides))
-            units = "pt" if sheet.get("coordinateUnits") == "pdf-pt" else "CSS px"
             for index in range(max(len(cards) for _, _, _, _, cards in sides)):
                 if index:
                     self.begin(title, "CONTROL SPECIMENS  /  CONTINUED", metadata)
                 for x, crop, heading, bounds, cards in sides:
-                    self.line(f"{heading}   ·   {bounds['width']:.2f} × {bounds['height']:.2f} {units}", x, top, self.bold, 14)
+                    self.line(f"{heading}   ·   {bounds['width']:.2f} × {bounds['height']:.2f} {unit}", x, top, self.bold, 14)
                     draw_w, draw_h = bounds["width"] * scale, bounds["height"] * scale
                     self.image(None, (x, top - 18 - draw_h, draw_w, draw_h), image=crop)
                     if index < len(cards):
@@ -830,6 +842,7 @@ class WorksheetAtlas(Atlas):
                                "useWhen": f"Role: {rule['name']}. {rule['useWhen']}"})
             return result
 
+        shown_contexts = set()
         for original in self.data["sheets"]:
             sheet = {**original, "notes": list(original.get("notes", [])),
                      "callouts": annotate(original["callouts"], original["status"] == "Proposed")}
@@ -848,6 +861,11 @@ class WorksheetAtlas(Atlas):
                 if "callouts" in ref:
                     ref["callouts"] = annotate(ref["callouts"], False)
                 sheet["reference"] = ref
+            context_pair = (self.data["worksheet"].get("captureProtocol") == "measured/1"
+                            and ref and sheet.get("presentation") == "specimens-only")
+            if context_pair and not all(capture_rect(s) == {"x": 0, "y": 0, **s["viewport"]} for s in (sheet, ref)):
+                sheet["notes"].append("Only a captured region is available on this sheet. Full page context requires a separate viewport capture.")
+                context_pair = False
             # Keep arbitrarily long provenance on its own flowing pages and retain the image space.
             notes = sheet["notes"] + (ref["notes"] if ref else [])
             if sum(len(wrap(note, self.body, 10, self.width - 2 * self.margin)) for note in notes) > 7:
@@ -862,6 +880,11 @@ class WorksheetAtlas(Atlas):
                                         for item in ref["callouts"]]}
                 self.sheet(current)
             self.sheet(sheet)
+            if context_pair:
+                pair = (sheet["image"], ref["image"], sheet["page"], sheet["state"])
+                if pair not in shown_contexts:
+                    self.comparison({**sheet, "title": original["title"] + " · capture context"})
+                    shown_contexts.add(pair)
         self.coverage_register()
         self.body_page("Owner decision and document inspection", [
             f"Final-page visual inspections at generation: 0 of {self.page_number + 1}.",

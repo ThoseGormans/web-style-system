@@ -7,7 +7,7 @@ Load the complete skill using the current assistant's supported invocation or ex
 - Operation authorized in the current request: <EXPLICIT_RELEASE_AUTHORIZATION_OR_PREPARATION_ONLY>
 - Repository and existing designated branch: <REPOSITORY_AND_BRANCH>
 - Approved destination/environment: <EXACT_DESTINATION>
-- Frozen style version and tested implementation checkpoint: <STYLE_AND_IMPLEMENTATION_PATHS>
+- Frozen style version, final tested source checkpoint and verified implementation-report hashes: <STYLE_AND_IMPLEMENTATION_PATHS>
 - Source version to release, complete queued scope and exclusions: <VERSION_SCOPE_AND_EXCLUSIONS>
 - Required local/release checks and owner decisions: <CHECKS_AND_ACCEPTANCE>
 - Release output/artifact location: <REVIEWED_RELEASE_FOLDER>

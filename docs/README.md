@@ -2,11 +2,11 @@
 
 **Agree on the standard. Find the drift. Apply the approved changes. Verify the release.**
 
-New to the workflow? Start with the [beginner guide](BEGINNERS-GUIDE.md): a copyable first prompt, safe sign-in choices and what to review at every stage. Use the [AI compatibility guide](AI-COMPATIBILITY.md) to choose Codex, Claude Code or another assistant.
+For your first run, open the owner walkthrough. It includes a prompt for the complete process, sign-in options and examples of how to approve, revise or defer a choice. [Owner walkthrough](BEGINNERS-GUIDE.md#start-the-guided-review) · [AI setup](AI-COMPATIBILITY.md)
 
 Web Style System gives the owner a visual document at each stage and gives the assistant a precise handoff for the next one. It helps repeated AI-assisted edits remain consistent across a website without redesigning the application's workflows.
 
-![Four stages: define, audit, implement and release](assets/workflow.svg)
+[![Review the proposed style, approve the audit, select fixes for local implementation, then decide separately whether to deploy.](assets/guided-owner-workflow.png)](assets/guided-owner-workflow.png)
 
 | Stage | What the owner reviews | What the assistant receives | Guide |
 | --- | --- | --- | --- |

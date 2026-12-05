@@ -15,7 +15,7 @@ Default to **read-only**: inspect and report without editing application code, s
 Record these inputs before judging conformance:
 
 - Exact approved Step 1 version, specification/stylesheet paths and stylesheet digest or immutable revision, approved rule IDs, named exceptions and approval provenance. Validate a supported inventory with `validate-pack.mjs` when applicable; a valid record does not establish approval. A proposed or missing rule cannot become an approved requirement.
-- Page route or safe identity, source branch/revision and relevant uncommitted changes, local origin, fixture/data role and capture time. Record only safe identifiers; do not embed a source diff containing private content.
+- Page or safe route, source checkpoint including relevant uncommitted file hashes, local origin, fixture/role and capture time. Record current source and measured selectors. Mark a locator from an earlier audit as historical until it is resolved in this render. Bind the report and evidence hashes to that candidate. Apply the [changed-control checks](control-quality.md) within the current authorization.
 - Latest approved page or component references with their provenance and supported states/viewports. The page before this edit is useful regression evidence, but is not automatically an approved reference.
 - Intended viewports, actual browser engine, zoom/device scale, theme, role, state and scroll conditions. Resizing Chromium is not testing Safari. Use the project's chosen sizes rather than inventing a universal phone viewport.
 

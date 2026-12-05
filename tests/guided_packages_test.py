@@ -13,6 +13,7 @@ import unittest
 import stage1_test as standard
 from worksheet_evidence_test import SCRIPTS
 import guided_packages as gp
+import implementation_evidence as impl_evidence
 import stage1
 from worksheet_rules import GUIDED_TOPICS
 
@@ -61,6 +62,10 @@ class PackageTests(unittest.TestCase):
         self.root = fixture.root
         ws = fixture.data["worksheet"]
         ws["reviewMode"] = "guided"
+        ws["captureProtocol"] = "measured/1"
+        for sheet in fixture.data["sheets"]:
+            for side in (sheet, sheet["reference"]):
+                side["provenance"].update(viewport=deepcopy(side["viewport"]), state=side["state"], rasterScale=1)
         ws["topicGaps"].update({key: "Outside the fictional control fixture." for key in GUIDED_TOPICS})
         fixture.save()
         with redirect_stdout(StringIO()):
@@ -100,7 +105,12 @@ class PackageTests(unittest.TestCase):
         shutil.copy(self.root / "current.png", folder / "actual.png")
         shutil.copy(self.root / "proposed.png", folder / "reference.png")
         cap = dict(path="actual.png", note="Fictional simulated control measurement")
-        pair = dict(reference="reference.png", current="actual.png", context=seed["references"]["action"][0]["context"])
+        pair = dict(reference="reference.png", current="actual.png", measurement="observed.json",
+                    context=seed["references"]["action"][0]["context"])
+        cap["capture"] = dict(context=deepcopy(pair["context"]),imageSha256=gp.file_hash(folder/"actual.png"),rasterScale=1)
+        gp.write_json(folder/"observed.json",dict(viewport=pair["context"]["viewport"],scroll=pair["context"]["scroll"],
+                      imageSha256=cap["capture"]["imageSha256"],components=[
+                          dict(selector=".action",bounds=dict(x=12,y=18,width=128,height=36),styles={"font-size":"12px"})]))
         check = dict(id="c1", role="guest", state="populated", viewport={"width":192,"height":96},
                      disposition="reviewed", coverage={g: dict(status="complete", inspected=1, discovered=1)
                                                      for g in ("text", "controls", "scroll")},
@@ -122,7 +132,8 @@ class PackageTests(unittest.TestCase):
                                     expected=dict(summary="Use reading size",styles={"font-size":"16px"}),
                                     recommendation="Apply the accepted label size",recommendationStatus="accepted",
                                     recommendationDecision=seed["style"]["approval"], comparison=pair,
-                                    evidence=[cap, dict(path="reference.png",note="Fictional approved reference")])])
+                                    evidence=[cap, dict(path="reference.png",note="Fictional approved reference"),
+                                              dict(path="observed.json",note="Simulated read-only DOM sample")])])
         path = folder / "page-audit.json"
         def save():
             path.write_text(json.dumps(audit), encoding="utf-8")
@@ -155,16 +166,51 @@ class PackageTests(unittest.TestCase):
         impl.mkdir()
         from reportlab.pdfgen.canvas import Canvas
         pdf = impl / "IMPLEMENTATION-REVIEW.pdf"
-        canvas = Canvas(str(pdf)); canvas.drawString(45, 700, "Fictional simulated implementation."); canvas.save()
-        gp.render_inspection(pdf, impl/"review")
-        attest_for_fixture(impl/"review"/"inspection.json")
-        (impl/"AI-RELEASE-PROMPT.md").write_text("Ask about fictional test environment.",encoding="utf-8")
-        gp.write_json(impl/"ledger.json", {"findings":[{"id":"f1","status":"blocked","reason":"No local application in fixture."}]})
+        component = self.root / "fixture.css"
+        component.write_text(".current-action {font-size: 16px;}", encoding="utf-8")
+        source = impl_evidence.source_checkpoint(self.root, ["fixture.css"])
+        gp.write_json(impl/"source.json", source)
+        results = {"sourceSha256":source["sha256"], "cases":[]}
+        gp.write_json(impl/"tests.json", results)
+        ledger_data = {"sourceSha256":source["sha256"], "findings":[{"id":"f1","status":"blocked","reason":"Fixture not checked."}]}
+        gp.write_json(impl/"ledger.json", ledger_data)
         desc3 = dict(folder="implemented",version="v3",inspection="implemented/review/inspection.json",
                      ledger="implemented/ledger.json", environment="fictional test",releaseScope="one label",
+                     sourceCheckpoint="implemented/source.json", testResults="implemented/tests.json",
                      testEvidence=["implemented/ledger.json"],visualEvidence=["implemented/ledger.json"])
+        def report():
+            model, _ = gp.implementation_inputs(self.root, desc3, self.style, audit_approval, {})
+            (impl/"implementation-inputs.json").write_text(json.dumps(model), encoding="utf-8")
+            stamp = impl_evidence.report_identity(model)
+            canvas = Canvas(str(pdf))
+            canvas.setFont("Helvetica", 9)
+            canvas.drawString(40, 720, stamp)
+            canvas.drawString(40, 704, "Fictional fixture. All observations are simulated.")
+            for i,line in enumerate(model["reportSummary"]):
+                canvas.drawString(40,440-16*i,line)
+            for caption in model["captions"]:
+                for i, k in enumerate(("caption","source","selector","findingId")):
+                    canvas.drawString(40, 690 - 15 * i, caption[k])
+                for i,(name,label) in enumerate((("reference","Approved reference"),("actual","Actual implementation"))):
+                    canvas.drawString(40+i*200, 590, label)
+                    canvas.drawImage(str(self.root/caption[name]),40+i*200,470,192,96)
+            canvas.save()
+            release = [str(model[k]) for k in ("version","environment","releaseScope","sourceSha256")]
+            (impl/"AI-RELEASE-PROMPT.md").write_text("\n".join([*release, stamp]), encoding="utf-8")
+            gp.render_inspection(pdf, self.root/desc3["inspection"].rsplit("/",1)[0])
+            attest_for_fixture(self.root/desc3["inspection"])
+        report()
         result = gp.inspect_bundle(self.root, 3, desc3, self.style, audit_approval)
-        self.assertEqual(result["coverage"], dict(verified=0,total=1))
+        self.assertEqual(result["coverage"]["verified"], 0)
+        self.assertEqual(result["coverage"]["reportPdfPages"], dict(inspected=1,total=1))
+        model = gp.read_json(impl/"implementation-inputs.json")
+        without_counts = impl/"without-counts.pdf"
+        canvas = Canvas(str(without_counts))
+        canvas.setFont("Helvetica", 8)
+        canvas.drawString(30,700,"Fictional review. " + impl_evidence.report_identity(model))
+        canvas.save()
+        with self.assertRaisesRegex(ValueError,"owner-facing PDF count"):
+            impl_evidence.validate_report(self.root,model,without_counts,impl/"AI-RELEASE-PROMPT.md",{})
         ledger = impl/"ledger.json"
         verified = dict(id="f1",status="verified",testStatus="passed",testResult="Fictional fixture checks passed",
                         testEvidence=["implemented/result.txt"],visualEvidence=["reference.png","actual.png"])
@@ -172,12 +218,54 @@ class PackageTests(unittest.TestCase):
         shutil.copy(self.root/"proposed.png", self.root/"reference.png")
         shutil.copy(self.root/"proposed.png", self.root/"actual.png")
         desc3.update(testEvidence=verified["testEvidence"],visualEvidence=verified["visualEvidence"])
-        ledger.write_text(json.dumps({"findings":[verified]}), encoding="utf-8")
-        with self.assertRaisesRegex(ValueError, "distinct approved reference"):
+        ledger_data["findings"] = [verified]
+        log = gp.artifact(self.root, impl/"result.txt")
+        tests = results["cases"]
+        tests.append(dict(id="click",kind="automated",status="passed",result="One fictional click",
+                          expected="One saved entry",fixture="sample-01",method="disposable-local-fixture",
+                          evidence=log,criterion="enabled", findingId="f1",checkId="c1",
+                          appearance={"ruleId":"action","selector":".current-action","styles":{"font-size":"16px"}}))
+        matrix = {name:dict(status="not-applicable",reason="Single fictional state") for name in impl_evidence.CONTROL_CHECKS}
+        matrix["enabled"] = {"status":"passed","caseId":"click"}
+        verified["controlChecks"] = {"c1": matrix}
+        (impl/"tests.json").write_text(json.dumps(results),encoding="utf-8")
+        verified["comparison"] = dict(reference="reference.png",actual="actual.png",context=pair["context"],
+                                      selector=".current-action",historicalSelector=".action",measurement="implemented/capture.json")
+        context = pair["context"]
+        capture = dict(context=context, rasterScale=1, sourceSha256=source["sha256"],image=gp.artifact(self.root,self.root/"actual.png"),
+                       method="disposable-local-fixture", stateOrigin="application-flow",
+                       binding=dict(path="fixture.css",line=1,anchor=".current-action",selector=".current-action"),
+                       sample=dict(viewport=context["viewport"],scroll=context["scroll"],pixelRatio=2,components=[
+                           dict(tag="button",selector=".current-action",bounds=dict(x=12,y=18,width=128,height=36),styles={"font-size":"16px"})]))
+        gp.write_json(impl/"capture.json", capture)
+        ledger.write_text(json.dumps(ledger_data), encoding="utf-8")
+        desc3["inspection"] = "implemented/final-review/inspection.json"
+        report()
+        final = gp.inspect_bundle(self.root, 3, desc3, self.style, audit_approval)
+        self.assertEqual(final["coverage"]["correctionGroups"], dict(implemented=1,partial=0,approved=1))
+        self.assertEqual(final["coverage"]["automatedTests"], dict(passed=1,recorded=1))
+        self.assertEqual(final["coverage"]["states"], dict(verified=1,selected=1))
+        self.assertEqual(final["coverage"]["ownerAcceptance"], {"status":"pending"})
+        self.assertEqual(final["coverage"]["evidenceMode"], "fictional")
+        self.assertEqual(final["pdfComparisons"][0]["method"], "matched embedded pair")
+        for name, data in (("p1",self.style), ("p2",audit_approval), ("descriptor",desc3)):
+            gp.write_json(self.root/(name+".json"),data)
+        args = [str(self.root),str(self.root/"descriptor.json"),"--style-approval",str(self.root/"p1.json"),
+                "--fix-approval",str(self.root/"p2.json")]
+        new_input = self.root/"standalone-inputs.json"
+        for command, options in (("prepare-standalone", [*args,"--out",str(new_input)]),("verify-standalone",args)):
+            result = subprocess.run([sys.executable,"-B",str(SCRIPTS/"implementation_evidence.py"),command,*options],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode,0,result.stderr)
+        self.assertEqual(gp.read_json(new_input), gp.read_json(impl/"implementation-inputs.json"))
+        original = pdf.read_bytes()
+        pdf.write_bytes(original + b"\n% fictional post-inspection edit\n")
+        with self.assertRaisesRegex(ValueError, "different PDF"):
             gp.inspect_bundle(self.root, 3, desc3, self.style, audit_approval)
-        verified["comparison"] = dict(reference="reference.png",actual="actual.png",context=pair["context"])
-        ledger.write_text(json.dumps({"findings":[verified]}), encoding="utf-8")
-        self.assertEqual(gp.inspect_bundle(self.root, 3, desc3, self.style, audit_approval)["coverage"]["verified"], 1)
+        pdf.write_bytes(original)
+        component.write_text(".current-action {font-size: 17px;}", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Source checkpoint changed"):
+            gp.inspect_bundle(self.root, 3, desc3, self.style, audit_approval)
         audit["findings"][0]["recommendationStatus"] = "deferred"
         save()
         with self.assertRaisesRegex(ValueError, "unaccepted"):

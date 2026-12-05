@@ -27,7 +27,7 @@ Use measured Current and Proposed examples and separate control-only crops. Use 
 - A fresh versioned `STYLE-STANDARD.pdf` with date and “Proposed — awaiting <owner>’s approval.” Include exact values and usage, named exceptions, matched current/proposed pairs and decisions for the owner.
 - Matching `proposed.css`, searchable `STYLE-STANDARD.md` and HTML, and page recipes with approval status. Record the final CSS version and SHA-256 in the standard.
 - A coverage matrix linking source and rendered evidence, with dispositions and approval impact. On full runs, have the designated specialists check the findings one at a time, resolve discrepancies and disclose unavailable reviewers.
-- `DECISION-REGISTER.json` with stable rule IDs, exact values, callout references and decision history. Identify previously approved rules, observed inconsistencies and new proposals.
+- `DECISION-REGISTER.json` with stable IDs, exact values, callout references and history. Record approvals, amendments, retained exceptions and deferrals distinctly. Use the owner's requested review format, defaulting to one illustrated decision at a time.
 - `AI-AUDIT-PROMPT.md` populated from the Part 2 template with the exact standard/version, scope, branch/access rules and fresh output paths. If selection is pending, label it draft. Creating this prompt does not execute Part 2.
 - Updated documentation index/checkpoint with coverage and exact next step.
 

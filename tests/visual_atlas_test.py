@@ -316,6 +316,40 @@ class VisualAtlasTests(unittest.TestCase):
         self.assertNotIn("Proposed declaration", text)
         self.assertNotIn("No CSS excerpt supplied.", text)
 
+    def measured_specimens(self):
+        stats = self.worksheet_fixture()
+        self.data["worksheet"]["captureProtocol"] = "measured/1"
+        sheet = self.data["sheets"][0]
+        for side, name, right in ((sheet["reference"], "current.png", 190), (sheet, "proposal.png", 320)):
+            with Image.new("RGB", (390, 844), "#f4f7fc") as im:
+                draw = ImageDraw.Draw(im)
+                draw.rectangle((0, 0, 389, 49), fill="#172842")
+                draw.text((20, 66), "Fictional entry form", fill="#172842")
+                draw.rectangle((16, 100, right-1, 143), fill="white", outline="#993329", width=2)
+                draw.text((30, 114), "Cancel", fill="#993329")
+                im.save(self.root / name)
+            side.update(image=name, provenance={**sheet["provenance"], "engine":"Fictional renderer"})
+            side["callouts"][0]["bounds"] = {"x":16, "y":100, "width":right-16, "height":44}
+        return stats
+
+    def test_complete_specimens_and_page_context_occupy_distinct_pages(self):
+        stats = self.measured_specimens()
+        sheet = self.data["sheets"][0]
+        path = self.root / "context.pdf"
+        atlas.render_worksheet_pdf(self.data, self.root, path, stats)
+        pages = list(PdfReader(path).pages)
+        context = next(page for page in pages if "CURRENT AND PROPOSED" in page.extract_text())
+        crops = next(page for page in pages if "CONTROL SPECIMENS" in page.extract_text())
+        self.assertTrue(all(im.image.size == (390, 844) for im in context.images))
+        self.assertCountEqual([im.image.size for im in crops.images], [(174, 44), (304, 44)])
+        for img in crops.images:
+            with img.image.convert("RGB") as specimen:
+                self.assertTrue(all(specimen.getpixel((x, y)) == (153, 51, 41)
+                                    for x in (0, specimen.width-1) for y in (0, specimen.height-1)))
+        sheet["callouts"][0]["bounds"]["x"] = -4
+        with self.assertRaisesRegex(ValueError, "complete object"):
+            atlas.validate_manifest(self.data, self.root, worksheet=True)
+
     def test_comparison_annotates_current_measurements_without_inventing_a_proposed_value(self):
         stats = self.worksheet_fixture()
         sheet = self.data["sheets"][0]

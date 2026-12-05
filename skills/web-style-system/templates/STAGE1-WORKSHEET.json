@@ -8,6 +8,7 @@
     "owner": "",
     "date": "",
     "evidenceMode": "application",
+    "captureProtocol": "measured/1",
     "changeScope": "format-only",
     "bodySizeToken": "",
     "tokens": [],

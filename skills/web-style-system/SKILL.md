@@ -17,13 +17,13 @@ When the user asks to update the skill itself, edit its reusable instructions an
 
 For a repository-backed site-wide theme or an explicit full Phase 1 request, follow the [combined source and visual review](references/phase-one-source-and-visual.md). Trace the complete presentation source, inspect each in-scope page and state locally, and reconcile coverage across browser, email, print and generated documents. An explicitly scoped or URL-only starter can use representative pages with documented limits.
 
-Read [workflow.md](references/workflow.md). For a complete process, use [guided review](references/guided.md). Prepare the whole package, show one visual choice at a time, rebuild it, and ask for the exact version and next phase together. Follow an affirmative transition immediately using the internal handoff. Phase 3 ends at the testing-environment deployment question. An explicit phase limit or Verify request takes precedence. A chat or steering instruction to stop or quit interrupts any mode immediately. Preserve a resumable checkpoint and wait for explicit resume.
+Read [workflow.md](references/workflow.md). For a complete process, use [guided review](references/guided.md). Present the whole package, discuss one visual choice at a time by default, then rebuild it for final approval. The owner can request a batch and decide separately on its displayed choices. Approval of the exact version, scope and next phase activates the internal handoff immediately. Phase 3 ends at a separate question naming the deployment version, complete release scope and testing environment. An explicit phase limit or Verify request takes precedence. Stop or quit in chat or steering interrupts any mode. Preserve the checkpoint and wait for explicit resume.
 
 Phase 1 defines styles, Phase 2 audits their use, Phase 3 implements approved local fixes, and Phase 4 documents a separately authorized release. Each stage supplies an illustrated PDF and a continuation prompt. The default format-only Phase 1 PDF is **CSS Format Review**; component alignment uses **Visual Style Standard**. Both use `STYLE-STANDARD` filenames. Lead with actual rendered objects and specimens. Show button-only crops without page chrome.
 
 | Mode | Result | Read |
 | --- | --- | --- |
-| Guided complete process | One visual choice at a time, durable approval of each version and scope, direct handoff into the next authorized phase | [guided.md](references/guided.md) |
+| Guided complete process | Illustrated owner decisions, versioned approvals and a direct handoff into each authorized phase | [guided.md](references/guided.md) |
 | Audit | Observed components, variants, evidence, coverage gaps | [audit.md](references/audit.md) |
 | Page audit | Every discovered in-scope route/role/state disposition, presentation findings, user PDF and assistant handoff | [page-audit.md](references/page-audit.md) |
 | Propose | CSS Format Review, explicit property allowlist, baseline/override comparison and component-only specimens | [design.md](references/design.md) |
@@ -107,7 +107,7 @@ Use the existing designated branch while defining the style or auditing pages. P
 
 ## Required visual verification
 
-Inspect the supplied reference, or latest approved reference, beside the actual rendered implementation under comparable viewport, state, theme, and scroll conditions. Check layout, size, spacing, typography, colors, imagery, selected states, and relevant interactions. Inspect motion during transition and in settled states.
+Compare the supplied or latest approved reference with the actual component at a common scale, matching data, viewport, state, theme and scroll. Record the engine and distinguish a screenshot, approved specimen and illustrative mockup. Show the complete control and relevant text. Check layout, typography, colors, imagery, motion, settled states and interactions. Resolve disagreements among the image, measurements and caption before declaring a match. Bind final verification and reports to the [tested implementation](references/implementation-evidence.md).
 
 If observable mismatches remain during authorized implementation, fix within that scope, recapture, and compare. In read-only Verify mode, report them and prepare the fix handoff without editing the application. Show the project owner or designated design approver both views together, clearly labeled, preferably side by side. Explain legitimate differences in dynamic data or rendering. If either view is unavailable, report the limitation and do not claim a match. The owner retains final visual and usability acceptance.
 

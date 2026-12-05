@@ -126,16 +126,24 @@ def decision_summary(worksheet):
     choices = history.get("items")
     if not isinstance(choices, list):
         raise ValueError("The guided decisions export needs an items list.")
+    amendments = {}
+    for record in history["history"]:
+        event = record.get("event", {})
+        selections = event.get("choices", []) if event.get("type") == "choose-batch" else [event]
+        for selection in selections:
+            if selection.get("choice") == "adjust" and selection.get("amendment"):
+                amendments.setdefault(selection["id"], []).append(selection["amendment"])
+    labels = {"approved": "Selected for final review", "deferred": "Deferred", "retained": "Retained exception"}
     rows = []
     for item in choices:
         members = item.get("members")
         if (not isinstance(members, list) or not members or any(key not in rules for key in members)
-                or item.get("choice") not in ("approved", "deferred")
+                or item.get("choice") not in labels
                 or any(not isinstance(item.get(key), str) or not item[key].strip() for key in ("id", "scope", "terms"))):
             raise ValueError("Each revised decision needs resolved choices, rule IDs, terms and a named scope.")
-        status = "Selected for final review" if item["choice"] == "approved" else "Deferred"
-        title = f"{item['id']} · {status}"
+        title = f"{item['id']} · {labels[item['choice']]}"
         details = [item["terms"], "Applies to " + item["scope"], "Rules: " + ", ".join(f"{k} ({rules[k]})" for k in members)]
+        details.extend("Requested revision: " + change for change in amendments.get(item["id"], []))
         rows.append((title, details))
     return rows
 
@@ -304,22 +312,48 @@ def rasterize(pdf, out, expected, engine=None):
     return "poppler"
 
 
-def render_pages(manifest, parent, out):
-    folder, receipt, _, _ = verify_pack(manifest, parent)
-    count = receipt["pageCount"]
+def prepare_pdf_inspection(pdf, count, out, previous_pdf=None, previous_inspection=None):
+    if (previous_pdf is None) != (previous_inspection is None):
+        raise ValueError("Supply both the previous PDF and its inspection receipt to carry page reviews.")
+    prior = eligible = None
+    if previous_pdf is not None:
+        prior = read_json(previous_inspection)
+        eligible = _inspected_pages(previous_pdf, previous_inspection, len(prior["pages"]), prior)
+    carried = 0
     with fresh_output(out, "inspection.json") as stage:
-        engine = rasterize(folder / FILES[0], stage, count)
-        write_json(stage / "inspection.json", {
-            "pdfSha256": receipt["artifacts"][FILES[0]], "renderer": engine, "reviewer": "",
+        pdf_hash = file_hash(pdf)
+        engine = rasterize(pdf, stage, count)
+        if file_hash(pdf) != pdf_hash:
+            raise ValueError("PDF changed while rendering. Rerender and inspect the final bytes.")
+        record = {
+            "pdfSha256": pdf_hash, "renderer": engine, "reviewer": "",
             "pages": [{"page": i, "imageSha256": file_hash(stage / f"page-{i}.png"),
                        "checks": {key: "pending" for key in CHECKS}} for i in range(1, count + 1)],
-        })
-    print(f"Rendered {count}/{count} PDF pages. Visually inspected: 0/{count}. Open each image and record its results in inspection.json.")
+        }
+        if prior and engine == prior["renderer"]:
+            for page, previous in zip(record["pages"], prior["pages"]):
+                n = page["page"]
+                if n in eligible and page["imageSha256"] == previous["imageSha256"]:
+                    page.update(checks=previous["checks"], carriedFromPage=n, inspectedBy=eligible[n])
+                    carried += 1
+            if carried:
+                write_json(stage / "previous-inspection.json", prior)
+                record["previousInspectionSha256"] = file_hash(stage / "previous-inspection.json")
+        write_json(stage / "inspection.json", record)
+    return carried
 
 
-def verify_pdf_pages(pdf, inspection, count):
-    """Verify a named per-page inspection against a fresh render of this exact PDF."""
-    review = read_json(inspection)
+def render_pages(manifest, parent, out, previous_pdf=None, previous_inspection=None):
+    folder, receipt, _, _ = verify_pack(manifest, parent)
+    count = receipt["pageCount"]
+    carried = prepare_pdf_inspection(folder / FILES[0], count, out, previous_pdf, previous_inspection)
+    print(f"Rendered {count}/{count} PDF pages. Visually inspected: {carried}/{count}. "
+          "Inspect every pending image and record its results in inspection.json.")
+
+
+def _inspected_pages(pdf, inspection, count, review=None):
+    if review is None:
+        review = read_json(inspection)
     scan_private(review)
     if not isinstance(count, int) or isinstance(count, bool) or count < 1:
         raise ValueError("Inspection requires a positive final PDF page count.")
@@ -328,16 +362,41 @@ def verify_pdf_pages(pdf, inspection, count):
     pages = review["pages"]
     if not isinstance(pages, list) or [p["page"] for p in pages] != list(range(1, count + 1)):
         raise ValueError("Inspection must include exactly one entry for each final PDF page, in order.")
-    passed = 0
+    prior = None
+    if "previousInspectionSha256" in review:
+        source = safe_local_path(inspection.parent, "previous-inspection.json")
+        if file_hash(source) != review["previousInspectionSha256"]:
+            raise ValueError("The archived prior inspection differs from its recorded digest.")
+        prior = read_json(source)
+        if prior["renderer"] != review["renderer"]:
+            raise ValueError("Carry a page only after rendering both versions with the same engine.")
+    passed = {}
     with tempfile.TemporaryDirectory() as temp:
         rasterize(pdf, Path(temp), count, review["renderer"])
         for page in pages:
             name = f"page-{page['page']}.png"
             if page["imageSha256"] != file_hash(Path(temp) / name) or file_hash(safe_local_path(inspection.parent, name)) != page["imageSha256"]:
                 raise ValueError("Inspection image differs from the final PDF render: " + name)
-            if all(page.get("checks", {}).get(key) == "pass" for key in CHECKS):
-                passed += 1
-    if passed != count or not isinstance(review.get("reviewer"), str) or not review["reviewer"].strip():
+            n = page["page"]
+            reviewer = review.get("reviewer")
+            if "carriedFromPage" in page:
+                if not prior or type(page["carriedFromPage"]) is not int or page["carriedFromPage"] != n or n > len(prior["pages"]):
+                    raise ValueError("Missing source for a carried page inspection.")
+                previous = prior["pages"][n - 1]
+                reviewer = previous.get("inspectedBy") if "carriedFromPage" in previous else prior.get("reviewer")
+                if (previous["page"] != n or previous["imageSha256"] != page["imageSha256"]
+                        or page.get("inspectedBy") != reviewer or previous["checks"] != page["checks"]
+                        or any(previous["checks"].get(key) != "pass" for key in CHECKS)):
+                    raise ValueError("Carried page must match the exact previously inspected raster and its checks.")
+            if isinstance(reviewer, str) and reviewer.strip() and all(page.get("checks", {}).get(key) == "pass" for key in CHECKS):
+                passed[n] = reviewer
+    return passed
+
+
+def verify_pdf_pages(pdf, inspection, count):
+    """Verify a named per-page inspection against a fresh render of this exact PDF."""
+    passed = len(_inspected_pages(pdf, inspection, count))
+    if passed != count:
         raise ValueError(f"Document inspection: {passed}/{count} pages passed. A named reviewer must inspect every final page.")
     return passed
 
@@ -381,6 +440,9 @@ def main():
             sub.add_argument("--out", type=Path, required=True)
         if name == "verify":
             sub.add_argument("--inspection", type=Path, required=True)
+        if name == "render-pages":
+            sub.add_argument("--previous-pdf", type=Path)
+            sub.add_argument("--previous-inspection", type=Path)
     args = parser.parse_args()
     if args.command == "init":
         initialize(args)
@@ -397,7 +459,7 @@ def main():
     elif args.command == "build":
         build(args.manifest, args.packs)
     elif args.command == "render-pages":
-        render_pages(args.manifest, args.packs, args.out)
+        render_pages(args.manifest, args.packs, args.out, args.previous_pdf, args.previous_inspection)
     else:
         verify_inspection(args.manifest, args.packs, args.inspection)
 

@@ -41,7 +41,7 @@
       selector: selector(element),
       ...(inputType ? { inputType } : {}),
       styles: Object.fromEntries(properties.map(name => [name, style.getPropertyValue(name)])),
-      bounds: { x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height) },
+      bounds: { x: box.x, y: box.y, width: box.width, height: box.height },
       disabled: 'disabled' in element ? Boolean(element.disabled) : false,
       accessibleNamePresent: Boolean(element.getAttribute('aria-label')?.trim() || element.getAttribute('aria-labelledby')?.trim() || element.labels?.length || (tag === 'img' && element.hasAttribute('alt')) || (tag !== 'input' && tag !== 'select' && tag !== 'textarea' && element.textContent?.trim())),
       ...(tag === 'img' ? { altPresent: element.hasAttribute('alt'), decorativeAlt: element.getAttribute('alt') === '' } : {})
@@ -50,6 +50,8 @@
   return {
     schemaVersion: 'dom-sample-1.0',
     viewport: { width: window.innerWidth, height: window.innerHeight },
+    scroll: { x: window.scrollX, y: window.scrollY },
+    pixelRatio: window.devicePixelRatio,
     scanned,
     captured: components.length,
     truncated: eligible > maxSamples,

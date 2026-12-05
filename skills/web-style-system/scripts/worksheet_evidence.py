@@ -131,7 +131,7 @@ def _image_receipt(root, value, cache):
     return cache[path]
 
 
-def _receipt(capture, page, proposed, mode, root, css_hash, hashes):
+def _receipt(capture, page, proposed, mode, root, css_hash, hashes, measured):
     receipt = _object(capture.get("provenance"), "capture provenance")
     protected = _object(receipt.get("preservation", {}), "capture preservation signatures")
     for field, digest in protected.items():
@@ -163,6 +163,18 @@ def _receipt(capture, page, proposed, mode, root, css_hash, hashes):
                revisions, units, _box(capture))
     image_hash, (pixel_width, pixel_height) = _image_receipt(root, capture.get("image"), hashes)
     _, _, width, height = _box(capture)
+    if measured or "viewport" in receipt:
+        if _view(receipt) != _view(capture):
+            raise ValueError("Caption viewport differs from the measured capture viewport")
+    if measured or "state" in receipt:
+        if receipt.get("state") != state:
+            raise ValueError("Caption state differs from the measured capture state")
+    if measured or "rasterScale" in receipt:
+        scale = receipt.get("rasterScale")
+        if type(scale) not in (int, float) or not isfinite(scale) or scale <= 0:
+            raise ValueError("Supply the measured rasterScale in pixels per capture coordinate unit")
+        if abs(pixel_width - width * scale) > 1 or abs(pixel_height - height * scale) > 1:
+            raise ValueError("Image pixels disagree with measured rasterScale and capture bounds")
     # Allow rounding by one raster pixel in either axis at a common device scale.
     if abs(pixel_width * height - pixel_height * width) > width + height:
         raise ValueError("Raster aspect ratio differs from declared capture bounds; record the actual crop")
@@ -210,11 +222,41 @@ def _match_callouts(proposed, current, proposed_hash, current_hash):
             raise ValueError("Identical image bytes with different measured examples need independent capture evidence")
 
 
+def audit_capture_check(audit, finding, pair, root):
+    """Bind a printed comparison to the consuming check and the current screenshot's own metadata."""
+    context = _object(pair.get("context"), "comparison context")
+    for page in audit["pages"]:
+        if page["route"] != context.get("page"):
+            continue
+        for check in page["checks"]:
+            if (check["id"] not in finding["checkIds"] or check["disposition"] != "reviewed"
+                    or any(check[key] != context.get(key) for key in ("state", "role", "viewport"))):
+                continue
+            for evidence in check["evidence"]:
+                if evidence.get("path") != pair["current"]:
+                    continue
+                if "capture" in evidence or "imageCssBounds" in context:
+                    capture = _object(evidence.get("capture"), "current capture measurement")
+                    digest, pixels = _image_receipt(root, pair["current"], {})
+                    if capture.get("context") != context or capture.get("imageSha256") != digest:
+                        raise ValueError("Comparison caption or image disagrees with its current capture measurement")
+                    scale = capture.get("rasterScale")
+                    box = context.get("imageCssBounds", context["viewport"])
+                    if (type(scale) not in (int, float) or not isfinite(scale) or scale <= 0
+                            or any(abs(px - box[k] * scale) > 1 for px, k in zip(pixels, ("width", "height")))):
+                        raise ValueError("Current capture scale disagrees with the comparison geometry")
+                return
+    raise ValueError("Comparison caption or current capture is outside the matching reviewed check (page, viewport, role or state).")
+
+
 def _inspect_sheets(data, root, mode, css_hash):
     # Multiple crops and references can reuse one capture. The same capture
     # cannot acquire a different page, record, role or state by relabeling it.
     hashes, image_contexts, current_views, comparisons = {}, {}, {}, {}
     preservation_gaps = []
+    capture_protocol = data["worksheet"].get("captureProtocol")
+    if capture_protocol not in (None, "measured/1"):
+        raise ValueError("Unknown worksheet capture protocol")
     browser, native = set(), set()
     for sheet in _array(data.get("sheets"), "sheets"):
         _object(sheet, "sheet")
@@ -225,7 +267,8 @@ def _inspect_sheets(data, root, mode, css_hash):
         page = _text(sheet.get("page"), "sheet.page")
         specimen = sheet.get("presentation") == "specimens-only"
         def read(side, is_proposed):
-            receipt, ctx, digest = _receipt(side, page, is_proposed, mode, root, css_hash, hashes)
+            receipt, ctx, digest = _receipt(side, page, is_proposed, mode, root, css_hash, hashes,
+                                            measured=capture_protocol == "measured/1")
             if digest in image_contexts and image_contexts[digest] != ctx:
                 raise ValueError("Identical capture bytes cannot be reused as proof of a different context")
             image_contexts[digest] = ctx

@@ -216,9 +216,33 @@ def _model(data):
 def build_stylesheet(data):
     """Generate the versioned candidate before evidence exists, without touching a file."""
     tokens, rules = _model(data)
-    blocks = [f"/* Stage 1 proposed stylesheet | version {data['version']} */", _declarations(":root", tokens)]
-    blocks.extend(rule_css(rule) for rule in rules.values()
-                  if rule.get("binding", "css") == "css" and rule.get("status") != "Observed")
+    history = data["worksheet"].get("decisionHistory")
+    selected = rules.keys()
+    revised = isinstance(history, dict) and history.get("schemaVersion") == "guided-decisions/2"
+    if revised:
+        selected = set()
+        assigned = set()
+        for decision in _records(history.get("items"), "decisionHistory.items"):
+            choice = decision.get("choice")
+            members = decision.get("members")
+            if (choice not in ("approved", "retained", "deferred") or not isinstance(members, list)
+                    or not members or any(not isinstance(key, str) or key not in rules for key in members)
+                    or len(set(members)) != len(members) or assigned.intersection(members)):
+                raise ValueError("Assign each known rule once to a resolved decision before rebuilding the stylesheet.")
+            assigned.update(members)
+            if choice != "deferred":
+                selected.update(members)
+        if assigned != rules.keys():
+            raise ValueError("A revised stylesheet needs a resolved decision for every rule.")
+    emitted = [rule for key, rule in rules.items() if key in selected
+               and rule.get("binding", "css") == "css" and rule.get("status") != "Observed"]
+    if revised:
+        used = {name for rule in emitted for value in rule["styles"].values() for name in VAR.findall(value)}
+        tokens = {name: value for name, value in tokens.items() if name in used}
+    blocks = [f"/* Stage 1 proposed stylesheet | version {data['version']} */"]
+    if tokens:
+        blocks.append(_declarations(":root", tokens))
+    blocks.extend(rule_css(rule) for rule in emitted)
     return "\n\n".join(blocks) + "\n"
 
 

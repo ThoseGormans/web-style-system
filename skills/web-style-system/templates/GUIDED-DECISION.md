@@ -6,12 +6,12 @@
 
 **Today** — <Describe the current experience in one sentence.>
 
-**Proposed** — <Describe the visible change and where it would apply.>
+**Proposed** — <Describe what will change, on which pages, and what the person can still do.>
 
 **My recommendation** — <Choose an option and give its practical tradeoff.>
 
 **Details** — <Exact values, roles, selector/token, source, viewport/state and evidence limits. Name any affected earlier decision.>
 
-**Your choice** — Approve this choice, adjust it, or defer it?
+**Your choice** — <Ask whether to approve, adjust or defer. When there is an existing approved exception, also offer to keep it.>
 
-For the assistant: ask only about the displayed choice. Retain the owner's reply, evidence version, scope, amendments, dependencies and superseded choices in the private checkpoint. Keep discussing the same choice until it is resolved or explicitly deferred. When every choice is settled, follow the [package approval procedure](../references/guided.md#reconcile-the-package-and-advance).
+Use one card by default. If the owner requests a batch, show a card and working visual link for each independent choice and identify which IDs their answer covers. Record each outcome, scope and any amendments separately. Questions and omitted choices stay open. Follow the [package approval procedure](../references/guided.md#reconcile-the-package-and-advance) after all choices are resolved.

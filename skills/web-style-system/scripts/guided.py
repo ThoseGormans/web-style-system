@@ -134,14 +134,19 @@ def summary(state):
         view["package"] = state["final"]
     if state["step"] == "deployment-question":
         view["package"] = state["final"]
-        environment = state["final"]["descriptor"]["environment"]
-        view["question"] = f"Would you like to deploy the reported changes to {environment}?"
+        descriptor = state["final"]["descriptor"]
+        view["question"] = (f"Do you approve deploying version {state['final']['version']} "
+                            f"to {descriptor['environment']} for this release scope: {descriptor['releaseScope']}?")
     if state["step"] in ("no-fixes", "no-rules"):
         view["package"] = state["final"]
     if state["stopped"]:
         view.pop("question", None)
         view.pop("item", None)
         view.pop("shown", None)
+    view["reviewFormat"] = state.get("reviewFormat", "single")
+    if state.get("batch") and not state["stopped"]:
+        view["batch"] = deepcopy(state["batch"])
+        view["nextAction"] = "review only the displayed batch"
     return view
 
 
@@ -174,8 +179,12 @@ def steering(path, action, message):
             checked(action == "resume" and state["stopped"], "Only an explicitly stopped run can resume.")
             checked(re.match(r"^\s*(?:(?:yes|okay|ok|please|now|let.s|you (?:can|may)|I (?:want|authorize) you to)\W+)*"
                              r"(?:resume|continue|restart|carry on|go ahead|pick up)\b", message, re.I)
-                    and not ambiguous(message) and not halt_requested(message),
-                    "Resume needs an explicit owner instruction. A question or status request does not resume work.")
+                    and not ambiguous(message) and not halt_requested(message)
+                    and not re.search(r"\b(?:later|tomorrow|eventually|after|when|once|unless|until|if|provided|"
+                                      r"next (?:week|month)|not (?:now|yet|today)|hold off|wait|"
+                                      r"in (?:\d+|a|an|one|two|five|ten|a few|several) (?:seconds?|minutes?|hours?|days?))\b",
+                                      message, re.I),
+                    "Resume needs an explicit instruction to continue now. A question or a future condition keeps work stopped.")
             state["stopped"] = False
             record(state, {"type": "resume", "reply": message})
         store(path, state)
@@ -192,10 +201,10 @@ def ambiguous(reply):
                                          r"hold on|wait|unsure|maybe|not yet)\b", reply, re.I))
 
 
-def user_reply(state, event):
+def user_reply(state, event, allow_question=False):
     reply = text(event.get("reply"), "the owner's actual reply")
     ref = text(event.get("messageRef"), "the conversation message reference")
-    checked(not ambiguous(reply), "Questions and ambiguity keep the current decision open.")
+    checked(allow_question or not ambiguous(reply), "Questions and ambiguity keep the current decision open.")
     checked(not any(row["event"].get("messageRef") == ref for row in state["journal"]),
             "This owner message has already been used for a decision.")
     return reply
@@ -208,6 +217,12 @@ def affirmative(reply, advance=False, from_next=False):
     checked(not re.search(r"^\s*(?:no\b|decline|reject)|\b(?:do not|don't|don’t|cannot|can't) (?:approve|accept|agree)\b"
                           r"|\b(?:unapproved|not (?:approved|okay|ok|ready)|if)\b", reply, re.I),
             "The reply does not approve this decision.")
+    checked(not re.search(r"\b(?:provided(?: that)?|as long as|on condition that)\b|"
+                          r"(?:[,;.!]|\b(?:but|however|after|once|first|before|and)\b)\s*"
+                          r"(?:(?:please|first|you|we|also|only|still|I (?:want|need)(?: you)? to)\s+)*"
+                          r"(?:change|revise|adjust|update|make|switch|replace|increase|decrease|remove|add|use)\b",
+                          reply, re.I),
+            "The reply asks for a revision. Review the amended terms before recording approval.")
     if advance:
         checked(not re.search(r"\b(?:no(?:t)?|never|don't|don’t|hold|wait|before|skip|omit|exclude|avoid|decline|defer|without)\b"
                               r"[^.;]{0,40}\b(?:proceed|advance|start|implementation|implementing|audit|continue|phase|stage|next step)\b"
@@ -257,8 +272,9 @@ def review_items(specs, bundle):
 
 def pick_current(state):
     state["shown"] = None
-    state["current"] = next((k for k, item in state["decisions"].items()
-                             if item["choice"] in ("pending", "adjust")), None)
+    state.pop("batch", None)
+    state["current"] = next((k for choice in ("adjust", "pending") for k, item in state["decisions"].items()
+                             if item["choice"] == choice), None)
     state["step"] = "review" if state["current"] else "rebuild"
 
 
@@ -269,6 +285,7 @@ def reopen(state, key):
             affected.add(item["id"])
             item["choice"] = "pending"
     state.update(current=key, step="review", shown=None, final=None)
+    state.pop("batch", None)
 
 
 def decision_export(state):
@@ -276,8 +293,8 @@ def decision_export(state):
     checked(phase in (1, 2), "Export decisions from the phase under review.")
     fields = ("id", "members", "choice", "scope", "terms", "dependsOn")
     history = [row for row in state["journal"] if row["phase"] == phase
-               and row["event"]["type"] in ("choose", "revise", "reopen")]
-    return {"phase": phase, "items": [{k: item[k] for k in fields} for item in state["decisions"].values()],
+               and row["event"]["type"] in ("choose", "choose-batch", "revise", "reopen")]
+    return {"schemaVersion": "guided-decisions/2", "phase": phase, "items": [{k: item[k] for k in fields} for item in state["decisions"].values()],
             "history": history}
 
 
@@ -362,13 +379,19 @@ def rules_for_final(state, bundle):
     checked(bundle.get("decisionHistory") == decision_export(state), "The revised package must include the current decision register and history.")
     checked(state["phase"] != 2 or bundle["descriptor"].get("plan"), "The reconciled audit needs its implementation plan.")
     for item in state["decisions"].values():
-        if state["phase"] == 1 and item["choice"] == "approved":
+        if state["phase"] == 1 and item["choice"] in ("approved", "retained"):
             values = {t["name"]: t["value"] for t in bundle["tokens"]}
             checked(all(values.get(k) == v for k,v in item["tokens"].items()),
                     f"Revisit {item['id']}: a selected token's value changed.")
         for member, expected in item["expected"].items():
-            if item["choice"] == "approved":
-                actual = bundle["items"][member]
+            actual = bundle["items"][member]
+            if state["phase"] == 2:
+                status = {"approved": "accepted", "retained": "retained", "deferred": "deferred"}[item["choice"]]
+                decision = actual.get("recommendationDecision") or {}
+                checked(actual.get("recommendationStatus") == status and decision.get("scope") == item["scope"]
+                        and decision.get("by") == state["owner"],
+                        f"Reconcile finding {member} with the owner's choice and scope.")
+            if item["choice"] in ("approved", "retained"):
                 # Phase 2's recommendation status/owner provenance can change when reconciling decisions.
                 ignored = ("recommendationStatus", "recommendationDecision") if state["phase"] == 2 else ()
                 checked({k:v for k,v in expected.items() if k not in ignored} ==
@@ -378,7 +401,137 @@ def rules_for_final(state, bundle):
 
 def go(state):
     state.update(phase=state["phase"] + 1, decisions={}, current=None, initial=None, final=None, shown=None)
+    if state.get("reviewFormatScope") != "workflow":
+        state.pop("reviewFormat", None)
     state["step"] = "audit" if state["phase"] == 2 else "implement"
+
+
+def existing_exception(item, phase):
+    rules = item["expected"].values()
+    if phase == 1:
+        return all(r.get("status") == "Approved" and r.get("approval") and r.get("exception") for r in rules)
+    return all(r.get("classification") == "exception" and r.get("exceptionApproval") for r in rules)
+
+
+def decision_card(root, state, event):
+    item = state["decisions"][event["id"]]
+    checked(item["choice"] == "pending", "Revise the open adjustment first.")
+    checked(all(state["decisions"][dep]["choice"] in ("approved", "retained", "deferred") for dep in item["dependsOn"]),
+            "Resolve the prerequisite decision first.")
+    specimen = inspect(root, state, event["bundle"]) if event.get("bundle") else state["initial"]
+    if item.get("revised"):
+        checked(specimen["version"] != state["initial"]["version"], "Present the revised visual in a fresh working package.")
+    checked(all(specimen["items"].get(m) == v for m, v in item["expected"].items()),
+            "The shown package must reflect this decision's exact current terms.")
+    if state["phase"] == 1:
+        values = {t["name"]: t["value"] for t in specimen["tokens"]}
+        checked(all(values.get(k) == v for k, v in item["tokens"].items()), "The shown token values differ.")
+    shown = check_visual(root, event, specimen, item["members"])
+    opt_in = event.get("nextMeansApprove", False)
+    checked(type(opt_in) is bool, "nextMeansApprove must be boolean.")
+    prompt = ("Keep this existing exception, request an adjustment, or defer it?" if existing_exception(item, state["phase"])
+              else "Approve this choice, adjust it, or defer it?")
+    if opt_in:
+        prompt += " Reply Next to approve this choice and move on."
+    return {**shown, "id": item["id"], "pdf": specimen["artifacts"]["pdf"], "question": prompt, "nextMeansApprove": opt_in}
+
+
+def choose_item(root, state, event, shown, reply):
+    item = state["decisions"][event["id"]]
+    choice = event.get("choice")
+    checked(choice in ("approve", "adjust", "retain", "defer"), "Unknown individual choice.")
+    checked(item["choice"] == "pending", "Revise the open adjustment before recording another choice.")
+    if not shown and choice == "defer":
+        text(event.get("visualGap"), "the unresolved visual gap explicitly being deferred")
+    else:
+        checked(shown, "Show a working visual for the current decision first.")
+        checked(file_hash(safe_local_path(root, shown["visual"])) == shown["imageSha256"] and
+                file_hash(safe_local_path(root, shown["pdf"]["path"])) == shown["pdf"]["sha256"],
+                "Visual changed; present the replacement.")
+    if choice == "adjust":
+        text(event.get("amendment"), "requested amendment")
+        reopen(state, item["id"])
+    if choice == "defer":
+        checked(re.search(r"\b(?:defer|later|skip|postpone|park|leave (?:it |that |this )?(?:open|out)|hold off)\b", reply, re.I)
+                and not re.search(r"\b(?:not|never|don.t|cannot|can.t)\s+(?:defer|skip|postpone|park)\b", reply, re.I),
+                "Record the owner's explicit deferral for this choice.")
+    if choice == "approve":
+        affirmative(reply, from_next=shown["nextMeansApprove"])
+    if choice == "retain":
+        checked(existing_exception(item, state["phase"]), "Retain only an existing, documented approved exception.")
+        checked(re.search(r"\b(?:keep|retain|preserve)\b", reply, re.I)
+                and not re.search(r"\b(?:no|not|never|don.t|cannot|can.t|unless|if)\b", reply, re.I),
+                "Record the owner's explicit choice to keep this exception.")
+    item["choice"] = {"approve": "approved", "defer": "deferred", "adjust": "adjust", "retain": "retained"}[choice]
+    if "scope" in event:
+        item["scope"] = text(event["scope"], "decision scope")
+
+
+def mentions(words, label):
+    return re.search(r"(?<![\w-])" + re.escape(label) + r"(?![\w-])", words, re.I)
+
+
+def check_named_selection(reply, decisions, ids):
+    """Honor the decision IDs a reply names even when several other fixes were individually accepted."""
+    def referenced(words):
+        found = set()
+        for item in decisions.values():
+            found.update(member for member in item["members"] if mentions(words, member))
+            if mentions(words, item["id"]) or mentions(words, item["name"]):
+                found.update(item["members"])
+        return found
+
+    # The journal stores stable names. A conversational position could refer to a different displayed order.
+    ordinal = r"(?:first|second|third|fourth|fifth|last|former|latter|\d+(?:st|nd|rd|th))"
+    positional = re.search(r"\b" + ordinal + r"\s+(?:ones?|two|three|items?|choices?|fix(?:es)?|findings?|rules?|groups?|decisions?)\b"
+                           r"|\bthe\s+" + ordinal + r"(?=\s*(?:[.,;!?]|$|\band\s+(?:proceed|start|continue)\b))",
+                           reply, re.I)
+    checked(not positional, "Name the decision or finding for a positional subset so the selected scope can be verified.")
+    exclusions = re.compile(r"\b(?:except|all but|other than|exclude|excluding|defer|skip|leave out|do not include|don.t include)\b"
+                            r"([^.;\n]*)", re.I)
+    for clause in exclusions.finditer(reply):
+        checked(set(ids).isdisjoint(referenced(clause[1])), "The selection includes an explicitly excluded decision.")
+    included = exclusions.sub("", reply)
+    named = referenced(included)
+    full_plan = re.search(r"\b(?:all|every|whole|entire|full)\s+(?:the |of the )?(?:plan|scope|package|fixes|choices|findings|rules|decisions)\b",
+                          included, re.I)
+    if named and (not full_plan or re.search(r"\b(?:only|just|solely)\b", included, re.I)):
+        checked(set(ids) <= named, "The selected IDs exceed the owner's explicitly named subset.")
+
+
+def batch_choices(state, event, root):
+    reply = user_reply(state, event, allow_question=True)
+    batch = state.get("batch")
+    checked(batch, "Present the requested batch with its visuals before recording any choices.")
+    choices = event.get("choices")
+    checked(isinstance(choices, list) and choices and all(isinstance(c, dict) for c in choices),
+            "List the individually answered decisions.")
+    ids = unique_ids([c.get("id") for c in choices], "answered IDs")
+    checked(set(ids) <= batch.keys(), "A batch answer may cover only displayed decisions.")
+    collective = re.fullmatch(r"\s*(?:please |I )?(?:approve|accept)\s+(all|both)(?: (?:the |of (?:the |these ))?"
+                              r"(?:shown |displayed |these )?(?:decisions|choices|items))?[.!\s]*", reply, re.I)
+    if collective:
+        checked(set(ids) == batch.keys() and all(c.get("choice") == "approve" for c in choices)
+                and (collective[1].lower() != "both" or len(batch) == 2),
+                "Collective approval covers exactly the displayed batch.")
+    else:
+        clauses = [part.strip().casefold() for part in re.split(r"[;,\n]|\.(?=\s|$)", reply) if part.strip()]
+    for choice in choices:
+        key = choice["id"]
+        words = reply
+        if not collective:
+            words = text(choice.get("quote"), "the owner's own clause naming this batch decision")
+            checked(words.strip().casefold() in clauses, "Use the complete owner clause for that choice.")
+            checked(not ambiguous(words), "A question leaves this choice open.")
+            named = {k for k in batch if any(mentions(words, label) for label in (k, state["decisions"][k]["name"]))}
+            checked(named == {key}, "Each batch clause must identify exactly its own decision by ID or name.")
+            for label in (key, state["decisions"][key]["name"]):
+                words = re.sub(r"^" + re.escape(label) + r"\s*[:–—-]\s*", "", words, flags=re.I)
+            if choice.get("choice") == "adjust":
+                checked(re.search(r"\b(?:adjust|revise|change|make|use|increase|reduce)\b", words, re.I),
+                        "Record the requested adjustment in the owner's words.")
+        choose_item(root, state, choice, batch[key], words)
+    pick_current(state)
 
 
 def process(state, event, root):
@@ -418,6 +571,43 @@ def process(state, event, root):
         state["initial"] = bundle
         pick_current(state)
         return
+    if action == "review-format":
+        checked(phase in (1, 2) and step in ("prepare", "audit", "review"), "Change review format during preparation or review.")
+        form = event.get("format")
+        checked(form in ("single", "batch"), "Choose the single or batch review format.")
+        reply = user_reply(state, event, allow_question=True)
+        pattern = (r"\b(batch(?:es)?|group(?:s|ed)?|together|at once|(?:two|three|four|\d+) at a time)\b"
+                   if form == "batch" else r"\b(single|one at a time|individually|one by one)\b")
+        checked(re.search(pattern, reply, re.I), "Record the owner's request for this presentation format.")
+        if form == "batch":
+            checked(not re.search(r"\b(?:don't|don’t|do not|no|not|never|why|what|if)\b", reply, re.I),
+                    "Batch presentation requires a clear owner request.")
+        duration = event.get("formatScope", "phase")
+        checked(duration in ("phase", "workflow"), "Name the phase or workflow as the review format scope.")
+        if duration == "workflow":
+            checked(re.search(r"\b(?:whole|entire|both phases|all phases|throughout|from now on)\b", reply, re.I),
+                    "Use a workflow-wide preference only when the owner asked for it.")
+        state["reviewFormatScope"] = duration
+        state["reviewFormat"] = form
+        state.pop("batch", None)
+        state["shown"] = None
+        return
+    if action == "show-batch":
+        checked(step == "review" and state.get("reviewFormat") == "batch", "Request batch presentation first.")
+        cards = event.get("cards")
+        checked(isinstance(cards, list) and len(cards) > 1 and all(isinstance(card, dict) for card in cards),
+                "List the decisions to display together.")
+        ids = unique_ids([card.get("id") for card in cards], "batch IDs")
+        checked(state["current"] in ids and set(ids) <= state["decisions"].keys(),
+                "Use current, known, independent decisions in a batch.")
+        checked(not any(card.get("nextMeansApprove") for card in cards), "Next cannot approve a batch.")
+        state["batch"] = {card["id"]: decision_card(root, state, card) for card in cards}
+        state["shown"] = None
+        return
+    if action == "choose-batch":
+        checked(step == "review" and state.get("reviewFormat") == "batch", "No requested batch under review.")
+        batch_choices(state, event, root)
+        return
     if action == "reopen":
         checked(step in ("review", "rebuild", "final"), "No active decision register.")
         key = event.get("id")
@@ -426,6 +616,10 @@ def process(state, event, root):
         reopen(state, key)
         return
     if action in ("show", "visual-failed", "choose", "revise"):
+        if action == "visual-failed" and event.get("id") in state.get("batch", {}):
+            text(event.get("reason"), "visual issue")
+            state.pop("batch")
+            return
         checked(step == "review" and event.get("id") == state["current"], "Review exactly the current decision.")
         key = state["current"]
         item = state["decisions"][key]
@@ -445,61 +639,19 @@ def process(state, event, root):
             item["revised"] = True
             state["shown"] = None
         elif action == "show":
-            checked(item["choice"] == "pending", "Revise the open adjustment first.")
-            checked(all(state["decisions"][dep]["choice"] in ("approved","deferred") for dep in item["dependsOn"]),
-                    "Resolve the prerequisite decision first.")
-            specimen = inspect(root, state, event["bundle"]) if event.get("bundle") else state["initial"]
-            if item.get("revised"):
-                checked(specimen["version"] != state["initial"]["version"],
-                        "Present the revised visual in a fresh working package.")
-            checked(all(specimen["items"].get(m) == v for m, v in item["expected"].items()),
-                    "The shown package must reflect this decision's exact current terms.")
-            if phase == 1:
-                values = {t["name"]: t["value"] for t in specimen["tokens"]}
-                checked(all(values.get(k) == v for k, v in item["tokens"].items()), "The shown token values differ.")
-            shown = check_visual(root, event, specimen, item["members"])
-            opt_in = event.get("nextMeansApprove", False)
-            checked(type(opt_in) is bool, "nextMeansApprove must be boolean.")
-            prompt = "Approve this choice, adjust it, or defer it?"
-            if opt_in:
-                prompt += " Reply Next to approve this choice and move on."
-            state["shown"] = {**shown, "id": key, "pdf": specimen["artifacts"]["pdf"],
-                              "question": prompt, "nextMeansApprove": opt_in}
+            state["shown"] = decision_card(root, state, event)
+            state.pop("batch", None)
         else:
             reply = user_reply(state, event)
-            choice = event.get("choice")
-            checked(choice in ("approve", "adjust", "defer"), "Unknown individual choice.")
-            checked(item["choice"] == "pending", "Revise the open adjustment before recording another choice.")
-            if not state["shown"] and choice == "defer":
-                text(event.get("visualGap"), "the unresolved visual gap explicitly being deferred")
-                item["choice"] = "deferred"
-                pick_current(state)
-                return
-            checked(state["shown"], "Show a working visual for the current decision first.")
-            shown = state["shown"]
-            checked(file_hash(safe_local_path(root, shown["visual"])) == shown["imageSha256"] and
-                    file_hash(safe_local_path(root, shown["pdf"]["path"])) == shown["pdf"]["sha256"],
-                    "Visual changed; present the replacement.")
-            if choice == "adjust":
-                text(event.get("amendment"), "requested amendment")
-                reopen(state, key)
-                item["choice"] = "adjust"
-            else:
-                if choice == "approve":
-                    affirmative(reply, from_next=shown["nextMeansApprove"])
-                    item["choice"] = "approved"
-                else:
-                    item["choice"] = "deferred"
-                if "scope" in event:
-                    item["scope"] = text(event["scope"], "decision scope")
-                pick_current(state)
+            choose_item(root, state, event, state["shown"], reply)
+            pick_current(state)
         return
     if action == "final":
         checked(step == "rebuild" and not state["operations"], "Resolve decisions and finish the revised package first.")
         bundle = inspect(root, state, event["bundle"])
         rules_for_final(state, bundle)
         state.update(final=bundle, step="final")
-        if phase == 1 and not any(d["choice"] == "approved" for d in state["decisions"].values()):
+        if phase == 1 and not any(d["choice"] in ("approved", "retained") for d in state["decisions"].values()):
             state["step"] = "no-rules"
         if phase == 2:
             selected = {m for d in state["decisions"].values() if d["choice"] == "approved" for m in d["members"]}
@@ -515,12 +667,15 @@ def process(state, event, root):
         affirmative(reply, advance=advance)
         checked(inspect(root, state, state["final"]["descriptor"]) == state["final"], "Presented final package changed; rebuild and present again.")
         ids = unique_ids(event.get("ids"), "selected rule or finding IDs")
-        accepted = {m: item for item in state["decisions"].values() if item["choice"] == "approved" for m in item["members"]}
+        eligible = ("approved", "retained") if phase == 1 else ("approved",)
+        accepted = {m: item for item in state["decisions"].values() if item["choice"] in eligible for m in item["members"]}
         checked(ids and set(ids) <= set(accepted), "Final approval can only select individually approved members.")
+        check_named_selection(reply, state["decisions"], ids)
         scope = text(event.get("scope"), "owner's exact approved scope")
         selection = bind_selection(state["final"], ids, scope)
         state["approvals"][str(phase)] = dict(phase=phase, by=state["owner"], at=now(), ids=ids, scope=scope,
                     decisionScopes={m:accepted[m]["scope"] for m in ids}, bundle=state["final"],
+                    retainedExceptionIds=[m for m in ids if accepted[m]["choice"] == "retained"],
                     selection=selection, advance=advance, reply=reply, messageRef=event["messageRef"])
         if advance:
             go(state)

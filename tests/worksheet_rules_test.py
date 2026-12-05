@@ -44,6 +44,26 @@ def same_baseline(data):
 
 
 class WorksheetRuleTests(unittest.TestCase):
+    def test_rebuilt_css_projects_scoped_decisions_and_retains_original_proposals(self):
+        record = fixture()
+        ws = record["worksheet"]
+        ws["tokens"].append(dict(name="--warn", value="red", role="Warning", useWhen="Urgent notice"))
+        ws["rules"].append(dict(id="notice", name="Notice", selector=".notice", useWhen="Urgent",
+                                topics=["colors"], styles={"color": "var(--warn)"}))
+        complete = build_stylesheet(record)
+        self.assertIn(".notice", complete)
+        ws["decisionHistory"] = dict(schemaVersion="guided-decisions/2", items=[
+            dict(members=["notice"], choice="deferred"), dict(members=["reading"], choice="approved")])
+        subset = build_stylesheet(record)
+        self.assertIn(".reading", subset)
+        self.assertNotIn("--warn", subset)
+        self.assertNotIn(".notice", subset)
+        ws["decisionHistory"]["items"].pop()
+        with self.assertRaisesRegex(ValueError, "every rule"):
+            build_stylesheet(record)
+        del ws["decisionHistory"]["schemaVersion"]
+        self.assertEqual(build_stylesheet(record), complete)  # Original version's byte identity.
+
     def test_guided_topics_need_evidence_or_a_named_gap(self):
         record = fixture()
         validate_rules(record)

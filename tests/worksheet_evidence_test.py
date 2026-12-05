@@ -70,6 +70,24 @@ class WorksheetEvidenceTests(unittest.TestCase):
     def validate(self):
         return validate_evidence(self.data, self.root, self.digest)
 
+    def test_caption_is_bound_to_observed_viewport_state_and_raster_scale(self):
+        self.data["worksheet"]["captureProtocol"] = "measured/1"
+        for side in (self.sheet, self.sheet["reference"]):
+            side["provenance"].update(viewport=deepcopy(side["viewport"]), state=side["state"], rasterScale=1)
+        self.assertEqual(self.validate()["matchedPairs"], 1)
+        # Both captions can repeat the same incorrect width while the captured ratio stays identical.
+        self.sheet["viewport"] = self.sheet["reference"]["viewport"] = {"width": 384, "height": 192}
+        with self.assertRaisesRegex(ValueError, "Caption viewport"):
+            self.validate()
+        self.sheet["viewport"] = self.sheet["reference"]["viewport"] = {"width": 192, "height": 96}
+        self.sheet["state"] = "loading"
+        with self.assertRaisesRegex(ValueError, "Caption state"):
+            self.validate()
+        self.sheet["state"] = "populated"
+        self.sheet["provenance"]["rasterScale"] = 2
+        with self.assertRaisesRegex(ValueError, "Image pixels"):
+            self.validate()
+
     def test_complete_fixture_does_not_claim_application_scope_or_screenshots(self):
         result = self.validate()
         self.assertEqual((result["reviewed"], result["total"], result["matchedPairs"]), (1, 1, 1))

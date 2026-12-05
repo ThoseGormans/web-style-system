@@ -54,7 +54,9 @@ For button-specimen sheets, provide paired actual button crops/style details wit
 
 ## Report and handoff
 
-Update the structured inventory/finding-status ledger and publish `IMPLEMENTATION-REVIEW.pdf`. Include applied rule/finding IDs, files/components and shared consumers, actual checks/results, matched page/object comparisons, preserved behavior, remaining gaps, exceptions and acceptance. Distinguish source binding, measured conformance, fit, verified fix and owner acceptance. Avoid unconditional zero-drift claims when coverage is partial.
+Use the [implementation evidence contract](implementation-evidence.md) to bind the final source checkpoint, current measured selector, approved rule, test artifacts and actual capture to each reported result. Identify an earlier locator as historical. Recheck changed source, captions and evidence before sealing the final PDF and release handoff. When project instructions require ordered implementation, visual and QA specialist reviews, use the [reviewer sequence](roles.md). Correct in-scope issues and repeat affected checks before presenting the result.
+
+In `IMPLEMENTATION-REVIEW.pdf` and the ledger, report separate counts for approved correction groups implemented, application pages/consumers/states verified, automated tests passed, PDF pages inspected, and the owner's visual acceptance. Name each denominator and any unknown totals. Keep blocked, deferred, excluded and uninspected checks visible, including other consumers of a shared component.
 
 Report whether changes are local, committed, pushed, or deployed based on observed facts. Do not move to a later stage solely because the checks pass. Keep private screenshots and run artifacts local unless sharing is explicitly authorized.
 

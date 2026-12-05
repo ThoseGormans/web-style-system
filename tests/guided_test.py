@@ -64,9 +64,17 @@ class GuidedTests(unittest.TestCase):
             descriptor["plan"] = version + "/plan.json"
         if phase == 3:
             descriptor["environment"] = "Fictional test environment"
+            descriptor["releaseScope"] = "Fictional caption fix"
         items = {k: {"id": k, "styles": {"font-size":"var(--ordinary)"}, "evidence": [{"path":"page-1.png"}]} for k in ids}
         dec = self.state()["decisions"].values()
         fixes = {m: {"id":m} for d in dec if d["choice"] == "approved" for m in d["members"]}
+        if phase == 2:
+            for d in dec:
+                for m in set(d["members"]).intersection(items):
+                    status = {"approved":"accepted", "retained":"retained", "deferred":"deferred"}.get(d["choice"])
+                    if status:
+                        items[m].update(recommendationStatus=status,
+                                        recommendationDecision={"scope":d["scope"], "by":"Fictional owner"})
         self.bundles[version] = dict(phase=phase, owner="Fictional owner", descriptor=descriptor,
             artifacts=files, version=version, itemIds=ids, items=items, pageCount=1, fixes=fixes,
             tokens=[{"name":"--ordinary","value":size}],
@@ -126,6 +134,8 @@ class GuidedTests(unittest.TestCase):
         desc = self.package("delivery", ["caption"])
         end = self.apply("finish", bundle=desc)
         self.assertIn("Fictional test environment", end["question"])
+        self.assertIn("delivery", end["question"])
+        self.assertIn("Fictional caption fix", end["question"])
         self.assertEqual(end["step"], "deployment-question")
         with self.assertRaisesRegex(ValueError, "Deployment"):
             self.apply("deploy")
@@ -195,7 +205,13 @@ class GuidedTests(unittest.TestCase):
         self.apply("reopen", id="title", reason="Owner wants a larger title")
         self.assertEqual(self.state()["decisions"]["caption"]["choice"], "pending")
         self.show("title")
-        self.choose("title", "adjust", "Make it larger", amendment="Use 18px")
+        request = "Yes but change the size to 18px"
+        before = self.state()
+        for reply in (request, "Approved, provided that the title is larger", "Yes, please make it larger"):
+            with self.subTest(reply=reply), self.assertRaisesRegex(ValueError, "revision"):
+                self.choose("title", reply=reply)
+        self.assertEqual(before, self.state())
+        self.choose("title", "adjust", request, amendment="Use 18px")
         rule = self.state()["decisions"]["title"]["expected"]
         self.apply("revise", id="title", expected=rule, tokens={"--ordinary":"18px"}, scope="Exhibit title", terms="18px title")
         with self.assertRaisesRegex(ValueError, "fresh working package"):
@@ -230,6 +246,109 @@ class GuidedTests(unittest.TestCase):
         self.choose("body", "defer", "Defer", visualGap="No comparable view")
         self.assertEqual(self.final()["step"], "no-rules")
 
+    def batch_cards(self, *ids):
+        folder = self.state()["initial"]["descriptor"]["folder"]
+        return [dict(id=key, visual=folder + "/page-1.png", pdfPage=1) for key in ids]
+
+    def test_batch_requires_owner_request_and_individual_visuals(self):
+        self.present(("body", "label"))
+        cards = self.batch_cards("body", "label")
+        with self.assertRaisesRegex(ValueError, "Request batch"):
+            self.apply("show-batch", cards=cards)
+        with self.assertRaisesRegex(ValueError, "clear owner request"):
+            self.apply("review-format", format="batch", reply="What is a batch?", messageRef="question")
+        self.apply("review-format", format="batch", reply="Can we see two at a time?", messageRef="format")
+        with self.assertRaisesRegex(ValueError, "real PDF page"):
+            self.apply("show-batch", cards=[cards[0], {**cards[1], "pdfPage": 90}])
+        self.apply("show-batch", cards=cards)
+        self.apply("visual-failed", id="label", reason="Could not open the second comparison")
+        with self.assertRaisesRegex(ValueError, "Present the requested batch"):
+            self.apply("choose-batch", reply="Approve both", messageRef="attempt", choices=[])
+        self.apply("show-batch", cards=cards)
+        choices = [{"id": key, "choice": "approve"} for key in ("body", "label")]
+        with self.assertRaisesRegex(ValueError, "clause"):
+            self.apply("choose-batch", choices=choices, reply="Yes", messageRef="vague")
+        with self.assertRaisesRegex(ValueError, "exactly the displayed"):
+            self.apply("choose-batch", choices=choices[:1], reply="Approve both", messageRef="wrong-map")
+        result = self.apply("choose-batch", choices=choices, reply="Approve both", messageRef="both")
+        self.assertEqual(result["step"], "rebuild")
+        self.assertEqual(result["approvals"], {})
+        self.final()
+        with self.assertRaisesRegex(ValueError, "already been used"):
+            self.apply("approve", reply="Approve both", messageRef="both", scope="listing", advance=True, ids=["body","label"])
+
+    def test_batch_preserves_quotes_adjustments_and_unanswered_items(self):
+        self.present(("body", "label", "title"))
+        self.apply("review-format", format="batch", reply="Please group the decisions.", messageRef="format")
+        self.apply("show-batch", cards=self.batch_cards("body", "label", "title"))
+        reply = "Body: approve; make label 18.5px"
+        choices = [{"id":"body", "choice":"approve", "quote":"Body: approve"},
+                   {"id":"label", "choice":"adjust", "quote":"make label 18.5px", "amendment":"Larger label"}]
+        with self.assertRaisesRegex(ValueError, "its own decision"):
+            self.apply("choose-batch", choices=[{**choices[0], "id":"title"}], reply=reply, messageRef="bad")
+        self.apply("choose-batch", choices=choices, reply=reply, messageRef="mixed")
+        state = self.state()
+        self.assertEqual(state["current"], "label")
+        self.assertEqual([row["choice"] for row in state["decisions"].values()], ["approved", "adjust", "pending"])
+        self.assertEqual(guided.decision_export(state)["history"][-1]["event"]["reply"], reply)
+
+    def test_batch_respects_prerequisites_and_stop(self):
+        self.present(("body", "label"), dependent=True)
+        self.apply("review-format", format="batch", reply="Review together", messageRef="format")
+        with self.assertRaisesRegex(ValueError, "prerequisite"):
+            self.apply("show-batch", cards=self.batch_cards("body", "label"))
+        self.assertTrue(self.apply("choose-batch", reply="Approve body, but quit.", messageRef="stop")["stopped"])
+        self.assertEqual(self.state()["decisions"]["body"]["choice"], "pending")
+
+    def test_retained_exception_freezes_the_style_and_stays_out_of_fixes(self):
+        rule = {"exception": {"name":"Captions", "reason":"Short captions"}, "approval":"Earlier owner decision",
+                "status":"Approved"}
+        def register(phase, member, extra):
+            desc = self.package("retained" + str(phase), [member])
+            self.bundles[desc["folder"]]["items"][member].update(extra)
+            self.apply("present", bundle=desc, items=[dict(id=member, members=[member], name=member,
+                       scope="caption", terms="Keep the compact caption")])
+            self.show(member)
+            self.choose(member, "retain", "Keep the caption exception")
+            final = self.package("retained-final" + str(phase), [member])
+            self.bundles[final["folder"]]["items"][member].update(extra)
+            return self.apply("final", bundle=final)
+        self.assertEqual(register(1, "caption", rule)["step"], "final")
+        frozen = self.approve(["caption"])["approvals"]["1"]
+        self.assertEqual(frozen["retainedExceptionIds"], ["caption"])
+        self.assertEqual(frozen["bundle"]["decisionHistory"]["items"][0]["choice"], "retained")
+        audit = {"classification":"exception", "exceptionApproval":{"by":"Fictional owner","scope":"caption","at":"today"}}
+        self.assertEqual(register(2, "caption", audit)["step"], "no-fixes")
+        with self.assertRaises(ValueError):
+            self.approve(["caption"])
+
+    def test_partial_final_approval_cannot_advance_broader_implementation(self):
+        self.to_audit()
+        self.present(("title", "caption"))
+        self.show("title")
+        with self.assertRaisesRegex(ValueError, "documented approved exception"):
+            self.choose("title", "retain", "Keep the new exception")
+        self.select(["title", "caption"])
+        wrong = self.package("wrong-outcome", ["title", "caption"])
+        self.bundles["wrong-outcome"]["items"]["caption"]["recommendationStatus"] = "deferred"
+        with self.assertRaisesRegex(ValueError, "Reconcile finding caption"):
+            self.apply("final", bundle=wrong)
+        self.final()
+        with self.assertRaisesRegex(ValueError, "explicitly named subset"):
+            self.approve(["title", "caption"], reply="Approve only caption and proceed")
+        with self.assertRaisesRegex(ValueError, "explicitly named subset"):
+            self.approve(["title", "caption"], reply="Approve caption and proceed")
+        with self.assertRaisesRegex(ValueError, "excluded decision"):
+            self.approve(["title", "caption"], advance=False, reply="Approve the plan except title")
+        for reply in ("Approve only the first one and proceed", "Approve the second and proceed",
+                      "Approve all but the last fix and proceed"):
+            with self.subTest(reply=reply), self.assertRaisesRegex(ValueError, "positional subset"):
+                self.approve(["title", "caption"], reply=reply)
+        self.assertEqual(self.state()["step"], "final")
+        self.approve(["caption"], reply="Approve only caption and proceed")
+        with self.assertRaisesRegex(ValueError, "selected findings"):
+            self.apply("operation-start", id="edit", ids=["title"], description="Unapproved")
+
     def test_stop_quit_cancel_recovery_and_stale_writes(self):
         self.apply("checkpoint", completed=["Fixture prepared"], remaining=["Review styles"])
         self.apply("operation-start", id="look", description="Read fixture")
@@ -244,9 +363,11 @@ class GuidedTests(unittest.TestCase):
         self.assertTrue(self.apply("checkpoint", completed=["Fixture prepared"], remaining=["Review styles"])["stopped"])
         self.assertEqual(guided.summary(self.state())["nextAction"], "wait for an explicit resume")
         self.apply("operation-end", id="look", outcome="Cancelled")
-        for msg in ("What is the status?", "Do not resume", "Can you continue?", "I wonder whether to resume"):
+        for msg in ("What is the status?", "Do not resume", "Can you continue?", "I wonder whether to resume",
+                    "Resume later", "Resume only after I confirm", "Continue in a few hours"):
             with self.subTest(msg=msg), self.assertRaisesRegex(ValueError, "explicit"):
                 guided.steering(self.path, "resume", msg)
+            self.assertTrue(self.state()["stopped"])
         self.assertFalse(guided.steering(self.path, "resume", "Please resume")["stopped"])
         with self.assertRaisesRegex(ValueError, "Stale event"):
             guided.apply(self.path, dict(type="present", atRevision=state["revision"]))

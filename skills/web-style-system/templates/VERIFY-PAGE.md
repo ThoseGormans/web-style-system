@@ -18,7 +18,7 @@ Inspect the actual updated render, its full scroll range and safely reachable re
 
 For each object, record its rule ID, role/state, observed and expected values, CSS binding, evidence and Match/Adjust/Unverified. Keep readable fit, semantics/accessibility and owner acceptance separate from numerical conformance. Identify shared-style consumers and report relevant regression coverage and unverified consumers without claiming a whole-site pass.
 
-Compare the approved reference and actual render under matching viewport/theme/state/scroll conditions and show both together, clearly labeled. Component-only references support only those objects. Explain unavailable comparisons and legitimate dynamic/rendering differences.
+Compare the approved reference and actual render at the same scale, viewport, fixture, theme, state and scroll position. Check the caption against the measured engine and viewport and resolve the selector in the final render. Label historical locators. Follow the [control checks](../references/control-quality.md) within this mode's permitted scope. Unreachable states remain gaps. Report the actual source checkpoint, artifact hashes, inspected consumers and owner acceptance separately.
 
 Default to read-only. Apply corrections only if the session expressly authorizes the concrete presentation properties; then follow apply.md's implementation/check requirements while retaining this mode's report outputs, preserve preexisting work, check shared impact and recapture/re-verify. Leave missing rules, new variants and unrelated repairs pending. Do not change the approved standard to make the page pass.
 

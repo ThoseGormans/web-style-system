@@ -8,6 +8,7 @@ network access or application mutation occurs. Existing PDFs are not replaced.
 from __future__ import annotations
 import argparse
 from io import BytesIO
+from math import isfinite
 import json
 from pathlib import Path
 import shutil
@@ -25,6 +26,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, LongTable, TableStyle, PageBreak, Image, KeepTogether
 from worksheet_io import file_hash, write_json
+from worksheet_evidence import audit_capture_check
 
 
 def local_file(root: Path, value: str) -> Path:
@@ -46,15 +48,36 @@ def register_fonts():
     return "Helvetica","Helvetica-Bold",False
 
 
-def embedded_evidence(path, max_width, max_height):
+def embedded_evidence(path, max_width, max_height, *, common_box=False):
     with PillowImage.open(path) as source:
         source.load()
         image_data = BytesIO()
         source.convert("RGB").save(image_data, format="PNG")
         width, height = source.size
-    ratio = min(max_width / width, max_height / height, 1.5)
+    ratio = min(max_width / width, max_height / height)
+    if not common_box:
+        ratio = min(ratio, 1.5)
     image_data.seek(0)
     return Image(image_data, width=width * ratio, height=height * ratio)
+
+
+def paired_figures(data, finding, pair, root, max_width, max_height):
+    """Use one physical scale per capture coordinate unit, including different raster resolutions."""
+    context = pair.get("context", {})
+    audit_capture_check(data, finding, pair, root)
+    bounds = context.get("imageCssBounds", context["viewport"])
+    width, height = bounds["width"], bounds["height"]
+    if any(type(v) not in (int, float) or not isfinite(v) or v <= 0 for v in (width, height)):
+        raise ValueError("Use the measured capture dimensions for the comparison.")
+    scale = min(max_width / width, max_height / height)
+    pictures = []
+    for side in ("reference", "current"):
+        path = local_file(root, pair[side])
+        with PillowImage.open(path) as capture:
+            if abs(capture.width * height - capture.height * width) > width + height:
+                raise ValueError("Image and caption geometry disagree. Record the measured crop or a comparison gap.")
+        pictures.append(embedded_evidence(path, width * scale, height * scale, common_box=True))
+    return pictures
 
 
 def render_pdf(data: dict, root: Path, page_size="a4") -> tuple[bytes,dict]:
@@ -154,11 +177,23 @@ def render_pdf(data: dict, root: Path, page_size="a4") -> tuple[bytes,dict]:
             story.append(P("Comparison unavailable · " + comparison["gap"]))
         elif comparison.get("reference") and comparison.get("current"):
             paths = [comparison["reference"], comparison["current"]]
-            pictures = [embedded_evidence(local_file(root, name), available/2 - 14, height*.52) for name in paths]
-            pair_table = LongTable([[C("Approved reference", True), C("Current local render", True)], pictures],
+            pictures = paired_figures(data, f, comparison, root, available/2 - 14, height*.52)
+            context = comparison["context"]
+            unit = "pt" if context.get("coordinateUnits") == "pdf-pt" else "CSS px"
+            label = "Fictional illustration" if context.get("origin") == "fictional-render" else "Current local render"
+            ref_label = "Approved fictional specimen" if context.get("origin") == "fictional-render" else "Approved reference"
+            view = context["viewport"]
+            scroll = context["scroll"]
+            caption_text = (f"{context['page']} · {context['state']} · {context['role']} · {context['fixture']} · "
+                            f"{context['engine']} · {view['width']} × {view['height']} {unit} · "
+                            f"scroll {scroll['x']}, {scroll['y']}")
+            if "imageCssBounds" in context:
+                box = context["imageCssBounds"]
+                caption_text += f" · capture {box['width']} × {box['height']} {unit} at {box['x']}, {box['y']}"
+            pair_table = LongTable([[C(ref_label, True), C(label, True)], pictures],
                                    colWidths=[available/2, available/2], hAlign="LEFT")
             pair_table.setStyle(TableStyle([("VALIGN", (0,0), (-1,-1), "TOP")]))
-            story.append(KeepTogether([pair_table]))
+            story.append(KeepTogether([Paragraph(escape(caption_text), caption), pair_table]))
             if comparison.get("differences"):
                 story.append(P(comparison["differences"]))
             images += 2

@@ -170,6 +170,17 @@ class Stage1Tests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "resolved choices"):
             stage1.decision_summary(ws)
 
+    def test_summary_names_retained_exceptions_and_requested_revisions(self):
+        ws = self.data["worksheet"]
+        choice = {"id":"D1", "members":["action"], "choice":"retained", "scope":"Sample form",
+                  "terms":"Keep the prior large-print action exception."}
+        amendment = {"id":"D1", "choice":"adjust", "amendment":"Keep the visible label."}
+        ws["decisionHistory"] = {"phase":1, "items":[choice], "history":[
+            {"event":{"type":"choose-batch", "choices":[amendment]}}]}
+        title, details = stage1.decision_summary(ws)[0]
+        self.assertIn("Retained exception", title)
+        self.assertIn("Requested revision: Keep the visible label.", details)
+
     @unittest.skipUnless(PDF_BUILD and PDF_RASTER, "Requires PDF build and page render tools")
     def test_page_results_are_bound_to_every_page_and_separate_from_coverage(self):
         stage1.build(self.manifest, self.packs)
