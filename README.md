@@ -2,7 +2,7 @@
 
 | ⚠️ Older version? | 🍵 Buy me a tea |
 | :--- | :--- |
-| I’m sorry my update broke reviews. I’ve fixed it. Please back up your copy and reinstall from `main`. | If you like Web Style System, a cup of tea is always welcome. Thanks for giving it a try! |
+| **Installed an earlier copy from `main`?** I accidentally pushed a change that broke the review workflow before I realized people were already trying it. Thank you for giving it a try. This checkout contains the corrected workflow. You can keep your old copy while switching to the update. — David | If you like Web Style System, a cup of tea is always welcome. Thanks for giving it a try! |
 | **[Reinstall guide](docs/BEGINNERS-GUIDE.md#update-an-existing-installation)** | **[Open Venmo](https://venmo.com/u/BeastISNT)** |
 
 Web Style System is a skill for Codex, Claude Code and other AI assistants. It turns examples from your website into an illustrated style guide and a matching stylesheet. After you approve them, you can see how each page edit compares with your design.
