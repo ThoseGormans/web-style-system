@@ -1,8 +1,6 @@
 """Offline projections of the verification ledger. Never grant acceptance or start a fix."""
 from collections import Counter
 from html import escape
-from pathlib import Path
-import re
 
 from verify_state import atomic, load, local
 
@@ -76,7 +74,7 @@ def pdf(folder,data):
     from io import BytesIO
     from reportlab.platypus import SimpleDocTemplate,Paragraph,Spacer,Image,Table,TableStyle,PageBreak,KeepTogether
     from reportlab.lib.styles import ParagraphStyle
-    from reportlab.lib.colors import HexColor,white
+    from reportlab.lib.colors import HexColor
     out=BytesIO()
     doc=SimpleDocTemplate(out,pagesize=(612,792),leftMargin=36,rightMargin=36,topMargin=58,bottomMargin=55,
                           title="Page verification",author="Web Style System")
@@ -86,7 +84,7 @@ def pdf(folder,data):
     summary=data["summary"]
     def p(value,size=11,color=dark,bold=False):
         return Paragraph(escape(str(value)),ParagraphStyle("copy",fontName="Helvetica-Bold" if bold else "Helvetica",
-                         fontSize=size,leading=size*1.32,spaceAfter=5,textColor=HexColor(color),splitLongWords=True))
+                         fontSize=size,leading=size*1.27,spaceAfter=4,textColor=HexColor(color),splitLongWords=True))
     def frame(canvas,doc):
         canvas.setFont("Helvetica-Bold",10)
         canvas.setFillColor(HexColor(teal))
@@ -120,9 +118,9 @@ def pdf(folder,data):
             parts.append(KeepTogether([p(title,11,dark,True),p(expected+"    /    "+measured,10),p(declared(c),10,teal),p(reason,10)]))
         for issue in page["concerns"]:
             parts.append(p(issue,10,amber))
-    parts.extend([Spacer(1,8),p("Review record",13,dark,True),
+    parts.append(KeepTogether([Spacer(1,8),p("Review record",13,dark,True),
                   p("PDF inspection and accessibility review pending. See the ledger for image hashes.",10),
-                  p(data["candidate"]["revision"],9)])
+                  p(data["candidate"]["revision"],9)]))
     def raster(img):
         return Image(str(folder/img["path"]),width=247,height=485,kind="proportional")
     for page in data["pages"]:

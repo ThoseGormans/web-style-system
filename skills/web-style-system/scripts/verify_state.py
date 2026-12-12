@@ -143,7 +143,7 @@ def standard(root,plan):
         model=read_json(path)
         require(model.get("kind")=="standalone" and bool(model.get("fixture"))==bool(plan.get("fictional")),
                 "Incompatible standalone approval.")
-        if not plan.get("fictional"):
+        if not plan.get("fictional") or ref.get("sha256"):
             require(ref.get("sha256")==file_hash(path),"Check the immutable approval digest.")
     else:
         from guided_packages import approved_style

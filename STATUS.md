@@ -105,3 +105,18 @@ Base `012b255` on the approved `develop` branch. All V2 tests use disposable fic
 - Additional failures covered damaged reports, lost unknown dependencies, repeated notifications, missed checks, disabled hooks and stale captures.
 - Fixed a missing dashboard count during retesting. All 32 Verify tests and 9 existing preference tests passed.
 - The first Codex CLI trial could not start the sandbox. Native hook enforcement and visual acceptance remain unverified.
+
+## V2. Ordinary edits and recovery | Tested with the local watcher
+
+- A separate editing assistant changed the fictional shared header. The active watcher produced 3 receipts for 3 edits.
+- The requests used 14 px, restored 16 px, then set 15 px offline. Each run covered Orders, Returns and Shipments.
+- About has no import path to the header. The data files and approval stayed separate from the runner.
+- Without Chrome or approved captures, all 3 browser outcomes stayed Incomplete. A limited Qt viewer measured 14 px and 16 px separately.
+- A long report left the digest on a separate PDF page. The new regression checks 1 page for the offline training report.
+- In the skill scripts, `verify_reports.py` keeps review details together. `verify.py` explains missing approvals.
+- `verify_hooks.py` honors opt-outs before checking hook registration. `verify_state.py` checks pinned training records.
+- `verify_capture.py` rejects wrong control states, reference dimensions, engine versions and malformed measurements.
+- `examples/verify-v2/demo.py` serves only the pinned loopback fixture. A separate reference command requires its original 16 px CSS.
+- `tests/verify_cli_test.py`, `tests/verify_capture_test.py` and `tests/verify_demo_test.py` cover these regressions and dashboard filters.
+- A filter test initially redeclared the same variable. Isolating dashboard scope preserved the assertions. All 40 Verify tests passed.
+- Actual loopback GET tests passed. Browser responses in the reference creation test were simulated.

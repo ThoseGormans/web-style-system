@@ -30,7 +30,7 @@ def snapshot(root,config):
         model=state.standard(root,plan)
     except Exception as exc:
         model=None
-        problem=(str(exc) if type(exc) is ValueError else "Missing or stale Phase 1 evidence. Restore the approved standard.")
+        problem=(str(exc) if type(exc) is ValueError else "Missing or stale Phase 1 approval. Restore the approved standard.")
     current.update(standard=digest(model),version=hooks.fingerprint(),
                    engine=digest([config.get("driver"),config.get("origin")]))
     return plan,current,model,problem

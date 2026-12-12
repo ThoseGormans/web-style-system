@@ -36,7 +36,7 @@ window.scrollTo({top:y,left:x,behavior:'instant'});
 const root = document.documentElement;
 const privatePage = document.querySelector('input,textarea,select,[contenteditable=true],iframe,video,canvas');
 const settled = document.readyState==='complete' && document.fonts.status==='loaded'
-  && !document.querySelector('[aria-busy=true]') && [...document.images].every(i=>i.complete);
+  && !document.querySelector('[aria-busy=true]') && [...document.images].every(i=>i.complete && i.naturalWidth>0);
 const findings=rules.map(rule=>{
   const nodes=document.querySelectorAll(rule.selector);
   if(nodes.length!==1)return null;
@@ -119,6 +119,9 @@ def matches(value, expected, tolerance):
 
 def comparable(ref,ctx):
     actual=ref.get("context",{})
+    bounds=actual.get("imageCssBounds")
+    if bounds and bounds!={"x":0,"y":0,**ctx["viewport"]}:
+        return False
     return all(actual.get(k)==ctx[k] for k in ("page","role","state","theme","fixture","viewport","scroll","engine")
                ) and all(actual.get(k,1)==ctx[k] for k in ("scale","zoom"))
 
@@ -137,6 +140,10 @@ def inspect(root,folder,plan,page,model,revision,settings):
         if not rule or not rule.get("expected") or not rule.get("rule",{}).get("selector"):
             continue
         if rule.get("pages") and page["route"] not in rule["pages"]:
+            continue
+        control=rule["rule"].get("controlColorScope",{})
+        if control and control.get("state")!=ctx["state"]:
+            item["reason"]="Capture the approved control state separately."
             continue
         item.update(selector=rule["rule"]["selector"],expected=rule["expected"],scope=rule.get("scope"))
         selected.append((rule,item))
@@ -163,16 +170,18 @@ def inspect(root,folder,plan,page,model,revision,settings):
         return result
     for number,((rule,item),facts) in enumerate(zip(selected,observed["findings"])):
         item["reason"]="Resolve the selector in the recorded viewport and measure each approved property."
-        if not facts or not facts.get("visible"):
+        if not isinstance(facts,dict) or not facts.get("visible"):
             continue
         if not facts.get("fit"):
             result["concerns"].append(item["id"]+" may clip or overflow. Inspect readability.")
-        actual=facts["values"]
-        if not all(actual.get(prop) for prop in rule["expected"]):
+        actual=facts.get("values")
+        if not isinstance(actual,dict) or not all(isinstance(actual.get(prop),str) and actual[prop]
+                                                  for prop in rule["expected"]):
             continue
-        item["observed"]=actual
+        item["observed"]={k:actual[k] for k in rule["expected"]}
         different=[k for k,v in rule["expected"].items() if not matches(actual[k],v,rule.get("tolerance",{}).get(k))]
-        refs=[ref for ref in model["references"].get(rule["id"],[]) if comparable(ref,ctx)]
+        refs=[ref for ref in model["references"].get(rule["id"],[]) if comparable(ref,ctx)
+              and ref.get("engineVersion",result["engineVersion"])==result["engineVersion"]]
         pair=dict(check=item["id"],current=result["images"][0],reference=None)
         result["comparisons"].append(pair)
         if len(refs)==1:

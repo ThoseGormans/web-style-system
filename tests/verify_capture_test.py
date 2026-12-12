@@ -107,3 +107,21 @@ class CaptureTests(Fixture):
             self.assertIn('Private',result['checks'][0]['reason'])
             self.assertFalse(any(u.endswith('screenshot') for _,u in visited))
 
+
+    def test_engine_version_and_rule_state_cannot_cross_conditions(self):
+        self.capture=mock_capture(self.ctx,'hash','16px')
+        ref=self.model['references']['TABLE-01'][0]
+        ref['engineVersion']='different version'
+        self.assertEqual(self.check()['checks'][0]['outcome'],'Unverified')
+        ref['engineVersion']='fixture'
+        self.model['style']['rules'][0]['rule']['controlColorScope']={'state':'disabled'}
+        self.assertEqual(self.check()['checks'][0]['outcome'],'Unverified')
+
+    def test_reject_incomplete_reference_and_malformed_render_values(self):
+        self.capture=mock_capture(self.ctx,'hash','16px')
+        self.capture['findings'][0]['values']=None
+        self.assertEqual(self.check()['checks'][0]['outcome'],'Unverified')
+        self.capture=mock_capture(self.ctx,'hash','16px')
+        self.model['references']['TABLE-01'][0]['context']={**self.ctx,'imageCssBounds':dict(x=3,y=3,width=220,height=500)}
+        self.assertEqual(self.check()['checks'][0]['outcome'],'Unverified')
+

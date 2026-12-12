@@ -251,3 +251,34 @@ class Reliability(Command):
         ledger.with_name('PAGE-VERIFICATION.md').write_text('Verified')
         self.assertTrue(self.call('doctor')['pending'])
 
+
+    def test_offline_report_fits_and_groups_review_details(self):
+        from pypdf import PdfReader
+        self.setup()
+        self.edit()
+        result=self.call('run',code=2)
+        ledger=self.home/result['ledger']
+        doc=PdfReader(str(ledger.with_name('PAGE-VERIFICATION.pdf')))
+        self.assertEqual(len(doc.pages),1)
+        text=doc.pages[0].extract_text()
+        for phrase in ["orders","returns","shipments","16px","14px","Review record","Incomplete"]:
+            self.assertIn(phrase,text)
+
+    def test_disabled_missing_hook_and_unchanged_setup_safety(self):
+        self.setup('codex')
+        self.edit()
+        subprocess.run(["node",str(SCRIPTS/'project-verify.mjs'),'disable','--project',str(self.root),
+                        '--file','AGENTS.md'],capture_output=True,check=True)
+        (self.root/'.codex/hooks.json').write_text('{}')
+        self.assertEqual(self.hook('Stop'),{})
+        self.assertEqual(self.call('doctor')['preference'],'disabled')
+
+    def test_no_implicit_approval_or_hidden_state_from_checkpoint(self):
+        self.setup()
+        self.edit()
+        (self.root/'style/approval.json').unlink()
+        result=self.call("run",code=2)
+        self.assertEqual(result['counts']['Match'],0)
+        self.assertIn('approval',self.call('doctor')['issue'].lower())
+        self.assertIn("Incomplete",(self.home/'dashboard.html').read_text())
+

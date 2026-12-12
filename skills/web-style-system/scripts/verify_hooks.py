@@ -162,10 +162,10 @@ def event(root,home,config,host,payload):
     require(host in CONFIG and config["host"]==host and kind in rows(host,""),"Unknown event or host.")
     require(isinstance(payload.get("cwd"),str) and Path(payload["cwd"]).resolve().is_relative_to(root),
             "Unexpected hook working directory.")
+    if pref(root,config["file"])["status"]=="disabled":
+        return "disabled"
     status=diagnostic(root,home,config)
     require(status["registered"] and status["currentInstallation"],"Missing or outdated adapter. Rerun setup.")
-    if status["preference"]=="disabled":
-        return "disabled"
     require(status["trigger"]!="manual","Review disabled host settings.")
     token=digest([payload.get("session_id"),payload.get("turn_id")])
     if kind=="Stop" and status["event"] and status["event"]["kind"]=="Interrupt" and (
