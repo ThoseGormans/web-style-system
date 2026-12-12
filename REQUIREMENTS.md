@@ -1,5 +1,12 @@
 # Web Style System requirements
 
+For [declared action pairs](examples/verify-v4/README.md), Verify must
+evaluate the settled group independently of either control. Report an
+avoidable stack even when both labels fit. Honor intentional stacking,
+RTL, measured space and focus clearance. Missing evidence cannot produce
+a pass. Keep the approved reference, earlier render and edited page distinct.
+Verify remains read-only. Preserve opt-outs and all owner decisions.
+
 Codex, Claude Code and other capable AI assistants share 1 workflow with 4 phases. The examples use a fictional application. The owner's real application and design remain private during development.
 
 ## Purpose

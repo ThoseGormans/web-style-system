@@ -5,6 +5,14 @@ import {readFileSync} from 'node:fs';
 import {metrics, history, selectPeriod, summarize} from '../skills/web-style-system/scripts/verify_metrics.mjs';
 
 const fixture = JSON.parse(readFileSync(new URL('../examples/verify-v3/scenarios.json', import.meta.url)));
+test('action pair issue survives gaps and closes only on a fresh pass',()=>{
+  const edits=['Adjust','Unverified','Match'].map((status,id)=>({id,eligible:true,checks:[{
+    page:'dialog',rule:'Actions',group:'actions',status,differences:[],expected:{gap:'12px'},
+    observed:{gap:'12px'},layout:id===1?null:{problems:id?[]:['avoidable stack']}
+  }]}));
+  assert.deepEqual(history(edits).map(i=>[i.properties,i.events.map(e=>[e.type,e.id])]),
+    [[['actionGroup'],[['First seen',0],['Fixed',2]]]]);
+});
 function rows(statuses) {
   return statuses.map((status,i) => ({
     id: String(i), eligible: true, at: '2026-12-' + String(i+1).padStart(2,'0') + 'T01:00:00Z',

@@ -388,7 +388,7 @@ function finding(r,c){
       const index=row.checks.findIndex(item=>related(item) &&
         (event.type==='Fixed'?item.measured:item.differences.includes(property)));
       const selected=index<0?row.checks.findIndex(related):index;
-      const observed=row.checks[selected]?.observed?.[property];
+      const observed=property==='actionGroup'?row.checks[selected]?.layout?.arrangement:row.checks[selected]?.observed?.[property];
       return button('event '+(i===issue.events.length-1?'last':''),()=>go('Edit',row.id,selected),
         symbol(event.type==='Fixed'?'pass':'adjust',18),span('meta',editLabel(row)),b(event.type),
         span('meta tail',observed?valueOf({observed}):'Unknown'));
@@ -396,6 +396,7 @@ function finding(r,c){
     return div('pad',heading(label),div('sub',issue.occurrences+' occurrences · '+issue.returns+' returns · '+(issue.pages.length?1:0)+' open'),events);
   }
   const aside=div('sheet timeline',issues.map(timeline),
+    c.layout&&div('pad',heading('Action pair'),p(c.reason)),
     div('pad decision',h('h3','',example && c.status==='Adjust'?'Review the shared header':'Next action'),
       p(example&&demo?'All three pages import header.css through table.css. Check the first heading against the approved size.':action(r)),
       link('Inspect dependency paths',()=>go('Pages',c.page),'right')));

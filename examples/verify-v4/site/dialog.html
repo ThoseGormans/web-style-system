@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" data-wss-state="confirmation" data-wss-theme="light" data-wss-role="guest" data-wss-fixture="fictional">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="wss-revision" content="REVISION"><title>Documents · Fictional preview</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fa;font:1rem/1.45 "Segoe UI",sans-serif;color:#192435}
+header{padding:16px 20px;background:white;border-bottom:1px solid #dce2e8;font-weight:700;display:flex;align-items:center;gap:10px}
+header svg{color:#165b64}header span{margin-left:auto;font-weight:400;letter-spacing:2px}
+main{padding:19px 18px}
+h1{font-size:25px;letter-spacing:-.7px;margin:0 0 16px}
+article{border:1px solid #dce3ed;border-radius:12px;background:white;padding:16px 14px;display:flex;align-items:center;gap:12px;margin-bottom:10px;font-size:15px;font-weight:600}
+small{font-weight:400;display:block;font-size:13px;color:#536679}
+article svg{color:#306176}article b{margin-left:auto}
+dialog{border:0;border-radius:18px;background:#fff;color:inherit;width:min(100% - 32px,400px);padding:20px;top:min(188px,max(12px,100vh - 32.5rem));bottom:auto;margin:0 auto;box-shadow:0 18px 54px #08122342;max-width:none}
+dialog::backdrop{background:rgb(19 32 49 / 49%)}
+.badge{background:#fff0ef;color:#bd2635;display:grid;place-items:center;width:44px;height:44px;border-radius:50%}
+h2{font-size:1.375rem;line-height:1.2727273;margin:14px 0 8px;letter-spacing:-.55px}
+p{margin:0;color:#435064;line-height:1.5}
+footer{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap}
+button{overflow-wrap:anywhere}
+[hidden]{display:none}
+button{font:600 1rem/1.375 "Segoe UI",sans-serif;min-height:46px;min-width:46px;border-radius:10px;padding:11px 15px;background:white;border:1px solid #a3afbd;color:#223044}
+button:focus{outline:2px solid #175fcc;outline-offset:2px}
+#delete{background:#bf2537;color:white;border-color:#bf2537}
+</style>
+<link rel="stylesheet" href="./actions.css">
+<header><svg width="25" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 6Q2 4 4 4H9L12 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18Z"/><path d="M2 10H22"/></svg>Folio<span>•••</span></header>
+<main><h1>Documents</h1><div role="status"></div><section></section></main>
+<dialog aria-labelledby="heading" aria-describedby="message">
+<div class="badge"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18m-16 0 1 14q0 1 1 1h10q1 0 1-1l1-14M9 6V3h6v3m-5 4v7m4-7v7"/></svg></div>
+<h2 id="heading">Delete document?</h2>
+<p id="message">Move “Sample receipt” to Trash? The product and stored files are kept.</p>
+<p role="alert"></p>
+<footer><button id="cancel" autofocus>Cancel</button><button id="delete">Delete</button></footer>
+</dialog>
+<script>
+for (const name of ['Sample receipt','Product guide','Care instructions','Warranty','Order summary','Delivery note']) {
+const a=document.createElement('article');a.innerHTML='<svg width="24" height="28" viewBox="0 0 24 28" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round"><path d="M4 2H14L21 9V26H4Z M14 2V9H21 M8 14H17 M8 18H15"/></svg><div>'+name+'<small>PDF document</small></div><b>⋮</b>';document.querySelector('section').append(a)}
+const modal=document.querySelector('dialog');
+const opener=document.querySelector('article');
+const notice=document.querySelector('[role=status]');
+const error=document.querySelector('[role=alert]');
+const trash=document.createDocumentFragment();
+opener.setAttribute('role','button');
+opener.tabIndex=0;
+function openDialog(){
+  notice.textContent=error.textContent='';
+  opener.focus();
+  modal.showModal();
+}
+opener.onclick=openDialog;
+opener.onkeydown=e=>{
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();openDialog()}
+};
+document.querySelector('#cancel').onclick=()=>modal.close();
+document.querySelector('#delete').onclick=()=>{
+  if(modal.dataset.fail){
+    error.textContent='Could not move Sample receipt. Try again.';
+    return;
+  }
+  modal.close();
+  trash.append(opener);
+  notice.textContent='Sample receipt moved to Trash.';
+  notice.tabIndex=-1;
+  notice.focus();
+};
+const actions=document.querySelector('footer');
+function balance(){
+  const pen=document.createElement('canvas').getContext('2d');
+  const sizes=Array.from(actions.children,button=>{
+    pen.font=getComputedStyle(button).font;
+    return Math.ceil(pen.measureText(button.textContent).width+32);
+  });
+  actions.style.setProperty('--basis',Math.max(46,...sizes)+'px');
+}
+openDialog();
+document.fonts.ready.then(balance);
+new ResizeObserver(balance).observe(actions);
+new MutationObserver(balance).observe(actions,{childList:true,subtree:true,characterData:true});
+</script></html>

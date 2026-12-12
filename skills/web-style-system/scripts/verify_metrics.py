@@ -84,6 +84,7 @@ def picture(img, prefix):
 
 
 def check_rows(run, prefix):
+    import verify_layout
     style=run.get('standard') or {}
     rules={rule['id']:rule for rule in style.get('rules',[])}
     checks=[]
@@ -109,6 +110,16 @@ def check_rows(run, prefix):
             fit='Unknown' if not measured else ('Review' if any(x.startswith(c['id']+' ') for x in page['concerns'])
                                                 else 'Confirmed')
             component=rule.get('component') or c.get('selector') or c['ruleId']
+            if 'actionGroup' in rule.get('rule',{}):
+                layout=c.get('layout')
+                if layout:
+                    require(layout==verify_layout.evaluate(rule['rule']['actionGroup'],layout['facts'])
+                            and (not layout['problems'] or status=='Adjust'),'Invalid action pair.')
+                    if layout['problems']:
+                        fit='Review'
+                else:
+                    require(status!='Match','Missing action pair.')
+                    fit='Unknown'
             # A shared rule across routes is one issue per comparable role, state and property.
             group=digest([run['impact'].get('standard',digest(style)),component,c['ruleId'],
                           {k:v for k,v in ctx.items() if k!='page'}])
@@ -118,6 +129,8 @@ def check_rows(run, prefix):
                                differences=c.get('differences',[]),reference=picture(pair.get('reference'),prefix),
                                current=picture(pair.get('current'),prefix),before=picture(page.get('before'),prefix),
                                images=[picture(img,prefix) for img in page['images']]))
+            if c.get('layout'):
+                checks[-1]['layout']=c['layout']
     require(run['checks']==[c for p in run['pages'] for c in p['checks']] and
             set(run['impact']['affected'])=={p['page'] for p in run['pages']},'Inconsistent ledger.')
     return checks

@@ -10,6 +10,7 @@ import time
 from urllib.parse import urlsplit
 
 from verify_state import context, local, require, file_hash, atomic
+import verify_layout
 
 
 def endpoint(value):
@@ -31,7 +32,7 @@ def request(driver, method, path, data=None):
 
 
 # Arguments are data. Never evaluate source, markup, commands or scripts from a project record.
-MEASURE = """
+MEASURE = verify_layout.MEASURE_PAIR + """
 const [rules, x, y] = arguments;
 window.scrollTo({top:y,left:x,behavior:'instant'});
 const root = document.documentElement;
@@ -39,13 +40,15 @@ const privatePage = document.querySelector('input,textarea,select,[contenteditab
 const settled = document.readyState==='complete' && document.fonts.status==='loaded'
   && !document.querySelector('[aria-busy=true]') && [...document.images].every(i=>i.complete && i.naturalWidth>0);
 const findings=rules.map(rule=>{
-  const nodes=document.querySelectorAll(rule.selector);
+  const nodes=select(document,rule.selector);
   if(nodes.length!==1)return null;
   const n=nodes[0], s=getComputedStyle(n), b=n.getBoundingClientRect();
   const visible = s.visibility==='visible' && Number(s.opacity)>0 && b.width>0 && b.height>0
     && b.top>=-0.5 && b.left>=-0.5 && b.bottom<=innerHeight+.5 && b.right<=innerWidth+.5;
   const fit=n.scrollWidth<=n.clientWidth+1 && n.scrollHeight<=n.clientHeight+1;
-  return {visible,fit,values:Object.fromEntries(rule.names.map(k=>[k,s.getPropertyValue(k)]))};
+  const info={visible,fit,values:Object.fromEntries(rule.names.map(k=>[k,s.getPropertyValue(k)]))};
+  if(rule.group)info.group=pair(n,rule.group);
+  return info;
 });
 return {ready:settled,safe:!privatePage, extent:root.scrollHeight,width:innerWidth,height:innerHeight,
   x:scrollX,y:scrollY,dpr:devicePixelRatio,zoom:visualViewport?.scale||1,findings,
@@ -100,7 +103,13 @@ def capture(settings, ctx, revision, rules):
             dw,dh=execute("return [outerWidth-innerWidth,outerHeight-innerHeight]")
             request(driver,"POST",base+"/window/rect",{"width":w+dw,"height":h+dh})
         request(driver,"POST",base+"/url",{"url":url})
-        args=[{"selector":r["rule"]["selector"],"names":list(r["expected"])} for r in rules]
+        args=[]
+        for r in rules:
+            arg={"selector":r["rule"]["selector"],"names":list(r["expected"])}
+            policy=r["rule"].get("actionGroup")
+            if verify_layout.valid(policy):
+                arg["group"]={k:policy[k] for k in ("members","clearance")}
+            args.append(arg)
         x,y=ctx["scroll"]["x"],ctx["scroll"]["y"]
         def measure(top):
             deadline=time.monotonic()+5
@@ -204,7 +213,8 @@ def inspect(root,folder,plan,page,model,revision,settings):
         return result
     for number,((rule,item),facts) in enumerate(zip(selected,observed["findings"])):
         item["reason"]="Resolve the selector in the recorded viewport and measure each approved property."
-        if not isinstance(facts,dict) or not facts.get("visible"):
+        if not isinstance(facts,dict) or not (facts.get("visible") or
+                ("actionGroup" in rule["rule"] and facts.get("group"))):
             continue
         if facts.get("fit") is not True:
             result["concerns"].append(item["id"]+" may clip or overflow. Inspect readability.")
@@ -237,9 +247,11 @@ def inspect(root,folder,plan,page,model,revision,settings):
         if different:
             item.update(outcome="Adjust",differences=different,
                         reason="Review the measured difference in "+", ".join(different)+".")
-        elif facts.get("fit") is not True:
+        elif not facts.get("visible") or facts.get("fit") is not True:
             item["reason"]="Confirm the target fits without clipping or overflow."
         elif pair["reference"]:
             item.update(outcome="Match",reason="Observed values match the approved rule.")
+        if "actionGroup" in rule["rule"]:
+            verify_layout.apply(item,rule["rule"]["actionGroup"],facts.get("group"))
     return result
 

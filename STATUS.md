@@ -1,5 +1,14 @@
 # Web Style System development status
 
+## December 12, 2026 | V4 dialog verification
+
+From `eca7377`, [the isolated dialog](examples/verify-v4/README.md) adds an
+opt-in action pair. Capture and layout measure both controls together.
+Metrics validate the geometry and keep group issues visible in dashboard
+history. The new Python and Node regressions cover failures that individual
+style checks missed. Existing approvals and the V3 dashboard acceptance
+are unchanged. Final visual and usability decisions remain with David.
+
 ## December 12, 2026 | Local result lookup
 
 From `14cba12`, the optional

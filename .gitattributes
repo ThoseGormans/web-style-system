@@ -4,3 +4,5 @@
 examples/cedar-studio/styles.css text eol=lf
 examples/verify-v2/style/standard.css text eol=lf
 examples/verify-v2/site/header.css text eol=lf
+examples/verify-v4/style/standard.css text eol=lf
+examples/verify-v4/site/actions.css text eol=lf

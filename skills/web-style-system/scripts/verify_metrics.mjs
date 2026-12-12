@@ -26,11 +26,15 @@ export function history(rows) {
     const groups = new Map();
     for (const check of edit.checks) {
       if (!check.group) continue;
-      for (const property of Object.keys(check.expected || {'':null})) {
+      const properties=Object.keys(check.expected || {'':null});
+      if (check.layout) properties.push('actionGroup');
+      for (const property of properties) {
         const key = check.group + '/' + property;
         if (!groups.has(key)) groups.set(key,[]);
         let status = check.status;
-        if (property && status==='Adjust' && !check.differences.includes(property)) {
+        if (property==='actionGroup' && check.layout) {
+          status=check.layout.problems.length?'Adjust':status==='Match'?'Match':'Unverified';
+        } else if (property && status==='Adjust' && !check.differences.includes(property)) {
           status = check.fit==='Confirmed' && check.reference ? 'Match' : 'Unverified';
         }
         groups.get(key).push({...check,status,property});

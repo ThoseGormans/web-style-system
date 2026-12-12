@@ -1,5 +1,68 @@
 # Package validation
 
+## V4 milestone 1 from eca7377
+
+December 12, 2026. The initial synthetic regression returned three matches
+on the stack. Both labels fit. The new declared pair now returns Adjust.
+Independent reviews exposed offscreen suppression, large outline overlap
+and missing group-only issue history. Failing regressions reproduced all
+three before correction. Malformed member selectors are isolated too.
+
+In local Chromium 151.0.7922.34, 13 labeled layouts gave five expected
+failures (avoidable stack, forced clipped row, overlap, offscreen, oversized
+outline) and eight expected passes (ordinary, RTL, intended stack, long
+translation, double text and three boundaries). No misclassifications in
+this set. At 171 px auto stacked. At 172 and 173 it formed a row. Double
+text required 268 px, translated labels 424. These are geometry cases
+only. Their changed text is outside the standard English approval.
+
+The original manual smoke run lost capture for all nine checks and stayed
+Incomplete. Cause unconfirmed. Direct measurement and a repeat captured
+all three reference images exactly. The fresh trial used a threaded fixture
+server to avoid speculative connections blocking the single listener.
+
+Two ordinary Codex turns, workspace-write, dedicated matching driver,
+watcher inactive. The baseline was a separate full manual review before
+either request. Each changed only actions.css. Each submitted turn hash
+matched project PostToolUse and Stop events, the final event, journal
+source and receipt within the native Stop interval. No manual review or
+watcher supplied either receipt. No duplicates. Internal, edit-to-receipt
+and whole-turn times are milliseconds.
+
+| Edit | Match / Adjust / Unverified | Internal | To receipt | Turn |
+| --- | --- | ---: | ---: | ---: |
+| Stack | 6 / 3 / 0 | 5172 | 46750.21 | 153271.95 |
+| Restore | 9 / 0 / 0 | 4688 | 28703.04 | 49066.90 |
+
+The first turn failed the ordinary completed-Stop assertion. Its first
+answer was blocked and a second incorrectly prefixed answer was stopped.
+A separate check confirmed feedback followed by termination, with one
+receipt. Restoration had one completed Stop and a fresh receipt. Several
+editor tool attempts failed before recovery. None supplied verification.
+Dashboard history showed three viewport findings closed. Trial trust,
+adapter and owned services removed. All 52 linked artifacts opened and
+all 39 pages across three trial PDFs were rendered and inspected.
+
+320 × 710 showed Cancel at (36,398), width 79.83, and Delete at (36,456),
+width 248. Both labels occupied one line. Unwrapped widths 47.83 and
+46.84 plus 32 px padding and borders give 172 px including the gap.
+Restoration placed two 118 × 46 buttons at x 36 and 166, y 398.
+390 × 844 had 318 px available and 153 px buttons. 1280 × 900 had
+360 px available and 174 px buttons. All three fresh PNGs matched the
+separately authorized references byte for byte. Cancel kept visible focus.
+Tab, reverse Tab, Cancel, Escape, return focus, failed move, retry and
+successful in-memory move behaved as expected. No earlier success, raw ID
+or unnamed item appeared. The dimmed list and message identify Sample
+receipt and explain Trash. Delete alone could suggest permanence, a wording
+question for David. The specified labels remain unchanged.
+
+Isolated Windows suites gave 115 Node passes and 282 Python passes of
+284. The same file-link privilege error and unsupported link skip as V3
+remain on Windows. No assertion or operating system policy was changed.
+Both original cases and matched controls passed separately on offline
+Alpine Linux 6.18.67, Python 3.12.16, UID 65534 with zero effective
+capabilities. The guest verified the source hashes and real symlink operation.
+
 ## Local result lookup from 14cba12
 
 On December 12, 2026 we tested a separate, opt-in reader for the V3

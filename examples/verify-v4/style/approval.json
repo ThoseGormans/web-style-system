@@ -1,0 +1,62 @@
+{
+  "kind": "standalone",
+  "fixture": true,
+  "style": {
+    "status": "approved",
+    "version": "dialog-1",
+    "path": "style/standard.css",
+    "cssSha256": "de0d842356b49989e5c5a090b5a2aa523682302fa285542e868c7aa96b587824",
+    "approval": {
+      "by": "Fictional owner",
+      "at": "2026-12-12T21:00:00Z",
+      "scope": "Fictional confirmation pair only"
+    },
+    "rules": [
+      {
+        "id": "Actions",
+        "rule": {
+          "selector": "footer",
+          "actionGroup": {
+            "members": [
+              "#cancel",
+              "#delete"
+            ],
+            "gap": 12,
+            "minTarget": 46,
+            "clearance": 4,
+            "layout": "auto",
+            "tolerance": 0
+          }
+        },
+        "expected": {
+          "gap": "12px"
+        }
+      },
+      {
+        "id": "Cancel",
+        "rule": {
+          "selector": "#cancel"
+        },
+        "expected": {
+          "font-size": "16px",
+          "height": "46px",
+          "background-color": "rgb(255, 255, 255)",
+          "color": "rgb(34, 48, 68)"
+        }
+      },
+      {
+        "id": "Delete",
+        "rule": {
+          "selector": "#delete"
+        },
+        "expected": {
+          "font-size": "16px",
+          "height": "46px",
+          "background-color": "rgb(191, 37, 55)",
+          "color": "rgb(255, 255, 255)"
+        }
+      }
+    ]
+  },
+  "references": {}
+}
