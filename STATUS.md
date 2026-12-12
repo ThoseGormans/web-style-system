@@ -1,5 +1,18 @@
 # Web Style System development status
 
+## December 12, 2026 | Token reduction investigation
+
+The [analysis of the five pairs](VALIDATION.md#v3-token-budget-from-8ec7571--december-12-2026)
+shows why shorter verifier output cannot reach 60% savings under the measured
+Codex protocol. The first request alone exceeded the entire repeat budget
+in every pair. The target remains open.
+
+For a routine manual recheck, the existing local command reused 15 checks
+over five repeats without starting a model session. A source change forced
+fresh Chromium measurements. This separate trial does not establish Codex
+token savings. Only STATUS.md and VALIDATION.md changed. The approved
+dashboard, automatic hooks, evidence format and owner decisions are intact.
+
 ## December 12, 2026 | Five paired reviews
 
 [Five paired Codex measurements](VALIDATION.md#v3-paired-review-measurements--december-12-2026)

@@ -1,5 +1,77 @@
 # Package validation
 
+## V3 token budget from 8ec7571 | December 12, 2026
+
+### Why the target was missed
+
+The [five paired reviews](#v3-paired-review-measurements--december-12-2026)
+used the same two model calls for fresh and unchanged work. Rechecking
+the ten original task records against the ledgers and the client counters
+required no new model sessions. The private records stayed local.
+
+For each pair let F be total fresh input plus output, counting cached
+input once. A 60% reduction permits at most `floor(0.40 × F)` whole tokens
+for the repeat. In all five pairs, repeat input for the first model call
+alone exceeded this limit. It consumed 49.73% of the median fresh total.
+Even assigning zero tokens to every output and all subsequent input would
+cap savings at **50.27%** with that first input fixed. An independent review
+confirmed the calculation. This bound applies only to the measured protocol.
+
+The entire observed increase came from second-call input. The fresh and
+repeat JSON objects differed only by `reused`, `freshChecks` and
+`reusedChecks` in every pair. Those fields explain which evidence was
+reused. Removing them cannot solve the first-call constraint. The records
+do not break down how much of the initial input came from individual
+instructions or tool definitions.
+
+For a future Codex experiment, measure first-call input before changing
+the report format. Compare equivalent fresh and repeat tasks under each
+client configuration, retaining the same required instructions, evidence,
+approval checks and response. Recalculate the fresh denominator each time.
+Reducing shared overhead equally in both tasks cannot by itself establish
+a repeat advantage. Ordinary native edit savings remain unknown.
+
+### Direct local recheck
+
+In an already configured manual project, run
+`python -B .agents/skills/web-style-system/scripts/verify.py run` from the
+project root to recheck the current files locally. Check the outcome, scope
+and reuse fields. Opening a historical dashboard alone cannot validate
+the current source. Keep the automatic hooks enabled in native projects.
+
+A separate fictional copy of `8ec7571` used the existing manual adapter
+with the watcher off and Chromium 151.0.7922.34. The full baseline had
+three matches and one Unverified page without an approved rule. Changing
+only line endings in the shared stylesheet produced three fresh matches.
+Five direct CLI repeats each reported the same run ID, three reused
+checks and zero fresh checks. All 25 files in the edit, result and run
+directories retained their hashes. Restoring the original bytes forced
+a new receipt and three fresh matches. The dashboard recorded two
+eligible edits, six measured checks, five repeats and no duplicates.
+
+The CLI required no model session. This changes how the task is performed
+and supplies no additional pair for the 60% target. No token or cost value
+was written to the ledgers. Both local services stopped, the ports were
+released and the disposable adapter was removed.
+
+Chromium opened all 33 evidence targets and passed keyboard, filter, touch
+and layout checks at 320, 390 and 1280 CSS pixels. All 18 PDF pages rendered.
+Inspection covered 12 distinct page images and six identical by hash.
+
+### Regression scope
+
+An isolated archive ran `python -B -m unittest discover -s tests -p "verify*_test.py" -v`
+on Windows with Python 3.12.14. The first run had 95 passes and six errors.
+Five temporary Git fixtures could not initialize because an inherited
+command-line configuration entry lost its empty value. Excluding inherited
+Git entries in the local test process resolved all five. No persistent
+configuration changed. The rerun took 107.270 seconds with 100 passes,
+zero assertion failures, one error and zero skips. Both usage attribution
+tests passed. Windows still denied file symlink creation in
+`test_invalid_input_and_links` with error 1314. Its [Linux pass](#file-symlink-coverage)
+is prior evidence on the unchanged code. No full-suite or four-scanner
+rerun is claimed for this documentation change.
+
 ## V3 paired review measurements | December 12, 2026
 
 Five pairs measured the unchanged verifier from `5df2eac` in a separate,
