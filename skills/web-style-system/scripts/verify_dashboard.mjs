@@ -161,7 +161,7 @@ function hero(){
   const right=r?div('delivery',div('row delivered',icon(auto?'bolt':'doc',22),delivered,link('Details',open,'arrow','mobile')),
     div('facts desk',span('','Observed by'),b(r.observer),span('','Reported by'),b(r.origin||'Unknown'),span('','Verifier time'),b(seconds(r.internal))),
     div('row notes desk',r.origin?evidence(r).slice(0,3):link('Recovery steps',open)),
-    div('native mobile',r.observer,icon('right',16),r.origin||'Unknown',' · '+seconds(r.internal)+' verifier time')):null;
+    div('native mobile',r.observer,icon('right',16),r.origin||'Unknown',' \u00a0 · \u00a0 '+seconds(r.internal)+' verifier time')):null;
   const date=new Date(data.updated);
   const day=date.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
   const clock=date.toLocaleTimeString('en-US',{hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'short'});
@@ -171,7 +171,7 @@ function hero(){
   return [div('hero',div('wrap',info,right)),div('refresh',div('wrap row spread',
     span('inline',icon('clock',16),data.freshness,span('desk',' · '+day+', '+clock)),
     span('mobile',day+' · '+clock.replace(/:\d\d /,' ')),
-    past && span('inline desk',icon('past',16),'Last verified  ',b(editLabel(prev)),' · '+pastValue+' · Historical ',link('View edit',showPrevious))),
+    past && span('inline desk',icon('past',16),'Last verified \u00a0 ',b(editLabel(prev)),' · '+pastValue+' · Historical \u00a0',link('View edit',showPrevious))),
     past && div('wrap mobile earlier',span('inline',icon('past',16),'Last verified · '+editLabel(prev)),link(pastValue+' · Historical',showPrevious)))];
 }
 function stat(ic,title,number,small,note,cls=''){

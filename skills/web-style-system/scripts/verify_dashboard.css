@@ -176,7 +176,7 @@ article{content-visibility:auto;contain-intrinsic-size:auto 300px}
 .history-table td,.history-table th{padding:12px}
 .section-head{margin:0 0 16px}.notice{padding:10px;border-left:4px solid var(--amber);background:#fff6eb;margin:10px 0}
 .credits{padding-bottom:20px}.selectedMeta{max-width:46%}
-@media(max-width:1080px){
+@media(min-width:751px) and (max-width:1080px){
 .low,.work{grid-template-columns:1fr}.top .wrap{gap:20px}.menu{gap:16px}
 .stat{padding:0 14px}.edit{padding:8px;gap:6px}.hero .wrap{gap:18px;grid-template-columns:1fr 318px}
 .delivery{padding-left:18px}.stat .meta{margin-left:0}.big .meta{margin-left:5px}

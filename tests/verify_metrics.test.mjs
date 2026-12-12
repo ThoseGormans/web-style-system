@@ -96,3 +96,28 @@ test('independent properties of the same rule have separate issue histories',()=
   }
   assert.deepEqual(history(edits).map(x=>x.returns),[1,0]);
 });
+
+test('equal timestamps preserve journal order and the preceding complete window',()=>{
+  const edits=rows(Array(21).fill('Match'));
+  for(const edit of edits) edit.at='2026-12-12T12:00:00Z';
+  const {current,previous}=selectPeriod(edits);
+  assert.deepEqual(current,edits.slice(11));
+  assert.deepEqual(previous,edits.slice(1,11));
+  assert.deepEqual(selectPeriod(edits,{from:'2026-12-12',to:'2026-12-12'}).current,edits);
+  assert.equal(summarize({rows:edits}).latest,'20');
+});
+
+test('a later retry can be current without becoming a second eligible edit',()=>{
+  const edits=rows(['Match','Unverified']);
+  const result=summarize({rows:[edits[0],{...edits[1],eligible:false,retryOf:'0',outcome:'Incomplete'}]});
+  assert.deepEqual([result.current,result.latest,result.lastVerified,result.all.eligible],['1','0','0',1]);
+});
+
+test('only comparable samples contribute to an internal time distribution',()=>{
+  const edits=rows(['Match','Match','Match','Unverified']);
+  edits[0].internal=null;
+  const [fresh,offline]=metrics(edits).performance;
+  assert.deepEqual(fresh.internal,{n:2,min:4001,max:4002,median:4001.5});
+  assert.equal(offline.internal.median,4003);
+  assert.equal(fresh.turn.median,null);
+});

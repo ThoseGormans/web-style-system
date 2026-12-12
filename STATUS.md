@@ -1,5 +1,16 @@
 # Web Style System development status
 
+## December 12, 2026 | Final browser checks
+
+At 320 px the tablet rule made the brand and sample label wrap. The failing
+line-count check measured two lines each. The change in `verify_dashboard.css`
+limits the rule to tablets. Chromium measured one line each in the new build.
+`verify_dashboard.mjs` restores spacing between the history and timing labels.
+Added calculator tests for equal dates, retry identity and comparable timing
+samples. All ten calculator tests and 112 Node tests passed. The three archive
+and example views plus the independent native replay passed Chromium checks
+at all three widths. The frozen original native receipt set remains separate.
+
 ## December 12, 2026 | Dashboard guidance and replay validation
 
 README, requirements, page verification, runtime guidance and the V3 example
