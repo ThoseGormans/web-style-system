@@ -120,3 +120,12 @@ Base `012b255` on the approved `develop` branch. All V2 tests use disposable fic
 - `tests/verify_cli_test.py`, `tests/verify_capture_test.py` and `tests/verify_demo_test.py` cover these regressions and dashboard filters.
 - A filter test initially redeclared the same variable. Isolating dashboard scope preserved the assertions. All 40 Verify tests passed.
 - Actual loopback GET tests passed. Browser responses in the reference creation test were simulated.
+
+## V2. Dated inspection records and missing assets | Tested locally
+
+- `skills/web-style-system/scripts/verify_reports.py` reads optional dated review records without changing verification results.
+- The dashboard checks the PDF, ledger and test evidence digests. Missing or damaged records display unknown values.
+- `skills/web-style-system/scripts/verify_state.py` now flags unresolved font and image paths without a relative prefix.
+- `tests/verify_demo_test.py` and `tests/verify_state_test.py` reproduced both failures. Both targeted tests passed after correction.
+- The PDF count assertion now checks its label as well. The edit counter can have the same numeric value.
+- The final disposable watcher replay produced 3 fresh one-page reports for 14, 16 and 15 px. All 3 PDF pages were inspected.

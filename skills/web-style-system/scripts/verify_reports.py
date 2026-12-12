@@ -2,7 +2,7 @@
 from collections import Counter
 from html import escape
 
-from verify_state import atomic, load, local
+from verify_state import atomic, load, local, read_json, file_hash, require
 
 
 def values(obj):
@@ -203,6 +203,46 @@ def history(home):
     return sorted(rows,key=lambda item:item[0]["time"],reverse=True)
 
 
+def review_notes(home,run):
+    """Attach dated independent observations without modifying or authorizing the underlying result."""
+    folder=local(home,"runs/"+run["runId"])
+    counts={"tests":"Unknown","inspection":"Unknown","source":""}
+    try:
+        note=read_json(local(folder,"review.json"))
+        require(note["runId"]==run["runId"] and note["ledgerSha256"]==file_hash(folder/"page-verification.json"),
+                "Wrong review revision.")
+        from datetime import datetime
+        stamp=datetime.fromisoformat(note["updated"])
+        require(stamp.tzinfo is not None,"Include the review time zone.")
+        counts["source"]="Independent review · "+stamp.isoformat()
+    except (ValueError,OSError,KeyError,TypeError):
+        return counts
+    try:
+        test=note["tests"]
+        passed,total,skipped=(test[k] for k in ("passed","total","skipped"))
+        require(all(type(n) is int and n>=0 for n in (passed,total,skipped))
+                and passed+skipped<=total and total>0,"Invalid test totals.")
+        source=local(folder,test["source"])
+        require(source.parent==folder and source.suffix in {".txt",".json",".log"}
+                and file_hash(source)==test["sha256"],"Test evidence changed.")
+        counts.update(tests=f"{passed} / {total} · {skipped} skipped",
+                      source=counts["source"]+" · "+source.name)
+    except (ValueError,OSError,KeyError,TypeError):
+        pass
+    try:
+        from pypdf import PdfReader
+        path=local(folder,"PAGE-VERIFICATION.pdf")
+        require(note["pdfSha256"]==file_hash(path),"PDF changed.")
+        total=len(PdfReader(str(path)).pages)
+        inspected=note["inspected"]
+        require(isinstance(inspected,list) and len(set(inspected))==len(inspected)
+                and all(type(n) is int and 1<=n<=total for n in inspected),"Invalid page numbers.")
+        counts["inspection"]=f"{len(inspected)} / {total}"
+    except Exception:
+        pass
+    return counts
+
+
 def dashboard(home):
     from verify_hooks import now
     rows=history(home)
@@ -279,6 +319,7 @@ def dashboard(home):
                         cards.append(f'<a href="{src}">Before this edit</a>')
                 cards.extend(['<p>'+esc(check["reason"])+'</p>',links(run) if run else "",'</article>'])
     if last:
+        notes=review_notes(home,last)
         counts=summary["counts"]
         total=sum(counts.values())
         size=len(last["pages"])
@@ -297,8 +338,9 @@ def dashboard(home):
                    ("Last unchanged repeat",str(repeat["elapsedMs"])+" ms" if repeat else "Unknown"),
                    ("Repeat cache reuse",ratio(repeat.get("checks",0),total) if repeat else "Unknown"),*((k,ratio(v,total)) for k,v in counts.items()),
                    ("Elapsed",str(elapsed)+" ms"),("Latest full review",str(full)+" ms" if full is not None else "Unknown"),
-                   ("Tests","Unknown"),("PDF pages inspected",summary["inspectedPdfPages"]),
+                   ("Tests passed",notes["tests"]),("PDF pages inspected",notes["inspection"]),
                    ("Owner acceptance",summary["ownerAcceptance"]),("Tokens / cost","Unknown")]),
+            '<p class="meta">'+esc(notes["source"])+'</p>',
             '<p>Excluded · '+esc(excluded(last))+'</p>',*('<p>'+esc(s)+'</p>' for s in summary['coverageGaps'])])
     chunks.extend(['<h2>Findings</h2>',f'<p class="meta">Latest record per check · {ratio(sum(x!="Match" for x in latest_states.values()),len(latest_states))} open · {sum(n>1 for n in seen.values())} recurring adjustments across all runs</p>',
         '<form aria-label="Filter findings">'])

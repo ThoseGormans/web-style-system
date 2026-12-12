@@ -137,3 +137,10 @@ class InventoryTest(Fixture):
         self.header.write_text(self.original)
         self.assertEqual(self.snapshot()["differentIndex"],["site/header.css"])
 
+
+    def test_deleted_font_without_dot_prefix_has_visible_gap(self):
+        (self.root/"site/custom.woff2").write_bytes(b'training')
+        (self.root/"site/about.css").write_text('@font-face{src:url(custom.woff2)}')
+        initial=self.snapshot()
+        (self.root/"site/custom.woff2").unlink()
+        self.assertIn("site/about.css",vs.impact(initial,self.snapshot())["gaps"])

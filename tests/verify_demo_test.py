@@ -90,3 +90,30 @@ class Filters(Command):
         """
         subprocess.run(["node","-e",js],check=True,capture_output=True)
 
+
+    def test_review_notes_must_bind_to_the_current_ledger_and_pdf(self):
+        self.setup()
+        self.edit()
+        outcome=self.call('run',code=2)
+        folder=self.home/'runs'/outcome['runId']
+        path=folder/'review.json'
+        note=dict(runId=folder.name,ledgerSha256=vs.file_hash(folder/'page-verification.json'),
+                  pdfSha256=vs.file_hash(folder/'PAGE-VERIFICATION.pdf'),inspected=[1],
+                  tests=dict(passed=10,total=11,skipped=1,source="test-results.txt"),
+                  updated="2026-12-10T10:00:00Z")
+        evidence=folder/'test-results.txt'
+        evidence.write_text("Fictional tests. 10 passed. 1 skipped.")
+        note['tests']['sha256']=vs.file_hash(evidence)
+        path.write_text(json.dumps(note))
+        def display():
+            self.call('dashboard')
+            return (self.home/'dashboard.html').read_text()
+        markup=display()
+        self.assertIn("10 / 11",markup)
+        self.assertIn("PDF pages inspected<b>1 / 1",markup)
+        self.assertIn("1 skipped",markup)
+        evidence.write_text("changed")
+        self.assertNotIn("10 / 11",display())
+        path.write_text(json.dumps(dict(note,ledgerSha256="wrong")))
+        self.assertNotIn("PDF pages inspected<b>1 / 1",display())
+

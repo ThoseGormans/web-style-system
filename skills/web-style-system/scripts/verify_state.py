@@ -17,7 +17,8 @@ PRIVATE = ".local/web-style-system/v2"
 SKIP = {".git", ".local", ".agents", ".codex", ".claude", "node_modules", "__pycache__"}
 CODE = {".html", ".htm", ".js", ".mjs", ".ts", ".tsx", ".jsx", ".vue", ".svelte",
         ".css", ".scss", ".sass", ".less", ".astro", ".hbs", ".jinja", ".mdx"}
-EXT = sorted(CODE | {".json", ".svg"})
+ASSETS={".woff",".woff2",".ttf",".otf",".eot",".ico",".png",".jpg",".jpeg",".webp",".gif",".avif"}
+EXT = sorted(CODE | {".json", ".svg"} | ASSETS)
 LINK = re.compile(r"""(?:\b(?:src|href)\s*=\s*|\b(?:import|export|from|require|include|@use)\s*\(?\s*)["']([^"']+)["']|url\(\s*['"]?([^'")\s]+)""",re.I)
 
 
