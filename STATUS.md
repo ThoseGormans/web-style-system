@@ -1,5 +1,18 @@
 # Web Style System development status
 
+## December 12, 2026 | V3 baseline and counting rules
+
+At `fa808bb`, five manual Chromium cycles measured medians of 4532.52 ms full,
+2042.25 ms one page, 4839.78 ms shared, 4836.57 ms unresolved repeat,
+4807.37 ms restoration and 451.74 ms passing repeat. Five local dashboard builds
+on synthetic one-page histories took medians of 90.93, 985.34 and 10825.20 ms
+at 10, 100 and 1,000 edits. Chromium opening medians were 90, 117 and 559 ms.
+
+`verify_metrics.mjs` and `examples/verify-v3/scenarios.json` establish the
+counting rules separately from the UI. Five Node tests passed for the completed
+and interrupted V2 arithmetic, ten-edit demonstration, recurrence, unknown rates,
+producer attribution and date windows. V3 integration and live checks remain pending.
+
 **V2 verification** — [Live results](VALIDATION.md#native-codex-edit-trial) · [Native trial procedure](docs/V2-CODEX-HANDOFF.md)
 
 ## December 12, 2026 | Native automatic verification demonstrated

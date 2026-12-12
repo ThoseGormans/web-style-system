@@ -1,0 +1,132 @@
+// Pure functions used unchanged by Node for the snapshot and Chromium for filtered views.
+const rate = (n,d) => d ? Math.round(n * 10000 / d) / 100 : null;
+const eligible = rows => rows.filter(r => r.eligible);
+
+export function selectPeriod(rows, {from='', to='', trigger='', window='10'} = {}) {
+  const edits = eligible(rows).filter(e => !trigger || (e.origin || 'none') === trigger);
+  if (!from && !to) {
+    if (window === 'all') return {current:edits, previous:[]};
+    const n = Number(window);
+    const current = edits.slice(-n);
+    return {current, previous:edits.length >= 2*n ? edits.slice(-2*n,-n) : []};
+  }
+  // Date inputs and boundaries are UTC, inclusive of the chosen final day.
+  const start = from ? Date.parse(from) : -Infinity;
+  const end = to ? Date.parse(to)+86400000 : Infinity;
+  const between = (a,b) => edits.filter(e => Date.parse(e.at)>=a && Date.parse(e.at)<b);
+  const current = between(start,end);
+  const previous = from && to && end>start ? between(start-(end-start),start) : [];
+  return {current, previous};
+}
+
+export function history(rows) {
+  const issues = new Map();
+  for (const edit of rows) {
+    const groups = new Map();
+    for (const check of edit.checks) {
+      if (!check.group) continue;
+      if (!groups.has(check.group)) groups.set(check.group,[]);
+      groups.get(check.group).push(check);
+    }
+    for (const [key, checks] of groups) {
+      const failures = checks.filter(c => c.status === 'Adjust');
+      if (!issues.has(key)) {
+        if (!failures.length) continue;
+        issues.set(key,{key,rule:checks[0].rule,component:checks[0].component,
+          occurrences:0, returns:0, events:[], pages:[], properties:[]});
+      }
+      const issue = issues.get(key);
+      const open = new Set(issue.pages);
+      for (const c of checks) {
+        if (c.status === 'Match') open.delete(c.page);
+        if (c.status === 'Adjust') open.add(c.page);
+      }
+      const event = type => issue.events.push({type,id:edit.id,at:edit.at});
+      if (!issue.pages.length && open.size) {
+        event(issue.occurrences ? 'Returned' : 'First seen');
+        issue.occurrences++;
+        issue.returns = issue.occurrences-1;
+      } else if (issue.pages.length && !open.size) event('Fixed');
+      issue.pages = [...open];
+      issue.properties = [...new Set([...issue.properties,...failures.flatMap(c=>c.differences)])];
+    }
+  }
+  return [...issues.values()];
+}
+
+export function distribution(values) {
+  const a = values.filter(v => Number.isFinite(v) && v >= 0).sort((x,y)=>x-y);
+  const n = a.length;
+  return {n, min:a[0]??null, max:a.at(-1)??null,
+    median:n ? (a[Math.floor(n/2)]+a[Math.floor((n-1)/2)])/2 : null};
+}
+
+export function performanceGroups(rows) {
+  const groups = new Map();
+  for (const r of rows) {
+    const mode = r.reused ? 'reused' : r.checks.some(c=>c.measured) ? 'fresh' : 'unmeasured';
+    const key = [r.kind, mode, r.checks.length, r.engine || 'unknown', r.conditions || 'unknown'].join(' · ');
+    if (!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(r);
+  }
+  return [...groups].map(([key,group]) => ({
+    key, kind:group[0].kind, reused:group.reduce((n,e)=>n+(e.reused||0),0),
+    ...Object.fromEntries(['internal','generation','receipt','turn'].map(
+      k=>[k,distribution(group.map(e=>e[k]))]))
+  }));
+}
+
+export function metrics(rows) {
+  const edits = eligible(rows);
+  const checks = edits.flatMap(r=>r.checks);
+  const count = predicate => edits.filter(predicate).length;
+  const origin = value => count(r=>r.origin===value);
+  const native = origin('Stop') + origin('PostToolUse');
+  const watcher = origin('watch');
+  const known = !edits.some(r=>r.scopeUnknown);
+  const match = checks.filter(c=>c.status==='Match').length;
+  const measured = checks.filter(c=>c.measured).length;
+  const sum = field => edits.reduce((n,r)=>n+(r[field] || 0),0);
+  const valid = sum('validArtifacts'), required = sum('requiredArtifacts');
+  return {
+    eligible:edits.length, recorded:count(r=>!!r.origin),
+    native, nativeRate:rate(native,edits.length), automatic:native+watcher,
+    stopOnly:count(r=>r.observer==='Stop' && r.origin==='Stop'),
+    watcher, manual:origin('manual'), unknown:origin('unknown'),
+    duplicates:sum('duplicates'), missing:count(r=>r.outcome==='Missing'),
+    pending:count(r=>r.outcome==='Pending'), invalid:count(r=>r.outcome==='Invalid'),
+    uncertain:count(r=>r.outcome==='Unknown'), verified:count(r=>r.outcome==='Verified'),
+    measured, expected:checks.length, scopeKnown:known,
+    browserRate:known ? rate(measured,checks.length) : null,
+    Match:match, Adjust:checks.filter(c=>c.status==='Adjust').length,
+    Unverified:checks.filter(c=>c.status==='Unverified').length,
+    missingChecks:checks.filter(c=>c.status==='Missing').length,
+    compliance:known ? rate(match,checks.length) : null,
+    validArtifacts:valid, requiredArtifacts:required,
+    completeness:known ? rate(valid,required) : null,
+    unresolved:checks.filter(c=>c.approval==='unresolved').length,
+    returns:sum('returns'), performance:performanceGroups(edits)
+  };
+}
+
+export function summarize(data) {
+  const edits = eligible(data.rows);
+  let number=0;
+  for (const r of edits) {
+    r.number=++number;
+    r.returns=0;
+  }
+  const issues=history(data.rows);
+  const byId=new Map(data.rows.map(r=>[r.id,r]));
+  for (const issue of issues) {
+    for (const event of issue.events) {
+      if (event.type==='Returned') {
+        const record=byId.get(event.id);
+        record.returns=(record.returns||0)+1;
+      }
+    }
+  }
+  return {...data,issues, all:metrics(edits), recent:metrics(edits.slice(-10)),
+    performance:performanceGroups(data.rows), latest:edits.at(-1)?.id??null,
+    lastVerified:data.rows.findLast(r=>r.outcome==='Verified' && !r.reused)?.id??null};
+}
