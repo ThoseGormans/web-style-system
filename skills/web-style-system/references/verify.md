@@ -12,6 +12,12 @@ Default to **read-only**: inspect and report without editing application code, s
 
 ## Turn on Verify after edits
 
+Use the [V2 runtime guide](verify-runtime.md) to set up, diagnose or remove a project adapter.
+Check the effective instruction file, active trigger and latest receipt independently.
+A missing hook or inactive watcher requires manual verification before a success claim.
+Use the same ledger below. Versioned V2 fields add trigger, edit identity, scoped pages and artifact digests.
+
+
 When the owner starts or restarts Phase 1 in a project, default Verify after page edits to on. The [Phase 1 project startup command](phase-one-source-and-visual.md#build-and-check-the-worksheet) calls `activate` once for both guided and standalone worksheet setup. Use `activate` directly for project activation outside Phase 1. A saved opt-out stays off. An explicit request to turn this off uses `disable` when instruction writes are allowed. Installation, help, a status question, a one-time Verify and work on the skill itself leave project instructions alone. Honor requests that limit writable files or prohibit setup.
 
 Read the target project's instructions first. Use the instruction file the active assistant actually loads, typically `AGENTS.md` for Codex or `CLAUDE.md` for Claude Code. Respect more specific instructions and an owner's existing preference for manual checks. For assistants that share an instruction file through imports, manage the setting once in that shared file. Separate files have separate preferences. Apply a requested multi-assistant change to each selected independent file and report the result for each.
@@ -25,7 +31,7 @@ node scripts/project-verify.mjs disable --project PROJECT --file AGENTS.md
 node scripts/project-verify.mjs enable --project PROJECT --file AGENTS.md
 ```
 
-On first activation the helper saves the [Verify instruction](../templates/VERIFY-AFTER-EDITS.md). Confirm successful setup to the owner, for example, “Verify after page edits is on. Once your Phase 1 styles are approved, I’ll check each page change and show it beside the approved design. Say ‘Turn off Verify after page edits’ anytime.” If Phase 1 is already approved, describe what they will see on their next edit. An existing enabled setting can be described as already on. A dry run or failed write cannot establish that the setting took effect.
+On first activation the helper saves the [Verify instruction](../templates/VERIFY-AFTER-EDITS.md). Confirm the preference and report whether a hook or watcher ran. Never infer a live trigger from this preference. A dry run or failed write cannot establish that the setting took effect.
 
 “Turn off Verify after page edits” uses `disable`. It replaces the active instruction with an off marker that survives later activations. Honor it immediately in the current chat. Other project review requirements still apply. “Turn on Verify after page edits” uses `enable` to restore it. A status question uses `status` and distinguishes on, explicitly off and no saved setting. Older versions removed the instruction on disable, so an absent marker cannot establish the owner's previous choice. When off, the owner can still request a one-time Verify. Report the affected file on changes and preserve earlier reports and approvals. If setup is blocked or the managed instruction has local edits, explain what was saved and leave the owner's text intact. A host that caches instructions may need to reload the project.
 

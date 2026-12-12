@@ -85,6 +85,13 @@ Existing `CODEX-*` handoff names remain accepted aliases. The page-audit helper 
 
 ## Verification requirements
 
+[Verify V2](skills/web-style-system/references/verify-runtime.md) tracks the preference, trigger, current evidence and owner acceptance separately.
+Reconcile the independent edit inventory with checksummed receipts. Missing or stale results cannot count as success.
+Track observed edits, automatic coverage, consumers, exclusions, recurring differences, approval gaps, inspections, time and reuse.
+Report costs and token use only with reliable measurements. Target zero silent omissions, stale passes and unnecessary repeat decisions.
+The targets for unchanged work are 80% less review time and 60% fewer tokens. Measure them independently.
+
+
 Set up Verify after page edits at Phase 1 startup only when the project permits instruction changes. Respect a saved opt-out on restart and at the Phase 3 handoff. A URL-only review or one-time Verify leaves the setting unchanged.
 
 Verify is read-only. Compare the edited page and affected consumers with their approved references. Keep missing evidence visible and require explicit scope for corrections.

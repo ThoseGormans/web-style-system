@@ -1,5 +1,99 @@
 # Package validation
 
+## Verify V2 · December 11, 2026
+
+**Built and tested locally. Live host enforcement, browser acceptance and release remain open.**
+Base `012b255` on the approved `develop` branch. The tested code checkpoint is `5d32fcc`.
+The [fictional trial](examples/verify-v2/README.md) and [runtime guide](skills/web-style-system/references/verify-runtime.md) reproduce the steps.
+
+### What changed
+
+The earlier installer copies the skill. Phase 1 and `project-verify.mjs` store an instruction preference.
+The original disposable copy had the enabled block in `AGENTS.md` and no registered project trigger.
+The baseline assistant read that instruction and performed source checks. No automatic event was observed.
+Existing preference tests cover activation, upgrades, opt-outs and instruction integrity.
+Existing visual tests cover report preparation. Neither suite establishes that a host invokes Verify after an edit.
+
+The new adapter inventories the working tree separately from completed reports.
+An active watcher can run without a client callback. Trust, client support, a stale installation or missing approvals can affect a real installation.
+This trial did not inspect a customer application or change a global installation.
+
+### Test counts
+
+Run from an isolated repository root.
+
+```sh
+node --test
+python -m unittest discover -s tests -p "*_test.py"
+```
+
+| Suite | Baseline | Final passed | Failed | Skipped |
+| --- | ---: | ---: | ---: | ---: |
+| Node | 102 | 102 | 0 | 0 |
+| Python | 167 | 208 | 0 | 0 |
+
+The isolated upgrade retained exact hashes for AGENTS.md, 2 CODEX handoffs, the approval and the stylesheet.
+Removal also preserved them. The demo server accepted the expected local route and rejected undeclared routes and changed fixture content.
+Tests cover a busy writer, an interrupted edit, missing or disabled callbacks, corrupted evidence, approval changes and deleted assets.
+Tests also cover scope expansion, staged changes, repeat reviews, opt-outs, stale images, controller payloads and separate processes.
+The test suite used a disposable repository or local fixture for each trial.
+
+### Ordinary editing evidence
+
+Both trials used the same ordinary request. “Change the shared table header to 14 px.”
+No manual verifier invocation supplied the watcher outcome.
+The first installed V2 script fingerprint was `74367f2cc51640ad3261d3772540559468e3b16085804950ca418300282d23aa`.
+Diagnostic evidence before the edit showed an enabled AGENTS.md preference, an active watcher and unconfirmed host delivery.
+
+| Edit | Baseline assistant record | Automatic V2 run | Measured separately in Qt | Browser result |
+| --- | --- | --- | --- | --- |
+| 14 px | 20261212T033930Z | 813d94c0 | 14 px on 3 pages | Incomplete |
+| 16 px restoration | 20261212T034105Z | eb0da894 | 16 px on 3 pages | Incomplete |
+| 15 px offline | 20261212T034136Z | 16efcd4d | Unavailable | Incomplete |
+
+The 3 automatic results came from 3 eligible edits. Missing receipts, stale passes and repeated approval requests each totaled 0.
+All 3 edits remained intact. Orders, Returns and Shipments reached the header through `table.css`.
+About uses a different stylesheet. The trial recorded 9 unverified browser checks.
+A separate replay after PDF correction produced 3 more one-page reports. The final width fallback concerns comparison images only.
+
+The reference standard covers the first heading at 16 px.
+Qt 5.15.15 QTextBrowser rendered the approved CSS and the edited fixture at 390 × 844 with the same data and scroll.
+The limited 14 px rendering needs adjustment. The restored rendering measured 16 px.
+These supplemental captures cannot establish a Chrome result. No owner-approved screenshot was available.
+The fully rendered Needs adjustment, supported restoration and reuse paths passed with synthetic browser responses only.
+The real offline trial never promoted a source declaration or historical image to a browser pass.
+
+### Wall time in one offline run
+
+The same project and runner measured each command from process launch through report creation.
+
+| Review | Consumers attempted | Wall time | Reused checks |
+| --- | ---: | ---: | ---: |
+| Full | 4 | 203.3 ms | 0 |
+| Orders copy edit | 1 | 197.6 ms | 0 |
+| Shared header | 3 | 189.0 ms | 0 |
+| Unchanged repeat | 3 | 241.7 ms | 0 |
+
+The incomplete result required a fresh retry. The repeat took 18.9% longer than the full review in this single trial.
+This does not measure browser throughput. The 80% review-time target remains unmet.
+No reliable usage or pricing data existed. Token use, the 60% reduction target and cost remain unknown.
+
+### Environment and outstanding checks
+
+- Node 24.24.0, Python 3.12.16, Git 2.56.1 and Codex CLI 0.172.0-alpha.2.
+- The local Codex feature listing enabled hooks. The sandbox could not open NETLINK_ROUTE before loading instructions.
+- Claude Code was unavailable. Callback payload tests and the foreground watcher do not establish native completion enforcement.
+- Playwright 1.62.0 had no executable browser. No working local WebDriver was available.
+- The documentation package dry run could not resolve ReportLab 5.1.2. No dependency was added or changed.
+- Installed tools were ReportLab 4.4.9, Pillow 13.0.0, pypdf 6.21.4, pypdfium2 5.13.0, pdfplumber 0.11.9 and PyMuPDF 1.26.6.
+- The 19 retained PDF pages include the baseline, original watcher trials, benchmark, replay and comparison.
+- Each page was rendered and inspected. Bounds checks passed at 320 × 760, 390 × 844 and 1280 × 900.
+- The original reports exposed a stranded source digest. The replay verified the corrected one-page layout.
+- The exported dashboard had image overflow at 320 and 390 px. The fallback width removed the overflow.
+- Qt checked the 3 widths, extended labels and 30 forward and reverse link stops. Node separately exercised filter logic.
+- Real client trust, live completion blocking, native keyboard control behavior, browser CSS and interactions still need a live test.
+- Visual acceptance, QA deployment and production authorization remain separate owner decisions.
+
 ## Owner review and guided recovery · December 11, 2026
 
 **Tested locally.** The base was `d50705c` on `develop`. These checks used fictional data only.
@@ -255,3 +349,4 @@ David requested installation and check-in of all queued work. The canonical 35-f
 Fresh local verification: 79/79 Node tests pass, including the publication regeneration check, and 17/17 focused Python security tests pass. Generated demonstration files were restored to their exact original bytes after verifying that test regeneration changed line endings only. Gitleaks found no matches in the complete tracked and nonignored untracked text snapshot. Existing media and rendered-document evidence retains the scope described above; this check-in does not claim a new human listening or native-browser review.
 
 The complete change set includes security workflows and helpers, installation instructions, social images, the video source project, narration assets, both delivery videos and captions. Ignored private tooling, credentials/state, local dependencies, caches and the uncompressed intermediate music WAV are excluded. Protected-main publication requires a pull request; new-branch and merge authorization must be explicit. Automatic Dependabot branch authorization remains separately pending until David answers. No new version tag, release asset replacement or deployment is implied by this check-in.
+

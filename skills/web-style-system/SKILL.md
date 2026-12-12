@@ -1,6 +1,6 @@
 ---
 name: web-style-system
-description: Guide an owner through visual standards, page audits and local fixes. Starting Phase 1 in a project sets up visual Verify after page edits, respects a saved opt-out and supports one-time page checks.
+description: Guide an owner through visual standards, page audits and local fixes. Check edits with Verify, local change detection, diagnostic commands and visual evidence. Honor project opt-outs.
 ---
 
 # Web Style System
@@ -47,7 +47,9 @@ Read the target repository's current instructions before acting. An audit reques
 
 ### Verify a page while you work
 
-Starting Phase 1 in a project sets up [Verify after edits](references/verify.md#turn-on-verify-after-edits), including “Phase 1 only” and restarts. Read the project instructions, then use the [repository worksheet startup command](references/phase-one-source-and-visual.md#build-and-check-the-worksheet) with the target root and the instruction file this assistant reads. Tell the owner which file holds the setting, whether it is on or off, and how to turn it off. A saved opt-out survives a restart. Explicit project activation also supports setup. URL-only reviews, one-time Verify and requests forbidding instruction edits leave the setting alone.
+For page edits, read the [V2 runtime guide](references/verify-runtime.md). Check the effective preference, installed copy, active trigger and current receipt. A saved preference alone cannot establish automatic verification. Use a trusted adapter or an authorized foreground watcher. Otherwise state manual mode and use the documented one-time command. Never install hooks or change permissions without project authorization. Recheck after each correction. Report missing evidence explicitly.
+
+Starting Phase 1 in a project saves the preference for [Verify after edits](references/verify.md#turn-on-verify-after-edits), including “Phase 1 only” and restarts. Read the project instructions, then use the [repository worksheet startup command](references/phase-one-source-and-visual.md#build-and-check-the-worksheet) with the target root and the instruction file this assistant reads. Tell the owner which file holds the setting, whether it is on or off, and how to turn it off. A saved opt-out survives a restart. Explicit project activation also supports setup. URL-only reviews, one-time Verify and requests forbidding instruction edits leave the setting alone.
 
 Once applicable Phase 1 styles are approved and the setting is on, run Verify at the end of each page-changing iteration. Include affected consumers of shared UI. Show the labeled approved reference and updated page together, with the pre-edit view when available.
 

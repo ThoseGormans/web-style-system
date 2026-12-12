@@ -137,3 +137,14 @@ Base `012b255` on the approved `develop` branch. All V2 tests use disposable fic
 - `tests/verify_cli_test.py` reproduced the missing fallback before the fix. Its simulated evidence test then passed.
 - The exported dashboard passed forward and reverse Tab checks at 320, 390 and 1280 px with normal and extended labels.
 - This viewer cannot exercise JavaScript or modern layout. Node tests cover filter behavior separately.
+
+## V2. Installation, validation and rollback | Tested locally
+
+- `README.md`, `REQUIREMENTS.md` and `docs/PAGE-VERIFICATION.md` distinguish saved preferences from active triggers.
+- `skills/web-style-system/SKILL.md` and `references/verify.md` direct the assistant to check triggers and current evidence.
+- `skills/web-style-system/references/verify-runtime.md` documents installation, opt-outs, diagnostics, input contracts, recovery and removal.
+- `examples/verify-v2/README.md` describes the ordinary edit trial and a separate browser procedure.
+- `VALIDATION.md` records host limits, baseline and candidate runs, PDF inspection, performance and the supported test results.
+- Final isolated regression passed 102 Node and 208 Python tests with 0 skips. The independent upgrade preserved all 5 tracked inputs.
+- The local watcher handled all 3 ordinary edits. Live native enforcement, real Chrome comparisons and visual acceptance remain open.
+- No release, QA deployment, production deployment, application installation or change to main was authorized or performed.

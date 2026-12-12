@@ -2,17 +2,33 @@
 
 Once you approve a style standard in Phase 1, you can check a new or revised page against that version. Verify shows the updated page beside the approved design and flags differences. You can use it before the broader Phase 2 audit.
 
+## Check what actually runs
+
+[Set up the project adapter and run diagnostics](../skills/web-style-system/references/verify-runtime.md).
+[Try the shared table example](../examples/verify-v2/README.md) before changing any real application.
+
+| Evidence | Meaning |
+| --- | --- |
+| Saved instruction | The assistant has a preference to follow. |
+| Registered hooks | The project has an adapter. Trust and event delivery still need confirmation. |
+| Active watcher | A local process is monitoring the selected source folders. |
+| Current receipt | The run has a recorded outcome for that revision. Check each gap. |
+
+If the host cannot run a hook, start the foreground watcher before editing.
+If neither is available, use the exact manual command printed by the diagnostic.
+Check the dashboard for missing receipts before reporting success.
+
 ## Manage Verify after page edits
 
-Open your project in Codex and say “Use $web-style-system to start Phase 1.” Both the guided review and Phase 1 on its own set up automatic Verify. You can also activate the skill before Phase 1. When Verify is on, the project instructions include this line.
+Open your project in Codex and say “Use $web-style-system to start Phase 1.” Both guided and standalone Phase 1 save a preference. You can also activate the skill before Phase 1. When Verify is on, the project instructions include this line.
 
 > Use $web-style-system to turn on Verify after every page edit for this project.
 
 The assistant adds the rule once, preserves your other instructions and confirms the setting in chat.
 
-> Verify after page edits is on for this project. Once you approve the Phase 1 styles, I’ll check each page I edit against its approved reference and show you the comparison. Say “Turn off Verify after page edits” at any time.
+> The Verify preference is on. Check the active trigger before relying on automatic checks.
 
-If you’ve already approved the styles for a page, checks begin with your next edit. At the end of Phase 3, the assistant checks the setting again and adds a missing rule if the project allows it. If you’ve turned it off, it stays off.
+Check the active trigger before the next edit. At the end of Phase 3, the assistant checks the setting again and adds a missing rule if the project allows it. If you’ve turned it off, it stays off.
 
 The assistant tells you if it can’t save the setting because it has only a URL, the instructions are read-only or you’ve asked it to leave them alone. Installing the skill, asking for help or status, and running a one-time check all preserve your preference.
 
@@ -20,7 +36,7 @@ The assistant tells you if it can’t save the setting because it has only a URL
 | --- | --- |
 | “Is Verify after page edits on?” | The assistant checks the saved preference. You can ask this before activating the skill. |
 | “Turn off Verify after page edits.” | Automatic checks stop. You can still ask for a one-time check. Your choice carries over to later sessions and Phase 1 restarts. |
-| “Turn on Verify after page edits.” | Automatic checks resume for pages and rules covered by your Phase 1 approval. |
+| “Turn on Verify after page edits.” | The saved preference returns. Check that the trigger is active. |
 
 Codex usually reads `AGENTS.md` and Claude Code reads `CLAUDE.md`. If both assistants already read a shared file, save the rule there. Otherwise, each file has its own setting.
 

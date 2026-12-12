@@ -1,0 +1,213 @@
+# Verify after page edits in V2
+
+The preference expresses the owner's choice. A running watcher or observed client event supplies the trigger.
+A current result needs its own evidence. Keep these facts separate when you report status.
+
+## Set up an existing project
+
+Use an authorized local test project. Read its effective instructions, including more specific rules and imports.
+Check for an opt-out, contradictory instructions, duplicate installed copies and older hooks.
+Only the owner can resolve a genuine conflict. Never change a global or customer installation implicitly.
+
+Start in the project root with the complete skill installed at `.agents/skills/web-style-system`.
+Use the Python and Node executables already approved for the project.
+Prepare an authorized `plan.json` using the layout below.
+Keep the plan, instructions and evidence outside the watched source directories.
+
+**Setup command**
+
+```sh
+python -B .agents/skills/web-style-system/scripts/verify.py setup --host codex --plan plan.json
+```
+
+**Diagnostic command**
+
+```sh
+python -B .agents/skills/web-style-system/scripts/verify.py doctor
+```
+
+Both commands were exercised in disposable projects. Replace the script path when using another installation.
+For Claude Code use `--host claude`. For instruction-only projects use `--host manual`.
+The default instruction file is `AGENTS.md` or `CLAUDE.md`, respectively for Codex and Claude Code.
+Supply `--file path/to/rules.md` if the actual client loads a different file.
+Keep one active adapter per worktree. Review host settings before installing anything.
+
+Add both `--driver http://127.0.0.1:9515` and `--origin http://127.0.0.1:8124` to setup for an authorized local render.
+Use distinct loopback ports. Only connect an existing dedicated browser driver to a sanitized local test build.
+The command never installs a driver. Omit both switches to record missing browser access.
+When repeating setup, include all intended switches. An omitted driver clears the render connection.
+
+## Confirm execution
+
+1. Run `python -B .agents/skills/web-style-system/scripts/verify.py self-test`.
+2. Compare the script location, version fingerprint, setting, host registration and manual command.
+3. Check project trust with the owner. Never accept trust or grant permissions from a callback.
+4. Reload the project in its intended client.
+5. Make one ordinary authorized edit in the disposable example.
+6. Recheck `doctor` and the matching run. Record the trigger, revision, affected pages and missing evidence.
+
+Self-test checks the local adapter configuration and requests driver readiness when configured.
+It cannot establish live enforcement. A configured hook may be disabled, untrusted, unavailable or never invoked.
+An observed event records delivery to the adapter. A simulated event can produce the same record.
+Only an ordinary host edit and its actual completion behavior establish a client test.
+
+| Observed state | Action |
+| --- | --- |
+| Preference disabled | Leave it disabled. One-time manual reviews remain possible. |
+| Manual or unconfirmed | Use the foreground watcher or the exact manual command below. |
+| Old installation, changed plan or copied worktree | Inspect the paths. Repeat setup using the intended copy and reviewed plan. |
+| Pending or damaged evidence | Run a new check. Keep the historical record for diagnosis. |
+| Missing approval | Restore the frozen approval or resolve the affected decision. Keep unrelated approvals. |
+| Missing or mismatched render | Confirm the local driver, source identity, view conditions and approved reference. Rerun. |
+| Another writer | Let that run finish. Reconcile again if the edit remains pending. |
+| Corrupt settings | Preserve the damaged folder. Restore valid settings from a trusted copy before setup. |
+
+**Automatic local fallback** — Start this foreground process before editing. Leave it running until the report arrives.
+
+```sh
+python -B .agents/skills/web-style-system/scripts/verify.py watch
+```
+
+It checks source and index hashes every 350 ms. A stable observation starts one review of the pending changes.
+Use Ctrl+C to stop. A second watcher cannot take the same lock.
+A paused or closed watcher cannot observe transient saves. Large source trees can cost more to hash.
+A watcher can produce automatic evidence independently of a host. It cannot control a host's final response.
+
+**Manual fallback** — Use this command after setup if neither trigger is available.
+
+```sh
+python -B .agents/skills/web-style-system/scripts/verify.py run --full
+```
+
+Use `run` without `--full` for incremental verification. A first manual review includes the declared plan.
+An unchanged, fully supported result can be reused. An incomplete result needs a new attempt.
+`dashboard` reconciles the independent inventory and rebuilds the offline HTML without rendering pages.
+An edit with no valid receipt counts as missing or pending. No system can count edits that leave no observable trace.
+
+| Command result | Meaning |
+| --- | --- |
+| 0 | Successful administrative command, or Verified for the recorded scope on a review |
+| 1 | Needs adjustment. At least one rendered difference is confirmed. |
+| 2 | Incomplete review. Required evidence is absent. Argument errors also use argparse exit 2 with usage text. |
+| 3 | Invalid setup, integrity issue, contention or inaccessible input. Inspect the diagnostic. |
+
+Callbacks use host JSON responses instead of review exit codes.
+PostToolUse inventories actual final bytes, independent of tool name or arguments.
+Stop reconciles again, including a change for which an edit event never arrived.
+A failed check requests a truthful outcome once. Begin the reply with `Incomplete` or `Needs adjustment` as applicable.
+A repeated unsupported completion requests a halt. Never apply corrections from this message alone.
+A Codex Interrupt stops work for that turn. Resume on a later authorized turn or explicitly reconcile.
+Clients that ignore a response cannot enforce this rule. A hook cannot prove the meaning of arbitrary natural language.
+
+## Define the plan
+
+```json
+{
+  "schema": "verify-plan/2",
+  "source": ["site"],
+  "standard": {"kind":"checkpoint","file":".local/web-style-system/project/state.json"},
+  "context": {
+    "role":"guest","state":"default","theme":"light","fixture":"training",
+    "viewport":{"width":390,"height":844},"scroll":{"x":0,"y":0},
+    "scale":1,"zoom":1,"engine":"chrome"
+  },
+  "pages":[
+    {"id":"orders","route":"/orders.html","file":"site/orders.html",
+     "dependencies":["site/table.css"],"rules":["TABLE-01"]}
+  ]
+}
+```
+
+Use the actual checkpoint path and approved rule IDs. The sample values are illustrative.
+For a frozen exported Phase 1 approval, use `kind` of `approval`.
+For standalone approvals use `kind` of `standalone` and the immutable SHA-256 of the approval file as `sha256`.
+The file contains `kind`, `style` and `references` in the same shape as the guided standard.
+The training example alone uses `fictional: true` with a fixture record.
+Never apply that switch to a real standard. Changing a plan requires renewed setup.
+
+Declare every authorized consumer. Use distinct IDs for different roles, states, viewports or themes.
+A page may override individual context keys with `context`.
+Include a separate route or deterministic fixture for each required interaction state.
+Explicitly list generated inputs, shared layouts, copy, tokens, fonts and framework imports that static discovery cannot resolve.
+The inventory follows literal local imports, includes, CSS URLs and HTML resource links.
+It compares previous and current dependency paths, actual working bytes and the Git index.
+Unresolved changed files or routes broaden the review and keep gaps visible.
+Move unrelated documentation and generated output outside the declared source roots.
+The static discovery rules cannot infer every dynamic route, runtime data dependency or framework convention.
+
+## Supply current evidence
+
+Serve each test page from an authorized local build without private content, credentials or external resources.
+Bind the build to the exact source fingerprint in `doctor.revision` at build time.
+Read the fingerprint from the same snapshot that generated the delivered content.
+Never stamp an old build with the latest revision at request time.
+
+Include a `meta` element with `name="wss-revision"` and the build fingerprint as its `content`.
+Set `data-wss-state`, `data-wss-role`, `data-wss-fixture` and `data-wss-theme` on the HTML root.
+Use plain local paths. Never include a session or query key.
+The driver creates an isolated session, checks the final URL and view, samples approved properties and captures scroll positions.
+The adapter rejects embedded or form content. These checks cannot detect all private text.
+Always use an isolated, sanitized fixture. Never point this tool at a signed-in customer system.
+
+Each approved reference needs a frozen image path, digest and corresponding capture context.
+Require one compatible reference per rule and condition. Keep previous captures distinct.
+Use exact CSS computed values or an explicitly approved numeric tolerance in the same unit.
+Unsupported multi-element bindings, clipped targets, unrepresented states, virtual content or inaccessible controls need a separate review.
+The script covers the declared rule scope. Continue the [full Verify procedure](verify.md) for remaining objects and interaction checks.
+A scoped result cannot establish whole-site accessibility, PDF inspection, owner acceptance or release authority.
+
+## Read the local results
+
+Open `.local/web-style-system/v2/dashboard.html` locally.
+Each run has a private `runs/<id>/` folder with the ledger, Markdown, available PDF and applicable correction prompt.
+The optional PDF and image tools are unchanged. A missing PDF needs separate recovery. Inspect every page before delivery.
+The journal uses independent `edits` entries, result receipts, hashes and an atomic state checkpoint.
+Retain the ignored storage and its permissions. Never commit it. Checksums detect damage rather than proving who made a decision.
+
+The dashboard separates all observed edit iterations from the latest review and historical findings.
+The automatic rate counts valid watcher or callback results over eligible observed iterations.
+Repeat defects count stable check IDs with multiple adjustments. The latest result per ID determines open findings.
+Fresh and reused counts describe verification attempts. A fresh attempt can still be Unverified.
+PDF inspection, test evidence, token usage and cost require independent records. Leave unavailable measures unknown.
+
+## Upgrade or remove
+
+1. Stop the watcher.
+2. Keep the old installation and project records available.
+3. Install the new package into a separate vacant directory ending in `web-style-system`.
+4. Run setup from that installation with the same host, instruction file, plan and intended endpoints.
+5. Recheck diagnostics and a disposable ordinary edit before using it elsewhere.
+
+To unregister the adapter, run `python -B .agents/skills/web-style-system/scripts/verify.py remove`.
+Removal preserves previous project instructions, other hooks, saved opt-outs, historical runs and existing approvals.
+If a managed block changed, review the conflict instead of deleting unrelated text.
+For rollback, remove the new adapter first. Restore the old package path.
+Older instruction-only releases retain their manual workflow. Preserve all `CODEX-*` handoffs.
+
+## Client references
+
+- [Codex hooks](https://learn.chatgpt.com/docs/hooks)
+- [Claude Code hooks](https://code.claude.com/docs/en/hooks)
+- [WebDriver protocol](https://www.w3.org/TR/webdriver/)
+
+
+## Record independent inspections
+
+After an actual inspection, place a separate `review.json` beside the relevant run ledger.
+This example shows the shape only. Replace all example values with measured counts, times and SHA-256 digests.
+
+```json
+{
+  "runId":"copy the exact run ID",
+  "updated":"2026-12-11T17:30:00Z",
+  "ledgerSha256":"digest of page-verification.json",
+  "pdfSha256":"digest of PAGE-VERIFICATION.pdf",
+  "inspected":[1],
+  "tests":{"passed":10,"total":11,"skipped":1,"source":"test-results.txt","sha256":"digest of the test record"}
+}
+```
+
+List only inspected page numbers, starting at 1. Include the local test record in the same run directory.
+The test block and PDF inspection can be recorded independently.
+Regenerate the dashboard. A checksum mismatch invalidates the affected observation.
+Inspection and tests cannot change the verification outcome or grant acceptance.

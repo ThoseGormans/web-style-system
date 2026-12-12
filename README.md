@@ -148,17 +148,22 @@ For a smaller review, say “Limit Phase 1 to the invoice list and detail pages.
 
 ## Verify a page after editing
 
-With Verify on, your assistant checks each page it edits against the styles you approved. Suppose a shared table header switches from 16 px to 14 px. The assistant checks the pages that use it and shows the **Approved reference** beside the **Updated page**. It includes **Before this edit** when a comparable capture is available and lists any pages or states it couldn't check.
+**Start here** · [Set up V2 and check the trigger](skills/web-style-system/references/verify-runtime.md) · [Run the fictional trial](examples/verify-v2/README.md) · [Test evidence](VALIDATION.md)
 
-Phase 1 sets up Verify by default when your project allows instruction changes. This includes “Phase 1 only.” The assistant respects any saved choice to turn it off.
+The local dashboard lists affected pages, missed checks, evidence and next actions.
+An edit without current rendered evidence stays open. Your visual approval remains separate.
 
-The assistant usually saves the setting in `AGENTS.md` for Codex or `CLAUDE.md` for Claude Code. Checks begin once you approve the styles that apply to the page. You can also request setup directly.
+V2 can check affected pages through a local watcher or supported project hooks. Suppose a shared table header switches from 16 px to 14 px. The assistant checks the pages that use it and shows the **Approved reference** beside the **Updated page**. It includes **Before this edit** when a comparable capture is available and lists any pages or states it couldn't check.
+
+Phase 1 saves a preference by default when the project allows instruction changes. This includes “Phase 1 only.” The assistant respects any saved choice to turn it off.
+
+The assistant usually saves the setting in `AGENTS.md` for Codex or `CLAUDE.md` for Claude Code. A saved instruction alone cannot prove that a check ran. You can also request setup directly.
 
 > Use $web-style-system to turn on Verify after every page edit for this project.
 
 At the end of Phase 3, you get a side-by-side review of fixes and remaining differences. The assistant checks the setting again. It restores a missing rule only if permitted and reports where it saved the setting.
 
-Say **“Turn off Verify after page edits”** to keep checks on demand. That choice survives a Phase 1 restart and the Phase 3 handoff. Say “Turn on Verify after page edits” to restore automatic checks. For a one-time review, use `$web-style-system verify` in Codex or `/web-style-system verify` in Claude Code. [Manage Verify after page edits](docs/PAGE-VERIFICATION.md#manage-verify-after-page-edits)
+Say **“Turn off Verify after page edits”** to keep checks on demand. That choice survives a Phase 1 restart and the Phase 3 handoff. Say “Turn on Verify after page edits” to restore the preference. For a one-time review, use `$web-style-system verify` in Codex or `/web-style-system verify` in Claude Code. [Manage Verify after page edits](docs/PAGE-VERIFICATION.md#manage-verify-after-page-edits)
 
 <a id="one-standard-four-clear-stages"></a>
 
