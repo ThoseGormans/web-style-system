@@ -1,5 +1,88 @@
 # Package validation
 
+## Trusted native trial from 67bf21c · December 11, 2026
+
+**Stage tested. Native automatic verification and Chromium comparisons remain unverified.**
+The corrected runtime is `3e25995` on `develop`. All projects used fictional data.
+Follow the [native procedure](examples/verify-v2/README.md#prove-native-codex-execution-separately) in a fresh project.
+
+### Observed host behavior
+
+Codex CLI 0.172.0-alpha.2 used an isolated local profile. No global configuration changed.
+The initial query required project trust. After project trust, all 3 commands required individual review.
+The temporary profile trusted only the reviewed commands for this disposable project.
+The actual Codex app server then reported PostToolUse, Stop and Interrupt as trusted.
+
+The native project used no watcher, manual verification run or simulated callback.
+The request was “Change the shared table header to 14 px.”
+The CLI stopped after 6.438 seconds during instruction loading. A separate app server failed at `thread/start`.
+The sandbox could not create a `NETLINK_ROUTE` socket. The prompt never reached an editing turn.
+The header stayed at 16 px. There were 0 edits, 0 hook events and 0 receipts.
+The automatic trigger rate has no denominator. No native edit latency or completion decision was observed.
+
+The installed Chromium launcher lacked its executable. The dedicated driver did not respond as ready.
+An independent Qt WebEngine smoke test terminated before rendering a test card.
+No sandbox restrictions changed. No live browser image, comparison, successful match or visual acceptance is claimed.
+
+### Corrected installation
+
+- The diagnostic previously requested trust after the CLI confirmed it. It now reports trusted configuration and unconfirmed execution separately.
+- Reports identify the edit observer and the report producer. A manual report can still receive a later Stop.
+- A refused reinstall previously removed existing hooks when the local configuration was missing.
+- The same installed retry now returns exit 3 and preserves the 13 original file hashes.
+- The comparison covered 8 site files, 2 standard files, the plan, owner instructions and hook definitions.
+- Restoring the matching disposable configuration allowed setup to succeed. All 32 installed script files matched the reviewed source.
+- The installed verification fingerprint was `b92c520442d324bbb5a179f9e2f792fdbd94c04b716564c3aeefcf23ee5c2e73`.
+- Removing the disposable trust settings returned the real host query to `project trust required`.
+
+The new preflight used the installed CLI and returned exit 2 on all 5 attempts.
+Wall times were 282.54, 273.90, 261.87, 248.69 and 254.12 ms. The median was 261.87 ms.
+This measures detection of missing prerequisites. The preflight sends no edit prompt.
+
+```json
+{"hostCheck":"loaded","session":"sandbox unavailable","driverReady":false,"watcher":"inactive","readyForReference":false,"liveEnforcement":"unverified"}
+```
+
+### Independent offline comparison
+
+A separate copy supplied the Orders, Returns and Shipments table fragments and their original style rules.
+MuPDF 1.26.11 rendered 9 tables on equal 390 × 844 canvases, with 1 output pixel per point.
+The CSS inputs were 16 px, 14 px and a new 16 px restoration.
+The first heading in each PDF measured 16, 14 and 16 **points** respectively.
+These PDF units cannot establish a computed browser value or matching viewport.
+All 3 altered images differed. All 3 restored PNGs matched their original bytes.
+About uses a separate stylesheet. The impact check excluded it on both changes.
+The approval, CSS standard and plan retained their hashes. No offline image entered a browser ledger.
+
+### Manual timing on separate projects
+
+Each version ran in 5 fresh copies, alternating the version order.
+Each time includes process startup and report writing. All 40 distinct receipts reported Incomplete with 0 matches.
+The shared header remained at 14 px. Each repeat generated a new receipt.
+The cases measured the manual offline workflow only. Browser timing and token savings remain unknown.
+
+| Case | Scope | 67bf21c median | 3e25995 median |
+| --- | ---: | ---: | ---: |
+| Full review | 4 pages | 201.96 ms | 181.78 ms |
+| Visible copy | 1 page | 217.77 ms | 183.77 ms |
+| Shared header | 3 pages | 189.91 ms | 184.24 ms |
+| Unchanged repeat | 3 pages | 199.38 ms | 192.95 ms |
+
+The repeat median decreased by 3.2% in these samples. The 80% target remains unmet.
+The short test does not establish a stable speed improvement.
+
+### Regression results
+
+The new cases first showed 4 diagnostic failures, 5 missing startup capabilities and 3 rollback failures.
+After correction, all 102 Node tests and all 234 Python tests passed with 0 skips.
+The full regression suite retained its separate watcher test. It never ran in the native project.
+Protocol tests cover success, refusal and recovery with synthetic host responses.
+The live session attempt separately establishes the sandbox failure.
+
+Node 24.24.0, Python 3.12.16, PyMuPDF 1.26.6, ReportLab 4.4.9, Pillow 13.0.0 and pypdf 6.21.4 were installed.
+The separate comparison brief was rendered and inspected on 1 of 1 pages.
+No new dependency, deployment, real project installation or owner approval was required.
+
 ## Follow-up from ba63db6 · December 11, 2026
 
 **Automatic watcher verified. Native Codex completion and Chromium rendering remain unverified.**

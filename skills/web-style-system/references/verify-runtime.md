@@ -205,6 +205,11 @@ PDF inspection, test evidence, token usage and cost require independent records.
 4. Run setup from that installation with the same host, instruction file, plan and intended endpoints.
 5. Recheck diagnostics and a disposable ordinary edit before using it elsewhere.
 
+If setup finds previous Verify hooks without matching project records, it refuses registration.
+Keep the previous hooks intact. Restore the matching private configuration from this working copy's backup.
+Review the project and the exact command paths before retrying. Never borrow trust settings from another project.
+If a write fails, check for independent changes before retrying. The rollback leaves independently changed files in place.
+
 To unregister the adapter, run `python -B .agents/skills/web-style-system/scripts/verify.py remove`.
 Removal preserves previous project instructions, other hooks, saved opt-outs, historical runs and existing approvals.
 If a managed block changed, review the conflict instead of deleting unrelated text.

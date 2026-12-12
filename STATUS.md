@@ -210,3 +210,13 @@ Base `67bf21c` on `develop`. All trials used disposable examples.
 - All 9 setup tests passed after correction. The installed retry refused the same registration with exit 3.
 - All 13 checked files stayed byte-identical, including the hook file, owner instructions, approval and plan.
 - Restoring the original disposable configuration allowed setup to continue. Codex still reported all 3 trusted commands.
+
+## Native trial and timing evidence | Tested
+
+- `VALIDATION.md` records actual Codex trust, the sandbox error, driver readiness, independent rendering and measured timings.
+- `skills/web-style-system/references/verify-runtime.md` describes recovery when existing hooks have lost their project configuration.
+- All 102 Node tests and 234 Python tests passed with 0 skips in an isolated copy.
+- The native trial had 0 edits and 0 receipts. Five preflight checks reported the same missing prerequisites.
+- A separate offline comparison showed changes and exact restorations for 3 tables. Chromium remains unverified.
+- All 40 manual timing receipts stayed Incomplete without browser evidence. Automatic verification timing remains unknown.
+- Temporary project trust was removed. The original approvals remain unchanged. No QA or production deployment occurred.
