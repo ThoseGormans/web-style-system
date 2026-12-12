@@ -1,0 +1,109 @@
+"""Browser protocol simulations. No simulation counts as live browser evidence."""
+from copy import deepcopy
+from unittest.mock import patch
+from io import BytesIO
+from verify_state_test import Fixture, vs
+import verify_capture as vc
+
+
+def image(size=(390,844),color="white"):
+    from PIL import Image
+    out=BytesIO()
+    Image.new("RGB",size,color).save(out,"PNG")
+    return out.getvalue()
+
+
+def mock_capture(conditions, revision, size="14px"):
+    return dict(context=conditions,revision=revision,extent=844,covered=True,images=[image()],
+                findings=[dict(values={"font-size":size},visible=True,fit=True)],engineVersion="fixture")
+
+
+class CaptureTests(Fixture):
+    def setUp(self):
+        super().setUp()
+        self.page=self.plan['pages'][0]
+        self.folder=self.root/'run'
+        self.folder.mkdir()
+        self.model=vs.standard(self.root,self.plan)
+        self.ctx=vs.context(self.plan,self.page)
+        self.ref=self.root/'style/test.png'
+        self.ref.write_bytes(image(color='navy'))
+        self.model["references"]["TABLE-01"]=[dict(context=self.ctx,image=dict(path="style/test.png",sha256=vs.file_hash(self.ref)))]
+        self.capture=mock_capture(self.ctx,'hash')
+
+    def check(self):
+        with patch.object(vc,'capture',return_value=self.capture):
+            return vc.inspect(self.root,self.folder,self.plan,self.page,self.model,'hash',{})
+
+    def test_actual_difference_then_match_requires_approved_reference(self):
+        result=self.check()
+        self.assertEqual(result['checks'][0]['outcome'],'Adjust')
+        self.assertEqual(result['checks'][0]['observed'],{'font-size':'14px'})
+        self.assertEqual(result['checks'][0]['expected'],{'font-size':'16px'})
+        self.capture=mock_capture(self.ctx,'hash','16px')
+        self.assertEqual(self.check()['checks'][0]['outcome'],'Match')
+        self.model['references'].clear()
+        self.assertEqual(self.check()['checks'][0]['outcome'],'Unverified')
+        self.assertEqual(self.header.read_text(),self.original)
+
+    def test_stale_source_partial_scroll_and_wrong_viewport_cannot_pass(self):
+        for overrides in [dict(context={**self.ctx,'state':'other'}),dict(revision='previous'),
+                          dict(covered=False),dict(images=[image((10,10))])]:
+            self.capture={**mock_capture(self.ctx,'hash','16px'),**overrides}
+            self.assertEqual(self.check()['checks'][0]['outcome'],'Unverified')
+
+    def test_missing_approval_and_missing_browser(self):
+        for model in [None,self.model]:
+            item=vc.inspect(self.root,self.folder,self.plan,self.page,model,'hash',{})
+            self.assertEqual(item['checks'][0]['outcome'],'Unverified')
+            self.assertTrue(item['checks'][0]['reason'])
+
+    def test_local_only_driver_and_no_command_from_plan(self):
+        for value in ['https://remote.invalid','http://127.0.0.1:80/foo','http://localhost:9000?x','file:///tmp']:
+            with self.assertRaises(ValueError):
+                vc.endpoint(value)
+
+    def test_approved_tolerance_and_scope(self):
+        rule=self.model['style']['rules'][0]
+        rule['tolerance']={'font-size':2}
+        self.assertEqual(self.check()['checks'][0]['outcome'],'Match')
+        rule['pages']=['/about.html']
+        self.assertEqual(self.check()['checks'][0]['outcome'],'Unverified')
+
+    def test_stale_reference_and_overflow(self):
+        self.capture['findings'][0].update(fit=False,values={'font-size':'16px'})
+        self.assertTrue(self.check()['concerns'])
+        self.ref.write_bytes(image(color='green'))
+        self.assertEqual(self.check()['checks'][0]['outcome'],'Unverified')
+
+
+    def test_protocol_reads_full_scroll_and_refuses_private_content(self):
+        import base64
+        from verify_capture import MEASURE
+        visited=[]
+        def browser(driver,method,url,data=None):
+            visited.append((method,url))
+            if url=='/session':
+                return dict(sessionId='synthetic',capabilities=dict(browserName='chrome',browserVersion='test'))
+            if url.endswith('/execute/sync'):
+                if data['script']!=MEASURE:
+                    return [0,0]
+                return dict(ready=True,safe=private_free,x=0,y=data['args'][2],width=390,height=844,
+                    dpr=1,zoom=1,extent=1200,revision='hash',role='guest',state='default',fixture='training',
+                    theme='light',nested=False,findings=self.capture['findings'])
+            if url.endswith('/url'):
+                return 'http://127.0.0.1:8234/orders.html'
+            if url.endswith('/screenshot'):
+                return base64.b64encode(image()).decode()
+        settings={'driver':'http://127.0.0.1:9634','origin':'http://127.0.0.1:8234'}
+        with patch.object(vc,'request',side_effect=browser):
+            private_free=True
+            result=vc.inspect(self.root,self.folder,self.plan,self.page,self.model,'hash',settings)
+            self.assertEqual(result.get('offsets'),[0,356])
+            self.assertEqual(visited[-1][0],'DELETE')
+            private_free=False
+            visited.clear()
+            result=vc.inspect(self.root,self.folder,self.plan,self.page,self.model,'hash',settings)
+            self.assertIn('Private',result['checks'][0]['reason'])
+            self.assertFalse(any(u.endswith('screenshot') for _,u in visited))
+

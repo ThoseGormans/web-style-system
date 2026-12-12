@@ -85,3 +85,11 @@ Base `012b255` on the approved `develop` branch. All V2 tests use disposable fic
 - `tests/verify_state_test.py` covers shared styles, assets, visible copy, changed approvals, unsupported paths, writer contention and edits.
 - The baseline installation saved the preference without a project hook. An ordinary 14 px edit required assistant interpretation.
 - The staged-only regression first failed when local bytes reverted. All 8 inventory tests passed after tracking the index.
+
+## V2. Rendered evidence | Tested with protocol simulations
+
+- `skills/web-style-system/scripts/verify_capture.py` uses an explicitly selected local WebDriver and a source-bound test build.
+- It checks the rendered context, scroll coverage, approved values, tolerances and image hashes. It refuses private form views.
+- `tests/verify_capture_test.py` checks differences, missing evidence, stale records, dimensions, protected views and browser cleanup.
+- The first run had no capture module. The next run found a missing path import. All 7 tests passed after correction.
+- Synthetic measurements exercise 14 px against 16 px. They provide no live browser certification.

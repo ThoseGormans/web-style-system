@@ -1,0 +1,200 @@
+"""Read-only, opt-in capture from a dedicated local WebDriver and an authorized local build."""
+import base64
+from http.client import HTTPConnection
+from io import BytesIO
+from pathlib import Path
+import json
+import re
+import time
+from urllib.parse import urlsplit
+
+from verify_state import context, local, require, file_hash, atomic
+
+
+def endpoint(value):
+    require(isinstance(value,str) and re.fullmatch(r"http://(?:127\.0\.0\.1|localhost):[1-9]\d{0,4}",value)
+            and urlsplit(value).port, "Specify a dedicated loopback HTTP port.")
+    return value
+
+
+def request(driver, method, path, data=None):
+    conn=HTTPConnection("127.0.0.1",urlsplit(endpoint(driver)).port,timeout=12)
+    try:
+        conn.request(method,path,json.dumps(data).encode() if data is not None else None,
+                     {"Content-Type":"application/json"})
+        response=conn.getresponse()
+        require(response.status==200,"Local browser rejected the request. Check the driver and application.")
+        return json.loads(response.read(32*1024*1024))["value"]
+    finally:
+        conn.close()
+
+
+# Arguments are data. Never evaluate source, markup, commands or scripts from a project record.
+MEASURE = """
+const [rules, x, y] = arguments;
+window.scrollTo({top:y,left:x,behavior:'instant'});
+const root = document.documentElement;
+const privatePage = document.querySelector('input,textarea,select,[contenteditable=true],iframe,video,canvas');
+const settled = document.readyState==='complete' && document.fonts.status==='loaded'
+  && !document.querySelector('[aria-busy=true]') && [...document.images].every(i=>i.complete);
+const findings=rules.map(rule=>{
+  const nodes=document.querySelectorAll(rule.selector);
+  if(nodes.length!==1)return null;
+  const n=nodes[0], s=getComputedStyle(n), b=n.getBoundingClientRect();
+  const visible = s.visibility==='visible' && Number(s.opacity)>0 && b.width>0 && b.height>0
+    && b.top>=-0.5 && b.left>=-0.5 && b.bottom<=innerHeight+.5 && b.right<=innerWidth+.5;
+  const fit=n.scrollWidth<=n.clientWidth+1 && n.scrollHeight<=n.clientHeight+1;
+  return {visible,fit,values:Object.fromEntries(rule.names.map(k=>[k,s.getPropertyValue(k)]))};
+});
+return {ready:settled,safe:!privatePage, extent:root.scrollHeight,width:innerWidth,height:innerHeight,
+  x:scrollX,y:scrollY,dpr:devicePixelRatio,zoom:visualViewport?.scale||1,findings,
+  revision:document.querySelector('meta[name=wss-revision]')?.content,
+  state:root.dataset.wssState, role:root.dataset.wssRole, theme:root.dataset.wssTheme,
+  fixture:root.dataset.wssFixture, nested:[...document.querySelectorAll('body *')].some(
+    n=>n.scrollHeight>n.clientHeight+1 && /auto|scroll/.test(getComputedStyle(n).overflowY))};
+"""
+
+
+def capture(settings, ctx, revision, rules):
+    require(settings.get("driver") and settings.get("origin"),
+            "No local browser configured. Connect the approved build and driver, then rerun.")
+    driver, origin=endpoint(settings["driver"]),endpoint(settings["origin"])
+    url=origin+ctx["page"]
+    engine=ctx["engine"]
+    require(engine in ("chrome","firefox","MicrosoftEdge"),"Use the approved browser engine.")
+    session=request(driver,"POST","/session",{"capabilities":{"alwaysMatch":{"browserName":engine}}})
+    sid=session["sessionId"]
+    require(re.fullmatch("[A-Za-z0-9-]+",sid),"Invalid local browser session.")
+    base="/session/"+sid
+    def execute(js,args=None):
+        return request(driver,"POST",base+"/execute/sync",{"script":js,"args":args or []})
+    try:
+        caps=session["capabilities"]
+        require(caps["browserName"]==engine,"Browser engine mismatch.")
+        w,h=ctx["viewport"]["width"],ctx["viewport"]["height"]
+        dw,dh=execute("return [outerWidth-innerWidth,outerHeight-innerHeight]")
+        request(driver,"POST",base+"/window/rect",{"width":w+dw,"height":h+dh})
+        request(driver,"POST",base+"/url",{"url":url})
+        args=[{"selector":r["rule"]["selector"],"names":list(r["expected"])} for r in rules]
+        x,y=ctx["scroll"]["x"],ctx["scroll"]["y"]
+        def measure(top):
+            deadline=time.monotonic()+5
+            while True:
+                require(request(driver,"GET",base+"/url")==url, "Unexpected navigation. Review the local route.")
+                data=execute(MEASURE,[args,x,top])
+                require(data["safe"],"Private or embedded content. Supply sanitized evidence for manual review.")
+                if data["ready"] and data["y"]==top:
+                    break
+                require(time.monotonic()<deadline,"View did not settle. Check fonts, images and scrolling.")
+                time.sleep(0.1)
+            require((data["width"],data["height"],data["dpr"],data["zoom"],data["x"])==
+                    (w,h,ctx["scale"],ctx["zoom"],x),"Capture dimensions or scale changed.")
+            require(data.get("revision")==revision and all(data.get(k)==ctx[k] for k in
+                    ("role","state","theme","fixture")),"Confirm the build revision and rendered context markers.")
+            return data
+        first=measure(y)
+        extent=first["extent"]
+        require(0<extent<=h*80,"Review large or virtualized content separately.")
+        offsets=list(dict.fromkeys([y,*range(0,max(0,extent-h),h),max(0,extent-h)]))
+        images=[]
+        for position in offsets:
+            result=measure(position)
+            require(result["extent"]==extent and not result["nested"],"Review changing content or nested scrolling.")
+            images.append(base64.b64decode(request(driver,"GET",base+"/screenshot"),validate=True))
+            require(measure(position)==result,"Measurements changed during capture.")
+        return dict(images=images,findings=first["findings"],covered=True,extent=extent,
+                    context=ctx,revision=revision,engineVersion=caps["browserVersion"],offsets=offsets)
+    finally:
+        request(driver,"DELETE",base)
+
+
+def matches(value, expected, tolerance):
+    if str(value)==str(expected):
+        return True
+    if type(tolerance) not in (int,float) or tolerance<0:
+        return False
+    a,b=[re.fullmatch(r"(-?\d+(?:\.\d+)?)(px|em|rem|%)?",str(v)) for v in (value,expected)]
+    return bool(a and b and a[2]==b[2] and abs(float(a[1])-float(b[1]))<=tolerance)
+
+
+def comparable(ref,ctx):
+    actual=ref.get("context",{})
+    return all(actual.get(k)==ctx[k] for k in ("page","role","state","theme","fixture","viewport","scroll","engine")
+               ) and all(actual.get(k,1)==ctx[k] for k in ("scale","zoom"))
+
+
+def inspect(root,folder,plan,page,model,revision,settings):
+    ctx=context(plan,page)
+    key=page["id"]
+    result=dict(page=key,route=page["route"],context=ctx,revision=revision,checks=[],comparisons=[],concerns=[],images=[])
+    rules={row["id"]:row for row in model["style"]["rules"]} if model else {}
+    selected=[]
+    for rid in page["rules"] or [None]:
+        rule=rules.get(rid)
+        item=dict(id=key+":"+str(rid),ruleId=rid,expected=None,observed=None,outcome="Unverified",
+                  reason="Resolve the applicable Phase 1 approval and page scope.")
+        result["checks"].append(item)
+        if not rule or not rule.get("expected") or not rule.get("rule",{}).get("selector"):
+            continue
+        if rule.get("pages") and page["route"] not in rule["pages"]:
+            continue
+        item.update(selector=rule["rule"]["selector"],expected=rule["expected"],scope=rule.get("scope"))
+        selected.append((rule,item))
+    if not selected:
+        return result
+    try:
+        observed=capture(settings,ctx,revision,[rule for rule,_ in selected])
+        require(observed["context"]==ctx and observed["revision"]==revision and observed["covered"]
+                and len(observed["findings"])==len(selected) and observed["images"],"Stale or incomplete render.")
+        from PIL import Image
+        for i,data in enumerate(observed["images"]):
+            with Image.open(BytesIO(data)) as image:
+                size=tuple(round(ctx["viewport"][k]*ctx["scale"]) for k in ("width","height"))
+                require(image.size==size and image.format=="PNG","Capture dimensions differ from the approved viewport.")
+                image.verify()
+            path=folder/f"{key}-{i}.png"
+            atomic(path,data)
+            result["images"].append(dict(path=path.name,sha256=file_hash(path)))
+        result.update(engineVersion=observed["engineVersion"],extent=observed["extent"],offsets=observed.get("offsets"))
+    except Exception as exc:
+        reason=str(exc) if type(exc) is ValueError else "Browser capture failed. Check the local driver, render and image tools."
+        for _,item in selected:
+            item["reason"]=reason
+        return result
+    for number,((rule,item),facts) in enumerate(zip(selected,observed["findings"])):
+        item["reason"]="Resolve the selector in the recorded viewport and measure each approved property."
+        if not facts or not facts.get("visible"):
+            continue
+        if not facts.get("fit"):
+            result["concerns"].append(item["id"]+" may clip or overflow. Inspect readability.")
+        actual=facts["values"]
+        if not all(actual.get(prop) for prop in rule["expected"]):
+            continue
+        item["observed"]=actual
+        different=[k for k,v in rule["expected"].items() if not matches(actual[k],v,rule.get("tolerance",{}).get(k))]
+        refs=[ref for ref in model["references"].get(rule["id"],[]) if comparable(ref,ctx)]
+        pair=dict(check=item["id"],current=result["images"][0],reference=None)
+        result["comparisons"].append(pair)
+        if len(refs)==1:
+            img=refs[0]["image"]
+            try:
+                data=local(root,img["path"]).read_bytes()
+                require(Path(img["path"]).suffix.lower() in (".png",".jpg",".jpeg",".webp"),"Use a raster image.")
+                with Image.open(BytesIO(data)) as image:
+                    require(image.size==size and image.format in ("PNG","JPEG","WEBP"),"Mismatched reference.")
+                    image.verify()
+                dest=folder/(f"{key}-ref-{number}"+Path(img["path"]).suffix)
+                atomic(dest,data)
+                require(file_hash(dest)==img["sha256"],"Stale reference.")
+                pair["reference"]=dict(path=dest.name,sha256=img["sha256"])
+            except (OSError,ValueError):
+                pass
+        if not pair["reference"]:
+            item["reason"]="Supply one approved reference with matching capture conditions."
+        if different:
+            item.update(outcome="Adjust",differences=different,
+                        reason="Review the measured difference in "+", ".join(different)+".")
+        elif pair["reference"]:
+            item.update(outcome="Match",reason="Observed values match the approved rule.")
+    return result
+
