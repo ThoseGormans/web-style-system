@@ -80,9 +80,9 @@ def load(path):
 
 
 @contextmanager
-def lock(home):
+def lock(home,name="writer.lock"):
     # OS locks release automatically after an interrupted process. Never steal a live writer's lock.
-    path = local(home,"writer.lock")
+    path = local(home,name)
     with path.open("a+b") as handle:
         try:
             if os.name == "nt":
@@ -249,7 +249,27 @@ def snapshot(root,plan):
                 meta, item=entry.decode().split("\t",1)
                 if item in files:
                     index[item]=meta
-    return dict(files=files,index=index,pages=pages,gaps=sorted(gaps),branch=branch(root),root=digest(str(root)),
+    different=[]
+    staged=set()
+    if (root/".git").exists():
+        modified=subprocess.run(["git","-C",str(root),"diff","--cached","--no-ext-diff","--no-textconv",
+                                 "--no-renames","--name-only","-z","--",*plan["source"]],
+                                capture_output=True,timeout=10,check=True).stdout
+        staged=set(modified.decode().split("\0"))-{""}
+        different.extend(sorted((staged-set(index))&files.keys()))
+    for name,meta in index.items():
+        if name not in staged:
+            continue
+        _,expected,stage=meta.split()
+        path=local(root,name)
+        value=hashlib.new("sha1" if len(expected)==40 else "sha256")
+        value.update(("blob "+str(path.stat().st_size)+"\0").encode())
+        with path.open("rb") as fp:
+            for block in iter(lambda:fp.read(65536), b""):
+                value.update(block)
+        if value.hexdigest()!=expected or stage!="0":
+            different.append(name)
+    return dict(files=files,index=index,differentIndex=different,pages=pages,gaps=sorted(gaps),branch=branch(root),root=digest(str(root)),
                 plan=digest(plan),version=VERSION)
 
 

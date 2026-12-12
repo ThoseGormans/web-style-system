@@ -124,8 +124,8 @@ export async function configureProjectVerify(action, {project, file, dryRun = fa
     if (original) await rename(temporary,target);
     else await link(temporary,target); // Exclusive create: never replace a concurrently created instruction file.
     const message = update.intended === 'enabled'
-      ? 'Verify after page edits is on. Once Phase 1 is approved, I’ll check each affected page against the approved style and show you the visual comparison. Say “Turn off Verify after page edits” at any time.'
-      : 'Verify after page edits is off. You can still ask for a one-time Verify. Say “Turn on Verify after page edits” to enable automatic checks again.';
+      ? 'The Verify preference is on for Phase 1 visual comparisons. Run verify.py doctor to check automatic triggers. You can turn it off anytime.'
+      : 'Verify after page edits is off. You can still ask for a one-time Verify. Say “Turn on Verify after page edits” to restore the preference.';
     return {file, status:update.intended, configured:true, changed:true, message};
   } finally {
     if (tempHandle) {

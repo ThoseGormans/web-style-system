@@ -123,3 +123,17 @@ class InventoryTest(Fixture):
         (home/'check.json').write_text('{}')
         with self.assertRaisesRegex(ValueError,'integrity'):
             vs.load(home/'check.json')
+
+    def test_index_only_conflict_not_normal_unstaged_edit(self):
+        def git(*args):
+            subprocess.run(["git",*args],cwd=self.root,check=True,capture_output=True)
+        git("init","-q")
+        git("add","site/header.css")
+        self.assertEqual(self.snapshot()["differentIndex"],[])
+        git("-c","user.name=Fixture","-c","user.email=fixture@example.invalid","commit","-qm","fixture")
+        self.edit()
+        self.assertEqual(self.snapshot()["differentIndex"],[])
+        git("add","site/header.css")
+        self.header.write_text(self.original)
+        self.assertEqual(self.snapshot()["differentIndex"],["site/header.css"])
+

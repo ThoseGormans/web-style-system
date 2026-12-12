@@ -93,3 +93,15 @@ Base `012b255` on the approved `develop` branch. All V2 tests use disposable fic
 - `tests/verify_capture_test.py` checks differences, missing evidence, stale records, dimensions, protected views and browser cleanup.
 - The first run had no capture module. The next run found a missing path import. All 7 tests passed after correction.
 - Synthetic measurements exercise 14 px against 16 px. They provide no live browser certification.
+
+## V2. Completion checks, reports and local dashboard | Tested locally
+
+- The portable command in `skills/web-style-system/scripts/verify.py` reconciles the source inventory before reporting an outcome.
+- `verify_hooks.py` manages reversible project hooks. `project-verify.mjs` distinguishes the saved preference from active checks.
+- `verify_reports.py` generates Markdown, PDF, conditional correction prompts and an offline dashboard from verification records.
+- `verify_state.py` now separates conflicting staged content from normal working edits. An OS lock identifies a running watcher.
+- `tests/verify_cli_test.py` exercises opt-outs, recovery, events, interruption, receipts, three-way comparisons and a separate watcher process.
+- `tests/verify_state_test.py` caught a Git byte delimiter error. The initial command tests also exposed missing report output.
+- Additional failures covered damaged reports, lost unknown dependencies, repeated notifications, missed checks, disabled hooks and stale captures.
+- Fixed a missing dashboard count during retesting. All 32 Verify tests and 9 existing preference tests passed.
+- The first Codex CLI trial could not start the sandbox. Native hook enforcement and visual acceptance remain unverified.

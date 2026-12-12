@@ -1,0 +1,389 @@
+#!/usr/bin/env python3
+"""Local verification after page edits. Never performs application edits or deployment."""
+import argparse
+from collections import Counter
+import json
+from pathlib import Path
+import sys
+import subprocess
+import re
+import time
+import uuid
+
+import verify_capture as browser
+import verify_hooks as hooks
+import verify_state as state
+from verify_state import atomic, digest, file_hash, load, local, read_json, require, save
+
+PASS="Verified for the recorded scope"
+ADJUST="Needs adjustment"
+GAP="Incomplete"
+
+
+def snapshot(root,config):
+    require(config["root"]==digest(str(root)),"Working copy changed. Repeat setup here.")
+    plan=state.read_plan(root,config["plan"])
+    require(digest(plan)==config["planHash"],"Review the changed plan and repeat setup.")
+    current=state.snapshot(root,plan)
+    problem=None
+    try:
+        model=state.standard(root,plan)
+    except Exception as exc:
+        model=None
+        problem=(str(exc) if type(exc) is ValueError else "Missing or stale Phase 1 evidence. Restore the approved standard.")
+    current.update(standard=digest(model),version=hooks.fingerprint(),
+                   engine=digest([config.get("driver"),config.get("origin")]))
+    return plan,current,model,problem
+
+
+def read_state(home):
+    try:
+        return load(home/"state.json")
+    except (OSError,ValueError):
+        return {}
+
+
+def receipt(home,entry):
+    if not entry:
+        return None
+    try:
+        folder=local(home,"runs/"+entry["runId"])
+        ledger=local(folder,"page-verification.json")
+        require(file_hash(ledger)==entry["sha256"],"Report digest mismatch.")
+        data=read_json(ledger)
+        require(data["runId"]==entry["runId"] and load(local(home,"results/"+data["editId"]+".json"))==entry,
+                "Missing verification receipt.")
+        journal=load(local(home,"edits/"+data["editId"]+".json"))
+        require(journal==data["impact"] and journal["source"]==data["candidate"]["revision"],"Missing edit entry.")
+        for path,sha in data["artifacts"].items():
+            require(file_hash(local(folder,path))==sha,"Report artifact changed.")
+        for page in data["pages"]:
+            for img in page["images"]+([page["before"]] if page.get("before") else [])+[p["reference"] for p in page["comparisons"] if p.get("reference")]:
+                require(file_hash(local(folder,img["path"]))==img["sha256"],"Report image changed.")
+        return data
+    except (OSError,ValueError,KeyError,TypeError):
+        return None
+
+
+def inventory(root,home,config,trigger,full=False,observe=False):
+    plan,current,model,problem=snapshot(root,config)
+    saved=read_state(home)
+    previous=saved.get("source",current)
+    delta=state.impact(previous,current)
+    last=receipt(home,saved.get("last"))
+    pending=saved.get("pending")
+    if not saved or (saved.get("last") and not last):
+        full=True
+    if pending:
+        for key,paths in pending["affected"].items():
+            if key in current["pages"]:
+                delta["affected"].setdefault(key,paths)
+        delta["changes"]={**pending["changes"],**delta["changes"]}
+        delta["gaps"]=sorted(set(delta["gaps"])|set(pending["gaps"]))
+        delta["indexChanges"]=sorted(set(delta["indexChanges"])|set(pending["indexChanges"]))
+        delta["invalidate"] |= pending["invalidate"]
+    changed=bool(delta["changes"] or delta["invalidate"] or full)
+    if full:
+        delta["affected"]={k:delta["affected"].get(k,[]) for k in current["pages"]}
+    if not changed and not pending:
+        delta.update(affected={},gaps=[])
+    delta["excluded"]=sorted(set(current["pages"])-set(delta["affected"]))
+    if not changed and not pending and not observe and trigger=="manual" and not last:
+        delta["affected"]=dict.fromkeys(current["pages"],[])
+        delta["excluded"]=[]
+    if (not delta["affected"] and last and trigger=="manual" and not observe
+            and last["summary"]["outcome"]!=PASS):
+        delta.update(affected=last["impact"]["affected"],excluded=last["impact"]["excluded"],
+                     gaps=last["impact"]["gaps"])
+    if not delta["affected"]:
+        return plan,current,model,problem,saved,None,last
+    edit_id=pending["id"] if pending else uuid.uuid4().hex
+    edit=dict(**delta,id=edit_id,source=digest(current),trigger=trigger,
+              time=pending["time"] if pending else hooks.now(),eligible=bool(delta["changes"]) or bool(pending and pending["eligible"]))
+    if pending:
+        edit["trigger"]=pending["trigger"]
+    if pending and pending.get("trigger")=="audit" and trigger!="audit":
+        edit["trigger"]=trigger
+    save(local(home,"edits/"+edit_id+".json"),edit)
+    saved.update(source=current,pending=edit)
+    save(home/"state.json",saved)
+    return plan,current,model,problem,saved,edit,last
+
+
+def brief(data):
+    summary=data["summary"]
+    return dict(outcome=summary["outcome"],nextAction=summary["nextAction"],affected=data["impact"]["affected"],
+                excluded=data["impact"]["excluded"],runId=data["runId"],trigger=data["trigger"],
+                ledger="runs/"+data["runId"]+"/page-verification.json",counts=summary["counts"])
+
+
+def source_hint(root,plan,page,check,edit):
+    # A narrow diagnostic for changed literal declarations. Never use it as a measurement.
+    if not check.get("expected") or not check.get("selector"):
+        return
+    selector=check["selector"].split(":")[0]
+    if not re.fullmatch(r"[.#]?[A-Za-z][\w-]*",selector):
+        return
+    hints=[]
+    for chain in edit["affected"][page]:
+        file=chain[-1]
+        path=local(root,file)
+        if not file.endswith(".css") or not path.is_file():
+            continue
+        css=re.sub(r"/\*.*?\*/","",path.read_text(errors="replace"),flags=re.S)
+        for block in re.findall(r"(?:^|})\s*"+re.escape(selector)+r"\s*\{([^{}]*)\}",css):
+            for prop in check["expected"]:
+                match=re.search(r"(?:^|;)\s*"+re.escape(prop)+r"\s*:\s*(\d+(?:\.\d+)?(?:px|rem|em|%))\s*(?:;|$)",block)
+                if match:
+                    hints.append(file+" · "+prop+" "+match[1])
+    if hints:
+        check["sourceHint"]="; ".join(hints)
+
+
+def run(root,home,config,trigger,full=False,observe=False,turn=None):
+    start=time.monotonic()
+    plan,current,model,problem,saved,edit,last=inventory(root,home,config,trigger,full,observe)
+    if observe:
+        return {"pending":bool(edit)}
+    if not edit:
+        if last:
+            result=dict(brief(last),reused=True,freshChecks=0,reusedChecks=len(last["checks"]))
+            if trigger=="manual":
+                save(home/"repeat.json",dict(runId=last["runId"],time=hooks.now(),checks=result["reusedChecks"],
+                                            elapsedMs=round(1000*(time.monotonic()-start),2)))
+                from verify_reports import dashboard
+                dashboard(home)
+            if trigger=="Stop" and turn and turn!=saved.get("turn"):
+                # A background watcher can reconcile the edit before Stop. Notify once in that case.
+                if last["trigger"]!="watch" or saved.get("notified")==last["runId"]:
+                    return {}
+                saved.update(turn=turn,notified=last["runId"])
+                save(home/"state.json",saved)
+            return result
+        return dict(outcome=GAP,nextAction="No edit or current verification. Run a full review.",affected={})
+    run_id=uuid.uuid4().hex
+    folder=local(home,"runs/"+run_id)
+    folder.mkdir(mode=0o700)
+    pages=[]
+    stamp=hooks.now()
+    revision=digest(current)
+    for page in plan["pages"]:
+        key=page["id"]
+        if key not in edit["affected"]:
+            continue
+        row=browser.inspect(root,folder,plan,page,model,revision,config)
+        row["beforeReason"]="No matching capture of the immediately preceding source."
+        if last and last["candidate"]["revision"]!=revision and not edit["invalidate"]:
+            before=next((p for p in last["pages"] if p["page"]==key and p["context"]==row["context"]
+                         and p["images"]),None)
+            if before:
+                raw=local(home,"runs/"+last["runId"]+"/"+before["images"][0]["path"]).read_bytes()
+                path=folder/(key+"-before.png")
+                atomic(path,raw)
+                row.update(before=dict(path=path.name,sha256=file_hash(path),revision=before["revision"]),beforeReason=None)
+        for check in row["checks"]:
+            source_hint(root,plan,key,check,edit)
+            check.update(context=row["context"],evidence=row["images"],approval="applicable" if check["expected"] else "unresolved")
+        for pair in row["comparisons"]:
+            item=next(c for c in row["checks"] if c["id"]==pair["check"])
+            pair.update(context=row["context"],outcome=item["outcome"],differences=item.get("differences",[]),
+                        before=row.get("before"),beforeReason=row["beforeReason"])
+        pages.append(row)
+    checks=[c for p in pages for c in p["checks"]]
+    pairs=[pair for p in pages for pair in p["comparisons"]]
+    gaps=list(edit["gaps"])
+    if problem:
+        gaps.insert(0,problem)
+    if any(not pair["reference"] for pair in pairs):
+        gaps.append("Supply the missing approved comparison.")
+    if current.get("differentIndex"):
+        gaps.append("Git index and working copy differ. Review the exact staged candidate separately.")
+    if current["branch"]=="unknown":
+        gaps.append("Confirm the working branch.")
+    if snapshot(root,config)[1]!=current:
+        raise ValueError("The source changed during capture. Retry this edit.")
+    counts=Counter(c["outcome"] for c in checks)
+    if counts["Adjust"]:
+        outcome=ADJUST
+        action="Review the reported differences. Request separate permission for corrections."
+    elif gaps or not checks or counts["Unverified"]:
+        outcome=GAP
+        action=problem or next((c["reason"] for c in checks if c["outcome"]=="Unverified"),
+                               "Resolve source and comparison gaps, then rerun.")
+    else:
+        outcome=PASS
+        action="Review the evidence. Owner acceptance remains separate."
+    status=dict(outcome=outcome,nextAction=action,coverageGaps=gaps,ownerAcceptance="pending",
+                counts={k:counts[k] for k in ("Match","Adjust","Unverified")},
+                fitConcerns=[s for p in pages for s in p["concerns"]],accessibility="manual review pending",
+                tests=None,pdf="pending",inspectedPdfPages=0,tokenUsage=None,cost=None)
+    data=dict(kind="page-verification",schemaVersion=state.VERSION,mode="verify",runId=run_id,trigger=trigger,
+              editId=edit["id"],time=stamp,fictional=plan.get("fictional",False),full=full,
+              candidate=dict(revision=revision,branch=current["branch"],captureTime=stamp,
+                             hashes=current["files"],indexChanges=edit["indexChanges"]),
+              standard=model["style"] if model else None,scope=[p["context"] for p in pages],
+              pages=pages,checks=checks,comparison=pairs,impact=edit,summary=status,fixes=[])
+    # The independent edit entry survives a failure anywhere in rendering or delivery.
+    from verify_reports import reports,dashboard
+    reports(folder,data)
+    data["artifacts"]={p.name:file_hash(p) for p in folder.iterdir() if p.suffix in {".md",".pdf"}}
+    if snapshot(root,config)[1]!=current:
+        raise ValueError("Source changed while writing the report. Rerun before reporting success.")
+    status["elapsedMs"]=round(1000*(time.monotonic()-start),2)
+    ledger=folder/"page-verification.json"
+    atomic(ledger,json.dumps(data,indent=2,ensure_ascii=False).encode())
+    record=dict(runId=run_id,sha256=file_hash(ledger))
+    save(local(home,"results/"+edit["id"]+".json"),record)
+    saved.update(last=record,pending=None,source=current,turn=turn)
+    if outcome==PASS:
+        saved["lastSuccess"]=record
+    save(home/"state.json",saved)
+    dashboard(home)
+    return brief(data)
+
+
+def status(root,home,config):
+    info=hooks.diagnostic(root,home,config)
+    try:
+        with state.lock(home,"watch.lock"):
+            info["watcher"]="inactive"
+    except ValueError as exc:
+        if "writer" not in str(exc):
+            raise
+        info["watcher"]="active"
+    saved=read_state(home)
+    _,current,model,problem=snapshot(root,config)
+    last=receipt(home,saved.get("last"))
+    changed=saved.get("source")!=current
+    info.update(pending=bool(changed or saved.get("pending") or (saved.get("last") and not last)),
+                revision=digest(current),approval=model["style"]["version"] if model else None,
+                issue=problem,lastResult=brief(last) if last else None,lastSuccess=saved.get("lastSuccess"))
+    if info["pending"]:
+        info["nextAction"]="Source or evidence changed. Recheck before reporting success."
+    return info
+
+
+def perform(root,home,args,payload):
+    cmd=args.action
+    if cmd=="setup":
+        config=hooks.setup(root,home,args)
+        for folder in ("edits","runs","results"):
+            local(home,folder).mkdir(mode=0o700,exist_ok=True)
+        _,current,_,_=snapshot(root,config)
+        if not read_state(home):
+            save(home/"state.json",dict(source=current))
+        return status(root,home,config)
+    if cmd in ("doctor","self-test") and not (home/"config.json").is_file():
+        pref=hooks.pref(root,args.file or "AGENTS.md")
+        return dict(trigger="manual",preference=pref["status"],configured=pref["configured"],
+                    manualCommand=hooks.command("run","--project",root,"--full"),
+                    nextAction="Review your project plan and run setup. No V2 adapter installed.")
+    config=load(local(home,"config.json"))
+    require(config["root"]==digest(str(root)),"Unexpected working copy.")
+    if cmd=="remove":
+        return hooks.remove(root,home,config)
+    if cmd in ("doctor","self-test"):
+        info=status(root,home,config)
+        if cmd=="self-test":
+            info["adapter"]="ready" if info["trigger"]!="manual" else "manual"
+            info["liveEnforcement"]="unverified"
+            info["browser"]="unavailable"
+            if config["driver"]:
+                try:
+                    probe=browser.request(config["driver"],"GET","/status")
+                    if probe["ready"] is True:
+                        info["browser"]="driver ready, render unverified"
+                except Exception:
+                    info["browser"]="driver did not confirm readiness"
+            info["liveExecution"]="Run an ordinary edit to establish live evidence."
+        return info
+    if cmd=="hook":
+        event=hooks.event(root,home,config,args.host,payload)
+        if event in ("disabled","Interrupt"):
+            return {}
+        turn=digest([payload.get("session_id"),payload["turn_id"]]) if payload.get("turn_id") else None
+        result=run(root,home,config,event,observe=event=="PostToolUse",turn=turn)
+        if event=="PostToolUse" or not result.get("affected"):
+            return {}
+        return hooks.stop_response(payload,result["outcome"],"Read .local/web-style-system/v2/dashboard.html. "+result["nextAction"])
+    if cmd=="dashboard":
+        inventory(root,home,config,"audit",observe=True)
+        from verify_reports import dashboard
+        return dashboard(home)
+    if cmd=="watch" and hooks.pref(root,config["file"])["status"]!="enabled":
+        return {"disabled":True}
+    return run(root,home,config,"watch" if cmd=="watch" else "manual",args.full)
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action",choices=["setup","doctor","self-test","remove","hook","run","watch","dashboard"])
+    parser.add_argument("--project",type=Path,default=Path.cwd())
+    parser.add_argument("--plan")
+    parser.add_argument("--host",choices=["codex","claude","manual"])
+    for name in ["file","origin","driver"]:
+        parser.add_argument("--"+name)
+    parser.add_argument("--full",action="store_true")
+    args=parser.parse_args()
+    payload={}
+    try:
+        root=args.project.resolve(strict=True)
+        home=state.storage(root)
+        if args.action=="hook":
+            payload=json.loads(sys.stdin.read(8*1024*1024))
+            require(isinstance(payload,dict),"Invalid event.")
+        if args.action=="watch":
+            with state.lock(home,"watch.lock"):
+                return watch(root,home,args)
+        with state.lock(home):
+            result=perform(root,home,args,payload)
+        print(json.dumps(result))
+        return {PASS:0,ADJUST:1,GAP:2}.get(result.get("outcome"),0)
+    except (OSError,ValueError,KeyError,TypeError,AttributeError,RuntimeError,subprocess.SubprocessError,ImportError) as exc:
+        if args.action=="hook":
+            stop=isinstance(payload,dict) and payload.get("hook_event_name")=="Stop"
+            print(json.dumps(hooks.stop_response(payload,GAP,"Check the adapter and run doctor.") if stop else {}))
+            return 0
+        print(json.dumps(dict(error=str(exc) if type(exc) is ValueError else
+                              "Invalid inputs or inaccessible evidence. Review setup and the source plan.")))
+        return 3
+
+
+def watch(root,home,args):
+    previous=None
+    try:
+        while True:
+            try:
+                with state.lock(home):
+                    if not local(home,"config.json").exists():
+                        if previous is not None:
+                            return 0
+                        raise ValueError("Run setup before watching.")
+                    config=load(local(home,"config.json"))
+                    current=snapshot(root,config)[1]
+                    key=digest([current,file_hash(local(root,config["file"]))])
+                    if key!=previous:
+                        if hooks.pref(root,config["file"])["status"]!="enabled":
+                            return 0
+                        run(root,home,config,"watch",observe=True)
+                        if previous is None:
+                            print(json.dumps(dict(watching=True,revision=digest(current))),flush=True)
+                    elif read_state(home).get("pending"):
+                        result=perform(root,home,args,{})
+                        print(json.dumps(result),flush=True)
+                        if result.get("disabled"):
+                            return 0
+                    previous=key
+            except ValueError as exc:
+                if "changed during capture" in str(exc) or "changed while writing" in str(exc):
+                    previous=None
+                elif "writer" not in str(exc):
+                    raise
+            time.sleep(.35)
+    except KeyboardInterrupt:
+        return 0
+
+
+if __name__=="__main__":
+    sys.exit(main())
+
