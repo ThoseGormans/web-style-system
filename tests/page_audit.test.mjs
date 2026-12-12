@@ -124,3 +124,50 @@ test('a retained finding preserves its existing exception and owner scope in bot
   assert.match(renderPageAudit(audit).handoff, /Keep the approved exception within Compact print table captions/);
 });
 test('evidence file verification detects missing paths and keeps resources inside the record folder',async()=>{const root=await mkdtemp(path.join(os.tmpdir(),'page-audit-'));try{const d=completed();assert.ok((await validateEvidenceFiles(d,root)).some(e=>e.includes('Missing/outside')));d.findings[0].evidence[0].path='source.txt';d.pages[0].checks[0].evidence[0].path='source.txt';await writeFile(path.join(root,'source.txt'),'Sanitized fixture evidence');assert.deepEqual(await validateEvidenceFiles(d,root),[]);}finally{await rm(root,{recursive:true,force:true});}});
+
+test('a duplicated viewport cannot double the check target', () => {
+  const data = completed();
+  data.scope.viewports.push({height:844, width:390});
+  assert.match(validatePageAudit(data).join('\n'), /duplicate viewport/i);
+  assert.throws(() => renderPageAudit(data), /duplicate viewport/i);
+});
+
+test('every cited check links back even when another state of that page links correctly', () => {
+  const data = completed();
+  const page = data.pages[0];
+  page.expectedStates.push('open');
+  const second = {...structuredClone(page.checks[0]), state:'open', id:'C-OPEN', findingIds:[]};
+  page.checks.push(second);
+  data.findings[0].checkIds.push(second.id);
+  assert.match(validatePageAudit(data).join('\n'), /F-001.*C-OPEN/);
+  second.findingIds.push('F-001');
+  assert.deepEqual(validatePageAudit(data), []);
+  data.scope.roles.push('manager');
+  page.roles.push('manager');
+  page.checks.push(...page.checks.map(c => ({...c, role:'manager', id:c.id+'-M', findingIds:[]})));
+  assert.deepEqual(validatePageAudit(data), []);
+  assert.equal(summarizePageAudit(data).reviewedChecks, 4);
+});
+
+test('scoped counts distinguish excluded, partial, blocked and missing checks in every report', () => {
+  const d = completed(), page = d.pages[0];
+  d.run.status = 'complete-with-gaps';
+  page.disposition = 'partially-reviewed';
+  page.reason = 'Other states remain open.';
+  page.expectedStates.push('dialog','blocked','pending','out');
+  const partial = structuredClone(page.checks[0]);
+  partial.coverage.text = {status:'partial',discovered:5,inspected:1,reason:'More text.'};
+  page.checks.push({...partial,id:'dialog',state:'dialog',findingIds:[]});
+  for (const [state,disposition] of [['blocked','blocked'],['out','excluded']]) {
+    page.checks.push({...partial, state, disposition, id:state, reason:'Fixture scope.', findingIds:[]});
+  }
+  d.pages.push({...page,id:'other',route:'/other',checks:[],disposition:'excluded',reason:'Owner excluded this page.'});
+  const {summary:s,markdown,html,handoff} = renderPageAudit(d);
+  assert.deepEqual([s.reviewedChecks,s.expectedChecks,s.partialChecks,s.blockedChecks,
+    s.uninspectedChecks,s.excludedChecks,s.openDecisions], [1,4,1,1,1,6,1]);
+  for (const output of [markdown,html,handoff,renderPageAudit({...d,inventoryReconciliation:[]}).handoff]) {
+    assert.match(output,/Checks reviewed: 1\/4/);
+    assert.match(output,/Partial checks: 1/);
+    assert.match(output,/Excluded checks: 6/);
+  }
+});
