@@ -217,7 +217,7 @@ def host_status(root,config,result):
             "events":events}
 
 
-def codex_probe(root,config):
+def codex_probe(root,config,*,check_session=False):
     """Explicit local self-test only. Never start a turn, ask for login or change trust."""
     try:
         program=shutil.which("codex")
@@ -244,15 +244,35 @@ def codex_probe(root,config):
                         if str(root/".codex") in warning and "until the project is trusted" in warning:
                             trust_warning=True
                     if obj.get("id")==number:
+                        if method=="thread/start":
+                            # Return only a category. A host error may include private paths.
+                            if "error" in obj:
+                                message=str(obj["error"])
+                                if "fs sandbox helper" in message or "NETLINK_ROUTE" in message:
+                                    return "sandbox unavailable"
+                                return "unavailable"
+                            return "started" if obj.get("result",{}).get("thread",{}).get("id") else "unavailable"
                         return obj["result"]
                 raise ValueError("Codex did not respond.")
             try:
                 rpc("initialize",dict(clientInfo=dict(name="wss_probe",version="2"),
                                       capabilities=dict(experimentalApi=True)),1)
                 rpc("initialized",{})
-                result=host_status(root,config,rpc("hooks/list",dict(cwds=[str(root)]),2))
+                listing=rpc("hooks/list",dict(cwds=[str(root)]),2)
+                result=host_status(root,config,listing)
                 if trust_warning:
                     result.update(status="project trust required")
+                if check_session and result["status"]=="loaded":
+                    # Only the disposable trial requests an empty thread. Never send a turn.
+                    entries=listing["data"]
+                    if len(entries)!=1 or len(entries[0]["hooks"])!=len(result["events"]):
+                        result["session"]="other hooks present"
+                    else:
+                        try:
+                            result["session"]=rpc("thread/start",dict(cwd=str(root),ephemeral=True,
+                                                                       sandbox="workspace-write"),3)
+                        except (OSError,ValueError,KeyError,TypeError,AttributeError):
+                            result["session"]="unavailable"
                 return result
             finally:
                 proc.stdin.close()

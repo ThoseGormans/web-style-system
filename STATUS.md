@@ -190,3 +190,13 @@ Base `67bf21c` on `develop`. All trials used disposable examples.
 - `tests/verify_host_test.py` reproduced 3 failures and 1 missing field. All 14 host tests then passed.
 - `skills/web-style-system/references/verify-runtime.md` explains how to interpret both receipt fields.
 - No test inferred native execution from trust, a simulated callback or a manual review.
+
+## Disposable native startup check | Tested
+
+- `examples/verify-v2/demo.py` now checks native session startup separately from driver availability.
+- `skills/web-style-system/scripts/verify_hooks.py` supports the explicit fixture check. The ordinary probe still lists hooks only.
+- `examples/verify-v2/README.md` isolates the native commands from the watcher procedure.
+- `tests/verify_demo_test.py` and `tests/verify_host_test.py` first reported 5 errors. All 24 focused tests passed after correction.
+- The installed preflight reported 3 trusted hooks, an unavailable sandbox, no ready driver and an inactive watcher.
+- It returned exit 2 and created no receipt. The ordinary edit and the Chromium trial remain open.
+- Testing also exposed unwanted hook removal after a refused setup with missing local state. The next step tracks this defect.

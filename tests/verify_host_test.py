@@ -163,3 +163,51 @@ class CompletionTests(Command):
         self.assertIn("Recheck",info["nextAction"])
         self.assertEqual(info["trigger"],"trusted, execution unconfirmed")
 
+
+    def trial_probe(self,reply,extra=False,trust="trusted",check_session=True):
+        from unittest.mock import MagicMock
+        from io import BytesIO
+        from pathlib import Path
+        import sys
+        items=[dict(sourcePath=str(self.root/".codex/hooks.json"),eventName=event,enabled=True,
+                    handlerType="command",command=self.config["hook"],trustStatus=trust,source="project")
+               for event in ("stop","interrupt","postToolUse")]
+        if extra:
+            items.append(dict(eventName="sessionStart",command="unrelated"))
+        listing=dict(data=[dict(cwd=str(self.root),hooks=items,errors=[])])
+        proc=MagicMock()
+        proc.__enter__.return_value=proc
+        proc.stdout=BytesIO(b"".join((json.dumps(obj)+"\n").encode() for obj in [
+            dict(id=1,result={}),dict(id=2,result=listing),dict(id=3,**reply)]))
+        with patch.object(hooks.shutil,"which",return_value=str(Path(sys.executable))), \
+             patch.object(hooks.subprocess,"Popen",return_value=proc):
+            options={"check_session":True} if check_session else {}
+            info=hooks.codex_probe(self.root,self.config,**options)
+        sent=[json.loads(c.args[0]) for c in proc.stdin.write.call_args_list]
+        self.assertNotIn("turn/start",[item["method"] for item in sent])
+        return info,sent
+
+    def test_default_probe_starts_no_session(self):
+        info,sent=self.trial_probe({},check_session=False)
+        self.assertEqual(info["status"],"loaded")
+        self.assertEqual([item["method"] for item in sent],["initialize","initialized","hooks/list"])
+
+    def test_trial_only_starts_an_empty_sandbox_for_exactly_three_trusted_hooks(self):
+        reply=dict(result={"thread":{"id":"temporary"}})
+        info,sent=self.trial_probe(reply)
+        self.assertEqual(info["session"],"started")
+        self.assertEqual(sent[-1]["method"],"thread/start")
+        self.assertEqual(sent[-1]["params"],dict(cwd=str(self.root),ephemeral=True,sandbox="workspace-write"))
+        for opts in [dict(extra=True),dict(trust="untrusted")]:
+            info,sent=self.trial_probe(reply,**opts)
+            self.assertEqual(sent[-1]["method"],"hooks/list")
+            self.assertNotEqual(info.get("session"),"started")
+
+    def test_trial_separates_sandbox_failure_from_trust_and_redacts_details(self):
+        for reply,state in [({"error":{"message":"fs sandbox helper failed: NETLINK_ROUTE private details"}},
+                             "sandbox unavailable"),({"error":{"message":"private details"}},"unavailable"),
+                            ({"result":{}},"unavailable")]:
+            info,_=self.trial_probe(reply)
+            self.assertEqual(info["status"],"loaded")
+            self.assertEqual(info["session"],state)
+            self.assertNotIn("private details",json.dumps(info))

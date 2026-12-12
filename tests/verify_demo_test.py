@@ -66,6 +66,57 @@ class Demo(Command):
                 self.module.reference()
 
 
+    def prepare_native(self):
+        self.setup("codex")
+        config=vs.load(self.home/"config.json")
+        config.update(driver="http://127.0.0.1:9515",origin="http://127.0.0.1:8124")
+        vs.save(self.home/"config.json",config)
+
+    def test_preflight_never_creates_evidence_or_claims_execution(self):
+        self.prepare_native()
+        before=(self.root/"style/approval.json").read_bytes()
+        for session,ready,expected in [("started",True,True),("sandbox unavailable",True,False),
+                                       ("started",False,False)]:
+            with patch.object(verify.hooks,"codex_probe",return_value=dict(status="loaded",session=session)) as host, \
+                 patch.object(verify.browser,"request",return_value=dict(ready=ready)) as driver:
+                report=self.module.preflight()
+                self.assertTrue(host.call_args.kwargs["check_session"])
+                driver.assert_called_once_with("http://127.0.0.1:9515","GET","/status")
+                self.assertIs(report["readyForReference"],expected)
+                self.assertEqual(report["liveEnforcement"],"unverified")
+                self.assertEqual(report["watcher"],"inactive")
+                self.assertEqual(report["session"],session)
+        self.assertFalse(list((self.home/"runs").iterdir()))
+        self.assertFalse((self.home/"event.json").exists())
+        self.assertFalse((self.home/"training-plan.json").exists())
+        self.assertEqual(before,(self.root/"style/approval.json").read_bytes())
+
+    def test_preflight_refuses_an_active_watcher_or_an_edited_fixture(self):
+        self.prepare_native()
+        with patch.object(verify.hooks,"codex_probe") as probe:
+            with vs.lock(self.home,"watch.lock"):
+                with self.assertRaisesRegex(ValueError,"watcher"):
+                    self.module.preflight()
+            self.edit()
+            with self.assertRaisesRegex(ValueError,"original"):
+                self.module.preflight()
+            probe.assert_not_called()
+
+    def test_preflight_does_not_start_an_untrusted_or_disabled_session(self):
+        self.prepare_native()
+        with patch.object(verify.hooks,"codex_probe",return_value={"status":"not loaded"}), \
+             patch.object(verify.browser,"request",side_effect=OSError("private details")):
+            report=self.module.preflight()
+            self.assertFalse(report["readyForReference"])
+            self.assertEqual(report["session"],"not started")
+            self.assertNotIn("private details",json.dumps(report))
+        with patch.object(verify.hooks,"pref",return_value={"status":"disabled"}), \
+             patch.object(verify.hooks,"codex_probe") as probe:
+            with self.assertRaises(ValueError):
+                self.module.preflight()
+            probe.assert_not_called()
+
+
 class Filters(Command):
     def test_dashboard_filters_and_reset(self):
         js="""

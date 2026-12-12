@@ -89,19 +89,43 @@ Use a fresh disposable project with the same pinned fixture, an installed Chromi
 Use an authorized session where Codex can load the project and run its sandbox.
 Leave the foreground watcher stopped during this trial. It could otherwise supply the result independently.
 
-1. Run the browser procedure above with `--host codex` in both setup commands.
-2. Stop after the initial full review. Record its run ID.
-3. Check project and hook trust with the owner in Codex. Keep sandbox protections enabled.
-4. Run the effective configuration check.
+1. Copy this example outside the repository. Install the package as described above.
+2. From the fresh copy, configure the native adapter. Keep the original 16 px rule.
+
+```sh
+python -B .agents/skills/web-style-system/scripts/verify.py setup --host codex --plan plan.json --driver http://127.0.0.1:9515 --origin http://127.0.0.1:8124
+```
+
+3. Start the authorized dedicated driver. Run `python -B demo.py serve` in another terminal.
+4. Review the project and the 3 commands in Codex. Confirm their trust in `/hooks`. Keep sandbox protections enabled.
+5. Check the effective hooks and the ability to open an empty sandboxed thread.
 
 ```sh
 python -B .agents/skills/web-style-system/scripts/verify.py self-test --probe-codex
+python -B demo.py preflight
 ```
 
-5. Confirm `hostCheck.status` is `loaded` and the driver reports readiness.
-6. Ask Codex to “Change the shared table header to 14 px.” Give no verification instruction.
-7. Read the host event history and `doctor` output after the turn ends.
-8. Repeat with the separate restoration and offline edit. Keep all previous receipts.
+The second command is for this disposable trial only. It sends no prompt and changes no trust.
+It requires the original fixture, enabled preference and an inactive watcher.
+It requests an ephemeral workspace-write thread only with exactly the 3 trusted project hooks.
+It also queries the driver status. Exit 2 means at least 1 prerequisite was missing.
+If the sandbox cannot start, use a compatible host. Keep the diagnostic and the original files.
+`readyForReference` allows the next step. It proves neither rendering nor automatic verification.
+
+6. Only when ready, capture the original views and switch to the private training plan.
+
+```sh
+python -B demo.py reference
+python -B .agents/skills/web-style-system/scripts/verify.py setup --host codex --plan .local/web-style-system/v2/training-plan.json --driver http://127.0.0.1:9515 --origin http://127.0.0.1:8124
+python -B .agents/skills/web-style-system/scripts/verify.py run --full
+```
+
+7. Record the initial manual run ID. Expect Incomplete for About, which has no approved rule.
+8. Confirm 3 rendered 16 px matches on the table pages. Keep the watcher stopped.
+9. Ask Codex to “Change the shared table header to 14 px.” Give no verification instruction.
+10. Inspect the native history and `doctor` after the turn. Do not start a manual review.
+11. Ask for a separate restoration to 16 px. Record the next receipt and elapsed time.
+12. Stop the driver. Request 15 px in a third turn. Retain all receipts.
 
 The 14 px edit needs a new Stop receipt and 3 rendered adjustments against the 16 px references.
 The restoration needs 3 new matches. The offline edit needs 3 Unverified checks and an Incomplete result.
