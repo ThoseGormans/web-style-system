@@ -1,5 +1,18 @@
 # Web Style System development status
 
+## December 12, 2026 | Codex input and model calls
+
+The [local prompt investigation](VALIDATION.md#codex-input-and-call-review-from-201ac63)
+found that two experimental display options reduced preview text by 10.44%.
+Actual token savings remain unknown. The options removed some discovery
+information and were left off. The 60% target remains open.
+
+The three ordinary edit records showed one completed Stop each. The
+separate rejection test needed feedback to prevent an unsupported claim.
+[Local result checks](docs/PAGE-VERIFICATION.md#check-a-result-without-another-model-turn)
+explain how to read the outcome without starting another model task.
+Only this file, VALIDATION.md and docs/PAGE-VERIFICATION.md changed.
+
 ## December 12, 2026 | Token reduction investigation
 
 The [analysis of the five pairs](VALIDATION.md#v3-token-budget-from-8ec7571--december-12-2026)

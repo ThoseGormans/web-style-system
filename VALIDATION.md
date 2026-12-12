@@ -1,5 +1,66 @@
 # Package validation
 
+## Codex input and call review from 201ac63
+
+### Initial input
+
+On December 12, 2026, Codex CLI 0.177.1 rendered local `debug prompt-input`
+previews in a new fictional copy with the installed skill and generated
+Verify instruction. The task text and two process-only plugin exclusions
+matched the [manual experiment](#v3-paired-review-measurements--december-12-2026).
+The preview did not register the experiment's dynamic tool or submit a turn.
+We counted Unicode characters in the returned `input_text` fields. This
+excludes structured tools and any other request overhead. No prompt content
+was saved to the measurement logs.
+
+| Preview configuration | Text characters | Fewer than default |
+| --- | ---: | ---: |
+| Default formatting | 54,794 | 0 |
+| `compress_skill_paths` | 52,178 | 2,616 |
+| `omit_tool_namespace_descriptions` | 51,687 | 3,107 |
+| Both options | 49,071 | 5,723 |
+| `compact_filesystem_context` alone | 54,794 | 0 |
+
+After individual probes, five pairs alternating the order of default and
+combined formatting reproduced the same counts. Only the skill listing and
+the tool description text changed. The structured tool definitions compared
+equal. The entire 1,546-character project instruction appeared once in each
+preview, about 2.82% of the default text. The full skill body was absent.
+
+The combined preview was **10.44% shorter in characters**. It no longer
+showed the two explicit Web Style System skill file paths in the listing.
+The tool description list shrank from 36 lines starting with a dash to 28.
+Discovery and actual invocation under these experimental settings remain
+untested. No settings were persisted. The preview cannot establish a token
+reduction, measure cost or change the earlier [60% result](#v3-token-budget-from-8ec7571--december-12-2026).
+
+### Which calls are avoidable?
+
+The ten recorded manual tasks each used one tool call and two model
+responses. In all ten, the local verifier already returned the requested
+outcome and Match count. Both fields agreed with the receipt-bound ledger.
+For that narrow question the [direct CLI](#direct-local-recheck) can supply
+the answer without either model response. This is a separate workflow.
+Removing only the second response still leaves the measured first input
+above the entire repeat budget.
+
+The [three ordinary edits](#completed-three-turn-trial) recorded 24, 9 and
+10 PostToolUse notifications respectively. Each had one completed Stop,
+one receipt and no hook feedback prompt. Local notifications cannot
+establish model-call counts. The separate [negative test](#controlled-rejection-in-the-native-client)
+recorded one feedback prompt between a blocked Stop and a completed Stop
+with the same receipt. Suppressing it would remove the observed correction.
+The records do not identify other model calls that can safely be removed.
+Keep the native hooks, approval checks and visual evidence requirements.
+
+An independent review confirmed the character counts and event analysis.
+An isolated archive of `201ac63` passed 22 focused Python 3.12.14 tests in
+25.764 seconds with no failures, errors or skips. These covered the 17 host
+completion cases, reuse and invalidation, false success and interruption,
+altered report evidence and both usage attribution tests. This documentation
+change used staged and history secret pattern checks. The full suites and
+the four earlier scanners were outside this rerun.
+
 ## V3 token budget from 8ec7571 | December 12, 2026
 
 ### Why the target was missed

@@ -55,6 +55,22 @@ If the host cannot run a hook, start the foreground watcher before editing.
 If neither is available, use the exact manual command printed by the diagnostic.
 Check the dashboard for missing receipts before reporting success.
 
+## Check a result without another model turn
+
+Choose the local action that answers your question. Keep the normal automatic
+checks on for edits. None of these actions changes owner acceptance.
+
+| Question | Local action |
+| --- | --- |
+| What did the last edit report? | Open the dashboard and check the revision, trigger, affected pages and evidence. A saved snapshot only describes the recorded files. |
+| Is a recheck pending? | Run `python -B .agents/skills/web-style-system/scripts/verify.py doctor` in the project root. Follow the recovery advice if setup, approval or evidence is missing. A diagnostic does not verify a page. |
+| Can I recheck an already configured manual project? | Run `python -B .agents/skills/web-style-system/scripts/verify.py run`. Read the outcome, counts, affected pages and next action. Open the report for the visual comparisons. |
+
+An unchanged passing review can return the same run ID with `reused` true.
+Read `freshChecks` and `reusedChecks` before describing the result. Keep
+unresolved checks visible and follow the prescribed recovery or full review
+when required. Never use a manual result to count a missed automatic check.
+
 ## Manage Verify after page edits
 
 Open your project in Codex and say “Use $web-style-system to start Phase 1.” Both guided and standalone Phase 1 save a preference. You can also activate the skill before Phase 1. When Verify is on, the project instructions include this line.
