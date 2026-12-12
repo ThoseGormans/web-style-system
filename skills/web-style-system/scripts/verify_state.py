@@ -169,10 +169,30 @@ def standard(root,plan):
             all(style["approval"].get(k) for k in ("by","at","scope")), "Missing owner approval.")
     require(file_hash(local(root,style["path"]))==style["cssSha256"],"Approved CSS digest changed.")
     require(len({r["id"] for r in style["rules"]})==len(style["rules"]), "Duplicate approved rule ID.")
-    for items in model["references"].values():
+    extended={r['id'] for r in style['rules'] if
+              {'visual','accessibility','actionGroup'}.intersection(r.get('rule',{}))}
+    for rule_id,items in model["references"].items():
         for item in items:
             img=item["image"]
-            require(file_hash(local(root,img["path"]))==img["sha256"],"Reference digest changed.")
+            for offset,extra in item.get("scrollImages",{}).items():
+                require(re.fullmatch(r"[0-9]+",offset),"Invalid scroll offset.")
+                try:
+                    actual=file_hash(local(root,extra["path"]))
+                except (OSError,ValueError):
+                    actual=None
+                if actual!=extra["sha256"]:
+                    # Invalidate reuse while retaining other, intact comparisons.
+                    extra["unavailable"]=True
+            if rule_id in extended:
+                # A missing picture invalidates reuse. Independent measurements still apply.
+                try:
+                    actual=file_hash(local(root,img["path"]))
+                except (ValueError,OSError):
+                    actual=None
+                if actual!=img["sha256"]:
+                    item["unavailable"]=True
+            else:
+                require(file_hash(local(root,img["path"]))==img["sha256"],"Reference digest changed.")
     return model
 
 

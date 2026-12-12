@@ -1,5 +1,6 @@
 """Read-only, opt-in capture from a dedicated local WebDriver and an authorized local build."""
 import base64
+from hashlib import sha256
 from http.client import HTTPConnection
 from io import BytesIO
 from pathlib import Path
@@ -11,6 +12,8 @@ from urllib.parse import urlsplit
 
 from verify_state import context, local, require, file_hash, atomic
 import verify_layout
+import verify_access
+import verify_visual
 
 
 def endpoint(value):
@@ -32,7 +35,7 @@ def request(driver, method, path, data=None):
 
 
 # Arguments are data. Never evaluate source, markup, commands or scripts from a project record.
-MEASURE = verify_layout.MEASURE_PAIR + """
+MEASURE = verify_layout.MEASURE_PAIR + verify_access.MEASURE_ACCESS + """
 const [rules, x, y] = arguments;
 window.scrollTo({top:y,left:x,behavior:'instant'});
 const root = document.documentElement;
@@ -40,14 +43,28 @@ const privatePage = document.querySelector('input,textarea,select,[contenteditab
 const settled = document.readyState==='complete' && document.fonts.status==='loaded'
   && !document.querySelector('[aria-busy=true]') && [...document.images].every(i=>i.complete && i.naturalWidth>0);
 const findings=rules.map(rule=>{
-  const nodes=select(document,rule.selector);
-  if(nodes.length!==1)return null;
+  let nodes;
+  try{nodes=document.querySelectorAll(rule.selector)}catch{return null}
+  if(nodes.length!==1)return rule.visual?{instances:nodes.length}:null;
   const n=nodes[0], s=getComputedStyle(n), b=n.getBoundingClientRect();
   const visible = s.visibility==='visible' && Number(s.opacity)>0 && b.width>0 && b.height>0
     && b.top>=-0.5 && b.left>=-0.5 && b.bottom<=innerHeight+.5 && b.right<=innerWidth+.5;
   const fit=n.scrollWidth<=n.clientWidth+1 && n.scrollHeight<=n.clientHeight+1;
   const info={visible,fit,values:Object.fromEntries(rule.names.map(k=>[k,s.getPropertyValue(k)]))};
   if(rule.group)info.group=pair(n,rule.group);
+  if(rule.access)info.access=access(n,s,b,rule,fit);
+  if(rule.visual){
+    info.bounds=[b.x,b.y,b.width,b.height];
+    info.font=s.font;
+    if(rule.mask)info.dynamic=rule.mask.map(selector=>{
+      const matches=select(document,selector),el=matches[0];
+      if(matches.length!==1||el.childElementCount||!el.matches('time,[data-wss-dynamic]'))return null;
+      const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height];
+    });
+    if(rule.mask)info.protected=[...document.querySelectorAll('button,a,[role],[tabindex],label')].map(e=>{
+      const q=e.getBoundingClientRect();return [q.x,q.y,q.width,q.height]
+    }).filter(q=>q[2]&&q[3]);
+  }
   return info;
 });
 return {ready:settled,safe:!privatePage, extent:root.scrollHeight,width:innerWidth,height:innerHeight,
@@ -109,6 +126,14 @@ def capture(settings, ctx, revision, rules):
             policy=r["rule"].get("actionGroup")
             if verify_layout.valid(policy):
                 arg["group"]={k:policy[k] for k in ("members","clearance")}
+            spec=r['rule']
+            if 'visual' in spec:
+                arg['visual']=True
+                if isinstance(spec['visual'],dict) and isinstance(spec['visual'].get('ignore'),list):
+                    arg['mask']=[m.get('selector') for m in spec['visual']['ignore'] if isinstance(m,dict)]
+            if isinstance(spec.get('accessibility'),list):
+                arg.update(access=spec['accessibility'],role=spec.get('role'),
+                           expanded=spec.get('expanded'),level=spec.get('level'))
             args.append(arg)
         x,y=ctx["scroll"]["x"],ctx["scroll"]["y"]
         def measure(top):
@@ -135,7 +160,12 @@ def capture(settings, ctx, revision, rules):
             if position==y:
                 require(result==first,"Measurements changed before capture. Wait for a stable view and retry.")
             require(result["extent"]==extent and not result["nested"],"Review changing content or nested scrolling.")
-            images.append(base64.b64decode(request(driver,"GET",base+"/screenshot"),validate=True))
+            frame=request(driver,"GET",base+"/screenshot")
+            if any(a.get('visual') for a in args):
+                time.sleep(.1)
+                require(measure(position)==result and request(driver,"GET",base+"/screenshot")==frame,
+                        "Unstable visual capture. Wait for the page to settle.")
+            images.append(base64.b64decode(frame,validate=True))
             require(measure(position)==result,"Measurements changed during capture.")
         return dict(images=images,findings=first["findings"],covered=True,extent=extent,
                     context=ctx,revision=revision,engineVersion=caps["browserVersion"],offsets=offsets)
@@ -181,6 +211,10 @@ def inspect(root,folder,plan,page,model,revision,settings):
             item["reason"]="Capture the approved control state separately."
             continue
         item.update(selector=rule["rule"]["selector"],expected=rule["expected"],scope=rule.get("scope"))
+        if 'visual' in rule['rule']:
+            item['visual']=dict(schema='visual/1',status='Unverified',tiles=[],reason='Missing capture.')
+        if 'accessibility' in rule['rule']:
+            item['access']=verify_access.grade(rule['rule']['accessibility'],{})
         selected.append((rule,item))
     if not selected:
         return result
@@ -213,8 +247,15 @@ def inspect(root,folder,plan,page,model,revision,settings):
         return result
     for number,((rule,item),facts) in enumerate(zip(selected,observed["findings"])):
         item["reason"]="Resolve the selector in the recorded viewport and measure each approved property."
+        spec=rule['rule']
+        if isinstance(facts,dict) and 'visual' in spec and type(facts.get('instances'))==int:
+            item.update(instances=facts['instances'],reason='Restore one visible target for the approved selector.',
+                        outcome='Adjust')
+            item['visual'].update(status='Adjust',reason=item['reason'])
+            result['comparisons'].append(dict(check=item['id'],current=result['images'][0],reference=None))
+            continue
         if not isinstance(facts,dict) or not (facts.get("visible") or
-                ("actionGroup" in rule["rule"] and facts.get("group"))):
+                ("actionGroup" in spec and facts.get("group")) or 'visual' in spec or 'accessibility' in spec):
             continue
         if facts.get("fit") is not True:
             result["concerns"].append(item["id"]+" may clip or overflow. Inspect readability.")
@@ -224,7 +265,7 @@ def inspect(root,folder,plan,page,model,revision,settings):
             continue
         item["observed"]={k:actual[k] for k in rule["expected"]}
         different=[k for k,v in rule["expected"].items() if not matches(actual[k],v,rule.get("tolerance",{}).get(k))]
-        refs=[ref for ref in model["references"].get(rule["id"],[]) if comparable(ref,ctx)
+        refs=[ref for ref in model["references"].get(rule["id"],[]) if comparable(ref,ctx) and not ref.get("unavailable")
               and ref.get("engineVersion",result["engineVersion"])==result["engineVersion"]]
         pair=dict(check=item["id"],current=result["images"][0],reference=None)
         result["comparisons"].append(pair)
@@ -232,6 +273,7 @@ def inspect(root,folder,plan,page,model,revision,settings):
             img=refs[0]["image"]
             try:
                 data=local(root,img["path"]).read_bytes()
+                require(sha256(data).hexdigest()==img["sha256"],"Stale reference.")
                 require(Path(img["path"]).suffix.lower() in (".png",".jpg",".jpeg",".webp"),"Use a raster image.")
                 with Image.open(BytesIO(data)) as image:
                     require(image.size==size and image.format in ("PNG","JPEG","WEBP"),"Mismatched reference.")
@@ -253,5 +295,11 @@ def inspect(root,folder,plan,page,model,revision,settings):
             item.update(outcome="Match",reason="Observed values match the approved rule.")
         if "actionGroup" in rule["rule"]:
             verify_layout.apply(item,rule["rule"]["actionGroup"],facts.get("group"))
+        if 'visual' in spec:
+            item['visual']=verify_visual.compare(root,folder,f'{key}-v4-{number}',result,
+                refs[0] if len(refs)==1 else None,pair,spec['visual'],facts)
+        if 'accessibility' in spec:
+            item['access']=verify_access.grade(spec['accessibility'],facts.get('access'))
+        verify_visual.combine(item)
     return result
 

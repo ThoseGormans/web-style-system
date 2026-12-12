@@ -23,6 +23,10 @@ the list alone. Delete moves Sample receipt to an in-memory Trash. Set the dialo
    `references` in `style/approval.json`. Each entry needs the complete
    `context` from that page's ledger, its `engineVersion` and an `image`
    with project-relative `path` and `sha256`. Pin the resulting approval
+   only after adding `font` and `bounds` to each Actions reference as
+   described in the [comparison contract](../../docs/V4-VERIFICATION.md).
+   Measure the approved footer with `getComputedStyle(footer).font` and
+   `footer.getBoundingClientRect()` in the same conditions. Store the
    file SHA-256 in `plan.json` under `standard.sha256`. Keep every earlier
    approval and capture separate. Never use the fault as a reference.
 5. Repeat setup in that copy. For manual testing use the commands below.
@@ -65,6 +69,13 @@ Narrow the footer to 171, 172 and 173 CSS pixels to see the transition.
 Use 200% root text, a long translation and RTL to exercise reflow. Evaluate
 those against their own context and rules. The English 16 px reference
 cannot approve a changed language or size.
+
+With the matching dedicated loopback driver running on port 9515 and the
+skill installed, run `python -B keyboard.py` in this folder. It checks the
+fixed fictional markup and standard CSS in memory, including reverse Tab,
+modal focus, Escape, cancellation, failed movement and retry. It never
+drives a project URL. This is separate from live verification and speech
+output still requires an assistive technology session.
 
 If markup, the standard digest or capture conditions change, restore the
 reviewed inputs and repeat setup in a fresh copy. Stop only your own services,

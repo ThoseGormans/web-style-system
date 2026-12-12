@@ -281,7 +281,7 @@ function issueList(){
     meta('Approval · '+(byId.get(issue.events[0].id).version||'Unknown')+' · Rule and context '+issue.key.slice(0,10)),
     p((issue.component||'Unknown component')+' · '+issue.occurrences+' occurrences · '+issue.returns+' returns · '+issue.pages.length+' open pages'),
     p(issue.pages.length?list(issue.pages):'Resolved for this approval and context'),
-    div('row',issue.events.map(e=>link(editLabel(byId.get(e.id))+' · '+e.type,()=>go('Edit',e.id)))))):
+    div('row',issue.events.map(e=>link(editLabel(byId.get(e.id))+' · '+e.type,()=>go('Edit',e.id,e.index)))))):
     p('No confirmed differences in the recorded checks.'),link('Browse all findings',()=>go('Findings')));
 }
 function measurements(m){
@@ -308,9 +308,26 @@ function table(headers,rows){
       return td;
     })))));
 }
+function qualityView(rows){
+  const q=quality(rows);
+  if(!q.groups&&!q.required&&!q.human)return null;
+  return div('stack',heading('Visual and accessibility evidence'),
+    div('sheet pad',p('Selected journal entries and validated receipts · '+rows.length+' edits. Counts use recorded conditions. Missing or invalid records leave totals incomplete.'),
+      div('compact-grid',[
+        ['Compared views',q.valid+' / '+q.required],['Missing references',q.missingReferences],['Unstable captures',q.unstable],
+        ['Groups reviewed',q.groups],['Avoidable stacks',q.avoidable],['Label wraps',q.wraps],['Justified stacks',q.stacks],
+        ['Clipped',q.clipped],['Overlap or order',q.overlap],['Affected views',q.affected],['Distinct failing rules',q.causes],
+        ['First in window',q.first],['Recurring',q.recurring],['Unresolved',q.unresolved],['Confirmed fixes',q.corrected],
+        ['Owner-confirmed false findings','Unknown'],['Fresh measurements',q.fresh],['Reused in all history',data.v4.reused]
+      ].map(([k,v])=>div('',k,b(String(v))))),
+      p('Issue counts use per-condition history within this window. Rules group related findings across views. Human review pending for '+q.human+' accessibility scopes.')),
+    q.human?table(['Criterion and priority','Pass','Fail','Unverified'],Object.entries(q.criteria).map(([k,v])=>
+      [k,String(v.Match),String(v.Adjust),String(v.Unverified)])):null);
+}
 function trends(current,previous){
   const m=metrics(current);
   return div('stack',heading('Selected edits'),measurements(m),
+    qualityView(current),
     p(data.basis+' Updated '+data.updated+'. A delivered Incomplete report counts for delivery only.'),
     p('A valid measurement needs current browser evidence. Compliance counts Match over all required checks. A return requires a confirmed resolution.'),
     previous.length?[heading('Previous equivalent period'),measurements(metrics(previous))]:p('No previous equivalent window available.'),
@@ -330,7 +347,8 @@ function performanceView(current){
   return div('stack',p('Current dashboard preparation · '+num(data.generationMs)+' ms. Excludes final serialization and file writes.'),
     p('Select All history for full reviews and repeats. Each group shows workload, mode, check count, engine and context. Times are median, sample count and range.'),
     p('Verifier time comes from the ledger. Receipt time uses a single-edit observation or an estimate from the journal and receipt file time. Turn time needs a separate observation.'),
-    timings(performanceGroups(rows)),heading('Usage and cost'),usage.length?usage.map(r=>{
+    timings(performanceGroups(rows)),p('Local lookup time · Unknown. The read-only command writes no timing record.'),
+    heading('Usage and cost'),usage.length?usage.map(r=>{
       const u=r.usage;
       return p(editLabel(r)+' · '+u.model+' · Input '+u.input+' (includes '+u.cached+' cached) · Output '+u.output+
         ' · Cost '+(u.cost===undefined?'Unknown':u.cost+' '+u.currency+' · '+u.pricingSource+' · '+u.pricingDate));
@@ -348,6 +366,37 @@ function missing(r){
     div('pad note',b('Why this edit still counts'),p(reason))),
     div('sheet recovery',div('pad',heading('Check the trigger'),recovery.map((text,i)=>div('step',b(i+1),span('',text))),
       link('Open recovery guide',()=>go('Recovery'),'right'))));
+}
+function extended(c){
+  if(!c.visual&&!c.access)return null;
+  const v=c.visual;
+  const tiles=(v?.tiles||[]).map(t=>{
+    const panes=div('proofGrid');
+    for(const [key,label] of [['reference','Approved reference'],['current','After this edit'],['diff','Differences']]){
+      const img=h('img','');
+      img.src=t[key];
+      img.alt=label+' · '+c.page+' · scroll '+t.offset;
+      panes.append(div('',fileLink(label,img.getAttribute('src')),img));
+    }
+    const zoom=button('button',()=>{
+      const full=panes.classList.toggle('full');
+      scroller.classList.toggle('zoomed',full);
+      zoom.setAttribute('aria-pressed',String(full));
+      zoom.textContent=full?'Fit images':'Actual size';
+    },'Actual size');
+    zoom.setAttribute('aria-pressed','false');
+    const scroller=div('proofScroll',panes);
+    scroller.tabIndex=0;
+    scroller.setAttribute('role','region');
+    scroller.setAttribute('aria-label','Synchronized comparison');
+    return div('stack',div('heading',b('Scroll '+t.offset+' · '+t.changed+' changed pixels · '+t.ignored+' ignored'),zoom),
+      scroller,meta('Pink marks changed pixels. Region in image pixels · '+(t.region?.join(', ')||'None')));
+  });
+  return div('sheet pad stack',v&&[heading('Visual comparison · '+v.status),p(v.reason),...tiles,
+    v.policy&&p('Tolerance · '+v.policy.pixels+' pixels per view · '+v.policy.geometry+' CSS px geometry · Exclusions '+JSON.stringify(v.policy.ignore||[]))],
+    c.access&&[heading('Accessibility observations'),...c.access.map(a=>div('note',b(a.criterion+' · '+a.check+' · '+a.status),
+      p(a.severity+' priority · '+a.method+' · '+String(a.observed??'Unknown')),p(a.action))),
+      p('Keyboard behavior, assistive technology and usability require separate review.')]);
 }
 function finding(r,c){
   const issues=data.issues.filter(x=>x.key.startsWith(c.group+'/'));
@@ -375,20 +424,19 @@ function finding(r,c){
   pics.querySelectorAll('b').forEach((v,i)=>v.className=i?color[typeOf(c.status)]:'good');
   const strip=div('sheet comparisons',div('pad',div('heading',heading(summary),badge(typeOf(c.status),c.status)),
     div('sub',(c.rule||'No rule')+' · '+(Object.keys(c.expected||{}).join(', ')||'Unknown property')+' · '+tolerance)),
-    tabs,pics,div('inset',meta([title(c.page),title(ctx.role),title(ctx.state),title(ctx.theme),ctx.engine==='chrome'?'Chromium':ctx.engine,
+    tabs,c.visual?.tiles.length?extended(c):pics,div('inset',meta([title(c.page),title(ctx.role),title(ctx.state),title(ctx.theme),ctx.engine==='chrome'?'Chromium':ctx.engine,
       ctx.viewport.width+' × '+ctx.viewport.height,example?'Same-scale crops':'Same scale'].join(' · ')),
       div('proofLinks',c.current&&link('Full images',()=>openFindings(r),'external'),
         c.before&&fileLink('Before this edit',c.before),link('All '+r.checks.length+' findings',()=>openFindings(r),'right'))));
   function timeline(issue){
     const property=issue.properties[0];
-    const label=Object.keys(c.expected||{}).length>1?'Issue history · '+property:'Issue history';
+    const label=c.visual||c.access||Object.keys(c.expected||{}).length>1?'Issue history · '+property:'Issue history';
     const events=issue.events.map((event,i)=>{
       const row=byId.get(event.id);
-      const related=item=>item.group===c.group;
-      const index=row.checks.findIndex(item=>related(item) &&
-        (event.type==='Fixed'?item.measured:item.differences.includes(property)));
-      const selected=index<0?row.checks.findIndex(related):index;
-      const observed=property==='actionGroup'?row.checks[selected]?.layout?.arrangement:row.checks[selected]?.observed?.[property];
+      const selected=event.index;
+      const result=row.checks[selected];
+      const observed=property==='actionGroup'?result?.layout?.arrangement:property==='image'?result?.visual?.status:
+        result?.access?.find(a=>property===('WCAG '+a.criterion+' '+a.check))?.status||result?.observed?.[property];
       return button('event '+(i===issue.events.length-1?'last':''),()=>go('Edit',row.id,selected),
         symbol(event.type==='Fixed'?'pass':'adjust',18),span('meta',editLabel(row)),b(event.type),
         span('meta tail',observed?valueOf({observed}):'Unknown'));
@@ -421,6 +469,7 @@ function editView(r,current){
       meta('Observed by '+r.observer+' · '+(r.version||'Approval unknown'))));
   const sub=r.checks[state.sub]||r.checks[0];
   return div('wrap detail',top,r.origin&&sub?finding(r,sub):missing(r),
+    r.origin&&sub&&!sub.visual?.tiles.length?extended(sub):null,
     div('stack',heading('Edit evidence'),div('sheet pad',
       p('Source · '+source(r)+' · '+r.source),p('Recorded '+r.at+' · '+r.kind+' · Verifier '+seconds(r.internal)),
       p('Edit to receipt · '+seconds(r.receipt)+(r.estimated?' estimated from first observation':'')+' · Turn '+seconds(r.turn)),

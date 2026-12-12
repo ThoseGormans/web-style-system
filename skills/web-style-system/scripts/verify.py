@@ -240,7 +240,7 @@ def run(root,home,config,trigger,full=False,observe=False,turn=None,continuation
         if (last and last["candidate"]["revision"]==edit.get("previous")
                 and edit["previous"]!=revision and not edit["invalidate"]):
             before=next((p for p in last["pages"] if p["page"]==key and p["context"]==row["context"]
-                         and p["images"]),None)
+                           and p["images"] and p.get("engineVersion")==row.get("engineVersion",p.get("engineVersion"))),None)
             if before:
                 raw=local(home,"runs/"+last["runId"]+"/"+before["images"][0]["path"]).read_bytes()
                 path=folder/(key+"-before.png")
@@ -291,7 +291,8 @@ def run(root,home,config,trigger,full=False,observe=False,turn=None,continuation
     # The independent edit entry survives a failure anywhere in rendering or delivery.
     from verify_reports import reports,dashboard
     reports(folder,data)
-    data["artifacts"]={p.name:file_hash(p) for p in folder.iterdir() if p.suffix in {".md",".pdf"}}
+    data["artifacts"]={p.name:file_hash(p) for p in folder.iterdir()
+                       if p.suffix in {".md",".pdf"} or ('-v4-' in p.name and p.suffix=='.png')}
     if snapshot(root,config)[1]!=current:
         raise ValueError("Source changed while writing the report. Rerun before reporting success.")
     status["elapsedMs"]=round(1000*(time.monotonic()-start),2)

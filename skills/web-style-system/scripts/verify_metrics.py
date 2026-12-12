@@ -85,6 +85,7 @@ def picture(img, prefix):
 
 def check_rows(run, prefix):
     import verify_layout
+    import verify_access
     style=run.get('standard') or {}
     rules={rule['id']:rule for rule in style.get('rules',[])}
     checks=[]
@@ -104,8 +105,14 @@ def check_rows(run, prefix):
                           and pair.get('current')==page['images'][0] and rule.get('expected')==expected
                           and all(isinstance(actual.get(k),str) and actual[k] for k in expected))
             status=c['outcome']
+            spec=rule.get('rule',{})
+            absent='visual' in spec and type(c.get('instances'))==int and c['instances']!=1
+            if absent:
+                require(status=='Adjust' and not actual and page['images'] and page.get('engineVersion')
+                        and c['context']==ctx==pair.get('context') and c['evidence']==page['images']
+                        and pair.get('current')==page['images'][0],'Missing presence evidence.')
             require(status in ('Match','Adjust','Unverified') and (not actual or measured)
-                    and (status=='Unverified' or measured)
+                    and (status=='Unverified' or measured or absent)
                     and (status!='Match' or pair.get('reference')), 'Invalid check evidence.')
             fit='Unknown' if not measured else ('Review' if any(x.startswith(c['id']+' ') for x in page['concerns'])
                                                 else 'Confirmed')
@@ -131,6 +138,42 @@ def check_rows(run, prefix):
                                images=[picture(img,prefix) for img in page['images']]))
             if c.get('layout'):
                 checks[-1]['layout']=c['layout']
+            row=checks[-1]
+            if 'baseOutcome' in c:
+                row['baseOutcome']=c['baseOutcome']
+            if 'accessibility' in spec and expected:
+                access=c['access']
+                require(access==verify_access.grade(spec['accessibility'],{a['check']:a['observed'] for a in access}),
+                        'Invalid accessibility evidence.')
+                row['access']=access
+            if 'visual' in spec and expected:
+                visual=c['visual']
+                tiles=visual['tiles']
+                require(visual['schema']=='visual/1' and visual['status'] in ('Match','Adjust','Unverified'),
+                        'Invalid visual status.')
+                if visual['status']=='Match':
+                    require(tiles and [t['offset'] for t in tiles]==page['offsets'] and not visual['missing']
+                            and not any(t['exceeds'] for t in tiles)
+                            and visual['policy']==spec['visual']
+                            and all(abs(x)<=spec['visual']['geometry'] for x in visual['delta']),
+                            'Incomplete visual proof.')
+                views=[]
+                for tile in tiles:
+                    i=page['offsets'].index(tile['offset'])
+                    require(tile['current']==page['images'][i] and (i or tile['reference']==pair['reference'])
+                            and tile['exceeds']==(tile['changed']>spec['visual']['pixels']),
+                            'Inconsistent visual comparison.')
+                    for img in [tile['diff']]+([tile['reference']] if i else []):
+                        require(run['artifacts'][img['path']]==img['sha256'],'Missing comparison artifact.')
+                    views.append(dict(tile,**{k:picture(tile[k],prefix) for k in ('current','reference','diff')}))
+                row['visual']=dict(visual,tiles=views,required=len(page.get('offsets',[])) or 1,
+                                   noReference=measured and not pair.get('reference'))
+            if 'visual' in row or 'access' in row:
+                states=[x['status'] for x in row.get('access',[])]
+                if 'visual' in row:
+                    states.append(row['visual']['status'])
+                require((status!='Match' or set(states)=={'Match'}) and
+                        ('Adjust' not in states or status=='Adjust'),'Inconsistent extended status.')
     require(run['checks']==[c for p in run['pages'] for c in p['checks']] and
             set(run['impact']['affected'])=={p['page'] for p in run['pages']},'Inconsistent ledger.')
     return checks
@@ -163,6 +206,10 @@ def evidence(home, edit, run):
     engine=', '.join(sorted({p['engineVersion'] for p in run['pages'] if p.get('engineVersion')}))
     artifacts=3+int(count['Adjust']>0)
     valid=len(links)
+    for c in checks:
+        if 'visual' in c:
+            artifacts+=c['visual']['required']*2-1
+            valid+=sum(1+int(i['offset']!=c['context']['scroll']['y']) for i in c['visual']['tiles'])
     for page in run['pages']:
         # Require the scroll capture set plus an approved reference for each required comparison.
         artifacts+=max(1,len(page['images']))+len(page['checks'])

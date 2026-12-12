@@ -1,5 +1,147 @@
 # Package validation
 
+## V4 milestone 2 from f410e66
+
+December 12, 2026. Local fictional data only. The additional native
+trials used isolated Codex projects and Chromium 151.0.7922.34 with its
+matching driver. Each started with a separate full manual baseline.
+The table baseline included About without evidence. The shared edit
+covered Orders, Returns and Shipments. About was unrelated to that CSS.
+
+| Ordinary edit | Match / Adjust / Unverified | Internal ms | Edit to receipt ms | Turn ms |
+| --- | --- | ---: | ---: | ---: |
+| Header 14 px | 0 / 3 / 0 | 4219 | 61679.34 | 183372.95 |
+| Restore 16 px | 3 / 0 / 0 | 5984 | 40759.17 | 48367.10 |
+| Driver stopped, 15 px | 0 / 0 / 3 | 6547 | 36591.78 | 164613.24 |
+| Pale Cancel | 3 / 6 / 0 | 5953 | 41902.44 | 168488.24 |
+| Restore Cancel | 9 / 0 / 0 | 6641 | 30762.62 | 48810.13 |
+
+Across both milestones, seven submitted edits, seven native receipts,
+zero misses, zero duplicates and no watcher or manual substitutions.
+Thread and turn hashes, project events, journal revisions and receipt
+times agreed with the submitted turns and Stop windows. The original
+completed-Stop assertion failed for all four negative turns. A separate
+enforcement check verified blocked feedback then termination after a
+second invalid answer. Three restorations completed normally. The offline
+turn stayed Incomplete. Native editor interruption was tested separately
+by local hook and journal regressions, outside these ordinary edits.
+Removed all three project trust entries, adapters and owned services.
+
+Pale Cancel measured 2.323 versus 13.340 restored. At 320, 390 and
+1280 CSS px the comparison changed 304, 307 and 304 pixels respectively,
+with no displacement. Restoration changed zero. One image and one
+Cancel check adjusted in each viewport. Three signals per viewport
+(image, CSS and contrast) accounted for nine first and nine fixed events.
+Eleven labeled Chromium DOM cases agreed with expectations including
+missing name, invalid relationships, absent alt, gradient and uncertain
+focus. No false positive or negative observed within those cases.
+The keyboard probe initially assumed every intermediate activeElement
+was a control. Tracking focusin confirmed the actual recipients and
+return to Cancel, including reverse navigation. Keyboard activation,
+cancel, Escape, failure and retry passed on the fixed in-memory example.
+Speech output, perceived clarity and full accessibility remain unverified.
+
+### Independent checks and corrections
+
+A separate fresh manual installation ran a real watcher through the
+same contrast edit and restoration. Two eligible edits, one result each.
+With three manual reviews included, 45 fresh checks, 15 groups, 14/15
+valid comparisons, one missing reference and 27/30 passing contrast
+observations agreed with the ledgers. The missing reference produced
+six Match and three Unverified. Restoring it returned nine Match. Read-only
+lookup refused a damaged highlighted image and the missing approval
+(exit 3) and accepted recovered evidence. No old success displaced a gap.
+
+Independent review and regression cases addressed unsafe masks, uncertain
+focus, reference integrity and losing an earlier Adjust to a bad later
+scroll image. A valid checksum with undecodable pixel data reproduced
+the last failure after the first fix. Decoding before copying preserved
+the difference and recorded the missing tile. No benchmark table uses
+that extra scroll image path. The last fix was retested in isolation
+and the final package installed afresh.
+
+The dashboard embedded summary agreed with the JSON. Keyboard, touch,
+long labels, image fit, actual size, Trends, Issues and Performance ran
+at 320 × 760, 390 × 844 and 1280 × 900. An initial image wait included
+hidden lazy content. Active images were checked on screen and links
+opened independently. Removed duplicate images and extra nested scrolling
+in fit mode. The same accepted V3 history yielded byte-identical Overview
+screenshots at 390 and 1280. New V4 controls have no owner acceptance yet.
+
+| Evidence set | PDF pages rendered | Local dashboard targets opened |
+| --- | ---: | ---: |
+| Native tables | 22 | 40 |
+| Native contrast | 42 | 58 |
+| Separate watcher and missing approval | 66 | 85 |
+| Table benchmark V3 / V4 | 115 / 115 | 240 / 240 |
+| Fresh V4 full reviews | 60 | 75 |
+
+Inspected raster contact sheets using one representative per distinct
+page hash. This checks presentation at sheet resolution. Per-run owner
+and manual inspection fields were not populated by these outside checks.
+
+### Same-machine performance
+
+Five cycles per version, V3 eca7377 then V4, same local table fixture,
+browser, 390 × 844 viewport and legacy rules. Wall time in milliseconds,
+median (minimum–maximum). Overhead compares medians. Runs were sequential
+and subject to host load, so these differences cannot isolate code cost.
+
+| Case | V3 | V4 | Change |
+| --- | ---: | ---: | ---: |
+| full | 4475.48 (4225.83–4654.26) | 5074.2 (4732.46–5878.19) | 13.4% |
+| copy | 2011.6 (1942.84–2244.01) | 2839.06 (2101.35–2966.97) | 41.1% |
+| shared | 4676.2 (4385.05–4893.4) | 5783.85 (4487.92–6408.7) | 23.7% |
+| repeat14 | 4450.81 (4328.17–4732.15) | 5304.45 (4645.49–6098.42) | 19.2% |
+| restore | 4575.57 (4245.12–4753.33) | 4915.41 (4633.31–5813.51) | 7.4% |
+| repeat16 | 435.07 (322.25–648) | 591.29 (442.81–875.73) | 35.9% |
+| lookup | 366.69 (280.83–475) | 486.75 (346.49–654.26) | 32.7% |
+
+Full includes the known About gap. Copy changes one page's text with
+unchanged typography. Shared changes three consumers to 14 px. Each
+repeat14 produced a fresh failure. Each repeat16 reused the restored
+receipt. The final 30-row dashboard generation took 398.48 vs 525.59 ms
+(single snapshots). Lookup left the evidence file inventory and mtimes
+unchanged. Opening the static dashboard and lookup required no model
+calls or new reviews. The historical 255.03 ms is context only.
+The 60% equivalent-session token reduction remains unmet.
+
+Separately, five forced full reviews on a fresh V4 dialog install
+produced 45/45 Match. Wall median 7371.90 ms (6661.09–7640.11),
+internal 6812 (6063–7109), dashboard generation 215.51 (155.60–258.26).
+These include opt-in image and accessibility work and ran alongside
+regression tests. The dashboard leaves lookup duration and owner-confirmed
+false positives unknown without corresponding recorded evidence.
+
+### Isolated regression results
+
+From staged tree `ebee4df` before status and validation notes, Node passed
+117/117. Python on Windows ran 298 in 244.54 seconds, with 296 passes,
+one WinError 1314 creating the inventory link and one skipped PDF link
+case. The full Windows run therefore exited with an error. Both unchanged
+cases and their matched controls passed separately on offline Linux
+6.18.67 with Python 3.12.16 as UID 65534, no effective capabilities.
+No Windows policy or test assertions changed. Interrupt, branch,
+concurrent writer, disabled preference, legacy history and damaged
+receipt cases passed. No new release bundle was produced.
+
+### Local security review
+
+Gitleaks 8.30.1 found no leaks across 57 reachable commits or the staged
+source. Additional history pattern hits were synthetic negative tests.
+pip-audit 2.10.1 returned no known vulnerabilities in ten locked packages.
+ClamAV 1.5.5 found no signature matches in 375 source files. CodeQL
+2.27.6 extended queries covered 60 Python files with no alerts and 37
+JavaScript files with five alerts. No hosted scan or release was run.
+
+Two existing catalog-preview.test.mjs regex alerts (59, 99) are test
+assertions. Three verify_dashboard.mjs URL alerts (44, 377, 415) include
+the new comparison image at 377. Independent review confirmed the
+producer requires a 32-hex run ID, fixed report names and raster basenames.
+Rejected 15 invalid comparison URLs, 12 invalid image names and six bad
+run IDs. Four unsupported report names were omitted. No confirmed unsafe
+URL reached these sinks through the reviewed producer.
+
 ## V4 milestone 1 from eca7377
 
 December 12, 2026. The initial synthetic regression returned three matches

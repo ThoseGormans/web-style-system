@@ -45,6 +45,11 @@ def markdown(folder,data):
         lines.extend(["## "+page["page"],context_line(page),explanation(data,page)])
         for check in page["checks"]:
             lines.extend([*detail(page,check),declared(check)])
+            for a in check.get('access',[]):
+                lines.append(f"{a['criterion']} {a['severity']} · {a['check']} · {a['status']} · {a['observed']} · {a['action']}")
+            for t in check.get('visual',{}).get('tiles',[]):
+                lines.append(f"Scroll {t['offset']} · {t['changed']} changed pixels · {t['ignored']} ignored "
+                             f"· [Differences]({t['diff']['path']}) · [Approved]({t['reference']['path']})")
             if check["outcome"]=="Adjust":
                 fixes.extend([context_line(page),check["selector"],explanation(data,page),*detail(page,check)])
         for pair in page["comparisons"]:
@@ -123,6 +128,10 @@ def pdf(folder,data):
         for c in page["checks"]:
             title,expected,measured,reason=detail(page,c)
             parts.append(KeepTogether([p(title,11,dark,True),p(expected+"    /    "+measured,10),p(declared(c),10,teal),p(reason,10)]))
+            for a in c.get('access',[]):
+                parts.append(p(f"{a['criterion']} {a['severity']} / {a['check']} / {a['status']} / {a['observed']} / {a['action']}",9))
+            for t in c.get('visual',{}).get('tiles',[]):
+                parts.append(p(f"Scroll {t['offset']} / {t['changed']} changed pixels / {t['ignored']} ignored / {t['diff']['path']}",9))
         for issue in page["concerns"]:
             parts.append(p(issue,10,amber))
     parts.append(KeepTogether([Spacer(1,8),p("Review record",13,dark,True),

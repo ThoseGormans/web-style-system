@@ -3,7 +3,7 @@
   "fixture": true,
   "style": {
     "status": "approved",
-    "version": "dialog-1",
+    "version": "dialog-2",
     "path": "style/standard.css",
     "cssSha256": "de0d842356b49989e5c5a090b5a2aa523682302fa285542e868c7aa96b587824",
     "approval": {
@@ -26,6 +26,10 @@
             "clearance": 4,
             "layout": "auto",
             "tolerance": 0
+          },
+          "visual": {
+            "pixels": 0,
+            "geometry": 0
           }
         },
         "expected": {
@@ -35,7 +39,19 @@
       {
         "id": "Cancel",
         "rule": {
-          "selector": "#cancel"
+          "selector": "#cancel",
+          "accessibility": [
+            "name",
+            "role",
+            "label",
+            "contrast",
+            "target",
+            "keyboard",
+            "fit",
+            "visibleFocus",
+            "obscured"
+          ],
+          "role": "button"
         },
         "expected": {
           "font-size": "16px",
@@ -47,7 +63,17 @@
       {
         "id": "Delete",
         "rule": {
-          "selector": "#delete"
+          "selector": "#delete",
+          "accessibility": [
+            "name",
+            "role",
+            "label",
+            "contrast",
+            "target",
+            "keyboard",
+            "fit"
+          ],
+          "role": "button"
         },
         "expected": {
           "font-size": "16px",

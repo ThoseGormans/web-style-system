@@ -7,6 +7,11 @@ RTL, measured space and focus clearance. Missing evidence cannot produce
 a pass. Keep the approved reference, earlier render and edited page distinct.
 Verify remains read-only. Preserve opt-outs and all owner decisions.
 
+For [V4 verification](docs/V4-VERIFICATION.md), apply only the approved
+image budgets and requested accessibility checks. Preserve differences
+when evidence is missing elsewhere. Keep per-condition history, evidence
+hashes, producer identity, measurement gaps and human decisions distinct.
+
 Codex, Claude Code and other capable AI assistants share 1 workflow with 4 phases. The examples use a fictional application. The owner's real application and design remain private during development.
 
 ## Purpose

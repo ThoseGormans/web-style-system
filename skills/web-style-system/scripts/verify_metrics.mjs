@@ -24,20 +24,25 @@ export function history(rows) {
   for (const edit of rows) {
     if (edit.reused || (!edit.eligible && !edit.full && !edit.retryOf)) continue;
     const groups = new Map();
-    for (const check of edit.checks) {
+    for (const [index,check] of edit.checks.entries()) {
       if (!check.group) continue;
       const properties=Object.keys(check.expected || {'':null});
       if (check.layout) properties.push('actionGroup');
+      if (check.visual) properties.push('image');
+      for (const a of check.access||[]) properties.push('WCAG '+a.criterion+' '+a.check);
       for (const property of properties) {
         const key = check.group + '/' + property;
         if (!groups.has(key)) groups.set(key,[]);
-        let status = check.status;
-        if (property==='actionGroup' && check.layout) {
+        let status = check.baseOutcome||check.status;
+        const test=check.access?.find(a=>property==='WCAG '+a.criterion+' '+a.check);
+        if (test) status=test.status;
+        else if (property==='image' && check.visual) status=check.visual.status;
+        else if (property==='actionGroup' && check.layout) {
           status=check.layout.problems.length?'Adjust':status==='Match'?'Match':'Unverified';
         } else if (property && status==='Adjust' && !check.differences.includes(property)) {
           status = check.fit==='Confirmed' && check.reference ? 'Match' : 'Unverified';
         }
-        groups.get(key).push({...check,status,property});
+        groups.get(key).push({...check,status,property,index});
       }
     }
     for (const [key, checks] of groups) {
@@ -53,7 +58,10 @@ export function history(rows) {
         if (c.status === 'Match') open.delete(c.page);
         if (c.status === 'Adjust') open.add(c.page);
       }
-      const event = type => issue.events.push({type,id:edit.id,at:edit.at});
+      const event = type => {
+        const source=type==='Fixed'?checks.find(c=>issue.pages.includes(c.page)&&c.status==='Match'):failures[0];
+        issue.events.push({type,id:edit.id,at:edit.at,index:source.index});
+      };
       if (!issue.pages.length && open.size) {
         event(issue.occurrences ? 'Returned' : 'First seen');
         issue.occurrences++;
@@ -123,6 +131,35 @@ export function metrics(rows) {
   };
 }
 
+export function quality(rows,issues=history(rows)) {
+  const edits=rows.filter(r=>!r.reused);
+  const checks=edits.flatMap(r=>r.checks);
+  const views=checks.filter(c=>c.visual);
+  const layouts=checks.filter(c=>c.layout).map(c=>c.layout);
+  const withProblem=word=>layouts.filter(l=>l.problems.some(p=>p.includes(word))).length;
+  const criteria={};
+  for (const a of checks.flatMap(c=>c.access||[])) {
+    const counts=criteria[a.criterion+' '+a.severity]??={Match:0,Adjust:0,Unverified:0};
+    counts[a.status]++;
+  }
+  const events=issues.flatMap(i=>i.events);
+  const failures=checks.filter(c=>c.status==='Adjust');
+  return {
+    required:views.reduce((n,c)=>n+(c.visual.required||1),0),
+    valid:views.reduce((n,c)=>n+c.visual.tiles.length,0),
+    missingReferences:views.reduce((n,c)=>n+Number(!!c.visual.noReference)+(c.visual.missing?.length||0),0),
+    unstable:views.filter(c=>/unstable|changed (during|before) capture|did not settle|changing content/i.test(c.reason)).length,
+    groups:layouts.length,stacks:layouts.filter(l=>l.arrangement==='stack'&&!l.problems.length).length,
+    avoidable:withProblem('avoidable'),wraps:withProblem('wrapped'),clipped:withProblem('clipping'),overlap:withProblem('overlap'),
+    fresh:checks.filter(c=>c.measured).length,reused:rows.filter(r=>r.reused).reduce((n,r)=>n+r.checks.length,0),
+    affected:new Set(edits.flatMap(r=>r.affected||[])).size,
+    causes:new Set(failures.map(c=>JSON.stringify([c.rule,c.component,c.approval]))).size,
+    first:events.filter(e=>e.type==='First seen').length,recurring:events.filter(e=>e.type==='Returned').length,
+    corrected:events.filter(e=>e.type==='Fixed').length,unresolved:issues.filter(i=>i.pages.length).length,
+    ownerFalse:null,criteria,human:checks.filter(c=>c.access).length
+  };
+}
+
 export function summarize(data) {
   data = {...data,rows:data.rows.map(row=>({...row,returns:0}))};
   const edits = eligible(data.rows);
@@ -143,7 +180,7 @@ export function summarize(data) {
   }
   const last=data.rows.findLast(r=>!r.reused);
   const current=last && !last.inventoryUnknown && (!data.revision || data.revision===last.source) ? last.id : null;
-  return {...data,issues,current, all:metrics(edits), recent:metrics(edits.slice(-10)),
+  return {...data,issues,current,v4:quality(data.rows,issues), all:metrics(edits), recent:metrics(edits.slice(-10)),
     performance:performanceGroups(data.rows), latest:edits.at(-1)?.id??null,
     lastVerified:data.rows.findLast(r=>r.outcome==='Verified' && !r.reused)?.id??null};
 }

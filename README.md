@@ -1,5 +1,8 @@
 # Web Style System
 
+[V4 verification](docs/V4-VERIFICATION.md) adds approved action pairs,
+highlighted image differences and scoped accessibility observations.
+
 Turn your website into an illustrated style guide and a matching stylesheet. Compare each page with the design you approved. Choose which differences to fix.
 
 [Install the skill](#install-for-your-ai-assistant) · [Update an older copy](docs/BEGINNERS-GUIDE.md#update-an-existing-installation) · [See an example](docs/examples/cedar-studio/owner-review/README.md)

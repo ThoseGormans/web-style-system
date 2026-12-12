@@ -1,5 +1,8 @@
 # Verify a page after editing
 
+See [V4 verification](V4-VERIFICATION.md) for optional action pairs,
+scroll comparisons, accessibility evidence, migration and rollback.
+
 Once you approve a style standard in Phase 1, you can check a new or revised page against that version. Verify shows the updated page beside the approved design and flags differences. You can use it before the broader Phase 2 audit.
 
 ## Open the V3 dashboard

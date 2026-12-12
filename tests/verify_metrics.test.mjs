@@ -5,6 +5,32 @@ import {readFileSync} from 'node:fs';
 import {metrics, history, selectPeriod, summarize} from '../skills/web-style-system/scripts/verify_metrics.mjs';
 
 const fixture = JSON.parse(readFileSync(new URL('../examples/verify-v3/scenarios.json', import.meta.url)));
+test('independent retests link to the measured page',()=>{
+  const edits=[0,1].map(id=>({id,eligible:true,checks:['a','b'].map(page=>({
+    page,rule:'Actions',group:'group',status:page==='a'?'Match':'Adjust',differences:[],
+    baseOutcome:page==='b'&&!id?'Adjust':'Match',expected:{gap:'12px'},
+    visual:{status:page==='b'&&id?'Adjust':'Match'},layout:{problems:page==='b'&&!id?['avoidable stack']:[]}
+  }))}));
+  const issue=history(edits).find(i=>i.properties[0]==='actionGroup');
+  assert.deepEqual(issue.events.map(e=>[e.type,e.index]),[['First seen',1],['Fixed',1]]);
+});
+test('scope and fresh evidence drive V4 totals, recurrence and fixes',()=>{
+  const edits=['Adjust','Match','Adjust'].map((status,id)=>({id,eligible:true,checks:['a','b'].map(page=>({
+    page,rule:'Cancel',group:'cancel',status,measured:true,differences:[],expected:{height:'46px'},
+    access:[{criterion:'1.4.3',severity:'High',check:'contrast',status}],
+    visual:{status:'Match',tiles:[{offset:0}]}
+  }))}));
+  const data=summarize({rows:[...edits,{...edits[2],id:4,eligible:false,reused:true}]});
+  assert.equal(data.v4.required,6);
+  assert.equal(data.v4.valid,6);
+  assert.equal(data.v4.fresh,6);
+  assert.equal(data.v4.reused,2);
+  assert.equal(data.v4.causes,1);
+  assert.equal(data.v4.corrected,1);
+  assert.equal(data.v4.recurring,1);
+  assert.equal(data.v4.unresolved,1);
+  assert.equal(data.v4.criteria['1.4.3 High'].Adjust,4);
+});
 test('action pair issue survives gaps and closes only on a fresh pass',()=>{
   const edits=['Adjust','Unverified','Match'].map((status,id)=>({id,eligible:true,checks:[{
     page:'dialog',rule:'Actions',group:'actions',status,differences:[],expected:{gap:'12px'},

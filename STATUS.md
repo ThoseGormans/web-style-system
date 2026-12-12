@@ -1,5 +1,25 @@
 # Web Style System development status
 
+## December 12, 2026 | V4 comparison and accessibility
+
+The separate dialog milestone reached develop at `f410e66`. The second
+milestone extends verify_capture, verify_state and verify.py to bind
+opt-in visual and accessibility checks to the same captured revision.
+verify_visual and verify_access evaluate comparisons and scoped signals.
+verify_reports, both metrics modules and the dashboard script and CSS
+expose evidence, denominators and retests. The fictional example includes
+an explicit keyboard exercise. visual_test.py and verify_metrics.test.mjs
+cover missing evidence, true differences and history. No runtime dependency
+or native hook change.
+
+See [setup and rollback](docs/V4-VERIFICATION.md) and
+[measured results](VALIDATION.md#v4-milestone-2-from-f410e66).
+All seven ordinary native edits produced independent receipts with the
+watcher off. Four turns ended in enforcement. Separate watcher and
+read-only checks passed. Same-fixture medians increased. The 60% token
+goal is unmet. Speech output, judgment about wording and David's final
+V4 visual and usability acceptance remain separate. No release authorized.
+
 ## December 12, 2026 | V4 dialog verification
 
 From `eca7377`, [the isolated dialog](examples/verify-v4/README.md) adds an
