@@ -63,7 +63,7 @@ def inspect_tests(root, descriptor, source, artifacts):
     require(run.get("sourceSha256") == source["sha256"], "Test results belong to another source checkpoint.")
     cases = indexed(run.get("cases"), "test cases")
     for case in cases.values():
-        require(case.get("kind") in ("automated", "manual") and case.get("status") in GAPS | {"passed"}
+        require(case.get("kind") in ("automated", "manual") and case.get("status") in GAPS | {"passed", "skipped"}
                 and text(case.get("result")), "Each test or gap needs a kind, status and observed result.")
         if case["status"] in ("passed", "failed"):
             proof = checked_file(root, case["evidence"])
@@ -71,6 +71,12 @@ def inspect_tests(root, descriptor, source, artifacts):
                     "Link the original test output separately from its index.")
             artifacts.add(proof)
     return cases
+
+
+def test_counts(cases):
+    """Count manual and automated results once each. Keep explicit skips separate from other gaps."""
+    return {status: sum(case["status"] == status for case in cases.values())
+            for status in ("passed", "failed", "skipped", "blocked", "deferred", "excluded", "uninspected")}
 
 
 def measure_pair(root, pair, rule, source, artifacts, raster_size, historical_selector):

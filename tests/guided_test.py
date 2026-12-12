@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "web-style-system" / "scripts"))
 import guided
+import implementation_evidence as evidence
 
 
 PIXEL = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aWQAAAAASUVORK5CYII=")
@@ -115,6 +116,153 @@ class GuidedTests(unittest.TestCase):
         self.final()
         self.approve(["body"])
 
+    def report(self, name, verified=True, **extra):
+        coverage = dict(verified=int(verified), total=1, ownerAcceptance={"status":"pending"},
+                        states=dict(verified=int(verified), selected=1),
+                        tests=dict(passed=int(verified), failed=0, skipped=0, blocked=0))
+        desc = self.package(name, ["caption"], coverage=coverage, **extra)
+        item = self.bundles[name]["items"]["caption"]
+        item.update(status="verified" if verified else "blocked", reason="Missing mobile capture")
+        return desc
+
+    def to_implementation(self):
+        self.to_audit()
+        self.present(("caption",))
+        self.select(["caption"])
+        self.final()
+        self.approve(["caption"])
+
+    def test_resume_reports_actual_decision_and_remaining_work(self):
+        self.assertIsNone(guided.status(self.path)["progress"]["reviewedChecks"])
+        self.assertIn("unknown", guided.status(self.path)["progress"]["summary"])
+        self.to_audit()
+        self.present(("caption", "link"))
+        self.choose("caption", "defer", "Defer caption", visualGap="Missing the restricted view")
+        stopped = guided.steering(self.path, "stop", "Stop")
+        self.assertNotIn("question", stopped)
+        self.apply("checkpoint", completed=["Caption"], remaining=["Link"])
+        resumed = guided.steering(self.path, "resume", "Resume")
+        self.assertEqual(resumed["phase"], 2)
+        self.assertEqual(resumed["lastDecision"]["id"], "caption")
+        self.assertEqual(resumed["lastDecision"]["choice"], "defer")
+        self.assertEqual(resumed["progress"]["openDecisions"], 1)
+        self.assertEqual(resumed["progress"]["inspectedPdfPages"], 1)
+        self.assertIn("link", resumed["nextAction"])
+        self.assertEqual(resumed["approvals"]["1"]["ids"], ["body"])
+        self.assertIsNone(resumed["progress"]["tests"]["passed"])
+
+    def test_blocked_report_is_available_and_reverified_in_a_new_version(self):
+        self.to_implementation()
+        desc = self.report("blocked", False)
+        end = self.apply("finish", bundle=desc)
+        self.assertNotIn("question", end)
+        self.assertEqual(end["package"]["version"], "blocked")
+        self.assertTrue(end["qa"]["reportComplete"])
+        self.assertFalse(end["qa"]["eligible"])
+        self.assertIn("Missing mobile capture", end["qa"]["blockers"][0])
+        self.assertIn("recheck", end["nextAction"])
+        self.assertEqual((end["progress"]["verifiedFixes"], end["progress"]["selectedFixes"]), (0, 1))
+        self.assertEqual(end["progress"]["ownerAcceptance"], "pending")
+        self.assertEqual(end["lastDecision"]["ids"], ["caption"])
+        guided.steering(self.path, "stop", "Stop")
+        with self.assertRaisesRegex(ValueError, "stopped"):
+            self.apply("recheck", reason="Add mobile capture")
+        self.assertNotIn("question", guided.steering(self.path, "resume", "Resume"))
+        self.apply("recheck", reason="Add mobile capture")
+        self.assertEqual(guided.active_approval(self.path, 2)[1]["ids"], ["caption"])
+        with self.assertRaisesRegex(ValueError, "new version"):
+            self.apply("finish", bundle=desc)
+        done = self.apply("finish", bundle=self.report("verified"))
+        self.assertTrue(done["qa"]["eligible"])
+        self.assertIn("verified", done["question"])
+        self.assertTrue((self.root/"blocked"/"brief.pdf").is_file())
+
+    def test_stale_evidence_suppresses_qa_question_on_status_and_resume(self):
+        self.to_implementation()
+        self.apply("finish", bundle=self.report("delivery"))
+        (self.root/"delivery"/"brief.pdf").write_bytes(b"revised")
+        status = guided.status(self.path)
+        self.assertNotIn("question", status)
+        self.assertFalse(status["qa"]["eligible"])
+        self.assertIn("recheck", status["nextAction"])
+        guided.steering(self.path, "stop", "Stop")
+        self.assertNotIn("question", guided.steering(self.path, "resume", "Resume"))
+        self.apply("recheck", reason="Refresh source evidence")
+        self.assertEqual(self.state()["step"], "implement")
+
+    def test_missing_coverage_cannot_trigger_a_deployment_question(self):
+        self.to_implementation()
+        result = self.apply("finish", bundle=self.package("old", ["caption"]))
+        self.assertIsNone(result["progress"]["verifiedFixes"])
+        self.assertNotIn("question", result)
+
+    def test_target_rules_and_failed_tests_hold_even_verified_reports(self):
+        self.to_implementation()
+        desc = self.report("limited", qaBlockers=["Project requires approval before QA"])
+        self.bundles["limited"]["coverage"]["tests"]["failed"] = 1
+        result = self.apply("finish", bundle=desc)
+        self.assertNotIn("question", result)
+        self.assertIn("Project requires approval before QA", result["qa"]["blockers"])
+        self.assertEqual(result["progress"]["tests"]["failed"], 1)
+        self.assertFalse(result["qa"]["eligible"])
+
+    def test_cannot_record_a_decision_on_stale_approval_or_missing_package_evidence(self):
+        self.to_audit()
+        self.present(("caption",))
+        self.show("caption")
+        receipt = self.root / "initial2" / "inspection.json"
+        receipt.unlink()
+        status = guided.status(self.path)
+        self.assertIn("evidenceIssue", status)
+        self.assertNotIn("shown", status)
+        with self.assertRaises((ValueError, OSError)):
+            self.choose("caption")
+        receipt.write_bytes(b"{}")
+        (self.root / "final1" / "brief.pdf").write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "Frozen"):
+            self.choose("caption")
+        self.assertEqual(guided.status(self.path)["current"], "caption")
+
+    def test_old_checkpoints_can_recover_test_counts_without_rewriting_history(self):
+        self.to_implementation()
+        desc = self.report("legacy")
+        (self.root / "fixture.css").write_text(".caption { color: navy }")
+        source = evidence.source_checkpoint(self.root, ["fixture.css"])
+        folder = self.root / "legacy"
+        (folder / "source.json").write_text(json.dumps(source))
+        (folder / "result.txt").write_text("Fictional check passed")
+        output = dict(path="legacy/result.txt", sha256=guided.file_hash(folder / "result.txt"))
+        cases = [dict(id="one", kind="automated", status="passed", result="Fictional check", evidence=output)]
+        (folder / "tests.json").write_text(json.dumps(dict(cases=cases, sourceSha256=source["sha256"])))
+        for filename in ("source.json", "tests.json", "result.txt"):
+            name = "legacy/" + filename
+            self.bundles["legacy"]["artifacts"]["evidence:" + name] = dict(
+                path=name, sha256=guided.file_hash(folder / filename))
+        desc.update(testResults="legacy/tests.json", testEvidence=[output["path"]], sourceCheckpoint="legacy/source.json")
+        self.bundles["legacy"]["sourceSha256"] = source["sha256"]
+        self.apply("finish", bundle=desc)
+        checkpoint = self.state()
+        checkpoint["final"]["coverage"].pop("tests")
+        guided.store(self.path, checkpoint)
+        result = guided.status(self.path)
+        self.assertEqual(result["progress"]["tests"]["passed"], 1)
+        self.assertIn("question", result)
+        self.assertEqual(self.state(), checkpoint)
+        (self.root / "fixture.css").write_text(".caption { color: blue }")
+        self.assertNotIn("question", guided.status(self.path))
+        self.assertEqual(self.state(), checkpoint)
+
+    def test_eligible_report_does_not_grant_recheck_and_unverified_consumers_hold_qa(self):
+        self.to_implementation()
+        desc = self.report("mixed")
+        self.bundles["mixed"]["coverage"]["states"] = dict(verified=2, selected=3)
+        result = self.apply("finish", bundle=desc)
+        self.assertNotIn("question", result)
+        self.apply("recheck", reason="Verify every selected consumer")
+        self.apply("finish", bundle=self.report("all"))
+        with self.assertRaisesRegex(ValueError, "deployment decision"):
+            self.apply("recheck", reason="Ignore the approved limit")
+
     def test_guided_end_to_end_recovery_partial_and_deployment_boundary(self):
         self.to_audit()
         root, frozen = guided.active_approval(self.path, 1)
@@ -131,7 +279,7 @@ class GuidedTests(unittest.TestCase):
             self.apply("operation-start", id="edit", ids=["link"], description="Unselected")
         self.apply("operation-start", id="edit", ids=["caption"], description="Modify the fictional caption")
         self.apply("operation-end", id="edit", outcome="Completed and checked")
-        desc = self.package("delivery", ["caption"])
+        desc = self.report("delivery")
         end = self.apply("finish", bundle=desc)
         self.assertIn("Fictional test environment", end["question"])
         self.assertIn("delivery", end["question"])

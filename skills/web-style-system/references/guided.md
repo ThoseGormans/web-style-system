@@ -44,11 +44,22 @@ Consume the implementation handoff and start local work immediately on explicit 
 
 **Phase 3.** Follow [local implementation](apply.md) on the selected findings. Preserve queued work, architecture, permissions, data behavior, wording and assets. Obey project branch, specialist, test and release rules. If a material choice falls outside scope, pause that part, explain the choice and continue independent authorized work. Compare approved references to actual local results at matching viewport, fixture, state and scroll. Correct in-scope differences, recapture and retest. Show both together and identify any missing comparison.
 
-Present direct links to the inspected `IMPLEMENTATION-REVIEW.pdf`, finding ledger, tests, comparisons and release handoff. Follow the [implementation evidence contract](implementation-evidence.md) for the tested checkpoint and separate counts. Explain coverage limits and distinguish local verification from the owner's visual acceptance. Ask whether to deploy the identified version and complete proposed release scope to the named testing environment. Wait for the separate answer. Follow the project's branch, release and access rules.
+When verification is incomplete, lead with the missing evidence and the next corrective action. For example, “The mobile capture is missing. Capture the selected state and rerun its test. We verified 0 of 1 selected fixes.” Keep the inspected report available even when QA cannot proceed.
+
+1. Link the inspected `IMPLEMENTATION-REVIEW.pdf`, finding ledger, tests, comparisons and release handoff.
+2. Report the [evidence counts](implementation-evidence.md) for this source checkpoint.
+3. Check the target project's QA, branch, release and access requirements.
+4. If a requirement remains open, record the reason and follow the [recheck procedure](guided-records.md#recover-a-blocked-report).
+5. For eligible work, show the exact version, full proposed release scope and named QA environment.
+6. Ask the separate deployment question from the checkpoint and wait for the owner's answer.
+
+A completed report can describe blocked work. A passing test cannot establish visual acceptance. The deployment question grants no permission.
 
 ## Stop and recover
 
 An instruction to **stop** or **quit**, in chat or in a steering message, takes priority even during long operations. Stop queueing or launching work immediately. Cancel owned workers, tests or other active operations when safely possible. If one cannot be interrupted, report its actual state. Perform only safe cleanup and the brief resumable checkpoint. Acknowledge the stop without offering the next decision or launching another check. A status question can be answered from the checkpoint while stopped. Only an explicit resume instruction re-enables the previously authorized work.
+
+On explicit resume, show the phase, last owner decision, current item and next permitted action. Use `progress.summary` for the counts. Name the last approved subset when approval was partial. Keep a deferred choice closed unless the owner reopens it. Address `evidenceIssue` before requesting a choice.
 
 Read the checkpoint after context loss, on resume and immediately before advancing or launching work. Recheck frozen files before using a handoff. Resume from the recorded phase, decision and authorized action. Never reconstruct approvals from a finished PDF, a generated prompt, an assistant summary or elapsed time. Use the prepared `AI-*` handoffs internally. Resolve legacy `CODEX-*` names using [assistant compatibility](assistant-compatibility.md). A change of assistant does not enlarge the scope.
 

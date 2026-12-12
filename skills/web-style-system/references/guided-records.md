@@ -6,6 +6,10 @@ Run these helpers from the skill directory with Python 3.11+ and the Phase 1 PDF
 
 Run `python scripts/guided.py init STATE --root PROJECT --owner NAME` once. Use an ignored private path for STATE. On every later turn read `python scripts/guided.py status STATE`. Respect `stopped`, outstanding operations, `current` and `nextAction`. Initialize the private worksheet with the [Phase 1 project startup command](phase-one-source-and-visual.md#build-and-check-the-worksheet) and add `--guided`. Give each version its own manifest, pack folder and PDF inspection folder so earlier artifacts remain reproducible.
 
+Use `lastDecision` to recover an individual choice, a batch, an approved subset or separate permission to proceed. A stop, resume or checkpoint note cannot replace it. Read `progress.summary` before opening the full records. Counts come from local files only. A missing count appears as `unknown` in the summary and `null` in structured fields.
+
+Count pending choices and requested adjustments as open decisions. Count reviewed checks against known in-scope checks. Keep approved exclusions and incomplete discovery visible. Phase 3 carries forward the approved audit counts and uses only the selected IDs for verification. Inspected PDF pages count report pages separately from application checks. Report owner acceptance independently.
+
 Submit one JSON event with `python scripts/guided.py event STATE EVENT.json`. Each event has a `type` and `atRevision` copied from the last status. A stale event must be reconsidered against the latest state. For example, after delivering the current card and receiving its reply, an individual choice could look like this:
 
 ```json
@@ -34,7 +38,29 @@ Use the real reply and a unique conversation reference (a local turn number is s
 | `final` | Fresh revised `bundle`. Copy the JSON from `guided.py decisions STATE` into `worksheet.decisionHistory` in Phase 1 or `page-audit.json`'s `decisionHistory` in Phase 2 *before* building the final package. |
 | `approve` | Owner's `reply`, `messageRef`, accepted member `ids`, exact `scope` and boolean `advance`. Use true only for an affirmative answer to the combined question. With false, freeze the approval and wait. A later explicit continuation uses `proceed` with the real reply and message reference. |
 | `operation-start` / `operation-end` | Record owned operation `id`, `description` and authorized finding `ids` for implementation before launch. Record `outcome` on completion or confirmed cancellation. |
-| `checkpoint` / `finish` | Store lists of `completed` and `remaining` work. Use `finish` with the inspected Phase 3 `bundle` to reach the named deployment question. |
+| `checkpoint` | Store lists of `completed` and `remaining` work. |
+| `finish` | Bind the inspected Phase 3 `bundle`. A blocked report stays available at `verification-needed`. |
+| `recheck` | Supply a `reason` to repeat incomplete or stale verification within the approved scope. |
+
+## Resume an earlier review
+
+Keep the private checkpoint and its original artifacts together. For an earlier Phase 2 review, status validates the audit, findings, plan and stored hashes. It calculates additional counts in memory. Approval also checks the exact PDF and its inspection. A newer renderer can produce different HTML and Markdown for unchanged data. Only the previously inspected, unchanged files can use those saved receipts.
+
+If current checks reject an earlier record, present a fresh version. This includes inconsistent links, duplicate viewports or changed counts. Restore missing files from the exact reviewed copy when available. Never edit a saved hash or transfer approval to changed evidence.
+
+## Recover a blocked report
+
+1. Show `qa.blockers` and `nextAction` first.
+2. Link the report and identify the affected fixes.
+3. If a frozen approval changed, restore the approved files or obtain a fresh scoped review.
+4. For a blocked or stale implementation report, submit a `recheck` event with the current revision and a specific reason.
+5. Correct only the approved findings and repeat affected checks.
+6. Prepare a new version in a fresh folder.
+7. Submit `finish` again after inspection.
+
+The checkpoint keeps earlier PDF receipts in `previousReports`. An explicit stop prevents rechecking. While stopped, status reads the saved checkpoint without launching verification. On resume, status checks the frozen approvals, active files and recorded source inputs. Changed evidence suppresses the question.
+
+`qa.reportComplete` records report completion. `qa.eligible` means the evidence permits a separate question, subject to the project's current QA rules. Show `qa.version`, `qa.scope` and `qa.environment` before asking. Never infer acceptance, permission or deployment from a report or a handoff.
 
 ## Bind the artifacts
 
@@ -44,7 +70,7 @@ All paths below are project-relative. Bind only finished artifacts. Keep full ve
 | --- | --- | --- |
 | 1 | `manifest`, versioned `folder`, `inspection` | After combined approval run `python scripts/guided_packages.py seed STATE --phase 2 --out FRESH.json`. Use its frozen style and references, consume its audit prompt, and reconcile its newly uninspected inventory. |
 | 2 | `version`, `folder`, `inspection`, plus `plan` in the final package | The plan JSON has the same `version` and a `fixes` array with `id`, `scope`, `correction`, `verification`. Put any project-required ordered roles in `specialistSequence`. After combined approval, seed with `--phase 3`; use only the returned selected fixes and scopes. |
-| 3 | `version`, `folder`, `inspection`, `ledger`, `sourceCheckpoint`, `testResults`, `environment`, `releaseScope`, and the `testEvidence` and `visualEvidence` path lists | Record every selected finding in the ledger's `findings` array. For verified fixes link actual tests and comparisons, and give the reason for every unresolved status. Deliver the artifacts and ask about the testing destination. |
+| 3 | `version`, `folder`, `inspection`, `ledger`, `sourceCheckpoint`, `testResults`, `environment`, `releaseScope`, and the `testEvidence` and `visualEvidence` path lists | Record every selected finding in the ledger's `findings` array. For verified fixes link actual tests and comparisons, and give the reason for every unresolved status. Deliver the artifacts. Ask about the named QA destination only when eligible. |
 
 In Phase 2 copy the seed's `style` into the audit record. In `inventoryReconciliation` map each inherited condition `id` to current `checkIds`; include a specific reason for empty or changed mappings. Keep new routes in the current inventory. Use the [page audit reference](page-audit.md) for findings and comparison metadata. In Phases 2 and 3 render the completed human PDF using `python scripts/guided_packages.py render-inspection PDF --out FRESH_DIR`. Inspect each resulting image, record the actual checks and reviewer in `inspection.json`, and correct and rebuild if necessary. To carry over identical pages, supply both `--previous-pdf` and `--previous-inspection`. Check every pending raster at readable scale. File identity supports the reviewer’s judgment about what is visible.
 

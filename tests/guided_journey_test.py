@@ -19,6 +19,12 @@ import stage1
 @unittest.skipUnless(stage1_test.PDF_BUILD and stage1_test.PDF_RASTER, "PDF build and raster tools required")
 class GuidedJourneyTests(unittest.TestCase):
     def test_owner_can_resume_on_another_turn_and_start_only_the_approved_audit(self):
+        self.journey()
+
+    def test_earlier_guided_build_can_resume_and_freeze_unchanged_artifacts(self):
+        self.journey(archived=True)
+
+    def journey(self, archived=False):
         fixture = stage1_test.Stage1Tests()
         fixture.setUp()
         self.addCleanup(fixture.doCleanups)
@@ -55,6 +61,12 @@ class GuidedJourneyTests(unittest.TestCase):
             images = root / ("pages-" + version)
             with redirect_stdout(StringIO()):
                 stage1.build(manifest, fixture.packs)
+                if archived:
+                    # This example uses every token, so its CSS is identical under both build contracts.
+                    path = fixture.packs / version / "build.json"
+                    build_record = json.loads(path.read_text(encoding="utf-8"))
+                    build_record["schemaVersion"] = "stage1-build/2"
+                    path.write_text(json.dumps(build_record), encoding="utf-8")
                 stage1.render_pages(manifest, fixture.packs, images)
             inspection = images / "inspection.json"
             attest_for_fixture(inspection)
@@ -77,10 +89,14 @@ class GuidedJourneyTests(unittest.TestCase):
         final = build("fiction-2")
         result = event("final", bundle=final)
         self.assertIn("directly to Phase 2", result["question"])
+        if archived:
+            guided("stop", "--message", "Stop")
+            self.assertEqual(guided("resume", "--message", "Resume")["package"], result["package"])
         selection = event("approve", reply="Yes", messageRef="fictional-message-2",
                           ids=["action"], scope=scope, advance=True)
         self.assertEqual((selection["phase"], selection["step"]), (2, "audit"))
         approval = guided("approval", 1)
+        self.assertEqual(approval["bundle"], result["package"])
         for key, name in [("css", "proposed.css"), ("pdf", "STYLE-STANDARD.pdf")]:
             digest = sha256((root / final["folder"] / name).read_bytes()).hexdigest()
             self.assertEqual(approval["bundle"]["artifacts"][key]["sha256"], digest)

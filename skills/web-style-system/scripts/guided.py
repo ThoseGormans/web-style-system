@@ -13,7 +13,8 @@ import subprocess
 import sys
 import tempfile
 
-from guided_packages import bind_selection, inspect_bundle, verify_frozen
+from guided_packages import (archived_audit, archived_progress, bind_selection, inspect_bundle,
+                             recover_test_counts, verify_evidence, verify_frozen)
 from worksheet_io import file_hash, read_json, safe_local_path, scan_private
 from worksheet_rules import VAR
 
@@ -30,6 +31,7 @@ NEXT = {
     "held": "wait for explicit permission to continue",
     "audit": "consume the approved audit handoff and run Phase 2",
     "implement": "consume the approved implementation handoff and run Phase 3",
+    "verification-needed": "record recheck, resolve the gaps and finish a new version in a fresh folder",
     "deployment-question": "ask about deployment to the named testing environment and stop",
     "no-fixes": "present the reconciled audit and its gaps; no corrections were selected for implementation",
     "no-rules": "present the revised standard and its gaps; no rules were selected for approval",
@@ -122,32 +124,164 @@ def project(state, path):
     return (path.resolve().parent / state["root"]).resolve(strict=True)
 
 
-def summary(state):
+def last_decision(state):
+    # Steering, checkpoint notes and report builds are never owner choices.
+    for row in reversed(state["journal"]):
+        event = row["event"]
+        if event["type"] in ("choose", "choose-batch", "approve", "proceed"):
+            fields = ("type", "id", "ids", "choice", "scope", "advance", "messageRef")
+            decision = {key:event[key] for key in fields if key in event}
+            if event["type"] == "proceed":
+                approval = state["approvals"][str(row["phase"])]
+                decision.update(ids=approval["ids"], scope=approval["scope"], advance=True)
+            if event["type"] == "choose-batch":
+                decision["choices"] = [{k:c[k] for k in ("id", "choice", "scope") if k in c} for c in event["choices"]]
+            return dict(phase=row["phase"], revision=row["revision"], **decision)
+    return None
+
+
+def progress(state, audit_counts=None):
     phase = state["phase"]
-    view = {k: deepcopy(state[k]) for k in ("revision", "phase", "step", "current", "stopped",
-            "stopMessage", "operations", "completed", "remaining", "approvals", "shown")}
-    view["nextAction"] = "wait for an explicit resume" if state["stopped"] else NEXT[state["step"]]
+    package = state["final"] or state["initial"] or {}
+    approved = state["approvals"].get("2", {})
+    audit = approved.get("bundle", {}) if phase == 3 else package
+    checks = audit_counts or audit.get("coverage", {})
+    result = {key:checks.get(key) for key in ("reviewedChecks", "blockedChecks", "partialChecks",
+              "uninspectedChecks", "excludedChecks", "discoveryComplete")}
+    result["requiredChecks"] = checks.get("expectedChecks")
+    if phase == 1:
+        result.update(reviewedChecks=checks.get("reviewed"), requiredChecks=checks.get("total"),
+                      excludedChecks=checks.get("excluded"))
+        if "inventory" in package:
+            for name in ("blocked", "uninspected", "deferred"):
+                result[name + "Checks"] = sum(r["disposition"] == name for r in package["inventory"])
+            result["discoveryComplete"] = not checks.get("unknownSystems")
+    decisions = state["decisions"].values()
+    result["openDecisions"] = (sum(d["choice"] in ("pending", "adjust") for d in decisions)
+                               if package or phase == 3 else None)
+    selected = len(approved["ids"]) if approved else None
+    if phase == 2 and package and not approved:
+        selected = sum(len(d["members"]) for d in decisions if d["choice"] == "approved")
+    report = package.get("coverage", {}) if phase == 3 else {}
+    result.update(selectedFixes=selected, verifiedFixes=report.get("verified"),
+                  tests={key:report.get("tests", {}).get(key) for key in ("passed", "failed", "skipped", "blocked")},
+                  inspectedPdfPages=package.get("pageCount"),
+                  ownerAcceptance=report.get("ownerAcceptance", {}).get("status", "pending"))
+    def show(value):
+        return "unknown" if value is None else str(value)
+    tests = result["tests"]
+    result["summary"] = (
+        f"Checks reviewed {show(result['reviewedChecks'])} of {show(result['requiredChecks'])} in known scope. "
+        f"Blocked checks {show(result['blockedChecks'])}. Open decisions {show(result['openDecisions'])}. "
+        f"Fixes verified {show(result['verifiedFixes'])} of {show(selected)} selected. "
+        f"Tests passed {show(tests['passed'])}, failed {show(tests['failed'])}, skipped {show(tests['skipped'])}. "
+        f"PDF pages inspected {show(result['inspectedPdfPages'])}. Owner acceptance {result['ownerAcceptance']}.")
+    return result
+
+
+def qa_blockers(bundle, selected):
+    counts = bundle.get("coverage", {})
+    blockers = [f"{key} ({item.get('status', 'unknown')}) — {item.get('reason') or 'Verification evidence missing.'}"
+                for key, item in bundle["items"].items() if item.get("status") != "verified"]
+    if not selected or counts.get("verified") != len(selected) or counts.get("total") != len(selected) or set(bundle["items"]) != set(selected):
+        blockers.append("Verify each selected fix with passing tests and matching visual evidence.")
+    for name in ("pages", "consumers", "states"):
+        scope = counts.get(name)
+        if scope and scope.get("verified") != scope.get("selected"):
+            blockers.append(f"Verify all selected {name} of the changed component.")
+    tests = counts.get("tests", {})
+    if not tests.get("passed"):
+        blockers.append("Attach passing test results for this source checkpoint.")
+    for key in ("failed", "blocked"):
+        if tests.get(key):
+            blockers.append(f"{tests[key]} {key} tests. Resolve them and rerun the affected checks.")
+    if counts.get("ownerAcceptance", {}).get("status") in ("declined", "partial"):
+        blockers.append("Resolve the outstanding owner feedback for this scope.")
+    return blockers + bundle.get("qaBlockers", [])
+
+
+def summary(state, issue=None, frozen=False, audit_counts=None):
+    phase, step = state["phase"], state["step"]
+    package = state["final"]
+    view = {k:state[k] for k in ("revision", "phase", "step", "current", "stopped")}
+    if issue:
+        view["evidenceIssue"] = issue
+    if phase == 3 and package:
+        blockers = qa_blockers(package, state["approvals"]["2"]["ids"])
+        if issue:
+            blockers.insert(0, issue)
+        eligible = not blockers and step == "deployment-question" and not state["stopped"]
+        descriptor = package["descriptor"]
+        view["qa"] = dict(blockers=blockers, reportComplete=not issue, eligible=eligible,
+                          version=package["version"], scope=descriptor["releaseScope"], environment=descriptor["environment"])
+        if blockers:
+            view["step"] = step = "verification-needed"
+    action = NEXT[step]
     if state["current"] is not None:
-        view["item"] = state["decisions"][state["current"]]
-    if state["step"] == "final":
-        view["question"] = QUESTIONS[phase]
-        view["package"] = state["final"]
-    if state["step"] == "deployment-question":
-        view["package"] = state["final"]
-        descriptor = state["final"]["descriptor"]
-        view["question"] = (f"Do you approve deploying version {state['final']['version']} "
-                            f"to {descriptor['environment']} for this release scope: {descriptor['releaseScope']}?")
-    if state["step"] in ("no-fixes", "no-rules"):
-        view["package"] = state["final"]
-    if state["stopped"]:
-        view.pop("question", None)
-        view.pop("item", None)
-        view.pop("shown", None)
-    view["reviewFormat"] = state.get("reviewFormat", "single")
-    if state.get("batch") and not state["stopped"]:
-        view["batch"] = deepcopy(state["batch"])
-        view["nextAction"] = "review only the displayed batch"
+        item = state["decisions"][state["current"]]
+        verb = "revise" if item["choice"] == "adjust" else "review"
+        action = f"{verb} {item['id']} in scope {item['scope']}"
+    if state.get("batch"):
+        action = "review only the displayed batch"
+    if state["operations"]:
+        action = "check the active operations and record their actual outcomes"
+    if issue and (frozen or phase != 3):
+        action = "restore the recorded evidence or obtain a new scoped review before proceeding"
+    view.update(nextAction="wait for an explicit resume" if state["stopped"] else action,
+                lastDecision=last_decision(state), progress=progress(state, audit_counts),
+                reviewFormat=state.get("reviewFormat", "single"))
+    if not state["stopped"] and not issue:
+        if state["current"] is not None:
+            view["item"] = item
+        if step == "final":
+            view["question"] = QUESTIONS[phase]
+        if step == "deployment-question" and view["qa"]["eligible"]:
+            view["question"] = (f"Do you approve deploying version {package['version']} "
+                                f"to {descriptor['environment']} for this release scope: {descriptor['releaseScope']}?")
+        view["shown"] = state["shown"]
+        if state.get("batch"):
+            view["batch"] = deepcopy(state["batch"])
+    if package and step != "held":
+        view["package"] = package
+    if state.get("previousReports"):
+        view["previousReports"] = state["previousReports"]
+    view.update({k:deepcopy(state[k]) for k in ("stopMessage", "operations", "completed", "remaining", "approvals")})
     return view
+
+
+def status(path):
+    state = load(path)
+    if state["stopped"]:
+        return summary(state)
+    frozen, issue, counts = True, None, None
+    try:
+        root = project(state, path)
+        for approval in state["approvals"].values():
+            verify_frozen(root, approval)
+        approved = state["approvals"].get("2", {}).get("bundle")
+        if archived_audit(approved):
+            counts = archived_progress(root, approved, state["approvals"]["1"])
+        frozen = False
+        package = state["final"] or state["initial"]
+        if package and state["step"] != "held":
+            verify_evidence(root, package)
+            if archived_audit(package):
+                counts = archived_progress(root, package, state["approvals"]["1"])
+            if state["step"] == "final":
+                rules_for_final(state, package)
+            if state["phase"] == 3:
+                recover_test_counts(root, package)
+        cards = [state["shown"]] if state["shown"] else state.get("batch", {}).values()
+        for card in cards:
+            checked(file_hash(safe_local_path(root, card["visual"])) == card["imageSha256"] and
+                    file_hash(safe_local_path(root, card["pdf"]["path"])) == card["pdf"]["sha256"],
+                    "The displayed evidence changed. Show a verified replacement.")
+    except ValueError as exc:
+        issue = str(exc)
+    except (OSError, KeyError, TypeError):
+        issue = "A required evidence file or receipt is unavailable."
+    checked(load(path)["revision"] == state["revision"], "Checkpoint changed during verification. Read status again.")
+    return summary(state, issue, frozen, counts)
 
 
 def record(state, event):
@@ -188,7 +322,7 @@ def steering(path, action, message):
             state["stopped"] = False
             record(state, {"type": "resume", "reply": message})
         store(path, state)
-    return summary(state)
+    return summary(state) if state["stopped"] else status(path)
 
 
 def halt_requested(reply):
@@ -366,7 +500,10 @@ def inspect(root, state, descriptor):
     approvals = state["approvals"]
     for approval in approvals.values():
         verify_frozen(root, approval)
-    bundle = inspect_bundle(root, state["phase"], descriptor, approvals.get("1"), approvals.get("2"))
+    # Only use a receipt already in this checkpoint. Event-supplied versions never grant an exception.
+    saved = state["final"] or state["initial"]
+    recorded = saved if archived_audit(saved) and saved["descriptor"] == descriptor else None
+    bundle = inspect_bundle(root, state["phase"], descriptor, approvals.get("1"), approvals.get("2"), recorded)
     if state["phase"] == 1:
         checked(bundle["owner"] == state["owner"], "Worksheet owner differs from the checkpoint owner.")
     return bundle
@@ -564,6 +701,12 @@ def process(state, event, root):
             checked(ids and set(ids) <= set(state["approvals"]["2"]["ids"]), "Work must stay within selected findings.")
         state["operations"][key] = {"description": text(event.get("description"), "operation description"), "ids": event.get("ids", [])}
         return
+    if action in ("choose", "choose-batch") and step == "review":
+        for approval in state["approvals"].values():
+            verify_frozen(root, approval)
+        verify_evidence(root, state["initial"])
+        if archived_audit(state["initial"]):
+            archived_progress(root, state["initial"], state["approvals"]["1"])
     if action == "present":
         checked(step in ("prepare", "audit") and not state["operations"], "Initial presentation must follow completed preparation.")
         bundle = inspect(root, state, event["bundle"])
@@ -666,6 +809,7 @@ def process(state, event, root):
         checked(type(advance) is bool, "Record whether the owner explicitly authorized proceeding.")
         affirmative(reply, advance=advance)
         checked(inspect(root, state, state["final"]["descriptor"]) == state["final"], "Presented final package changed; rebuild and present again.")
+        rules_for_final(state, state["final"])
         ids = unique_ids(event.get("ids"), "selected rule or finding IDs")
         eligible = ("approved", "retained") if phase == 1 else ("approved",)
         accepted = {m: item for item in state["decisions"].values() if item["choice"] in eligible for m in item["members"]}
@@ -692,9 +836,31 @@ def process(state, event, root):
         state["approvals"][str(phase)].update(advance=True, continuation={"reply":reply, "messageRef":event["messageRef"], "at":now()})
         go(state)
         return
+    if action == "recheck":
+        checked(phase == 3 and step in ("verification-needed", "deployment-question"), "Bind the report before rechecking.")
+        text(event.get("reason"), "reason to repeat verification")
+        for approval in state["approvals"].values():
+            verify_frozen(root, approval)
+        previous = state["final"]
+        try:
+            verify_evidence(root, previous)
+            recover_test_counts(root, previous)
+        except (OSError, ValueError):
+            pass  # A stale report is itself a reason to recheck.
+        else:
+            checked(qa_blockers(previous, state["approvals"]["2"]["ids"]),
+                    "The report is current. Await the separate deployment decision.")
+        state.setdefault("previousReports", []).append(dict(version=previous["version"], folder=previous["descriptor"]["folder"],
+                                                            pdf=previous["artifacts"]["pdf"]))
+        state.update(final=None, step="implement")
+        return
     if action == "finish":
         checked(phase == 3 and step == "implement" and not state["operations"], "Finish local implementation and verification first.")
-        state.update(final=inspect(root, state, event["bundle"]), step="deployment-question")
+        report = inspect(root, state, event["bundle"])
+        checked(all(report["version"] != row["version"] and report["descriptor"]["folder"] != row["folder"]
+                    for row in state.get("previousReports", [])), "Use a new version and a fresh report folder.")
+        blockers = qa_blockers(report, state["approvals"]["2"]["ids"])
+        state.update(final=report, step="verification-needed" if blockers else "deployment-question")
         return
     raise ValueError("Unknown guided event. Deployment is outside this workflow.")
 
@@ -716,7 +882,7 @@ def apply(path, event):
     with lock(path):
         checked(load(path)["revision"] == revision, "Checkpoint changed during preparation. Read status; discard stale work.")
         store(path, state)
-    return summary(state)
+    return status(path)
 
 
 def active_approval(path, phase):
@@ -763,7 +929,7 @@ def main():
     elif args.command == "decisions":
         result = decision_export(load(path))
     else:
-        result = summary(load(path))
+        result = status(path)
     print(json.dumps(result, indent=2, ensure_ascii=False))
 
 

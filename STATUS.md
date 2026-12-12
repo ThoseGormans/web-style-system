@@ -52,3 +52,16 @@ Keep previously approved style packs, saved decisions and inspection records int
 - Inspected all 13 Phase 1 fixture pages and 5 Cedar Studio audit pages. Compared both covers with their earlier versions.
 - The Phase 1 fixture uses solid color blocks for geometry. Cedar Studio uses archived images. Neither proves live application coverage.
 - Offline HTML checks covered both reports, long headings, long links, Tab and Shift+Tab at 3 widths. Browser styling needs separate confirmation.
+
+## 4 and 5. Guided recovery, QA and local progress | Tested
+
+- `skills/web-style-system/scripts/guided.py` reports the phase, last choice, next action and local counts. It checks current evidence before offering QA.
+- `scripts/guided_packages.py` uses the audit counts and verifies archived receipts, source identity and selected consumers.
+- `scripts/implementation_evidence.py` separates passed, failed, skipped and blocked tests. No external analytics or service was added.
+- `references/guided.md`, `guided-records.md` and `implementation-evidence.md` explain recovery, project QA blockers and withheld deployment questions.
+- `tests/guided_test.py`, `guided_packages_test.py`, `guided_journey_test.py` and `implementation_evidence_test.py` cover the changes.
+- New failing cases exposed stale evidence, missing consumer checks, resumed choices, unknown test counts and older report compatibility.
+- The positive QA fixture now supplies verified counts. The negative cases retain incomplete and stale evidence.
+- The archived package tests use fictional records. They check original hashes and reject modified evidence.
+- All 32 guided tests passed. The isolated full run then passed 102 Node tests and 167 Python tests.
+- Each target project supplies its QA rules. Record any unmet conditions in `qaBlockers`. Eligibility only allows a separate question.

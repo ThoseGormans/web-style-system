@@ -118,6 +118,27 @@ def bind_selection(bundle, ids, scope):
     return {key: {"finding": bundle["items"][key], "fix": bundle["fixes"][key]} for key in ids}
 
 
+def verify_evidence(root, bundle):
+    """Check saved receipts and live source files without rendering or amending the report."""
+    for receipt in bundle["artifacts"].values():
+        implementation.checked_file(root, receipt)
+    if "sourceSha256" in bundle:
+        source = read_json(safe_local_path(root, bundle["descriptor"]["sourceCheckpoint"], {".json"}))
+        require(source["sha256"] == bundle["sourceSha256"] and
+                source == implementation.source_checkpoint(root, list(source["files"])),
+                "Source checkpoint changed. Refresh affected tests and captures.")
+
+
+def recover_test_counts(root, report):
+    """Read a verified pre-summary report in memory, leaving its signed inputs unchanged."""
+    counts = report.get("coverage", {})
+    descriptor = report["descriptor"]
+    if "tests" in counts or not report.get("sourceSha256") or not descriptor.get("testResults"):
+        return
+    cases = implementation.inspect_tests(root, descriptor, {"sha256": report["sourceSha256"]}, set())
+    report["coverage"]["tests"] = implementation.test_counts(cases)
+
+
 def verify_frozen(root, approval):
     root = Path(root).resolve()
     require(isinstance(approval, dict), "Missing frozen approval; dependent work is blocked.")
@@ -221,10 +242,10 @@ def compare_rasters(base, reference, current, context, references, differences):
             "Comparison reference or capture conditions differ from the frozen approved specimen.")
 
 
-def validate_audit(root, path, seed):
+def validate_audit(root, path, seed, *, with_counts=False):
     node = shutil.which("node")
     require(node, "Node.js is required for the existing offline page audit validator.")
-    result = subprocess.run([node, str(Path(__file__).with_name("page-audit.mjs")), "validate", str(path)],
+    result = subprocess.run([node, str(Path(__file__).with_name("page-audit.mjs")), "summary", str(path)],
                             capture_output=True, text=True, encoding="utf-8")
     require(not result.returncode, result.stderr.strip() or "Invalid audit or missing evidence.")
     audit = read_json(path)
@@ -254,7 +275,7 @@ def validate_audit(root, path, seed):
         compare_rasters(path.parent, ref, current, pair.get("context"), seed["references"][finding["ruleId"]],
                         pair.get("differences"))
         audit_capture_check(audit, finding, pair, path.parent)
-    return audit
+    return (audit, json.loads(result.stdout)) if with_counts else audit
 
 
 def reconcile_inventory(audit, inventory):
@@ -278,27 +299,45 @@ def reconcile_inventory(audit, inventory):
                     "A changed context cannot establish complete coverage of its inherited condition.")
 
 
-def inspect_audit(root, descriptor, folder, files, approval):
+def archived_audit(bundle):
+    """Only checkpoints from before the shared counter have exactly these seven fields."""
+    return bool(bundle and bundle.get("phase") == 2 and set(bundle.get("coverage", {})) == {
+        "pages", "reviewedPages", "expectedChecks", "reviewedChecks",
+        "inheritedConditions", "unmappedConditions", "discoveryComplete"})
+
+
+def audit_coverage(counts, seed, audit):
+    coverage = {key: counts[key] for key in ("reviewedPages", "expectedChecks", "reviewedChecks", "partialChecks",
+                "blockedChecks", "uninspectedChecks", "excludedChecks", "openDecisions", "discoveryComplete")}
+    coverage.update(pages=counts["discoveredPages"], inheritedConditions=len(seed["inventory"]),
+                    unmappedConditions=sum(not row["checkIds"] for row in audit["inventoryReconciliation"]))
+    return coverage
+
+
+def archived_progress(root, saved, approval):
+    """Check a previously sealed audit without rerendering its PDF on every status request."""
+    descriptor = saved["descriptor"]
+    folder = (root / descriptor["folder"]).resolve()
+    require(folder.is_relative_to(root), "Archived package outside the project.")
+    return inspect_audit(root, descriptor, folder, {}, approval, saved)["coverage"]
+
+
+def inspect_audit(root, descriptor, folder, files, approval, recorded=None):
     seed = audit_seed(root, approval)
     auth_files = {"pdf": "PAGE-AUDIT.pdf", "audit": "page-audit.json", "markdown": "AFFECTED-PAGES.md",
                   "html": "AFFECTED-PAGES.html"}
     for key, name in auth_files.items():
         files[key] = artifact(root, path_in(root, folder, name))
     files["handoff"] = artifact(root, alias(root, folder, "AI-HANDOFF.md"))
-    audit = validate_audit(root, path_in(root, folder, "page-audit.json"), seed)
+    audit, counts = validate_audit(root, path_in(root, folder, "page-audit.json"), seed, with_counts=True)
     findings = indexed(audit["findings"], "findings")
     pages = audit["pages"]
     checks = [check for page in pages for check in page["checks"]]
     capture_paths(root, (path_in(root, folder, evidence["path"]) for row in checks + list(findings.values())
                          for evidence in row["evidence"] if evidence.get("path")), files)
+    coverage = audit_coverage(counts, seed, audit)
     result = dict(items=findings, version=descriptor["version"], decisionHistory=audit.get("decisionHistory", []),
-                  coverage=dict(pages=len(pages), reviewedPages=sum(p["disposition"].startswith("reviewed-") for p in pages),
-                                expectedChecks=sum(len(p["roles"]) * len(p["expectedStates"]) *
-                                                   len(audit["scope"]["viewports"]) for p in pages),
-                                reviewedChecks=sum(c["disposition"] == "reviewed" for c in checks),
-                                inheritedConditions=len(seed["inventory"]),
-                                unmappedConditions=sum(not row["checkIds"] for row in audit["inventoryReconciliation"]),
-                                discoveryComplete=audit["scope"]["discoveryComplete"]))
+                  coverage=coverage)
     if descriptor.get("plan"):
         path = path_in(root, root, descriptor["plan"])
         files["plan"] = artifact(root, path)
@@ -324,6 +363,16 @@ def inspect_audit(root, descriptor, folder, files, approval):
             "Audit PDF is stale. Rebuild and inspect the PDF from the reconciled record.")
     for name, digest in built["evidence"].items():
         require(file_hash(path_in(root, folder, name)) == digest, "Audit PDF contains stale evidence: " + name)
+    if recorded is not None:
+        # Older companions were reproduced and sealed when presented. A new renderer has different bytes.
+        # Only the exact stored package can use those receipts. All current data and PDF checks still run.
+        require(archived_audit(recorded) and all(coverage[k] == v for k, v in recorded["coverage"].items()),
+                "The archived audit counts differ from current validation. Rebuild and present a fresh package.")
+        require(recorded["descriptor"] == descriptor and recorded["itemIds"] == list(findings)
+                and all(recorded.get(k) == v for k, v in result.items() if k != "coverage")
+                and all(recorded["artifacts"].get(k) == v for k, v in files.items()),
+                "Archived audit files or decisions changed. Restore the inspected version or present a new package.")
+        return result
     with tempfile.TemporaryDirectory() as tmp:
         reports = subprocess.run(["node", str(Path(__file__).with_name("page-audit.mjs")), "render",
                                   str(folder / "page-audit.json"), "--out", tmp], capture_output=True)
@@ -345,7 +394,7 @@ def comparison_rows(item, check_ids):
     return pairs
 
 
-def implementation_inputs(root, descriptor, style_approval, approval, files):
+def implementation_inputs(root, descriptor, style_approval, approval, files, *, progress=None):
     """Collect the same verified inputs before report authoring and again at final inspection."""
     scan_private(descriptor)
     seed = implementation_seed(root, approval)
@@ -371,6 +420,12 @@ def implementation_inputs(root, descriptor, style_approval, approval, files):
     inputs = {source_path, *(safe_local_path(root, p) for p in reviewer_paths)}
     cases = implementation.inspect_tests(root, descriptor, source, inputs)
     owner = implementation.owner_status(data.get("ownerAcceptance"), source["sha256"])
+    blockers = data.get("qaBlockers", [])
+    require(isinstance(blockers, list) and all(nonempty(b) for b in blockers),
+            "List the outstanding project QA requirements as nonempty reasons.")
+    if progress is not None:
+        # The ledger and tests are already hashed. Keep the existing report identity format.
+        progress.update(tests=implementation.test_counts(cases), qaBlockers=blockers)
     captions, conditions = [], []
     for key in ("testEvidence", "visualEvidence"):
         require(isinstance(descriptor.get(key), list) and descriptor[key], f"Supply results or documented gaps for {key}.")
@@ -450,7 +505,8 @@ def implementation_inputs(root, descriptor, style_approval, approval, files):
 
 
 def inspect_implementation(root, descriptor, folder, files, style_approval, approval):
-    model, findings = implementation_inputs(root, descriptor, style_approval, approval, files)
+    progress = {}
+    model, findings = implementation_inputs(root, descriptor, style_approval, approval, files, progress=progress)
     build = path_in(root, folder, "implementation-inputs.json")
     require(model == read_json(build), "Final report inputs changed; regenerate the report and inspection.")
     pdf = path_in(root, folder, "IMPLEMENTATION-REVIEW.pdf")
@@ -459,11 +515,12 @@ def inspect_implementation(root, descriptor, folder, files, style_approval, appr
     for key, path in (("build", build), ("pdf", pdf), ("handoff", handoff)):
         files[key] = artifact(root, path)
     return dict(items=findings, version=descriptor["version"], decisionHistory=[], sourceSha256=model["sourceSha256"],
-                coverage=model["coverage"], pdfComparisons=pdf_checks,
+                coverage=dict(model["coverage"], tests=progress["tests"]), qaBlockers=progress["qaBlockers"],
+                pdfComparisons=pdf_checks,
                 environment=descriptor["environment"], releaseScope=descriptor["releaseScope"])
 
 
-def inspect_bundle(root, phase, descriptor, style_approval=None, implementation_approval=None):
+def inspect_bundle(root, phase, descriptor, style_approval=None, implementation_approval=None, recorded=None):
     root = Path(root).resolve()
     scan_private(descriptor)
     require(phase in (1, 2, 3) and nonempty(descriptor.get("folder")), "Supply phase and package folder.")
@@ -475,7 +532,12 @@ def inspect_bundle(root, phase, descriptor, style_approval=None, implementation_
     if phase == 1:
         bundle = inspect_style(root, descriptor, folder, files)
     elif phase == 2:
-        bundle = inspect_audit(root, descriptor, folder, files, style_approval)
+        if recorded is not None:
+            verify_evidence(root, recorded)
+        bundle = inspect_audit(root, descriptor, folder, files, style_approval, recorded)
+        if recorded is not None:
+            # Preserve the original receipt. The added counters are for display only.
+            bundle["coverage"] = recorded["coverage"]
     else:
         bundle = inspect_implementation(root, descriptor, folder, files, style_approval, implementation_approval)
     require(nonempty(bundle["version"]), "Name the version presented to the owner.")
@@ -483,8 +545,10 @@ def inspect_bundle(root, phase, descriptor, style_approval=None, implementation_
     count = check_inspection(root, pdf, inspection, files, bundle.get("pageCount"))
     if phase == 3:
         bundle["coverage"]["reportPdfPages"] = dict(inspected=count, total=count)
-    return dict(**{**bundle, "pageCount": count}, phase=phase, descriptor=descriptor, artifacts=files,
-                itemIds=list(bundle["items"]))
+    result = dict(**{**bundle, "pageCount": count}, phase=phase, descriptor=descriptor, artifacts=files,
+                  itemIds=list(bundle["items"]))
+    require(recorded is None or result == recorded, "Archived package changed. Present a new version before approval.")
+    return result
 
 
 def render_inspection(pdf, out, previous_pdf=None, previous_inspection=None):

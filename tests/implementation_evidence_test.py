@@ -82,6 +82,26 @@ class ImplementationEvidenceTests(unittest.TestCase):
             impl.control_results(item,"C1",{},True,True)
         impl.control_results(item,"C1",{},True,False)
 
+    def test_test_counts_include_skips_and_keep_other_gaps_separate(self):
+        evidence = dict(path="capture.bin", sha256=file_hash(self.root/"capture.bin"))
+        cases = [dict(id=status,kind="manual" if status=="skipped" else "automated",
+                      status=status,result="Fictional check",evidence=evidence)
+                 for status in ("passed", "failed", "blocked", "deferred", "skipped", "excluded", "uninspected")]
+        (self.root/"tests.json").write_text(json.dumps(dict(sourceSha256=self.source["sha256"],cases=cases)))
+        tests = impl.inspect_tests(self.root, dict(testResults="tests.json", testEvidence=["capture.bin"]),
+                                   self.source, set())
+        counts = impl.test_counts(tests)
+        self.assertEqual([counts[key] for key in ("passed","failed","skipped","blocked")], [1,1,1,1])
+
+    def test_shared_control_counts_each_consumer_and_state(self):
+        rows = [dict(page=page, consumer=(page,"save"), condition=(page,state), status=status)
+                for page, state, status in (("detail","ready","verified"), ("list","ready","verified"),
+                                            ("list","busy","blocked"), ("edit","ready","verified"))]
+        metrics = impl.coverage(rows, [{"shared"}], {"shared":{"status":"blocked"}}, {}, {"status":"pending"})
+        self.assertEqual(metrics["consumers"], {"verified":2,"selected":3})
+        self.assertEqual(metrics["states"], {"verified":3,"selected":4})
+        self.assertEqual(metrics["verified"], 0)
+
     def test_completion_counts_use_selected_groups_and_all_selected_consumers(self):
         rows = [dict(page="detail",consumer=("detail","label"),condition="ready",status="verified"),
                 dict(page="detail",consumer=("detail","label"),condition="empty",status="blocked")]

@@ -13,6 +13,7 @@ import unittest
 import stage1_test as standard
 from worksheet_evidence_test import SCRIPTS
 import guided_packages as gp
+import guided
 import implementation_evidence as impl_evidence
 import stage1
 from worksheet_rules import GUIDED_TOPICS
@@ -128,7 +129,7 @@ class PackageTests(unittest.TestCase):
         css.write_text("/* a different version */", encoding="utf-8")
         self.assertIn("Frozen css changed", check("--approval", exported).stderr)
 
-    def test_audit_and_implementation_from_real_style_pack(self):
+    def audit_pack(self, state=None):
         seed = gp.audit_seed(self.root, self.style)
         folder = self.root / "audit-v2"
         folder.mkdir()
@@ -164,6 +165,13 @@ class PackageTests(unittest.TestCase):
                                     recommendationDecision=seed["style"]["approval"], comparison=pair,
                                     evidence=[cap, dict(path="reference.png",note="Fictional approved reference"),
                                               dict(path="observed.json",note="Simulated read-only DOM sample")])])
+        if state is not None:
+            decision = dict(id="label", members=["f1"], name="Label", scope=self.style["scope"], terms="16 px",
+                            dependsOn=[], expected={"f1":audit["findings"][0]}, choice="approved")
+            state.update(phase=2, approvals={"1":self.style}, decisions={"label":decision}, step="final",
+                         initial=dict(version="audit-v1", descriptor={"folder":"audit-v1"}, itemIds=["f1"]))
+            guided.record(state, dict(type="choose", id="label", choice="approve", reply="Yes", messageRef="one"))
+            audit["decisionHistory"] = guided.decision_export(state)
         path = folder / "page-audit.json"
         def save():
             path.write_text(json.dumps(audit), encoding="utf-8")
@@ -191,7 +199,68 @@ class PackageTests(unittest.TestCase):
         gp.write_json(folder/"plan.json", plan)
         desc = dict(folder="audit-v2",version="audit-v2",plan="audit-v2/plan.json",inspection="audit-v2/review/inspection.json")
         audit_approval = approval(gp.inspect_bundle(self.root, 2, desc, self.style), ["f1"])
+        counts = audit_approval["bundle"]["coverage"]
+        self.assertEqual((counts["reviewedChecks"], counts["expectedChecks"], counts["blockedChecks"]), (1,1,0))
         self.assertEqual(list(gp.implementation_seed(self.root,audit_approval)["fixes"]), ["f1"])
+        return audit_approval, desc, audit, pair, save
+
+    def test_resume_and_approve_archived_audit_without_regenerating_its_companions(self):
+        path = self.root / "review.json"
+        state = guided.init(path, self.root, self.style["by"])
+        frozen, desc, _, _, _ = self.audit_pack(state)
+        earlier = deepcopy(frozen["bundle"])
+        for name in ("blockedChecks", "excludedChecks", "uninspectedChecks", "partialChecks", "openDecisions"):
+            earlier["coverage"].pop(name)
+        # Simulate the exact companion bytes and hashes sealed by an earlier renderer.
+        for name in ("handoff", "markdown", "html"):
+            file = self.root / earlier["artifacts"][name]["path"]
+            file.write_bytes(file.read_bytes() + b"\n")
+            if name == "handoff":
+                shutil.copyfile(file, file.with_name("CODEX-HANDOFF.md"))
+            earlier["artifacts"][name] = gp.artifact(self.root, file)
+        state["final"] = earlier
+        guided.record(state, dict(type="final", bundle=desc))
+        guided.store(path, state)
+        event = dict(type="approve", ids=["f1"], scope=self.style["scope"], advance=True, reply="Yes", messageRef="two")
+        with self.assertRaisesRegex(ValueError, "Stale audit companion"):
+            gp.inspect_bundle(self.root, 2, desc, self.style)
+        # A recorded receipt cannot excuse changes to a single file or material field.
+        for key in ("markdown", "html", "handoff", "audit", "pdf", "plan", "inspection", "evidence:audit-v2/actual.png"):
+            file = self.root / earlier["artifacts"][key]["path"]
+            original = file.read_bytes()
+            file.write_bytes(original + b" ")
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                guided.apply(path, dict(event, atRevision=state["revision"]))
+            file.write_bytes(original)
+        for field, value in (("version","changed"), ("decisionHistory",[]), ("fixes",{}),
+                             ("coverage",dict(earlier["coverage"], reviewedChecks=0))):
+            altered = dict(state, final=dict(earlier, **{field:value}))
+            guided.store(path, altered)
+            with self.subTest(field=field):
+                self.assertNotIn("question", guided.status(path))
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                guided.apply(path, dict(event, atRevision=state["revision"]))
+        changed_decision = deepcopy(state)
+        changed_decision["decisions"]["label"]["scope"] = "Different scope"
+        guided.store(path, changed_decision)
+        self.assertNotIn("question", guided.status(path))
+        with self.assertRaises(ValueError):
+            guided.apply(path, dict(event, atRevision=state["revision"]))
+        review = dict(state, initial=earlier, final=None, step="review", current="label")
+        guided.store(path, review)
+        self.assertEqual(guided.status(path)["progress"]["blockedChecks"], 0)
+        self.assertEqual(guided.inspect(self.root, review, desc), earlier)
+        guided.store(path, state)
+        guided.steering(path, "stop", "Stop")
+        resumed = guided.steering(path, "resume", "Resume")
+        self.assertIn("question", resumed)
+        verified = guided.apply(path, dict(event, atRevision=resumed["revision"]))
+        self.assertEqual(verified["phase"], 3)
+        self.assertEqual(guided.load(path)["approvals"]["2"]["bundle"], earlier)
+        self.assertEqual(verified["progress"]["blockedChecks"], 0)
+
+    def test_audit_and_implementation_from_real_style_pack(self):
+        audit_approval, desc, audit, pair, save = self.audit_pack()
         impl = self.root/"implemented"
         impl.mkdir()
         from reportlab.pdfgen.canvas import Canvas
@@ -203,6 +272,7 @@ class PackageTests(unittest.TestCase):
         results = {"sourceSha256":source["sha256"], "cases":[]}
         gp.write_json(impl/"tests.json", results)
         ledger_data = {"sourceSha256":source["sha256"], "findings":[{"id":"f1","status":"blocked","reason":"Fixture not checked."}]}
+        ledger_data["qaBlockers"] = ["Required mobile check is missing"]
         gp.write_json(impl/"ledger.json", ledger_data)
         desc3 = dict(folder="implemented",version="v3",inspection="implemented/review/inspection.json",
                      ledger="implemented/ledger.json", environment="fictional test",releaseScope="one label",
@@ -232,6 +302,9 @@ class PackageTests(unittest.TestCase):
         report()
         result = gp.inspect_bundle(self.root, 3, desc3, self.style, audit_approval)
         self.assertEqual(result["coverage"]["verified"], 0)
+        self.assertEqual(result["qaBlockers"], ["Required mobile check is missing"])
+        self.assertEqual(result["coverage"]["tests"]["passed"], 0)
+        ledger_data.pop("qaBlockers")
         self.assertEqual(result["coverage"]["reportPdfPages"], dict(inspected=1,total=1))
         model = gp.read_json(impl/"implementation-inputs.json")
         without_counts = impl/"without-counts.pdf"
@@ -272,6 +345,9 @@ class PackageTests(unittest.TestCase):
         desc3["inspection"] = "implemented/final-review/inspection.json"
         report()
         final = gp.inspect_bundle(self.root, 3, desc3, self.style, audit_approval)
+        gp.verify_evidence(self.root, final)
+        self.assertEqual(final["coverage"]["tests"]["passed"], 1)
+        self.assertEqual(final["qaBlockers"], [])
         self.assertEqual(final["coverage"]["correctionGroups"], dict(implemented=1,partial=0,approved=1))
         self.assertEqual(final["coverage"]["automatedTests"], dict(passed=1,recorded=1))
         self.assertEqual(final["coverage"]["states"], dict(verified=1,selected=1))
@@ -294,6 +370,8 @@ class PackageTests(unittest.TestCase):
             gp.inspect_bundle(self.root, 3, desc3, self.style, audit_approval)
         pdf.write_bytes(original)
         component.write_text(".current-action {font-size: 17px;}", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Source checkpoint changed"):
+            gp.verify_evidence(self.root, final)
         with self.assertRaisesRegex(ValueError, "Source checkpoint changed"):
             gp.inspect_bundle(self.root, 3, desc3, self.style, audit_approval)
         audit["findings"][0]["recommendationStatus"] = "deferred"
