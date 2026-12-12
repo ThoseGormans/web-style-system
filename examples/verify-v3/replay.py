@@ -71,9 +71,10 @@ def build(completed,interrupted,out):
         row=deepcopy(edits[0 if status=='Adjust' else 1])
         row.update(id=f'demo-{i}',at=(datetime(2026,12,12,6)+timedelta(minutes=i)).isoformat()+'Z',
                    source=f'example-{i}',links={},run=None,receipt=None,turn=None,internal=None,usage=None,
-                   estimated=False,notes={},kind='shared',validArtifacts=0,requiredArtifacts=0)
+                   generation=None,estimated=False,notes={},kind='shared',validArtifacts=0,requiredArtifacts=0)
         if status=='Missing':
-            row.update(outcome='Missing',origin=None,action='Check the trigger and review the current revision.')
+            row.update(outcome='Missing',origin=None,engine=None,owner='Unknown',
+                       action='Check the trigger and review the current revision.')
             row['checks']=[dict(page=k,rule=fixture['rule'],status='Missing',measured=False) for k in row['affected']]
         else:
             previous={c['page']:c.get('current') for c in sample[-1]['checks']} if sample else {}
@@ -86,7 +87,11 @@ def build(completed,interrupted,out):
         home=storage(out/name)
         for row in rows:
             copy_links(row,archive,home)
-        data=summarize(dict(schema='dashboard/3',fictional=True,example=name,updated='2026-12-12T06:20:21.337Z',
+        # Keep the reference time for the original sample, never predate a newer training run.
+        stamp='2026-12-12T06:20:21.337Z'
+        if datetime.fromisoformat(rows[-1]['at'])>datetime.fromisoformat(stamp):
+            stamp=datetime.now().astimezone().isoformat(timespec='milliseconds')
+        data=summarize(dict(schema='dashboard/3',fictional=True,example=name,updated=stamp,
                             revision=rows[-1]['source'],freshness='Current at refresh',rows=rows,
                             warnings=[],pages=inventory(plan,snapshot,rows),gaps=[],
                             basis='Fictional illustration using archived training images.' if name=='demo'

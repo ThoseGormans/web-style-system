@@ -148,12 +148,12 @@ For a smaller review, say “Limit Phase 1 to the invoice list and detail pages.
 
 ## Verify a page after editing
 
-**Start here** · [Set up V2 and check the trigger](skills/web-style-system/references/verify-runtime.md) · [Run the fictional trial](examples/verify-v2/README.md) · [Test evidence](VALIDATION.md)
+**Start here** · [Set up Verify and check the trigger](skills/web-style-system/references/verify-runtime.md) · [Run the fictional trial](examples/verify-v2/README.md) · [Test evidence](VALIDATION.md)
 
-The local dashboard lists affected pages, missed checks, evidence and next actions.
+The [V3 dashboard](docs/PAGE-VERIFICATION.md#open-the-v3-dashboard) shows the latest result, affected pages, missing checks, repeated problems and next actions. Open `.local/web-style-system/v2/dashboard.html` after an edit. Refresh an open tab to see a new result. [Explore ten fictional edits](examples/verify-v3/README.md).
 An edit without current rendered evidence stays open. Your visual approval remains separate.
 
-V2 can check affected pages through a local watcher or supported project hooks. Suppose a shared table header switches from 16 px to 14 px. The assistant checks the pages that use it and shows the **Approved reference** beside the **Updated page**. It includes **Before this edit** when a comparable capture is available and lists any pages or states it couldn't check.
+The V2 verifier can check affected pages through a local watcher or supported project hooks. Suppose a shared table header switches from 16 px to 14 px. The assistant checks the pages that use it and shows the **Approved reference** beside **After this edit**. It includes **Before this edit** when a comparable capture is available and lists any pages or states it couldn't check.
 
 Phase 1 saves a preference by default when the project allows instruction changes. This includes “Phase 1 only.” The assistant respects any saved choice to turn it off.
 

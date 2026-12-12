@@ -1,5 +1,16 @@
 # Web Style System development status
 
+## December 12, 2026 | Dashboard guidance and replay validation
+
+README, requirements, page verification, runtime guidance and the V3 example
+now describe setup, one-command rebuild, filters, counting rules, upgrade and
+rollback. A negative check caught a browser version on the simulated miss.
+`replay.py` clears inherited timing and browser metadata and keeps the sample
+refresh time from preceding newer records. Rebuilt all three views.
+Independent totals passed, all 74 per-view file targets opened in Chromium,
+and the nine browser exercises reported zero errors. No live trial or
+production data is distributed with these examples.
+
 ## December 12, 2026 | Review and property labels
 
 Independent review and a failing Chromium test showed the previous eligible

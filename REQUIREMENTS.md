@@ -85,11 +85,19 @@ Existing `CODEX-*` handoff names remain accepted aliases. The page-audit helper 
 
 ## Verification requirements
 
-[Verify V2](skills/web-style-system/references/verify-runtime.md) tracks the preference, trigger, current evidence and owner acceptance separately.
+[Verify](skills/web-style-system/references/verify-runtime.md) tracks the preference, trigger, current evidence and owner acceptance separately.
 Reconcile the independent edit inventory with checksummed receipts. Missing or stale results cannot count as success.
 Track observed edits, automatic coverage, consumers, exclusions, recurring differences, approval gaps, inspections, time and reuse.
 Report costs and token use only with reliable measurements. Target zero silent omissions, stale passes and unnecessary repeat decisions.
 The targets for unchanged work are 80% less review time and 60% fewer tokens. Measure them independently.
+
+The [V3 dashboard](docs/PAGE-VERIFICATION.md#open-the-v3-dashboard) extends the V2 journal and local commands within the same four phases.
+Keep HTML and `dashboard/3` JSON in agreement. Show the active plan, including exclusions and never-reviewed contexts.
+Make each of the last ten eligible edits selectable. Preserve dated history, approval boundaries and access to older evidence.
+Count each required check, including missed measurements. Target 100% delivery, browser coverage and Match within approved scope, with zero silent misses and duplicates.
+Keep native and watcher results separate. A delivered Incomplete can satisfy delivery while failing both evidence and design targets.
+Show unknown values when scope or reliable measurements are missing. Rebuilds, filters and inspection records cannot approve or verify a page.
+Keep private data local. Require same-scale comparisons, keyboard and touch access, offline operation and testing at 320, 390 and 1280 px.
 
 
 Set up Verify after page edits at Phase 1 startup only when the project permits instruction changes. Respect a saved opt-out on restart and at the Phase 3 handoff. A URL-only review or one-time Verify leaves the setting unchanged.

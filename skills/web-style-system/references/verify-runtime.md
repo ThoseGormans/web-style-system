@@ -1,4 +1,4 @@
-# Verify after page edits in V2
+# Verify after page edits with the V3 dashboard
 
 The preference expresses the owner's choice. A running watcher or observed client event supplies the trigger.
 A current result needs its own evidence. Keep these facts separate when you report status.
@@ -214,11 +214,79 @@ The optional PDF and image tools are unchanged. A missing PDF needs separate rec
 The journal uses independent `edits` entries, result receipts, hashes and an atomic state checkpoint.
 Retain the ignored storage and its permissions. Never commit it. Checksums detect damage rather than proving who made a decision.
 
-The dashboard separates all observed edit iterations from the latest review and historical findings.
-The automatic rate counts valid watcher or callback results over eligible observed iterations.
-Repeat defects count stable check IDs with multiple adjustments. The latest result per ID determines open findings.
-Fresh and reused counts describe verification attempts. A fresh attempt can still be Unverified.
-PDF inspection, test evidence, token usage and cost require independent records. Leave unavailable measures unknown.
+The V2 storage path is intentional. Open the HTML directly. The adjacent
+`dashboard-summary.v3.json` contains the same `dashboard/3` snapshot. Both use
+the same Node 22+ calculator. The HTML embeds the calculator and data, uses system fonts
+and references local artifacts. Keep the folder structure when reviewing an authorized copy.
+An open tab needs a reload. Filters never request a capture. To reconcile and rebuild, run
+
+```sh
+python -B .agents/skills/web-style-system/scripts/verify.py dashboard
+```
+
+If publication fails, preserve the previous snapshot and the source records. Check free space,
+permissions, Node availability, the correct project path and plan hash. Rebuild after fixing
+the cause. Inspect any reported damage. A static copy only describes its last successful build.
+Use `doctor` to check for outstanding work. Recheck the current revision when evidence is missing.
+
+## V3 counting rules
+
+- **Scope.** The current project uses the latest observation or review for the local snapshot.
+  A plan ID and a digest of its capture context identify each declared page view.
+  Declare distinct IDs for different routes, states, roles, viewports or themes.
+  A changed dependency includes every known consumer. An exclusion is outside that review.
+  Deleted paths, possible renames based on identical contents and unmapped inputs need investigation.
+  Earlier evidence is historical. Neither a matching value nor an import path proves a particular CSS declaration caused a change.
+- **History.** Each eligible journal ID counts once, even without a receipt. An observed restoration
+  counts again. The last ten, all local history or an inclusive UTC interval can be filtered by producer.
+  Pages and Issues show project scope. The selection remains available when returning to history.
+  Source changes without any observable trace cannot be recovered. Manual baselines, separate benchmarks,
+  unchanged attempts and duplicate results add no eligible edit. Use a separate project for benchmarks.
+- **Delivery.** Divide eligible edits with a valid Stop or PostToolUse receipt by eligible edits.
+  The broader V2 count also includes the watcher. Show manual, unknown, watcher and Stop-only
+  recovery separately. Preserve the original observer and producer. An adapter name alone cannot
+  prove live execution. Match real client events, thread and turn, source hashes and receipt ownership.
+  A valid Incomplete counts for delivery. A missing or damaged receipt never earns credit.
+  Pending, explicit interruption, superseded edits, damaged records and uncertain legacy states stay distinct.
+- **Browser and design.** Count supported rendered checks over expected in-scope checks, including
+  known missed checks. Match divided by all required checks measures compliance. Show Adjust,
+  reported Unverified and missing checks separately. Zero or unreliable denominators give Unknown.
+  A pass needs compatible evidence. Never substitute a source hint or an old image.
+  Use **Before this edit** only for a compatible preceding capture.
+- **Issues.** Group comparable findings by approval identity, component, rule, property and
+  context across pages. Keep each affected page open until a confirmed Match. A later failure
+  after all affected pages were resolved is a return. Unchanged evidence, a miss or a different
+  approval cannot close the prior issue. Older V2 style digests and new approval digests may
+  produce separate histories. Check the displayed version and group identity before comparing.
+- **Artifacts.** Count the ledger, Markdown, PDF, correction prompt when needed, captures
+  and approved references against the required set. An unknown scroll extent has a minimum
+  of one required capture. Historical before images are optional. Separately check unresolved
+  approvals, scoped exceptions and deferrals, inspected pages, tests and owner acceptance.
+  Do not infer approval delays or overdue work without owner dates.
+
+## Local records and timing
+
+The verifier reads existing V2 ledgers and receipts. `edit/3` adds the expected scope,
+sequence, snapshot and predecessor digests, branch and working-copy identity, approval and browser
+conditions and applicable retry or rename links. `interruptions/` records observed interrupts.
+`repeats/` saves individual passing reuse attempts. A legacy `repeat.json` alone describes only
+its one recorded sample. Never extrapolate a series. `timings/` records dashboard preparation
+after publication. The first snapshot shows its own preparation time at the top level.
+The next rebuild can include it in historical groups. No index can authorize verification.
+
+Compare like workloads, measurement modes, engines and contexts by sample count, median and range.
+The ledger records internal verifier time. The dashboard clock covers collection and preparation,
+excluding final serialization and writes. The default edit-to-receipt estimate spans first journal
+observation to receipt file time and can be affected by copying. Total editing time requires an
+independent observation. It can include analysis, source edits and review.
+
+Optional `observation.v3.json` beside a ledger can supply independent times in milliseconds.
+Use `schema` = `observation/3`, `scope` = `single-edit`, the exact `runId` and `ledgerSha256`,
+and the available `receipt` and `turn` durations. Supply `usage` only for a reliable
+`exclusive-turn` scope from source `client` with `model`, `input`, `cached` and `output`.
+Input includes cached input. A recorded `cost` also requires `currency`, `pricingSource`
+and `pricingDate`. Never assign a cumulative thread total, duplicate cached input, fetch prices
+or infer savings. Unknown usage and cost stay Unknown. Keep identifying data out of these files.
 
 ## Upgrade or remove
 
@@ -227,6 +295,17 @@ PDF inspection, test evidence, token usage and cost require independent records.
 3. Install the new package into a separate vacant directory ending in `web-style-system`.
 4. Run setup from that installation with the same host, instruction file, plan and intended endpoints.
 5. Recheck diagnostics and a disposable ordinary edit before using it elsewhere.
+
+For example, from the reviewed repository root, replace `PROJECT` with the authorized project path.
+Use the original destination for a fresh install. Choose a vacant versioned parent for an upgrade.
+
+```sh
+node skills/web-style-system/scripts/install-codex.mjs --dest PROJECT/.agents/skills/web-style-system
+```
+
+The runtime fingerprint includes the dashboard scripts and stylesheet. Recheck the three exact
+commands after a change. A new installation or changed capture conditions invalidate current reuse.
+Never replace an approved standard or recapture it from the edited page during an upgrade.
 
 If setup finds previous Verify hooks without matching project records, it refuses registration.
 Keep the previous hooks intact. Restore the matching private configuration from this working copy's backup.
@@ -237,6 +316,8 @@ To unregister the adapter, run `python -B .agents/skills/web-style-system/script
 Removal preserves previous project instructions, other hooks, saved opt-outs, historical runs and existing approvals.
 If a managed block changed, review the conflict instead of deleting unrelated text.
 For rollback, remove the new adapter first. Restore the old package path.
+Repeat setup with the previous options, check existing preferences and trust, then verify the trigger.
+Retain a backup of the complete local journal, including V3 sidecars that older versions do not display.
 Older instruction-only releases retain their manual workflow. Preserve all `CODEX-*` handoffs.
 
 ## Client references

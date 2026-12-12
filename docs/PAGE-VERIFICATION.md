@@ -2,6 +2,37 @@
 
 Once you approve a style standard in Phase 1, you can check a new or revised page against that version. Verify shows the updated page beside the approved design and flags differences. You can use it before the broader Phase 2 audit.
 
+## Open the V3 dashboard
+
+After [project setup](../skills/web-style-system/references/verify-runtime.md), open
+`.local/web-style-system/v2/dashboard.html`. The latest automatic check writes the dashboard
+and `dashboard-summary.v3.json` together. The folder name and command remain compatible with V2.
+Reload an open tab to see the next snapshot. To reconcile observations or rebuild the files, run this in the project root.
+
+```sh
+python -B .agents/skills/web-style-system/scripts/verify.py dashboard
+```
+
+1. Start with the revision, time and trigger. An automatic report can say Incomplete.
+   The last verified edit may have a different source. Open the edit to inspect its evidence.
+2. Check **Pages** for the known plan. A shared change follows each mapped import path.
+   Excluded pages have no pass from that edit. **Issues** separates properties and lists confirmed returns.
+   An import path establishes a dependency. Confirm causation separately.
+3. Select **Trends** for totals, denominators and individual edits. Dates use inclusive UTC days.
+   Use both dates for the preceding equal period. With no dates, the last ten compare with the previous ten when available.
+   Use **Filters** to select a report producer or **Filter findings** for page, component or rule, status and run.
+   Choose **All history** with no other time or producer filters to include baseline reviews and repeats.
+4. Check **Performance** for comparable samples. Keep the edit, receipt, verifier and dashboard clocks separate.
+   [Metric definitions and limits](../skills/web-style-system/references/verify-runtime.md#v3-counting-rules) explain missing values.
+
+If an edit has no result, check the saved preference, `doctor`, the correct client, current installation
+and matching native events. Restore the intended local build and dedicated driver if a capture failed.
+Check disk space and permissions if publication failed. Keep the journal, receipts and frozen approvals.
+Rebuild using the command above. A rebuild never captures a browser page. Review the current revision
+after recovery and retain the earlier miss. Opening a saved file alone cannot detect later changes.
+
+[Fictional dashboard walkthrough](../examples/verify-v3/README.md)
+
 ## Check what actually runs
 
 [Set up the project adapter and run diagnostics](../skills/web-style-system/references/verify-runtime.md).
