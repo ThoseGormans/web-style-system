@@ -312,7 +312,7 @@ def dashboard(home):
                         for name,title in (("reference","Approved reference"),("current","After this edit")):
                             image=pair[name]
                             src=esc('runs/'+run['runId']+'/'+image['path']) if image else ""
-                            cards.append(f'<div>{title}'+(f'<a href="{src}"><img loading="lazy" src="{src}" alt="{title}"></a>' if image else '<p>Unavailable</p>')+'</div>')
+                            cards.append(f'<div>{title}'+(f'<a href="{src}"><img width="280" loading="lazy" src="{src}" alt="{title}"></a>' if image else '<p>Unavailable</p>')+'</div>')
                         cards.append('</div>')
                     if page.get("before"):
                         src=esc("runs/"+run["runId"]+"/"+page["before"]["path"])

@@ -187,6 +187,7 @@ class Reliability(Command):
             self.assertIn('14px',self.header.read_text())
             files=(self.home/change['ledger']).parent
             self.assertTrue((files/'AI-FIX-PROMPT.md').exists())
+            self.assertIn('<img width="280" loading="lazy"',(self.home/'dashboard.html').read_text())
             self.assertTrue((files/'PAGE-VERIFICATION.pdf').exists())
             self.header.write_text(self.original)
             size="16px"

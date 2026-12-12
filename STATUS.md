@@ -129,3 +129,11 @@ Base `012b255` on the approved `develop` branch. All V2 tests use disposable fic
 - `tests/verify_demo_test.py` and `tests/verify_state_test.py` reproduced both failures. Both targeted tests passed after correction.
 - The PDF count assertion now checks its label as well. The edit counter can have the same numeric value.
 - The final disposable watcher replay produced 3 fresh one-page reports for 14, 16 and 15 px. All 3 PDF pages were inspected.
+
+## V2. Narrow image fallback | Tested in the limited viewer
+
+- The standalone comparison overflowed by 78 px at 320 px and 8 px at 390 px in Qt.
+- `skills/web-style-system/scripts/verify_reports.py` provides a 280 px fallback image width. Responsive CSS still controls browser sizing.
+- `tests/verify_cli_test.py` reproduced the missing fallback before the fix. Its simulated evidence test then passed.
+- The exported dashboard passed forward and reverse Tab checks at 320, 390 and 1280 px with normal and extended labels.
+- This viewer cannot exercise JavaScript or modern layout. Node tests cover filter behavior separately.
