@@ -1,5 +1,20 @@
 # Web Style System development status
 
+## December 12, 2026 | Five paired reviews
+
+[Five paired Codex measurements](VALIDATION.md#v3-paired-review-measurements--december-12-2026)
+tested the same package as `5df2eac`. Reusing a passing review cut median
+verifier process time from 4,781 ms to 406 ms (91.5%). Median client turn
+time fell 47.3%. Median total tokens **rose 0.041%**. The 60% token
+reduction target was missed for this workload. Ordinary editing sessions
+still lack comparable usage evidence.
+
+All five fresh reviews matched across the three tables. Five unchanged
+repeats reused 15 checks with no new edits or receipts. Chromium opened
+72 evidence targets across this trial and the separate negative test.
+STATUS.md and VALIDATION.md record the results. No package, approval,
+dashboard, test or release settings changed.
+
 ## December 12, 2026 | Real file links and a live Stop rejection
 
 [Validation from `5df2eac`](VALIDATION.md#v3-validation-from-5df2eac--december-12-2026)

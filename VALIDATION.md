@@ -1,5 +1,95 @@
 # Package validation
 
+## V3 paired review measurements | December 12, 2026
+
+Five pairs measured the unchanged verifier from `5df2eac` in a separate,
+fictional manual project. The 80% time target was met for the verifier
+process. The 60% token reduction target was **missed** in this experiment.
+Neither result estimates savings on ordinary native editing sessions.
+
+### Method and limits
+
+- The training baseline used Chromium and ChromeDriver 151.0.7922.34.
+  Orders, Returns and Shipments matched at 16 px. About lacked an approved
+  rule and remained Unverified. The full baseline was Incomplete and was
+  excluded from the pairs and edit count.
+- Before each pair the coordinator switched only the shared header stylesheet
+  between LF and CRLF. Its byte hash changed while the rendered page stayed
+  the same. A fresh manual review covered three tables. A second review of
+  identical files reused that passing evidence. Fresh always ran first.
+  The dashboard correctly classified the first change as shared and the
+  other four as restorations of previously seen source. All five required
+  fresh browser captures.
+- Each review started an empty read-only Codex CLI 0.177.1 session. Model,
+  service tier, low reasoning effort, project, instructions, prompt and tool
+  definition stayed fixed. Each task called the same no-argument tool once.
+  The coordinator ran only `verify.py run` and returned its full JSON.
+  The task reported the outcome and matching count. All ten final answers
+  matched. No hooks or watcher handled these manual results.
+- The initial attempt stopped on an unrelated plugin hook notification before
+  the verifier ran or any usage record arrived. Two unrelated plugins were
+  excluded for the measuring processes only. One replacement start was
+  authorized. Eleven starts yielded ten completed tasks and five pairs.
+  The interrupted start contributed no sample.
+- Each completed turn had two model responses. The coordinator summed their
+  individual usage increments and checked each field against the client's
+  running counters at both steps. Input already includes cached input.
+  Output already includes reasoning. Total equals input plus output.
+  Thread identities were distinct. No cumulative total was attributed to an
+  edit. Private counters stayed local. Cost and per-edit usage remain Unknown
+  in the evidence. No pricing request or billing estimate was made.
+
+### Results
+
+| Interval in ms | Fresh median, n=5 | Unchanged median, n=5 |
+| --- | ---: | ---: |
+| Verifier process, including startup and dashboard work | 4,781 | 406 |
+| Internal verification | 4,375 | 31 |
+| Dashboard preparation | 185.08 | 151.19 |
+| Client turn, from submission through completion | 13,762.07 | 7,257.80 |
+
+The process medians imply 91.5% less time. The median of the five individual
+percentage reductions was 91.3%. Median client turn time fell 47.3% and
+one repeat turn took longer. These intervals overlap and should not be
+added. They are separate from the earlier V2 versus V3 benchmarks.
+
+Median total tokens increased **0.041%**. All five repeat tasks used more
+input. First-response input, cached input and output counts stayed equal.
+The difference appeared in the input after the tool returned. Repeat JSON
+includes explicit fresh and reused check counts. Avoiding browser work
+did not remove a model call or reduce the task's context. An independent
+review reproduced both the process and token comparisons. No ordinary
+editing, billing or general token reduction claim follows from these data.
+
+### Evidence checks
+
+The coordinator reconciled the baseline, five new receipts, five repeat
+records and eleven timing records. For each pair, the repeat cited the
+fresh run ID and reused three checks with zero fresh checks. A dashboard
+refresh included the final preparation timing. All 15 fresh images had the
+same SHA-256 as the respective reference and prior capture. The dashboard
+reported five eligible manual edits, five verified, zero automatic, no
+duplicates, 15/15 measured, 15 Match and 45/45 required artifacts. The
+repeats added no receipts. About stayed outside the affected scope.
+
+The six manual PDFs contained 39 pages. All were rendered. Inspection
+covered all 15 distinct page images and the other 24 matched by hash.
+The [controlled rejection](#controlled-rejection-in-the-native-client)
+added one inspected report page. Chromium opened 69 manual and three
+negative-test evidence targets. Both dashboards agreed with their JSON
+and passed keyboard, filter, touch and layout checks at 320, 390 and 1280
+CSS pixels. A generic test first timed out selecting Match in a history
+with only Unverified checks. The dedicated check confirmed the sole
+status was Unverified. Filtering to one page returned one finding and
+reset restored three.
+The manual dashboard still exercised Match. No application change was needed.
+
+Both loopback services stopped and their ports were free. Removing the manual
+adapter preserved all 151 retained file hashes. This documentation-only
+follow-up used staged and history secret pattern checks. The
+[previous scans](#v3-local-scanners--december-12-2026) cover the earlier
+work. The four scanners were not rerun for these notes.
+
 ## V3 validation from 5df2eac | December 12, 2026
 
 This follow-up tested the unchanged package on fictional inputs. The results
