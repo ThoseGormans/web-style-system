@@ -1,5 +1,21 @@
 # Web Style System development status
 
+## December 12, 2026 | V3 native trial and regression evidence
+
+Start from `ff1e7bd` for the tested source and read the latest
+[validation record](VALIDATION.md#v3-dashboard-and-native-regression--december-12-2026).
+The live client used `01dc467`. Subsequent presentation fixes were checked
+against the unchanged trial evidence. With the watcher off, three ordinary
+edits produced three native receipts, no duplicates and six of nine current
+browser measurements. The last offline result remains Incomplete. The earlier
+V2 combined view retains its miss. Trial trust and services were removed.
+
+The final isolated suites recorded 112 Node passes and 256 Python passes,
+zero assertion failures, one inherited Windows symlink error and one skip.
+The reviewed repeat was 90.3% faster than restoration. Token savings, live
+false-success rejection, unavailable scans and owner acceptance remain open.
+No release, branch creation or deployment is authorized by these results.
+
 ## December 12, 2026 | Final browser checks
 
 At 320 px the tablet rule made the brand and sample label wrap. The failing

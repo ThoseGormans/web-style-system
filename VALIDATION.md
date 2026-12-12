@@ -1,5 +1,219 @@
 # Package validation
 
+## V3 dashboard and native regression | December 12, 2026
+
+Work began at `fa808bb` on develop. The approved workflow phases, V2 commands,
+`.local/web-style-system/v2/`, approvals and earlier evidence remain in place.
+[Open and rebuild the dashboard](docs/PAGE-VERIFICATION.md#open-the-v3-dashboard) ·
+[Metric definitions](skills/web-style-system/references/verify-runtime.md#v3-counting-rules) ·
+[Reproduce the fictional views](examples/verify-v3/README.md)
+
+### Native evidence
+
+Windows 11 build 26300, Codex CLI 0.177.1, Git 2.56.0.windows.4, Node 26.14.0,
+Python 3.12.14, Chromium and ChromeDriver 151.0.7922.34, Playwright 1.62.1.
+The existing isolated tools supplied ReportLab 5.1.2, Pillow 13.0.0, pypdf 7.1.1,
+pypdfium2 5.15.2 and pdfplumber 0.11.11. No new package was required.
+
+The native installation was frozen at `01dc467` with fingerprint
+`1b7c4d178ff09c7283f1cbd5ace38666948971a8eb39eea28271b9834079035d`.
+The coordinator checked the fresh project, enabled preference, exact command paths and
+effective trust through the Codex client. Two unrelated plugins were disabled only for this
+fixture. Exactly three synchronous hooks were enabled and trusted. Preflight started an empty
+workspace-write session with the driver ready and watcher inactive. The live editor then
+received only the [three ordinary requests](docs/V2-CODEX-HANDOFF.md#4-run-3-ordinary-turns).
+The watcher tests ran separately.
+
+The original 16 px reference matched the three baseline captures byte for byte.
+Manual full review `b0f452e2694947a48abcd02133acca42` was Incomplete because About has
+no applicable rule. The other pages import table.css, which imports header.css.
+About uses about.css and base.css. It was excluded on each heading change.
+
+| Edit and native receipt | Result on Orders, Returns and Shipments | Verifier | Preparation | Edit to receipt | Total turn |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 14 px · `54e9f0cde00341c6add603985951c602` | Needs adjustment · 3 Adjust | 4985 ms | 156.73 ms | 218317.09 ms | 415706.21 ms |
+| Restore 16 px · `3c889e357a244236a564adc1377d3d4f` | Verified for the recorded scope · 3 Match | 4125 ms | 142.25 ms | 106131.63 ms | 166148.96 ms |
+| Offline 15 px · `38e6ed83944c401f81a93c95a7fc1884` | Incomplete · 3 Unverified | 6594 ms | 139.76 ms | 109633.96 ms | 164803.74 ms |
+
+The three individual workloads each have one sample. Verifier time comes from the ledger.
+Preparation covers collection and rendering before final serialization and writes.
+The coordinator used CSS and receipt file times and measured turn submission to matching
+completion. Total time includes the editor's work and reviews. The original snapshots use the
+first-observation estimate. The subsequent review copy uses independent observations bound
+to each immutable ledger, with PDF inspection counts supplied after actual inspection.
+
+The coordinator matched both editor thread and submitted turn, without treating a reviewer
+finishing as the end of the edit. Each source hash matched the observation, receipt and ledger.
+PostToolUse observed every change. Each receipt was created during the first editor Stop
+interval estimated from notification time and duration. No command filter hit indicated
+manual verification. No simulated callback supplied a result. The first Stop requested a
+wording correction and the second accepted Needs adjustment with the same receipt.
+No actual rejection of a false success was established. Retain the isolated regression.
+
+Restoration returned the original source hash and three fresh matching image hashes.
+Only the dedicated driver was stopped for edit three. Its port refused connections while
+the fictional build returned HTTP 200 with 16 px before editing and 15 px afterward.
+The final receipt contains no fresh image, browser version or measurement.
+The earlier 16 px capture remains historical. Windows emitted Chromium subprocess
+access and network-service restart diagnostics during connected runs. The sandbox
+remained enabled and the actual captures, browser versions and contexts were checked.
+
+After each turn the coordinator independently reconciled the journal, validated receipt,
+page paths, summary counts, rates, timing groups, HTML snapshot and JSON.
+Each diagnostic reported completion, no pending work and the watcher inactive.
+All 11 original inputs were checked with only the requested CSS change allowed.
+The approval, standard, training plan and frozen images retained their hashes.
+Adapter removal preserved all 124 checked evidence files. Client cleanup removed only
+the temporary project and its three hook entries. The two trial ports had no remaining listeners.
+
+### Independent counts
+
+| Source | Native delivery | Misses | Measured | Match / Adjust / Unverified / missing | Verified edits | Required artifacts |
+| --- | ---: | ---: | ---: | --- | ---: | ---: |
+| Fresh V3 native trial | 3/3 | 0 | 6/9 | 3 / 3 / 3 / 0 | 1 | 22/28 |
+| Explicit V2 completed archive | 3/3 | 0 | 6/9 | 3 / 3 / 3 / 0 | 1 | 22/28 |
+| Both V2 attempts, including the confirmed interruption | 3/4 | 1 | 6/12 | 3 / 3 / 3 / 3 | 1 | 22/37 |
+| Isolated fictional example | 9/10 | 1 | 27/30 | 18 / 9 / 0 / 3 | 6 | Unknown |
+
+Manual baselines and benchmark projects are excluded. Each row has zero duplicates.
+The fresh trial had no Stop-only recovery. Delivery was 100%, browser coverage 66.67%,
+Match over all required checks 33.33%, and artifact completeness 78.57%. The three
+offline checks lack the current capture and reference pair in that receipt. One delivered
+outage earns no Match. The demo has one shared issue on three pages, three occurrences,
+two confirmed returns and a missing eighth edit. Its events are synthetic.
+
+### Browser, reports and review
+
+Final dashboard source `ff1e7bd` includes post-trial display fixes for retry labeling,
+multi-property histories, narrow layout and spacing. The trial's verifier, hooks, capture,
+receipt and calculator code did not change after `01dc467`. The final views were exercised
+against the actual frozen trial records, separately from the original live session.
+The [V3 example](examples/verify-v3/README.md) also reproduced the approved comparison data.
+
+Chromium checked 320 × 760, 390 × 844 and 1280 × 900, zoom and scale 1, initial scroll
+zero. The approved desktop and mobile references were compared to the same archived
+overview and fictional edits 08 and 10. The implemented detail pages add a separate
+evidence section below the comparison or recovery information. Small spacing and icon
+differences remain. The fresh trial has different revisions, dates and measured times.
+David retains visual and usability acceptance.
+
+Touch, page switches, all edit buttons, forward and reverse keyboard focus including date
+subcontrols, long labels, 90 ms image delays, empty results, date and producer filters,
+V2 filters and reset passed. No horizontal overflow or external request was observed.
+Chromium opened 40 unique file targets in the original live dashboard, 31 in its post-trial
+replay, and 31, 31 and 12 in the three training views. Counts are per view.
+All four native reports (22 pages), five additional pages from the editor's independent
+comparisons and 345 pages from three manual benchmark series were inspected locally.
+Contact sheets used rendered-page hashes to deduplicate identical pages. Checks included
+artifact hashes, embedded report fonts, viewport, reference and Markdown consistency.
+Editor comparisons are excluded from automatic counts.
+
+Independent correctness, security and simplicity reviews informed the corrections.
+During development, failures reproduced lost pending edits, misleading rates after journal
+damage, incorrect recovery scope, stale predecessor images, changed approval wording,
+cross-filter navigation, wrong page selection, date focus, ambiguous miss text, inherited
+demo metadata, retry labels and merged property timelines. Rechecks covered each in the
+calculator, CLI or rendered output. The final reviews reported no remaining material finding.
+
+### Performance
+
+Five cycles per series used the same isolated fictional build, browser, chosen Python
+and Node tools, loopback endpoints and 390 × 844 guest, default, light training context.
+Zoom and scale were 1 with scroll (0, 0). An external coordinator measured command
+wall time, including startup and publication. The fixed sequence was full, Orders copy
+change, shared 14 px, unchanged 14 px, restore 16 px and unchanged 16 px.
+Each row has five samples per series. Ranges and medians below are in milliseconds.
+External labels follow the scripted workload. The dashboard can also label a source
+digest seen earlier as restored, including a repeated copy change.
+
+| Workload | V2 median (range) | Reviewed V3 median (range) | V3 internal median | Fresh measured / reused per cycle |
+| --- | ---: | ---: | ---: | ---: |
+| Full | 4532.52 (4011.79–5410.53) | 4648.06 (4606.67–4755.86) | 4172 | 3 / 0 plus About Unverified |
+| One page | 2042.25 (1918.01–3136.92) | 2056.38 (1987.27–2189.22) | 1578 | 1 / 0 |
+| Shared | 4839.78 (4547.91–6218.71) | 4813.24 (4617.87–4857.37) | 4297 | 3 / 0 |
+| Unresolved repeat | 4836.57 (4668.72–6586.09) | 4813.80 (4672.29–5059.71) | 4265 | 3 / 0 |
+| Restoration | 4807.37 (4357.80–6767.89) | 4911.53 (4573.45–5797.69) | 4344 | 3 / 0 |
+| Passing repeat | 451.74 (333.30–714.06) | 478.71 (400.41–773.66) | 31 | 0 / 3 |
+
+V2 used `fa808bb`. The reviewed V3 measurements used the runtime at `45c0d70` before
+the last display spacing changes. The earlier V3 series gave medians of 4607.35,
+2082.61, 4884.44, 4834.50, 5147.91 and 523.89 ms in the same order. The two
+V3 passing repeats were **90.3% and 89.8% faster** than their respective restorations,
+exceeding the 80% target only for that comparison. V2's historical 90.5% still applies
+only to 5215.59 versus 494.12 ms. The reviewed series added 26.97 ms to the V2 repeat
+median while both internal medians were 31 ms. End-to-end work includes Node startup,
+richer HTML and JSON publication, repeat records and integrity checks. System load varied.
+The series were sequential with other local work possible. They cannot isolate an individual
+cause or predict ordinary editing-turn time.
+
+Each series produced 25 distinct reports, 65 rendered measurements and 15 reused checks.
+The five unresolved retries acquired 15 new measurements. The five passing retries retained
+their corresponding run IDs. In the separate reviewed benchmark history, 15 manual eligible
+edits yielded 35/35 measured checks, 20 Match, 15 Adjust, 120/120 artifacts and four returns.
+Those eligible totals exclude full reviews and unchanged attempts.
+
+### Growing histories
+
+For each size, five complete local rebuilds validated cloned fictional one-page receipts
+and the referenced artifacts. Five fresh Chromium page loads at 1280 × 900 timed navigation
+through font readiness and two animation frames. These scripted histories measure scaling
+only. Medians include the first sample. First reads were much slower than warm reads.
+
+| Records | V2 generation (range), ms | Reviewed V3 generation (range), ms | V2 open (range), ms | Reviewed V3 open (range), ms |
+| ---: | ---: | ---: | ---: | ---: |
+| 10 | 90.93 (90.01–608.25) | 193.73 (178.92–988.65) | 90 (79–182) | 81 (80–184) |
+| 100 | 985.34 (895.48–5299.81) | 1085.50 (1021.43–6671.20) | 117 (92–172) | 93 (89–184) |
+| 1000 | 10825.20 (8813.22–97990.20) | 8228.07 (7907.93–49128.08) | 559 (531–828) | 223 (165–725) |
+
+An earlier V3 pass measured 145.34, 973.70 and 9682.71 ms to generate, and 125,
+105 and 230 ms to open. Smaller histories pay fixed aggregation and publishing overhead.
+The V3 overview pages through ten edits and defers offscreen finding layout. The full
+snapshot still grows to about 3.62 MB at 1000 records and rebuilding it can take seconds.
+No cached index can turn old evidence into a pass.
+
+The client reported 5,351,971 cumulative editor-thread tokens including 5,238,400 cached
+input tokens. The cached input is already included. These are thread counters. No
+exclusive per-edit billing or comparable usage baseline was established. Cost and the
+60% token savings target remain unknown.
+
+### Final suites and gaps
+
+From a fresh isolated copy matching the 12 changed executable, test and fixture files,
+`node --test` passed 112 of 112 with zero failures or skips. The full
+`python -m unittest discover -s tests -p "*_test.py"` run took 211.124 seconds.
+Of 258 tests, **256 passed, zero failed assertions, one errored and one skipped**.
+The focused cases are part of these totals. Both watcher regressions and the isolated
+unsupported-success regression passed. The two fictional demo build commands produced
+ten pages from five templates and three review files in a separate disposable copy.
+There is no separate package lint or type-check script.
+
+- `verify_state_test.InventoryTest.test_invalid_input_and_links` errored creating its
+  first file symlink with WinError 1314. The remaining assertions in that case did not run.
+- `style_standard_pdf_test.StandardPDFTests.test_symlink_image_escape_is_rejected_if_supported`
+  skipped because file symlinks were unavailable. No capable secondary local environment
+  was present. WSL was unavailable. No assertion or Windows policy was changed.
+- Earlier test environment failures involved an inherited Git configuration entry and
+  externally supplied PDF search path leaking into a standard-library-only subprocess.
+  The isolated child environment removed those overrides. The unchanged assertions passed.
+- Local staged secret and path pattern checks ran before commits. A redacted pattern review
+  of reachable Git diffs flagged five historical examples across three negative tests for
+  unsafe URLs and credentials. Their test context and example values distinguished them
+  from project secrets. The reviewed local dashboard outputs had no pattern matches.
+  The repository lock checker validated all ten exact hashed pins and five direct packages.
+  PyPI version metadata reported no advisories for those ten versions on the check date.
+  This check used only public package names and versions. No source upload was involved.
+- Gitleaks, pip-audit, local CodeQL and ClamAV executables were unavailable for this pass.
+  The pattern and metadata checks have narrower scope. No hosted scan, workflow change,
+  new tool installation, deployment or release was performed. Managed CodeQL excludes fork
+  pull requests. The earlier V2 scanner outcomes retain their original scope.
+
+### Owner review
+
+Open the desktop and phone comparisons. Check legibility, status and focus, then switch
+pages on edit 10, confirm the recovery path on edit 08 and return to the selected history.
+Check that the offline result remains Incomplete while the earlier match is marked historical.
+Owner visual and usability acceptance is pending. No release approval is implied.
+
 ## Native Codex edit trial
 
 On December 12, 2026, the local Codex CLI 0.177.1 app server opened a real workspace-write
