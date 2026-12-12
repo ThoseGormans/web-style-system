@@ -65,3 +65,12 @@ Keep previously approved style packs, saved decisions and inspection records int
 - The archived package tests use fictional records. They check original hashes and reject modified evidence.
 - All 32 guided tests passed. The isolated full run then passed 102 Node tests and 167 Python tests.
 - Each target project supplies its QA rules. Record any unmet conditions in `qaBlockers`. Eligibility only allows a separate question.
+
+## 6. Integrated evidence | Tested
+
+- `VALIDATION.md` records the isolated regression results, tool versions, comparisons, coverage and limitations.
+- Verified all 269 local tests with 0 failures and 0 skips. The changed guides passed 360 relative link checks, including 90 anchors.
+- The local secret pattern scan checked candidate files before each commit. The 2 archived images matched the existing Git blob hashes.
+- The full pinned PDF toolset and browser CSS checks remain unverified. Both limits appear in the validation record.
+- The 4 phases, read-only Verify mode and separate implementation and release decisions remain in effect.
+- Built and tested. QA deployment, owner acceptance and production release have not occurred.

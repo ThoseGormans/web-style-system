@@ -1,5 +1,63 @@
 # Package validation
 
+## Owner review and guided recovery · December 11, 2026
+
+**Tested locally.** The base was `d50705c` on `develop`. These checks used fictional data only.
+Owner visual acceptance remains pending. No deployment or live customer audit occurred.
+
+### Reproduce the automated checks
+
+Run each command from an isolated repository root with the optional PDF tools available.
+
+```sh
+node --test
+python -m unittest discover -s tests -p "*_test.py"
+```
+
+| Suite | Base passed | Updated passed | Failed | Skipped |
+| --- | --- | --- | --- | --- |
+| Node.js 24.24.0 | 91 of 91 | 102 of 102 | 0 | 0 |
+| Python 3.12.16 | 127 of 129 | 167 of 167 | 0 | 0 |
+
+- At baseline, line wrapping split 2 warning phrases in extracted PDF text. The revised layout preserves both sentences.
+- Both original assertions pass unchanged. Additional tests check complete warnings after whitespace normalization. Removing a required word fails the check.
+- The audit tests cover duplicate dimensions, reverse finding links, missing evidence, partial coverage, group scope and separate output folders.
+- Worksheet tests cover control colors, state conflicts, unused variables, approved alignment and prior CSS hashes.
+- Guided checks cover interruptions, limited approvals, exclusions, amended decisions, shared consumers, missing evidence and blocked reports.
+- Simulated archived packages keep their original hashes. Changed files or incorrect counts require recovery or a fresh review.
+- A finished report can still lack verification. Record unmet project QA requirements in `qaBlockers`. No question grants release permission.
+
+### Rendered evidence
+
+1. Build the [Cedar Studio example](docs/examples/cedar-studio/owner-review/README.md) from the same record and archived images with both renderers.
+2. Compare the reports at the same page scale. F-06 now appears with its image pair on page 1. The prior pair appeared on page 6.
+3. Check the recorded 390 × 844 viewport at scroll 0. The archived JPEGs measure 375 × 811 pixels. The comparison covers 1 of 6 links.
+4. Verify the 5 updated audit pages and 13 Phase 1 pages. The Phase 1 fixture uses solid rectangles to check geometry.
+5. Compare local handoffs. The generated AI and CODEX handoffs matched byte for byte.
+
+PyMuPDF 1.26.6 rendered all 18 updated pages for visual inspection. No extracted word exceeded a page boundary.
+The 2 audit links on page 1 point to the appendix and the full comparison.
+The current and previous audit input had SHA-256 `f18296134fdba110c8860ae8d714a7d2ce3bb80e670c7463e3efe283cb9cbe6c`.
+
+Qt 5.15.15 QTextBrowser checked both HTML reports at 320 × 760, 390 × 844 and 1280 × 900.
+All 12 combinations of report, viewport and label length passed forward and reverse tab checks without horizontal overflow.
+This offline viewer supports limited CSS. The browser could not access the local preview.
+Responsive browser layout, focus styling and real device behavior remain unverified.
+
+### Tool limits
+
+| PDF package | Used | Requested |
+| --- | --- | --- |
+| ReportLab | 4.4.9 | 5.1.2 |
+| Pillow | 13.0.0 | 13.0.0 |
+| pypdf | 6.21.4 | 7.1.1 |
+| pypdfium2 | 5.13.0 | 5.15.2 |
+| pdfplumber | 0.11.9 | 0.11.11 |
+
+The environment could not resolve the complete [pinned toolset](tools/requirements-docs.txt). Exact-version behavior remains unverified.
+No package or version requirement changed. No external analytics, CI workflow or deployment integration was added.
+The checks cover local helpers and portable handoffs. They do not establish live execution in each assistant.
+
 ## Narrated LinkedIn delivery - December 1, 2026
 
 - Added a separate **60-second 1080p LinkedIn MP4** with local neural narration and an original instrumental score. The original silent master is preserved. All 1800 encoded video packet hashes match the reviewed master, and a decoded comparison at 00:16 is pixel-identical. The final H.264/BT.709/yuv420p video and stereo 48 kHz AAC audio decoded completely without errors. MP4 streaming metadata precedes video data. File size is 3,739,274 bytes.
