@@ -231,7 +231,8 @@ function inventory(){
       h('td','',icon('arrow',16))));
     mobile.push(button('mobile item',open,div('row spread',b(title(page.id)),status()),div('row spread meta',page.route,span('',excluded?'Outside scope':count+' measured'))));
   }
-  const table=h('table','desk',h('thead','',h('tr','',...['Page','Edit '+pad(byId.get(data.latest)?.number||0),'Measured','Last evidence',''].map(v=>h('th','',v)))),
+  const label=data.latest && data.latest===data.current?editLabel(byId.get(data.latest)):'Latest review';
+  const table=h('table','desk',h('thead','',h('tr','',...['Page',label,'Measured','Last evidence',''].map(v=>h('th','',v)))),
     h('tbody','',rows));
   return div('sheet',head,table,mobile,div('foot desk','Excluded pages have no mapped dependency on this change. ',link('View dependency paths',()=>go('Pages'))));
 }
@@ -277,6 +278,7 @@ function reviewPages(){
 function issueList(){
   return div('stack',data.issues.length?data.issues.map(issue=>div('sheet pad',
     heading(issue.rule+' · '+issue.properties.join(', ')),
+    meta('Approval · '+(byId.get(issue.events[0].id).version||'Unknown')+' · Rule and context '+issue.key.slice(0,10)),
     p((issue.component||'Unknown component')+' · '+issue.occurrences+' occurrences · '+issue.returns+' returns · '+issue.pages.length+' open pages'),
     p(issue.pages.length?list(issue.pages):'Resolved for this approval and context'),
     div('row',issue.events.map(e=>link(editLabel(byId.get(e.id))+' · '+e.type,()=>go('Edit',e.id)))))):
@@ -348,7 +350,7 @@ function missing(r){
       link('Open recovery guide',()=>go('Recovery'),'right'))));
 }
 function finding(r,c){
-  const issue=data.issues.find(x=>x.key.startsWith(c.group+'/'));
+  const issues=data.issues.filter(x=>x.key.startsWith(c.group+'/'));
   const tabs=div('tabs',r.checks.map((check,i)=>span(i===state.sub?'on':'',
     button('',()=>{state.sub=i;paint('Page '+i)},title(check.page)+(r.checks.filter(x=>x.page===check.page).length>1?' · '+check.rule:'')))));
   for(const [i,el] of [...tabs.querySelectorAll('button')].entries()){
@@ -377,13 +379,23 @@ function finding(r,c){
       ctx.viewport.width+' × '+ctx.viewport.height,example?'Same-scale crops':'Same scale'].join(' · ')),
       div('proofLinks',c.current&&link('Full images',()=>openFindings(r),'external'),
         c.before&&fileLink('Before this edit',c.before),link('All '+r.checks.length+' findings',()=>openFindings(r),'right'))));
-  const events=issue?.events.map((event,i)=>{
-    const row=byId.get(event.id);
-    const exampleCheck=row.checks.find(item=>item.group===c.group);
-    return button('event '+(i===issue.events.length-1?'last':''),()=>go('Edit',row.id),symbol(event.type==='Fixed'?'pass':'adjust',18),
-      span('meta',editLabel(row)),b(event.type),span('meta tail',valueOf(exampleCheck?.observed)));
-  });
-  const aside=div('sheet timeline',issue&&div('pad',heading('Issue history'),div('sub',issue.occurrences+' occurrences · '+issue.returns+' returns · '+(issue.pages.length?1:0)+' open'),events),
+  function timeline(issue){
+    const property=issue.properties[0];
+    const label=Object.keys(c.expected||{}).length>1?'Issue history · '+property:'Issue history';
+    const events=issue.events.map((event,i)=>{
+      const row=byId.get(event.id);
+      const related=item=>item.group===c.group;
+      const index=row.checks.findIndex(item=>related(item) &&
+        (event.type==='Fixed'?item.measured:item.differences.includes(property)));
+      const selected=index<0?row.checks.findIndex(related):index;
+      const observed=row.checks[selected]?.observed?.[property];
+      return button('event '+(i===issue.events.length-1?'last':''),()=>go('Edit',row.id,selected),
+        symbol(event.type==='Fixed'?'pass':'adjust',18),span('meta',editLabel(row)),b(event.type),
+        span('meta tail',observed?valueOf({observed}):'Unknown'));
+    });
+    return div('pad',heading(label),div('sub',issue.occurrences+' occurrences · '+issue.returns+' returns · '+(issue.pages.length?1:0)+' open'),events);
+  }
+  const aside=div('sheet timeline',issues.map(timeline),
     div('pad decision',h('h3','',example && c.status==='Adjust'?'Review the shared header':'Next action'),
       p(example&&demo?'All three pages import header.css through table.css. Check the first heading against the approved size.':action(r)),
       link('Inspect dependency paths',()=>go('Pages',c.page),'right')));

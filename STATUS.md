@@ -1,5 +1,17 @@
 # Web Style System development status
 
+## December 12, 2026 | Review and property labels
+
+Independent review and a failing Chromium test showed the previous eligible
+number over a later retry, and a single history for two properties. In
+`verify_dashboard.mjs` the inventory now uses Latest review for other runs.
+Each property has a timeline with its own value and selected check. Chromium
+showed both font-size and color after the fix. All nine training views passed
+the browser exercise again. Independent arithmetic confirmed the HTML and
+JSON, including 22/28 required artifacts in the archived completed view,
+22/37 with the miss and unknown artifact coverage in the fictional example.
+The live session was already running on `01dc467`. Its package remains frozen.
+
 ## December 12, 2026 | Offline dashboard and training replay
 
 `verify_dashboard.py`, `verify_dashboard.mjs`, `verify_dashboard.css` and
