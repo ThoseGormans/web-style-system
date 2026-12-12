@@ -30,7 +30,8 @@ def read_fixture():
     require(pinned.hexdigest()==FROZEN,"Use the unmodified training site.")
     css=local(ROOT,"site/header.css").read_bytes()
     normalized=re.sub(rb"font-size: 1[456]px;",b"font-size: 16px;",css)
-    require(normalized==files["style/standard.css"],"Use only the training sizes 14, 15 or 16 px.")
+    # Allow the editor's line ending for serving only. Hash and serve the actual bytes.
+    require(normalized.replace(b"\r\n",b"\n")==files["style/standard.css"],"Use only the training sizes 14, 15 or 16 px.")
     files["site/header.css"]=css
     return files
 

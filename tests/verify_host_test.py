@@ -146,7 +146,7 @@ class CompletionTests(Command):
         self.assertEqual(first["lastResult"]["trigger"],"Stop")
         self.assertTrue(first["completionObserved"])
         self.assertEqual(self.probe()["liveEnforcement"],"unverified")
-        self.header.write_text(self.original)
+        self.restore_header()
         self.hook("PostToolUse")
         self.call("run",code=2)
         self.stop()

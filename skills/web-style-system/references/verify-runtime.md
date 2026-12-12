@@ -37,6 +37,27 @@ Use distinct loopback ports. Only connect an existing dedicated browser driver t
 The command never installs a driver. Omit both switches to record missing browser access.
 When repeating setup, include all intended switches. An omitted driver clears the render connection.
 
+### Select a dedicated Chromium build
+
+When the default Chrome installation differs from the approved test browser, set
+`WSS_CHROMIUM_BINARY` to the absolute path of an already trusted local Chromium executable.
+Use a matching ChromeDriver. Set the variable only in the processes for this trial.
+Start the fixture server, coordinating commands and local Codex client from shells with
+the identical value. Verify inherits it in the hook process. A different selection
+changes the revision for a configured Chrome review. Keep executable paths out of plans and reports.
+
+In PowerShell, set the value before starting those processes.
+
+```powershell
+$env:WSS_CHROMIUM_BINARY = (Resolve-Path -LiteralPath 'PATH-TO-APPROVED-CHROMIUM.exe').Path
+```
+
+This option starts headless Chromium with a fresh driver profile. It requests the declared
+CSS viewport and device scale through ChromeDriver's device metrics command. A narrow desktop
+window can otherwise be wider than the requested page. Verify still measures the resulting
+view, zoom, scroll and image dimensions. A mismatch stays unverified. With the variable unset,
+the driver uses its default browser and the ordinary window sizing procedure.
+
 ## Confirm execution
 
 1. Run `python -B .agents/skills/web-style-system/scripts/verify.py self-test`.
@@ -180,6 +201,8 @@ Each approved reference needs a frozen image path, digest and corresponding capt
 Require one compatible reference per rule and condition. Keep previous captures distinct.
 Use exact CSS computed values or an explicitly approved numeric tolerance in the same unit.
 Unsupported multi-element bindings, clipped targets, unrepresented states, virtual content or inaccessible controls need a separate review.
+An otherwise matching value without a confirmed fit stays Unverified. A measured difference
+still appears as Adjust with any fit concern recorded separately.
 The script covers the declared rule scope. Continue the [full Verify procedure](verify.md) for remaining objects and interaction checks.
 A scoped result cannot establish whole-site accessibility, PDF inspection, owner acceptance or release authority.
 

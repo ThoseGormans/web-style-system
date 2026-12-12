@@ -2,6 +2,23 @@
 
 **Resume V2 in local Codex** — [Native verification handoff](docs/V2-CODEX-HANDOFF.md)
 
+## December 12, 2026 | Chromium tested, native delivery open
+
+The latest [validation record](VALIDATION.md#local-chromium-and-native-preflight--december-12-2026)
+continues from `743b5e7` on `develop`. Earlier checkpoints below describe their original environments.
+
+- The fictional example retains the approved 16 px stylesheet. Windows checkout and edit handling now preserve the distinction between served source and approved bytes.
+- The capture helper supports an explicitly selected local Chromium build. It checks the measured viewport and no longer passes a matching value when fit is unconfirmed.
+- Commands tolerate brief writer contention. PDF reports embed their fonts. Dashboard thumbnails reserve space during keyboard navigation.
+- Five manual Chromium cycles covered the three shared tables, an Orders copy edit and repeat behavior. A separate manual driver outage left all three tables Unverified and preserved the requested 15 px edit.
+- All 102 Node tests and 65 focused Python tests passed. The full Python run had 238 passes, one error and one skip. Both symlink restrictions reproduced on the original revision.
+- **Still required** — Project trust and the three reviewed commands in a real, disposable Codex session. The driver was ready and the watcher inactive. No native turn began. Automatic delivery, completion enforcement and native timing remain unknown.
+
+Resume at [native setup](docs/V2-CODEX-HANDOFF.md#2-prepare-a-separate-editing-session) only when the client can trust the exact test project.
+Keep the watcher off and establish a fresh reference after preflight. Visual acceptance and release decisions remain with the owner.
+
+## Earlier checkpoints
+
 Base commit `d50705c` on `develop`. The owner requested this branch directly.
 All examples use fictional data. Owner acceptance remains pending.
 

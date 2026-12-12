@@ -4,6 +4,7 @@ from http.client import HTTPConnection
 from io import BytesIO
 from pathlib import Path
 import json
+import os
 import re
 import time
 from urllib.parse import urlsplit
@@ -64,6 +65,11 @@ def scroll_offsets(ctx,extent):
     return list(dict.fromkeys([y,*range(0,last,height),last]))
 
 
+def chromium_binary():
+    # Only the operator's environment may select an executable. Never use the page plan.
+    return os.environ.get("WSS_CHROMIUM_BINARY")
+
+
 def capture(settings, ctx, revision, rules):
     require(settings.get("driver") and settings.get("origin"),
             "No local browser configured. Connect the approved build and driver, then rerun.")
@@ -71,7 +77,12 @@ def capture(settings, ctx, revision, rules):
     url=origin+ctx["page"]
     engine=ctx["engine"]
     require(engine in ("chrome","firefox","MicrosoftEdge"),"Use the approved browser engine.")
-    session=request(driver,"POST","/session",{"capabilities":{"alwaysMatch":{"browserName":engine}}})
+    options={"browserName":engine}
+    binary=chromium_binary() if engine=="chrome" else None
+    if binary:
+        require(Path(binary).is_absolute() and Path(binary).is_file(),"Check the local Chromium executable.")
+        options["goog:chromeOptions"]=dict(binary=binary,args=["--headless","--disable-background-networking"])
+    session=request(driver,"POST","/session",{"capabilities":{"alwaysMatch":options}})
     sid=session["sessionId"]
     require(re.fullmatch("[A-Za-z0-9-]+",sid),"Invalid local browser session.")
     base="/session/"+sid
@@ -81,8 +92,13 @@ def capture(settings, ctx, revision, rules):
         caps=session["capabilities"]
         require(caps["browserName"]==engine,"Browser engine mismatch.")
         w,h=ctx["viewport"]["width"],ctx["viewport"]["height"]
-        dw,dh=execute("return [outerWidth-innerWidth,outerHeight-innerHeight]")
-        request(driver,"POST",base+"/window/rect",{"width":w+dw,"height":h+dh})
+        if binary:
+            # Desktop Chrome may clamp the outer window above the required CSS width.
+            request(driver,"POST",base+"/goog/cdp/execute",dict(cmd="Emulation.setDeviceMetricsOverride",
+                    params=dict(width=w,height=h,deviceScaleFactor=ctx["scale"],mobile=False)))
+        else:
+            dw,dh=execute("return [outerWidth-innerWidth,outerHeight-innerHeight]")
+            request(driver,"POST",base+"/window/rect",{"width":w+dw,"height":h+dh})
         request(driver,"POST",base+"/url",{"url":url})
         args=[{"selector":r["rule"]["selector"],"names":list(r["expected"])} for r in rules]
         x,y=ctx["scroll"]["x"],ctx["scroll"]["y"]
@@ -190,7 +206,7 @@ def inspect(root,folder,plan,page,model,revision,settings):
         item["reason"]="Resolve the selector in the recorded viewport and measure each approved property."
         if not isinstance(facts,dict) or not facts.get("visible"):
             continue
-        if not facts.get("fit"):
+        if facts.get("fit") is not True:
             result["concerns"].append(item["id"]+" may clip or overflow. Inspect readability.")
         actual=facts.get("values")
         if not isinstance(actual,dict) or not all(isinstance(actual.get(prop),str) and actual[prop]
@@ -221,6 +237,8 @@ def inspect(root,folder,plan,page,model,revision,settings):
         if different:
             item.update(outcome="Adjust",differences=different,
                         reason="Review the measured difference in "+", ".join(different)+".")
+        elif facts.get("fit") is not True:
+            item["reason"]="Confirm the target fits without clipping or overflow."
         elif pair["reference"]:
             item.update(outcome="Match",reason="Observed values match the approved rule.")
     return result

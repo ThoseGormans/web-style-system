@@ -2,3 +2,5 @@
 
 # The example's selected standard pins the exact stylesheet bytes.
 examples/cedar-studio/styles.css text eol=lf
+examples/verify-v2/style/standard.css text eol=lf
+examples/verify-v2/site/header.css text eol=lf

@@ -135,7 +135,7 @@ class SetupTests(Command):
         self.assertIn('Incomplete',response['reason'])
         self.assertEqual(self.hook('Stop',last_assistant_message='Incomplete. Browser needed.',stop_hook_active=True),{})
         self.assertEqual(len(list((self.home/'runs').glob('*'))),1)
-        self.header.write_text(self.original)
+        self.restore_header()
         self.assertEqual(self.hook('Stop',last_assistant_message='Success')['decision'],'block')
         self.assertEqual(len(list((self.home/'runs').glob('*'))),2)
         self.assertEqual(self.hook('Stop',last_assistant_message='Success',stop_hook_active=True)['continue'],False)
@@ -202,7 +202,7 @@ class Reliability(Command):
         self.setup()
         self.edit()
         subprocess.run(['git','add','site/header.css'],cwd=self.root,check=True)
-        self.header.write_text(self.original)
+        self.restore_header()
         out=self.call('run',code=2)
         self.assertTrue(any('index' in s for s in vs.read_json(self.home/out['ledger'])['summary']['coverageGaps']))
 
@@ -240,9 +240,11 @@ class Reliability(Command):
             self.assertIn('14px',self.header.read_text())
             files=(self.home/change['ledger']).parent
             self.assertTrue((files/'AI-FIX-PROMPT.md').exists())
-            self.assertIn('<img width="280" loading="lazy"',(self.home/'dashboard.html').read_text())
+            markup=(self.home/'dashboard.html').read_text()
+            self.assertIn('<img width="280" loading="lazy"',markup)
+            self.assertEqual(markup.count('aspect-ratio:auto 390 / 844'),6)
             self.assertTrue((files/'PAGE-VERIFICATION.pdf').exists())
-            self.header.write_text(self.original)
+            self.restore_header()
             size="16px"
             passed=run()
             self.assertEqual(passed['outcome'],verify.PASS)

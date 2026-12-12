@@ -1,5 +1,121 @@
 # Package validation
 
+## Local Chromium and native preflight · December 12, 2026
+
+**Manual browser comparisons verified for the fictional table rule. Native automation remains open.**
+This check started at `743b5e7` on `develop`, a documentation change after `af38e2a`.
+The corrected package was reinstalled in separate fresh copies. Its installation fingerprint
+was `481614da1c49af51bc64ea8be521e5ec9a2ec5719e2691456ebb112ba9b4d0ee`.
+All measurements below use that package unless identified as earlier failures.
+
+### Local environment and native boundary
+
+Windows 11 build 26300 ran Codex CLI 0.177.1, Node 26.14.0 and Python 3.12.14.
+The trial used installed Chromium 151.0.7922.34 and a matching disposable ChromeDriver.
+The isolated PDF environment used ReportLab 5.1.2, Pillow 13.0.0, pypdf 7.1.1,
+pypdfium2 5.15.2 and pdfplumber 0.11.11. No global packages or security settings changed.
+
+The local CLI opened the disposable project. Automatic approval review blocked accepting folder trust
+because the client warned about a parent repository. The displayed root matched the disposable folder
+and Git found no enclosing repository. No trust was granted. The setup registered PostToolUse, Stop
+and Interrupt, but the live client did not load them. The preference was enabled and the watcher stayed off.
+The corrected installation's self-test reported project trust required. Preflight returned exit 2 in
+2826.51 ms with driver ready, session not started, watcher inactive and reference creation disabled.
+
+There were zero eligible native edits, events or receipts. No native baseline or reference was created.
+The trigger rate has no denominator. Native browser coverage, misses, duplicates, edit-to-receipt time,
+turn duration, Stop recovery and completion enforcement remain unverified. No simulated callback,
+manual result or regression watcher was counted as native delivery.
+
+### Corrections and regression evidence
+
+| Reproduced failure | Correction and retest |
+| --- | --- |
+| Windows checkout changed the approved CSS digest. CRLF edits made the demo return 404, and text restoration could change the source hash. | `.gitattributes` pins both training stylesheets to LF. `demo.py` accepts CRLF for the three allowed sizes while hashing and serving the actual bytes. Reference creation still requires the original bytes. Checkout, invalid edit and exact restoration tests passed. |
+| ChromeDriver selected Chrome 158. A narrow desktop window measured 504 × 844 instead of 390 × 844. | `verify_capture.py` can use a trusted, process-selected Chromium binary and the declared device metrics. `verify.py` includes that choice in the configured Chrome revision. Wrong dimensions still fail. See [browser setup](skills/web-style-system/references/verify-runtime.md#select-a-dedicated-chromium-build). |
+| An otherwise matching value with failed fit returned Match. | `verify_capture.py` now requires positive fit evidence to pass. The regression returned Unverified for failed fit and Match after fit was confirmed. A measured difference still requires adjustment. |
+| The isolated watcher regression lost a command to a brief writer lock. | `verify_state.py` and `verify.py` bound command retries to one second. Interrupt remains immediate. Timeout, lock release and watcher regressions passed with no lock stealing. |
+| The full PDF put the review record alone on another page and lacked embedded fonts. | `verify_reports.py` embeds the two fonts bundled with ReportLab and fits the training summary on page one. The first full report now takes four pages. |
+| Lazy images moved a focused dashboard link by 258.41 CSS pixels at 320 px. An intermediate fix also shadowed the count helper and broke report generation. | `verify_reports.py` reserves each image's viewport ratio and uses a separate variable for it. The comparison test reproduced the exception. The final delayed-load check measured zero movement. A fresh install generated all 25 benchmark reports. |
+
+The regressions in `tests/verify_capture_test.py`, `verify_cli_test.py`, `verify_demo_test.py`,
+`verify_host_test.py` and `verify_state_test.py` retain the approval, evidence and refusal checks.
+The [example guide](examples/verify-v2/README.md#prove-native-codex-execution-separately) covers the Windows setup.
+
+### Manual Chromium evidence
+
+A separate manual installation created the training reference from the original 16 px standard.
+All comparisons used guest, default state, light theme, training data, 390 × 844 CSS pixels,
+scroll (0, 0), scale 1 and zoom 1. An external loopback benchmark served only the original
+fixture and exact test variants of the Orders label and header, checking the source revision.
+The shipped demo's frozen content rules were left intact.
+
+- The first full review `94747d6bb75e42989fa7d1fcd95c7fa0` returned exit 2 with three 16 px matches.
+  About remained Unverified because it has no approved rule.
+- Each of five copy changes alternated Maple and Acorn on Orders. Only Orders was reviewed.
+  A font match covers the declared rule. The alternate label intentionally changes the image.
+- Each 14 px change produced three Adjust checks and exit 1. Each 16 px restoration produced
+  three fresh Match checks, a new receipt and exit 0. Orders, Returns and Shipments import
+  `table.css`, which imports `header.css`. About uses `about.css` and `base.css` and stayed excluded.
+  All three restored PNGs were byte-identical to their references in both cycles with the original label.
+- Independent source reconstruction and receipt checks matched all 15 edits with zero misses or
+  duplicates. Five full reviews and five fresh unchanged 14 px reviews brought the total to
+  25 manual receipts for 30 commands. Of 70 fresh checks, 65 had browser measurements and
+  five were the unresolved About checks. Passing repeats reused 15 checks.
+- A separate copy used the shipped server for a manual outage check. After baseline
+  `856e76505d3e49a5af004a9ab43bb8a3`, only the dedicated driver was stopped.
+  Run `13c6fac81bdc4367b5ed5ad985e8ef7b` preserved 15 px and returned exit 2 with three
+  Unverified checks, a recovery action and no current image, invented value or stale pass.
+
+### Manual browser timing
+
+Five cycles ran in the order shown, with the isolated regression suite active concurrently.
+Wall time includes starting the command and writing reports. Internal time comes from the ledger
+or unchanged-repeat record. Counts are per invocation.
+
+| Case | Wall samples in ms | Median ms | Internal median ms | Fresh | Reused |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Full | 5003.65, 5116.56, 5419.35, 5089.26, 5599.18 | 5116.56 | 4734 | 4 | 0 |
+| Orders copy | 2108.91, 2236.18, 2299.32, 2357.95, 2362.74 | 2299.32 | 1828 | 1 | 0 |
+| Shared 14 px | 5120.53, 5220.41, 5293.43, 5226.75, 5285.50 | 5226.75 | 4765 | 3 | 0 |
+| Unchanged 14 px | 5535.37, 5102.89, 5144.58, 5179.04, 6185.72 | 5179.04 | 4703 | 3 | 0 |
+| Restore 16 px | 5185.06, 5179.59, 5484.46, 5215.59, 5402.98 | 5215.59 | 4750 | 3 | 0 |
+| Unchanged 16 px | 370.08, 476.56, 494.12, 577.15, 668.72 | 494.12 | 31 | 0 | 3 |
+
+The unchanged passing repeat used 90.5% less median wall time than a fresh restoration.
+Only that case cleared the 80% target. The unresolved 14 px repeat required fresh captures.
+Earlier offline medians of 181.78, 183.77, 184.24 and 192.95 ms cover a different workload.
+Token use and cost were unavailable. The 60% token reduction target remains unmeasured.
+
+### Review, security and cleanup
+
+- In an isolated copy, `node --test` passed 102 of 102 with no skips. Python discovery ran
+  240 tests with 238 passes, one error and one skip. Windows denied file symlink creation
+  with error 1314 in `test_invalid_input_and_links`. The PDF escape test skipped for the same
+  limitation. Both reproduced on unmodified `743b5e7`. The three invalid plans were rejected
+  separately. The symlink assertions still need a capable host. All 65 focused tests passed.
+- The demo build preserved the existing audit. Independent correctness, security and simplicity
+  reviews rechecked the fixes. Gitleaks 8.30.1 found no matches in the working tree or the
+  36 reachable commits before check-in. The ten audited pins passed validation and pip-audit
+  reported no known vulnerabilities for the lockfile. Local CodeQL and ClamAV were unavailable. No hosted
+  scan was requested. Managed CodeQL excludes fork pull requests.
+- The six dashboard checks covered standard and long labels at 320 × 760, 390 × 844 and
+  1280 × 900. Each exercised 403 keyboard stops in both directions, 34 filter options, an empty
+  combination and keyboard reset. There was no horizontal overflow, script error or external request.
+  The settled 390 px comparison card was byte-identical to the handoff rendering of the same ledger.
+- Ledger, artifact, edit and receipt hashes were checked alongside the Markdown and correction prompts.
+  The 25 benchmark PDFs contained 115 pages. All were rasterized, with 47 distinct page images
+  inspected and identical duplicates verified by hash. Both outage-trial reports added eight inspected
+  pages. Inspection notes are bound to the local PDF and ledger hashes. Accessibility acceptance remains open.
+- Original approvals and plans retained their recorded hashes. All 11 native inputs were unchanged.
+  Disposable adapters were removed, local evidence was preserved and both test ports were closed.
+  The four phases, saved decisions and release boundaries remain in force.
+
+**Next checkpoint** — Resume the [native handoff](docs/V2-CODEX-HANDOFF.md) when exact project
+trust is permitted. Confirm three loaded hooks and a started session before establishing the new
+baseline. Complete the three ordinary turns with the watcher inactive. Visual acceptance, QA and
+production remain separate and pending.
+
 ## Trusted native trial from 67bf21c · December 11, 2026
 
 **Stage tested. Native automatic verification and Chromium comparisons remain unverified.**

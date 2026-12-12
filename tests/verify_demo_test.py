@@ -2,6 +2,7 @@
 import importlib.util
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import threading
 from urllib.request import urlopen
@@ -9,7 +10,7 @@ from urllib.error import HTTPError
 from unittest.mock import patch
 from verify_cli_test import Command
 from verify_capture_test import mock_capture
-from verify_state_test import vs
+from verify_state_test import ROOT, vs
 import verify
 import verify_reports
 
@@ -20,6 +21,31 @@ class Demo(Command):
         spec=importlib.util.spec_from_file_location("training",self.root/"demo.py")
         self.module=importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.module)
+
+    def test_autocrlf_checkout_preserves_the_approved_training_bytes(self):
+        checkout=self.root/"checkout"
+        checkout.mkdir()
+        shutil.copyfile(ROOT/".gitattributes",checkout/".gitattributes")
+        source=checkout/"examples/verify-v2"
+        shutil.copytree(ROOT/"examples/verify-v2",source)
+        for args in (["init","-q"],["add","."],["checkout-index","--all","--prefix=export/"]):
+            subprocess.run(["git","-c","core.autocrlf=true",*args],cwd=checkout,check=True,capture_output=True)
+        exported=checkout/"export/examples/verify-v2"
+        model=vs.standard(exported,vs.read_plan(exported,"plan.json"))
+        self.assertEqual(vs.file_hash(exported/"site/header.css"),model["style"]["cssSha256"])
+
+    def test_windows_edit_keeps_the_actual_bytes_and_cannot_become_a_reference(self):
+        original=self.header.read_bytes()
+        for size in (b"14px",b"15px",b"16px"):
+            edited=original.replace(b"16px",size).replace(b"\n",b"\r\n")
+            self.header.write_bytes(edited)
+            self.assertEqual(self.module.read_fixture()["site/header.css"],edited)
+        with self.assertRaisesRegex(ValueError,"original"):
+            self.module.reference()
+        for invalid in (edited.replace(b"16px",b"17px"),edited+b"th{}"):
+            self.header.write_bytes(invalid)
+            with self.assertRaisesRegex(ValueError,"training sizes"):
+                self.module.read_fixture()
 
     def test_loopback_fixture_uses_current_revision_and_rejects_unlisted_paths(self):
         base=self.setup()
@@ -57,13 +83,35 @@ class Demo(Command):
             self.edit()
             with self.assertRaises(ValueError):
                 self.module.reference()
-            self.header.write_text(self.original)
+            self.restore_header()
             name=self.module.reference()
             model=vs.standard(self.root,vs.read_plan(self.root,name))
             self.assertEqual(len(model["references"]["TABLE-01"]),3)
             self.assertEqual(original,(self.root/"style/approval.json").read_bytes())
             with self.assertRaises(ValueError):
                 self.module.reference()
+
+    def test_full_report_keeps_review_on_summary_and_embeds_fonts(self):
+        from pypdf import PdfReader
+        self.setup()
+        config=vs.load(self.home/"config.json")
+        config.update(driver="http://127.0.0.1:9515",origin="http://127.0.0.1:8124")
+        vs.save(self.home/"config.json",config)
+        def render(settings,ctx,revision,rules):
+            return dict(mock_capture(ctx,revision,"16px"),engineVersion="151.0.7922.34")
+        with patch.object(verify.browser,"capture",side_effect=render):
+            config["plan"]=self.module.reference()
+            config["planHash"]=vs.digest(vs.read_plan(self.root,config["plan"]))
+            result=verify.run(self.root,self.home,config,"manual",full=True)
+        self.assertEqual(result["counts"],dict(Match=3,Adjust=0,Unverified=1))
+        doc=PdfReader((self.home/result["ledger"]).with_name("PAGE-VERIFICATION.pdf"))
+        with self.subTest("summary"):
+            self.assertIn("Review record",doc.pages[0].extract_text())
+            self.assertEqual(len(doc.pages),4)
+        with self.subTest("offline fonts"):
+            for page in doc.pages:
+                for font in page["/Resources"]["/Font"].values():
+                    self.assertIn("/FontFile2",font.get_object().get("/FontDescriptor",{}))
 
 
     def prepare_native(self):

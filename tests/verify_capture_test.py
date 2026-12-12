@@ -2,6 +2,8 @@
 from copy import deepcopy
 from unittest.mock import patch
 from io import BytesIO
+import os
+import sys
 from verify_state_test import Fixture, vs
 import verify_capture as vc
 
@@ -35,6 +37,26 @@ class CaptureTests(Fixture):
         with patch.object(vc,'capture',return_value=self.capture):
             return vc.inspect(self.root,self.folder,self.plan,self.page,self.model,'hash',{})
 
+    def test_chromium_selection_invalidates_only_relevant_evidence(self):
+        import verify
+        config=dict(root=vs.digest(str(self.root)),plan="plan.json",planHash=vs.digest(self.plan))
+        def revision():
+            return verify.snapshot(self.root,config)[1]["engine"]
+        with patch.dict(os.environ,WSS_CHROMIUM_BINARY="one"):
+            offline=revision()
+            os.environ["WSS_CHROMIUM_BINARY"]="two"
+            self.assertEqual(offline,revision())
+            config.update(driver="http://127.0.0.1:9515",origin="http://127.0.0.1:8124")
+            chrome=revision()
+            os.environ["WSS_CHROMIUM_BINARY"]="three"
+            self.assertNotEqual(chrome,revision())
+            self.plan["context"]["engine"]="firefox"
+            config["planHash"]=vs.digest(self.plan)
+            with patch.object(vs,"read_plan",return_value=self.plan):
+                firefox=revision()
+                os.environ["WSS_CHROMIUM_BINARY"]="four"
+                self.assertEqual(firefox,revision())
+
     def test_actual_difference_then_match_requires_approved_reference(self):
         result=self.check()
         self.assertEqual(result['checks'][0]['outcome'],'Adjust')
@@ -63,6 +85,29 @@ class CaptureTests(Fixture):
             with self.assertRaises(ValueError):
                 vc.endpoint(value)
 
+    def test_explicit_chromium_sets_viewport_but_still_checks_the_render(self):
+        calls=[]
+        def driver(endpoint,method,path,data=None):
+            calls.append((path,data))
+            if path=="/session":
+                return dict(sessionId="test",capabilities=dict(browserName="chrome",browserVersion="151"))
+            if path.endswith("/url"):
+                return "http://127.0.0.1:8124/orders.html"
+            if path.endswith("/execute/sync"):
+                if data["script"]!=vc.MEASURE:
+                    return [18,152]
+                return dict(ready=True,safe=True,x=0,y=0,width=504,height=844,dpr=1,zoom=1)
+        settings=dict(driver="http://127.0.0.1:9515",origin="http://127.0.0.1:8124")
+        with patch.dict(os.environ,WSS_CHROMIUM_BINARY=sys.executable),patch.object(vc,"request",side_effect=driver):
+            with self.assertRaisesRegex(ValueError,"dimensions"):
+                vc.capture(settings,self.ctx,"hash",[])
+        options=calls[0][1]["capabilities"]["alwaysMatch"]["goog:chromeOptions"]
+        self.assertEqual(options["binary"],sys.executable)
+        self.assertIn("--headless",options["args"])
+        self.assertIn(("/session/test/goog/cdp/execute",dict(cmd="Emulation.setDeviceMetricsOverride",
+            params=dict(width=390,height=844,deviceScaleFactor=1,mobile=False))),calls)
+        self.assertEqual(calls[-1],("/session/test",None))
+
     def test_approved_tolerance_and_scope(self):
         rule=self.model['style']['rules'][0]
         rule['tolerance']={'font-size':2}
@@ -72,7 +117,12 @@ class CaptureTests(Fixture):
 
     def test_stale_reference_and_overflow(self):
         self.capture['findings'][0].update(fit=False,values={'font-size':'16px'})
-        self.assertTrue(self.check()['concerns'])
+        result=self.check()
+        self.assertTrue(result['concerns'])
+        self.assertEqual(result['checks'][0]['outcome'],'Unverified')
+        self.assertIn('fit',result['checks'][0]['reason'])
+        self.capture['findings'][0]['fit']=True
+        self.assertEqual(self.check()['checks'][0]['outcome'],'Match')
         self.ref.write_bytes(image(color='green'))
         self.assertEqual(self.check()['checks'][0]['outcome'],'Unverified')
 

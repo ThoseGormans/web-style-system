@@ -7,6 +7,7 @@ from pathlib import Path, PurePosixPath
 import posixpath
 import re
 import subprocess
+import time
 import uuid
 
 from worksheet_io import file_hash, read_json, scan_private
@@ -81,20 +82,25 @@ def load(path):
 
 
 @contextmanager
-def lock(home,name="writer.lock"):
+def lock(home,name="writer.lock",*,wait=0):
     # OS locks release automatically after an interrupted process. Never steal a live writer's lock.
     path = local(home,name)
     with path.open("a+b") as handle:
-        try:
-            if os.name == "nt":
-                import msvcrt
-                handle.seek(0)
-                msvcrt.locking(handle.fileno(),msvcrt.LK_NBLCK,1)
-            else:
-                import fcntl
-                fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        except OSError as exc:
-            raise ValueError("Another verification writer is active. Retry after it finishes.") from exc
+        deadline=time.monotonic()+wait
+        while True:
+            try:
+                if os.name == "nt":
+                    import msvcrt
+                    handle.seek(0)
+                    msvcrt.locking(handle.fileno(),msvcrt.LK_NBLCK,1)
+                else:
+                    import fcntl
+                    fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                break
+            except OSError as exc:
+                if time.monotonic()>=deadline:
+                    raise ValueError("Another verification writer is active. Retry after it finishes.") from exc
+                time.sleep(.025)
         yield
 
 

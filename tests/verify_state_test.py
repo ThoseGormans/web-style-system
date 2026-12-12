@@ -24,7 +24,10 @@ class Fixture(unittest.TestCase):
         self.plan = vs.read_plan(self.root, 'plan.json')
 
     def edit(self):
-        self.header.write_text(self.original.replace('16px','14px'))
+        self.header.write_text(self.original.replace('16px','14px'),newline="\n")
+
+    def restore_header(self):
+        self.header.write_text(self.original,newline="\n")
 
     def snapshot(self):
         return vs.snapshot(self.root, self.plan)
@@ -75,8 +78,10 @@ class InventoryTest(Fixture):
         before=self.snapshot()
         self.edit()
         subprocess.run(['git','add','site/header.css'],cwd=self.root,check=True)
-        self.header.write_text(self.original)
-        impact=vs.impact(before,self.snapshot())
+        self.restore_header()
+        after=self.snapshot()
+        self.assertEqual(before["files"],after["files"])
+        impact=vs.impact(before,after)
         self.assertIn('site/header.css',impact['indexChanges'])
         self.assertEqual(len(impact['affected']),3)
 
@@ -124,6 +129,30 @@ class InventoryTest(Fixture):
         with self.assertRaisesRegex(ValueError,'integrity'):
             vs.load(home/'check.json')
 
+    def test_command_waits_for_a_short_writer_without_stealing_the_lock(self):
+        from threading import Event, Thread
+        home=vs.storage(self.root)
+        acquired=Event()
+        release=Event()
+        def writer():
+            with vs.lock(home):
+                acquired.set()
+                release.wait(timeout=3)
+        thread=Thread(target=writer)
+        thread.start()
+        try:
+            self.assertTrue(acquired.wait(timeout=2))
+            with self.assertRaisesRegex(ValueError,"writer"):
+                with vs.lock(home,wait=.05):
+                    self.fail("Stole a live writer's lock")
+            from threading import Timer
+            Timer(.05,release.set).start()
+            with vs.lock(home,wait=1):
+                self.assertTrue(release.is_set())
+        finally:
+            release.set()
+            thread.join()
+
     def test_index_only_conflict_not_normal_unstaged_edit(self):
         def git(*args):
             subprocess.run(["git",*args],cwd=self.root,check=True,capture_output=True)
@@ -134,7 +163,7 @@ class InventoryTest(Fixture):
         self.edit()
         self.assertEqual(self.snapshot()["differentIndex"],[])
         git("add","site/header.css")
-        self.header.write_text(self.original)
+        self.restore_header()
         self.assertEqual(self.snapshot()["differentIndex"],["site/header.css"])
 
 

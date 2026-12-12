@@ -72,39 +72,47 @@ def markdown(folder,data):
 
 def pdf(folder,data):
     from io import BytesIO
+    from pathlib import Path
+    import reportlab
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
     from reportlab.platypus import SimpleDocTemplate,Paragraph,Spacer,Image,Table,TableStyle,PageBreak,KeepTogether
     from reportlab.lib.styles import ParagraphStyle
     from reportlab.lib.colors import HexColor
+    fonts=Path(reportlab.__file__).parent/"fonts"
+    pdfmetrics.registerFont(TTFont("VerifyRegular",str(fonts/"Vera.ttf")))
+    pdfmetrics.registerFont(TTFont("VerifyBold",str(fonts/"VeraBd.ttf")))
     out=BytesIO()
     doc=SimpleDocTemplate(out,pagesize=(612,792),leftMargin=36,rightMargin=36,topMargin=58,bottomMargin=55,
-                          title="Page verification",author="Web Style System")
+                          title="Page verification",author="Web Style System",initialFontName="VerifyRegular")
     dark="#112e40"
     teal="#006354"
     amber="#893a13"
     summary=data["summary"]
     def p(value,size=11,color=dark,bold=False):
-        return Paragraph(escape(str(value)),ParagraphStyle("copy",fontName="Helvetica-Bold" if bold else "Helvetica",
-                         fontSize=size,leading=size*1.27,spaceAfter=4,textColor=HexColor(color),splitLongWords=True))
+        return Paragraph(escape(str(value)),ParagraphStyle("copy",fontName="VerifyBold" if bold else "VerifyRegular",
+                         fontSize=size,leading=size*1.22,spaceAfter=3,textColor=HexColor(color),splitLongWords=True))
     def frame(canvas,doc):
-        canvas.setFont("Helvetica-Bold",10)
+        canvas.setFont("VerifyBold",10)
         canvas.setFillColor(HexColor(teal))
         canvas.drawString(42,755,"WEB STYLE SYSTEM    /    PAGE VERIFICATION"+("    /    TRAINING" if data["fictional"] else ""))
         canvas.setStrokeColor(HexColor("#b4c9ce"))
         canvas.line(42,744,570,744)
         canvas.line(42,46,570,46)
-        canvas.setFont("Helvetica",9)
+        canvas.setFont("VerifyRegular",9)
         canvas.setFillColor(HexColor(dark))
         canvas.drawString(42,29,"Owner acceptance pending    /    No release permission")
         canvas.drawRightString(570,29,"Page "+str(doc.page))
-    def band(cells):
-        t=Table([cells],colWidths=[528/len(cells)]*len(cells))
-        t.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,-1),HexColor("#e9f4f1")),
-                               ("VALIGN",(0,0),(-1,-1),"TOP"),("LEFTPADDING",(0,0),(-1,-1),10),
-                               ("TOPPADDING",(0,0),(-1,-1),9),("BOTTOMPADDING",(0,0),(-1,-1),7)]))
-        return t
+    def row(cells,shaded=False):
+        style=[("FONTNAME",(0,0),(-1,-1),"VerifyRegular"),("VALIGN",(0,0),(-1,-1),"TOP")]
+        if shaded:
+            style.extend([("BACKGROUND",(0,0),(-1,-1),HexColor("#e9f4f1")),
+                          ("LEFTPADDING",(0,0),(-1,-1),10),("TOPPADDING",(0,0),(-1,-1),9),
+                          ("BOTTOMPADDING",(0,0),(-1,-1),7)])
+        return Table([cells],colWidths=[528/len(cells)]*len(cells),style=TableStyle(style))
     parts=[p(summary["outcome"],24,dark,True),p(summary["nextAction"],12),Spacer(1,9),
-           band([p(f"{num}   {label}",12,teal if label=="Match" else amber,True)
-                 for label,num in summary["counts"].items()]),Spacer(1,14),
+           row([p(f"{num}   {label}",12,teal if label=="Match" else amber,True)
+                for label,num in summary["counts"].items()],shaded=True),Spacer(1,14),
            p("Change and scope",15,dark,True),
            p(data["trigger"]+"   /   "+data["time"]+"   /   "+data["candidate"]["branch"],10,teal)]
     for name,kind in data["impact"]["changes"].items():
@@ -126,9 +134,9 @@ def pdf(folder,data):
     for page in data["pages"]:
         for pair in page["comparisons"]:
             parts.extend([PageBreak(),p(pair["check"],18,dark,True),p(context_line(page),10),
-                          band([p("Approved reference",12,teal,True),p("After this edit",12,teal,True)]),
-                          Table([[raster(pair["reference"]) if pair["reference"] else p("Approved image unavailable."),
-                                  raster(pair["current"])]],colWidths=[264,264],style=[("VALIGN",(0,0),(-1,-1),"TOP")])])
+                          row([p("Approved reference",12,teal,True),p("After this edit",12,teal,True)],shaded=True),
+                          row([raster(pair["reference"]) if pair["reference"] else p("Approved image unavailable."),
+                               raster(pair["current"])])])
             if page["beforeReason"]:
                 parts.append(p(page["beforeReason"],10))
         if page.get("before"):
@@ -162,7 +170,7 @@ button{background:#005d54;color:white;font-weight:650;align-self:end;cursor:poin
 :focus-visible{outline:3px solid #d34a00;outline-offset:3px;box-shadow:0 0 0 3px white}
 nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:.7rem 0}nav a{padding:.35rem 0}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
-img{display:block;width:100%;height:auto;margin:.5rem 0;border:1px solid #cad8da}footer{padding:1rem 0 3rem}
+img{display:block;box-sizing:content-box;width:calc(100% - 2px);height:auto;margin:.5rem 0;border:1px solid #cad8da}footer{padding:1rem 0 3rem}
 [hidden]{display:none!important}@media(max-width:32rem){.grid{grid-template-columns:1fr 1fr;gap:.45rem}.grid>div{padding:.65rem}.grid b{font-size:1.1rem}}
 """
 FILTER="""
@@ -308,11 +316,14 @@ def dashboard(home):
                     for pair in page["comparisons"]:
                         if pair["check"]!=cid:
                             continue
+                        # Reserve the capture's space before a lazy image loads during keyboard navigation.
+                        viewport=page["context"]["viewport"]
+                        image_ratio=f'{int(viewport["width"])} / {int(viewport["height"])}'
                         cards.append('<div class="pair">')
                         for name,title in (("reference","Approved reference"),("current","After this edit")):
                             image=pair[name]
                             src=esc('runs/'+run['runId']+'/'+image['path']) if image else ""
-                            cards.append(f'<div>{title}'+(f'<a href="{src}"><img width="280" loading="lazy" src="{src}" alt="{title}"></a>' if image else '<p>Unavailable</p>')+'</div>')
+                            cards.append(f'<div>{title}'+(f'<a href="{src}"><img width="280" loading="lazy" style="aspect-ratio:auto {image_ratio}" src="{src}" alt="{title}"></a>' if image else '<p>Unavailable</p>')+'</div>')
                         cards.append('</div>')
                     if page.get("before"):
                         src=esc("runs/"+run["runId"]+"/"+page["before"]["path"])

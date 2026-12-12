@@ -3,6 +3,12 @@
 **Next task** — Prove that an ordinary page edit triggers verification in a live Codex session.
 Keep the watcher off throughout the native trial. Use the fictional example only.
 
+**December 12 update** — Read the [Windows preflight and manual Chromium results](../VALIDATION.md#local-chromium-and-native-preflight--december-12-2026).
+That session stopped before project trust. The earlier host results below remain historical.
+Use the current `develop` runtime in a fresh copy. If necessary,
+[select the matching Chromium build](../skills/web-style-system/references/verify-runtime.md#select-a-dedicated-chromium-build)
+before starting any test process. Manual results cannot satisfy the three native turns.
+
 | Checkpoint | Evidence |
 | --- | --- |
 | Starting revision | [af38e2a](https://github.com/ThoseGormans/web-style-system/commit/af38e2a1ac631e5d3634ae74bf6cbedac7c0a6a6) on `develop` |

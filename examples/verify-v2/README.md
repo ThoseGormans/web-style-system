@@ -89,6 +89,12 @@ Use a fresh disposable project with the same pinned fixture, an installed Chromi
 Use an authorized session where Codex can load the project and run its sandbox.
 Leave the foreground watcher stopped during this trial. It could otherwise supply the result independently.
 
+If the driver selects the wrong Chrome build or the desktop window cannot reach 390 CSS pixels,
+[select the dedicated Chromium executable](../../skills/web-style-system/references/verify-runtime.md#select-a-dedicated-chromium-build)
+before setup. Use that selection for the server, the editing client and the coordinating commands.
+Use a fresh checkout with the repository's line-ending attributes. The original header and
+approved stylesheet must both match the pinned bytes. Never update an approval to fix a checkout.
+
 1. Copy this example outside the repository. Install the package as described above.
 2. From the fresh copy, configure the native adapter. Keep the original 16 px rule.
 

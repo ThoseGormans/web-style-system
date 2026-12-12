@@ -31,8 +31,10 @@ def snapshot(root,config):
     except Exception as exc:
         model=None
         problem=(str(exc) if type(exc) is ValueError else "Missing or stale Phase 1 approval. Restore the approved standard.")
-    current.update(standard=digest(model),version=hooks.fingerprint(),
-                   engine=digest([config.get("driver"),config.get("origin")]))
+    engine=[config.get("driver"),config.get("origin")]
+    if config.get("driver") and any(state.context(plan,p)["engine"]=="chrome" for p in plan["pages"]):
+        engine.append(browser.chromium_binary())
+    current.update(standard=digest(model),version=hooks.fingerprint(),engine=digest(engine))
     return plan,current,model,problem
 
 
@@ -383,7 +385,7 @@ def main():
         if args.action=="watch":
             with state.lock(home,"watch.lock"):
                 return watch(root,home,args)
-        with state.lock(home):
+        with state.lock(home,wait=0 if payload.get("hook_event_name")=="Interrupt" else 1):
             result=perform(root,home,args,payload)
         print(json.dumps(result))
         return {PASS:0,ADJUST:1,GAP:2}.get(result.get("outcome"),0)
