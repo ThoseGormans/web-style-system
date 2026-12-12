@@ -86,9 +86,13 @@ def initialize(args):
 def checked(manifest):
     data = read_json(manifest)
     metadata(data)
-    css = build_stylesheet(data).encode("utf-8")
+    return _checked_data(manifest, data, legacy=False)
+
+
+def _checked_data(manifest, data, *, legacy):
+    css = build_stylesheet(data, legacy=legacy).encode("utf-8")
     digest = hashlib.sha256(css).hexdigest()
-    validate_rules(data)
+    validate_rules(data, legacy=legacy)
     stats = validate_evidence(data, manifest.parent, digest)
     ws = data["worksheet"]
     if any(reason == "Evidence pending." for reason in ws["topicGaps"].values()) or any(
@@ -269,24 +273,28 @@ def build(manifest, parent):
         write_json(stage / REGISTER, decision_register(data, stats["cssSha256"], file_hash(stage / FILES[0])))
         write_companions(stage, data, stats)
         write_json(stage / "build.json", {
-            "schemaVersion": "stage1-build/2", "version": data["version"], "manifestSha256": file_hash(manifest),
+            "schemaVersion": "stage1-build/3", "version": data["version"], "manifestSha256": file_hash(manifest),
             "pageCount": count, "artifacts": {name: file_hash(stage / name) for name in FILES},
         })
     print(f"Built {destination}. Document inspection: 0/{count} pages. {coverage_text(stats)}")
 
 
 def verify_pack(manifest, parent):
-    data, css, stats = checked(manifest)
+    data = read_json(manifest)
+    metadata(data)
     folder = parent / data["version"]
     receipt = read_json(safe_local_path(folder, "build.json"))
     if receipt["version"] != data["version"] or receipt["manifestSha256"] != file_hash(manifest):
         raise ValueError("Manifest changed after build. Revalidate the examples and build a fresh version.")
     legacy = "schemaVersion" not in receipt and set(receipt["artifacts"]) == set(LEGACY_FILES) and not (folder / REGISTER).exists()
-    if not legacy and (receipt.get("schemaVersion") != "stage1-build/2" or set(receipt["artifacts"]) != set(FILES)):
+    if not legacy and (receipt.get("schemaVersion") not in ("stage1-build/2", "stage1-build/3")
+                       or set(receipt["artifacts"]) != set(FILES)):
         raise ValueError("Build receipt has an unsupported format or incomplete artifact inventory.")
     for name in LEGACY_FILES if legacy else FILES:
         if receipt["artifacts"][name] != file_hash(safe_local_path(folder, name)):
             raise ValueError("Artifact changed after build: " + name)
+    # Only recheck older CSS after binding the archived manifest and all artifact hashes.
+    data, css, stats = _checked_data(manifest, data, legacy=legacy or receipt["schemaVersion"] == "stage1-build/2")
     if (folder / "proposed.css").read_bytes() != css:
         raise ValueError("Delivered CSS differs from the canonical worksheet rules.")
     return folder, receipt, data, stats

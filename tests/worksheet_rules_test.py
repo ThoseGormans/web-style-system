@@ -64,6 +64,87 @@ class WorksheetRuleTests(unittest.TestCase):
         del ws["decisionHistory"]["schemaVersion"]
         self.assertEqual(build_stylesheet(record), complete)  # Original version's byte identity.
 
+    def test_unused_tokens_never_enter_new_initial_or_revised_css(self):
+        data = fixture()
+        ws = data["worksheet"]
+        ws["tokens"].append(dict(name="--spacing", value="150px", role="Gap", useWhen="Other views"))
+        for history in (None, {"schemaVersion": "guided-decisions/2",
+                                "items": [{"choice": "approved", "members": ["reading"]}]}):
+            with self.subTest(history=history):
+                ws["decisionHistory"] = history
+                css = build_stylesheet(data)
+                self.assertNotIn("--spacing", css)
+                self.assertIn("--reading: 1.125rem", css)
+                self.assertIn("--ink: #123", css)
+
+    def test_format_only_rejects_panel_colors_but_alignment_allows_them(self):
+        data = fixture()
+        rule, obj = replace_topics(data, ["forms", "colors"])
+        obj["selector"] = rule["selector"] = ".form-panel"
+        rule["styles"] = {"background-color": "#fff"}
+        obj["styles"]["background-color"] = "rgb(255, 255, 255)"
+        same_baseline(data)
+        data["sheets"][0]["reference"]["callouts"][0]["styles"]["background-color"] = "#ccc"
+        for check in (validate_rules, build_stylesheet):
+            with self.subTest(check=check), self.assertRaisesRegex(ValueError, "controlColorScope"):
+                check(data)
+        data["worksheet"]["changeScope"] = "component-alignment"
+        validate_rules(data)
+        self.assertIn("background-color: #fff", build_stylesheet(data))
+
+    def test_control_color_scope_matches_selector_state_and_properties(self):
+        data = fixture()
+        rule, obj = replace_topics(data, ["button-primary", "actionable"])
+        obj["selector"] = rule["selector"] = ".save:enabled"
+        rule["interaction"] = obj["interaction"] = "actionable"
+        rule["styles"]["background-color"] = "#fff"
+        obj["styles"]["background-color"] = "rgb(255, 255, 255)"
+        data["sheets"][0].update(presentation="specimens-only", state="enabled")
+        same_baseline(data)
+        with self.assertRaisesRegex(ValueError, "controlColorScope"):
+            build_stylesheet(data)
+        rule["controlColorScope"] = dict(selector=".save:enabled", state="enabled", properties=["background-color"])
+        validate_rules(data)
+        self.assertIn("background-color: #fff", build_stylesheet(data))
+        for change in (dict(selector=".delete"), dict(state=""), dict(properties=["border-color"]),
+                       dict(properties=["background-color", "border-color"]), dict(properties="background-color")):
+            altered = deepcopy(data)
+            altered["worksheet"]["rules"][0]["controlColorScope"].update(change)
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "controlColorScope"):
+                build_stylesheet(altered)
+        for side in ("current", "proposed"):
+            altered = deepcopy(data)
+            sheet = altered["sheets"][0]
+            (sheet["reference"] if side == "current" else sheet)["state"] = "disabled"
+            with self.subTest(side=side), self.assertRaisesRegex(ValueError, "controlColorScope"):
+                validate_rules(altered)
+        rule["styles"]["border-color"] = "#fff"
+        with self.assertRaisesRegex(ValueError, "controlColorScope"):
+            build_stylesheet(data)
+
+    def test_only_a_specific_action_can_use_the_border_color_scope(self):
+        data = fixture()
+        rule, obj = replace_topics(data, ["button-disabled", "disabled"])
+        obj["selector"] = rule["selector"] = ".save:disabled"
+        rule["interaction"] = obj["interaction"] = "disabled"
+        obj["disabled"] = True
+        rule["styles"]["border-color"] = obj["styles"]["border-color"] = "#fff"
+        rule["controlColorScope"] = dict(selector=rule["selector"], state="disabled", properties=["border-color"])
+        data["sheets"][0].update(presentation="specimens-only", state="disabled")
+        same_baseline(data)
+        validate_rules(data)
+        self.assertIn("border-color: #fff", build_stylesheet(data))
+        for selector in ("*", ".save, .form-panel", ":root"):
+            with self.subTest(selector=selector):
+                other = deepcopy(data)
+                target = other["worksheet"]["rules"][0]
+                target["controlColorScope"]["selector"] = target["selector"] = selector
+                with self.assertRaisesRegex(ValueError, "controlColorScope"):
+                    build_stylesheet(other)
+        rule["topics"] = ["forms", "disabled"]
+        with self.assertRaisesRegex(ValueError, "controlColorScope"):
+            build_stylesheet(data)
+
     def test_guided_topics_need_evidence_or_a_named_gap(self):
         record = fixture()
         validate_rules(record)

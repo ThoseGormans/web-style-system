@@ -16,3 +16,13 @@ All examples use fictional data. Owner acceptance remains pending.
 
 Revert the relevant commit on an approved branch. Revert dependent changes in reverse order.
 Keep previously approved style packs, saved decisions and inspection records intact.
+
+## 2. Format-only CSS scope | Tested
+
+- `skills/web-style-system/scripts/worksheet_rules.py` checks the control selector, state, interaction and allowed color properties.
+- New stylesheets include only variables used by the selected CSS rules.
+- `skills/web-style-system/scripts/stage1.py` uses version 3 build receipts. It checks historical hashes before verifying older CSS.
+- `skills/web-style-system/references/phase-one-source-and-visual.md` describes the required color scope.
+- `tests/worksheet_rules_test.py` and `tests/legacy_stylesheet_test.py` cover scope limits, extra variables and archived packages.
+- The new cases exposed scope and variable errors before the fix. All 57 isolated tests passed after the fix.
+- The run covered rule validation, archived stylesheets, Phase 1, evidence, guided review and package handoffs.
