@@ -1,5 +1,19 @@
 # Web Style System development status
 
+## December 12, 2026 | Real file links and a live Stop rejection
+
+[Validation from `5df2eac`](VALIDATION.md#v3-validation-from-5df2eac--december-12-2026)
+now covers the two unchanged Python cases Windows could not run. Both passed
+as an unprivileged Linux user. The Windows result remains 266 passes, one
+error and one skip. All 114 Node tests passed.
+
+In a separate, deliberately prompted negative test, the local Codex client
+blocked an unsupported success claim. Stop accepted the corrected Incomplete
+response with the same receipt. The [ordinary edit trial](#december-12-2026--v3-live-verification-on-the-corrected-package)
+still has three edits. The temporary trust entries and test adapter were
+removed. This milestone changes only STATUS.md and VALIDATION.md. The accepted
+dashboard, owner decisions, package and tests are unchanged.
+
 ## December 12, 2026 | V3 live verification on the corrected package
 
 The [fresh native trial](VALIDATION.md#v3-live-retest-from-16a72d5--december-12-2026)

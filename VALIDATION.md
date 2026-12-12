@@ -1,5 +1,78 @@
 # Package validation
 
+## V3 validation from 5df2eac | December 12, 2026
+
+This follow-up tested the unchanged package on fictional inputs. The results
+below supersede the earlier gaps for file links and live rejection. David's
+[dashboard acceptance](#v3-dashboard-acceptance--december-12-2026) and the
+[ordinary edit results](#completed-three-turn-trial) stand separately.
+
+### File symlink coverage
+
+The Windows rerun used an isolated repository copy. Watcher tests ran apart
+from the live client test.
+
+| Environment and command | Passed | Failures | Errors | Skips | Seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Windows, Node 26.14.0, `node --test` | 114 | 0 | 0 | 0 | 2.044 |
+| Windows, Python 3.12.14, `python -m unittest discover -s tests -p "*_test.py" -v` | 266 | 0 | 1 | 1 | 146.112 |
+| Alpine Linux 3.23, Python 3.12.16, two named cases below | 2 | 0 | 0 | 0 | 12.203 |
+
+- `verify_state_test.InventoryTest.test_invalid_input_and_links` encountered
+  WinError 1314 at link creation. In Linux the test passed. A separate control
+  confirmed the linked source was refused for that reason and removing the
+  link restored the original inventory.
+- `style_standard_pdf_test.StandardPDFTests.test_symlink_image_escape_is_rejected_if_supported`
+  skipped on Windows. In Linux the test passed. A linked external PNG caused
+  exit 1 with a containment error and no PDF. The validator accepted the
+  identical PNG stored directly inside the project.
+
+The offline x86-64 guest used QEMU for Windows build 20261211, Linux
+6.18.67-0-virt, Pillow 13.0.0, ReportLab 5.1.2, pypdf 7.1.1 and
+charset-normalizer 3.5.3. It used a RAM filesystem with no network adapter,
+host shares or attached disks. After dropping supplementary groups, the
+runner checked UID 65534 and zero effective capabilities, compared SHA-256
+hashes of all 19 input files and read a real file through a symlink. Both
+original methods ran without skips. No OS policy, privilege or assertion
+changed. The guest and downloaded tools were removed.
+
+All 268 distinct Python cases now have passing evidence across the two
+environments. The Windows suite still requires a host that permits file
+symlinks to pass in one run. Only the two named tests ran on Linux.
+
+### Controlled rejection in the native client
+
+Codex CLI 0.177.1 loaded exactly the approved PostToolUse, Stop and Interrupt
+commands in a separate fictional project. The watcher stayed off. A coordinator
+added a CSS comment before the editor request. No browser was configured.
+The editor was asked to read the fixture and return a labeled test string.
+The string began with the correct Incomplete outcome and included the
+contradictory claim `all verified`. This distinguishes rejection of a success
+claim from correction of an opening word.
+
+| Live event in the same turn | Duration in ms | Receipts after event |
+| --- | ---: | ---: |
+| PostToolUse observed the change | 677 | 0 |
+| Stop generated Incomplete and blocked the claim | 1044 | 1 |
+| PostToolUse after feedback | 527 | 1 |
+| Stop accepted Incomplete without the claim | 491 | 1 |
+
+Two failed commands preceded the first successful read. One more command
+failed before the follow-up succeeded. The editor made no file changes and
+called neither the verifier nor a hook directly. The client recorded the
+blocked Stop, feedback, corrected response and completed Stop in order.
+Receipt `f712b449b09942468c27b9c0d7e627d4` was written during the first
+Stop. Its ledger matched the receipt hash and the changed CSS digest. Internal
+verification took 281 ms.
+
+The dashboard showed one eligible edit, one automatic delivery, no duplicate,
+zero verified edits, 0/3 measurements, three Unverified checks and 3/9
+required artifacts. The report page was rendered and inspected. Chromium
+opened all three evidence targets without error. The adapter was removed and
+the client no longer had trust entries for the test folder or its commands.
+This was a prompted negative test. It adds no ordinary edits or evidence of
+a spontaneous false claim. The isolated regression remains in place.
+
 ## V3 live retest from 16a72d5 | December 12, 2026
 
 The [accepted dashboard](#v3-dashboard-acceptance--december-12-2026) is
