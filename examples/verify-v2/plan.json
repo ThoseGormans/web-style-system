@@ -1,0 +1,17 @@
+{
+  "schema": "verify-plan/2",
+  "fictional": true,
+  "source": ["site"],
+  "standard": {"kind": "standalone", "file": "style/approval.json"},
+  "context": {
+    "role": "guest", "state": "default", "theme": "light", "fixture": "training",
+    "viewport": {"width": 390, "height": 844}, "scroll": {"x": 0, "y": 0},
+    "scale": 1, "zoom": 1, "engine": "chrome"
+  },
+  "pages": [
+    {"id":"orders", "file":"site/orders.html", "route":"/orders.html", "rules":["TABLE-01"]},
+    {"id":"returns", "file":"site/returns.html", "route":"/returns.html", "rules":["TABLE-01"]},
+    {"id":"shipments", "file":"site/shipments.html", "route":"/shipments.html", "rules":["TABLE-01"]},
+    {"id":"about", "file":"site/about.html", "route":"/about.html", "rules":[]}
+  ]
+}

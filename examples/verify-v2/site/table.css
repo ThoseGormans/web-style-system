@@ -1,0 +1,4 @@
+@import "./base.css";
+@import "./header.css";
+table {border-collapse: collapse; width: 100%}
+th, td {padding: 12px; border-bottom: 1px solid #c8d8d1; text-align: left}

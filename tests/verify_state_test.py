@@ -1,0 +1,125 @@
+"""Disposable source trees. No remote, credentials or client runtime."""
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / 'skills/web-style-system/scripts'
+sys.path.insert(0, str(SCRIPTS))
+import verify_state as vs
+
+
+class Fixture(unittest.TestCase):
+    def setUp(self):
+        home = tempfile.TemporaryDirectory()
+        self.addCleanup(home.cleanup)
+        self.root = Path(home.name).resolve()
+        shutil.copytree(ROOT/'examples/verify-v2', self.root, dirs_exist_ok=True)
+        self.header = self.root/'site/header.css'
+        self.original = self.header.read_text()
+        self.plan = vs.read_plan(self.root, 'plan.json')
+
+    def edit(self):
+        self.header.write_text(self.original.replace('16px','14px'))
+
+    def snapshot(self):
+        return vs.snapshot(self.root, self.plan)
+
+
+class InventoryTest(Fixture):
+    def test_indirect_css_change_and_unrelated_document(self):
+        before = self.snapshot()
+        (self.root/'notes.md').write_text('report')
+        self.assertEqual(self.snapshot(), before)
+        self.edit()
+        impact = vs.impact(before, self.snapshot())
+        self.assertEqual(set(impact['affected']), {'orders','returns','shipments'})
+        self.assertEqual(impact['excluded'], ['about'])
+        self.assertEqual(impact['affected']['orders'][0], ['site/orders.html','site/table.css','site/header.css'])
+        self.assertEqual(impact['gaps'], [])
+
+    def test_one_page_then_global_and_unresolved_consumers(self):
+        before = self.snapshot()
+        (self.root/'site/about.html').write_text('<p>Visible text</p>')
+        self.assertEqual(list(vs.impact(before,self.snapshot())['affected']), ['about'])
+        (self.root/'site/base.css').write_text('body{}')
+        self.assertEqual(len(vs.impact(before,self.snapshot())['affected']),4)
+        (self.root/'site/future.tsx').write_text('export default "new"')
+        self.assertTrue(vs.impact(before,self.snapshot())['gaps'])
+
+    def test_git_staged_unstaged_untracked_rename_and_delete(self):
+        if not shutil.which('git'):
+            self.skipTest('Git unavailable')
+        def git(*args):
+            subprocess.run(['git',*args],cwd=self.root,check=True,capture_output=True)
+        git('init','-q')
+        before = self.snapshot()
+        self.edit()
+        git('add','site/header.css')
+        self.assertEqual(len(vs.impact(before,self.snapshot())['affected']),3)
+        self.header.write_text('th{}')
+        self.assertTrue(vs.impact(before,self.snapshot())['changes'])
+        self.header.rename(self.root/'site/renamed.css')
+        delta = vs.impact(before,self.snapshot())
+        self.assertEqual(delta['changes']['site/header.css'],'deleted')
+        self.assertEqual(delta['changes']['site/renamed.css'],'added')
+        self.assertTrue(delta['gaps'])
+        self.assertTrue(vs.impact(before,dict(before, branch='different'))['invalidate'])
+
+    def test_index_change_is_visible_after_worktree_reversal(self):
+        subprocess.run(['git','init','-q'],cwd=self.root,check=True)
+        before=self.snapshot()
+        self.edit()
+        subprocess.run(['git','add','site/header.css'],cwd=self.root,check=True)
+        self.header.write_text(self.original)
+        impact=vs.impact(before,self.snapshot())
+        self.assertIn('site/header.css',impact['indexChanges'])
+        self.assertEqual(len(impact['affected']),3)
+
+    def test_nested_script_asset_and_font(self):
+        def write(name,body):
+            (self.root/'site'/name).write_text(body)
+        write('module.ts',"import './widget';")
+        write('widget.ts',"export const title = 'Open';")
+        write('icon.svg','svg')
+        write('font.woff2','font')
+        write('about.css','body{background:url(./icon.svg)} @font-face{src:url("font.woff2")}')
+        write('about.html','<link href="about.css" rel="stylesheet"><script src="./module.ts"></script>')
+        for name in ['widget.ts','icon.svg','font.woff2']:
+            before=self.snapshot()
+            write(name,'changed')
+            self.assertEqual(list(vs.impact(before,self.snapshot())['affected']),['about'])
+
+    def test_invalid_paths_and_changed_approval(self):
+        for path in ['../x','/x','site/../x','a\\b','.git/config','site/.env']:
+            with self.assertRaises(ValueError):
+                vs.local(self.root,path)
+        approval=vs.standard(self.root,self.plan)
+        self.assertEqual(approval['style']['rules'][0]['expected']['font-size'],'16px')
+        (self.root/'style/standard.css').write_text('p{}')
+        with self.assertRaisesRegex(ValueError,'digest'):
+            vs.standard(self.root,self.plan)
+
+    def test_invalid_input_and_links(self):
+        (self.root/'site/link.js').symlink_to(self.root/'site/base.css')
+        with self.assertRaises(ValueError):
+            self.snapshot()
+        for plan in [{},dict(self.plan, pages=self.plan['pages']*2),dict(self.plan,source=['..'])]:
+            (self.root/'bad.json').write_text(json.dumps(plan))
+            with self.assertRaises(ValueError):
+                vs.read_plan(self.root,'bad.json')
+
+    def test_interrupted_update_and_two_writers(self):
+        home=vs.storage(self.root)
+        with vs.lock(home):
+            with self.assertRaisesRegex(ValueError,'writer'):
+                with vs.lock(home):
+                    pass
+        vs.save(home/'check.json', {'value':1})
+        (home/'check.json').write_text('{}')
+        with self.assertRaisesRegex(ValueError,'integrity'):
+            vs.load(home/'check.json')

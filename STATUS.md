@@ -74,3 +74,14 @@ Keep previously approved style packs, saved decisions and inspection records int
 - The full pinned PDF toolset and browser CSS checks remain unverified. Both limits appear in the validation record.
 - The 4 phases, read-only Verify mode and separate implementation and release decisions remain in effect.
 - Built and tested. QA deployment, owner acceptance and production release have not occurred.
+
+## V2. Source inventory and saved design decisions | Tested
+
+Base `012b255` on the approved `develop` branch. All V2 tests use disposable fictional projects.
+
+- `examples/verify-v2/` supplies 3 table pages, 1 independent page, a shared CSS import, a local plan and a fictional approval.
+- `skills/web-style-system/scripts/verify_state.py` validates scoped inputs, hashes working files and tracks index changes separately.
+- The inventory follows indirect dependencies and records uncertain coverage. The standard lookup reuses guided approvals without editing them.
+- `tests/verify_state_test.py` covers shared styles, assets, visible copy, changed approvals, unsupported paths, writer contention and edits.
+- The baseline installation saved the preference without a project hook. An ordinary 14 px edit required assistant interpretation.
+- The staged-only regression first failed when local bytes reverted. All 8 inventory tests passed after tracking the index.
