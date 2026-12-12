@@ -1,4 +1,5 @@
-"""Explicit local keyboard observations on fixed, in-memory demonstration bytes only."""
+"""Test the fictional dialog in memory or export a private listening copy."""
+import argparse
 from base64 import b64encode
 from hashlib import sha256
 from pathlib import Path
@@ -8,21 +9,29 @@ ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT/".agents/skills/web-style-system/scripts"))
 from demo import MARKUP
 from verify_capture import MEASURE, chromium_binary, request
-from verify_state import require
+from verify_state import local, require, storage
 
 
-def fixture():
+def listening_html():
     markup=(ROOT/'site/dialog.html').read_bytes().replace(b'\r\n',b'\n')
     style=(ROOT/'style/standard.css').read_bytes()
     require(sha256(markup).hexdigest()==MARKUP and sha256(style).hexdigest()==
             'de0d842356b49989e5c5a090b5a2aa523682302fa285542e868c7aa96b587824','Restore fictional inputs.')
     html=markup.replace(b'<link rel="stylesheet" href="./actions.css">',b'<style>'+style+b'</style>')
-    return 'data:text/html;charset=utf-8;base64,'+b64encode(html).decode()
+    # Keep the approved fixture immutable. Only this offline rehearsal copy
+    # fails the first attempt and lets the next activation succeed.
+    policy=b"""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">"""
+    retry=b"""modal.dataset.fail='1';
+document.querySelector('#delete').addEventListener('click',()=>{
+  delete modal.dataset.fail;
+},{once:true});
+"""
+    return html.replace(b'<title>',policy+b'<title>').replace(b'</script>',retry+b'</script>')
 
 
 def exercise():
     driver='http://127.0.0.1:9515'
-    url=fixture()
+    url='data:text/html;charset=utf-8;base64,'+b64encode(listening_html()).decode()
     binary=chromium_binary()
     require(binary and Path(binary).is_file(),'Choose the approved Chromium binary.')
     caps={'browserName':'chrome','goog:chromeOptions':dict(binary=binary,args=['--headless','--disable-background-networking'])}
@@ -100,12 +109,10 @@ def exercise():
         key(enter)
         check("!modal.open && document.activeElement===opener && !trash.childElementCount")
         key(enter)
-        js("modal.dataset.fail='1'")
         key(tab)
         key(enter)
         check("modal.open && error.textContent && !notice.textContent && !trash.childElementCount")
         exposed('alert',live='assertive',message='Could not move Sample receipt. Try again.')
-        js("delete modal.dataset.fail")
         key(enter)
         check("!modal.open && trash.firstChild===opener && document.activeElement===notice")
         check("notice.textContent==='Sample receipt moved to Trash.' && document.querySelectorAll('article').length===5")
@@ -122,4 +129,17 @@ def exercise():
 
 
 if __name__=='__main__':
-    exercise()
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--listening-copy',action='store_true',
+                        help='Write a new offline fictional dialog for manual screen reader testing.')
+    if parser.parse_args().listening_copy:
+        html=listening_html()
+        path=local(storage(ROOT),'listening.html')
+        try:
+            with path.open('xb') as out:
+                out.write(html)
+        except FileExistsError:
+            parser.error('Listening copy already exists. Preserve it and export in a fresh example folder.')
+        print('Open .local/web-style-system/v2/listening.html. No speech result recorded.')
+    else:
+        exercise()

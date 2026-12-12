@@ -34,6 +34,9 @@ def snapshot(root,config):
     engine=[config.get("driver"),config.get("origin")]
     if config.get("driver") and any(state.context(plan,p)["engine"]=="chrome" for p in plan["pages"]):
         engine.append(browser.chromium_binary())
+        limit=browser.session_limit(plan,config)
+        if limit>1:
+            engine.append(limit)
     current.update(standard=digest(model),version=hooks.fingerprint(),engine=digest(engine))
     return plan,current,model,problem
 
@@ -231,11 +234,9 @@ def run(root,home,config,trigger,full=False,observe=False,turn=None,continuation
     pages=[]
     stamp=hooks.now()
     revision=digest(current)
-    for page in plan["pages"]:
-        key=page["id"]
-        if key not in edit["affected"]:
-            continue
-        row=browser.inspect(root,folder,plan,page,model,revision,config)
+    affected=[p for p in plan["pages"] if p["id"] in edit["affected"]]
+    for row in browser.inspect_pages(root,folder,plan,affected,model,revision,config):
+        key=row["page"]
         row["beforeReason"]="No matching capture of the immediately preceding source."
         if (last and last["candidate"]["revision"]==edit.get("previous")
                 and edit["previous"]!=revision and not edit["invalidate"]):
@@ -243,7 +244,7 @@ def run(root,home,config,trigger,full=False,observe=False,turn=None,continuation
                            and p["images"] and p.get("engineVersion")==row.get("engineVersion",p.get("engineVersion"))),None)
             if before:
                 raw=local(home,"runs/"+last["runId"]+"/"+before["images"][0]["path"]).read_bytes()
-                path=folder/(key+"-before.png")
+                path=folder/(row.get("artifactStem",key)+"-before.png")
                 atomic(path,raw)
                 row.update(before=dict(path=path.name,sha256=file_hash(path),revision=before["revision"]),beforeReason=None)
         for check in row["checks"]:

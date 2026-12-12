@@ -1,5 +1,102 @@
 # Package validation
 
+## V4 full reviews from 24b8b45
+
+December 12, 2026. Windows, fictional builds, dedicated Chromium and
+ChromeDriver 151.0.7922.34. Manual installations with watcher inactive.
+No native client or global settings changed. Prior native evidence remains
+historical. No equivalent-session token measurements in this work.
+
+### Full review times
+
+Five forced full reviews per fixture per configuration, including Python
+startup, browser work, evidence and dashboard. Wall milliseconds, median
+(minimum–maximum). Sequential baseline from an archive of 24b8b45. Each
+three-session trial ran separately on the same machine with an independent
+server and driver. The process setting is optional and defaults to one.
+
+| Fixture | One session | Three sessions | Median reduction |
+| --- | ---: | ---: | ---: |
+| Table | 4464.90 (4400.74–4520.08) | 2475.87 (2427.28–2577.34) | 44.5% |
+| Dialog | 6217.85 (5955.62–12767.65) | 3291.38 (3210.71–3409.12) | 47.1% |
+
+The table retained three Match and the known About coverage gap every
+time. Both dialog runs produced 45/45 Match at 320, 390 and 1280 CSS px.
+The two slow baseline dialog samples remain included. These are sequential
+batches and do not control host load. The measurements precede the fix for
+overlapping page IDs. Neither fixture uses overlapping IDs.
+
+### Final implementation
+
+The first three-session table cycle on the final implementation stopped
+after all three browser captures failed. The full review remained Incomplete
+with four Unverified. Cause undetermined. A fresh install completed the
+same five cycles with no assertion or timeout changes. The growing
+history and mixed workloads differ from the full-only comparison.
+
+| Case | Median ms | Range ms |
+| --- | ---: | ---: |
+| full | 3002.7 | 2752.3–3121.24 |
+| copy | 2576.32 | 2119.79–2702.75 |
+| shared | 3073.3 | 2793.33–3252 |
+| repeat14 | 2959.68 | 2736.94–3222.88 |
+| restore | 2989.74 | 2893.74–3275.89 |
+| repeat16 | 638.83 | 488.78–756.62 |
+| lookup | 321.35 | 306.29–352.2 |
+
+Each 14 px repeat generated fresh failures. Each 16 px repeat reused the
+restoration. Lookup left the evidence file inventory and times unchanged.
+A separate two-session dialog trial returned nine Match, then six Adjust
+and three Match for pale Cancel, then nine Match. Lookup and dashboard
+agreed with the receipts, including three failed contrast observations
+among 18. With the driver stopped, lookup returned the same verified
+receipt at two sessions, Unavailable at three and the original result
+again at two. Checked 541 local dashboard targets, rendered 318 pages from
+49 PDFs and inspected 111 distinct page images on contact sheets.
+
+An overlap test initially timed out on the sequential implementation.
+Independent review identified a pre-existing artifact collision. The
+screenshot for orders-ref overwrote the reference copy for orders.
+A failing hash assertion reproduced this even in serial mode. Numbered
+file stems now preserve distinct evidence for conflicting IDs. The
+original page and rule IDs still identify findings. Reviewers checked
+the fix and the mixed-engine fallback.
+
+### Screen reader preparation
+
+The listening export accepts only the known example bytes, embeds the
+standard stylesheet and simulates one failure followed by a real retry
+in memory. Repeat export refused replacement and preserved the file.
+A local file check confirmed no other requests, keyboard activation,
+Escape, reopening, failure, retry, focus at the success message and a
+clean reload. A Playwright screenshot differed slightly. Recapturing the
+file with the original driver, 320 × 710 CSS pixels and scale one returned
+the exact approved PNG bytes. The keyboard probe checked Chromium's
+accessibility tree, including assertive error and polite success text.
+No system audio was recorded. Speech timing, order and repetition remain
+unverified. No new visual or usability approval was inferred.
+
+### Local checks for the session changes
+
+From isolated index tree `2246f7f` before these status and validation
+notes, Node passed 117/117. Windows Python ran 308 tests in 238.64 s.
+306 passed, including all six session regressions. The inventory symlink
+case errored with WinError 1314 and the PDF link case skipped, so the
+Windows suite still exited with an error. Neither test nor the affected
+link validation code changed. The earlier Linux passes remain historical.
+No OS policy changes or new Linux trial.
+
+Gitleaks 8.30.1 found no leaks across 59 reachable commits or the source
+snapshot. ClamAV 1.5.5 with fresh official signatures found no matches in
+376 files. pip-audit 2.10.1 returned no known vulnerabilities for ten
+locked packages. CodeQL 2.27.6 extended queries covered 61/61 Python
+files with no alerts and 37/37 JavaScript files with the same five
+previously reviewed alerts. The two catalog test assertions and three
+dashboard URL sinks were unchanged. Rechecked rejection of 15 tile URLs,
+12 invalid image names and six invalid run IDs, plus omission of four
+unknown report names. No new confirmed security finding. No hosted scan,
+deployment, new dependency or release.
+
 ## V4 follow-up from 29e66b6
 
 December 12, 2026. Local Windows tests on develop with fictional data,

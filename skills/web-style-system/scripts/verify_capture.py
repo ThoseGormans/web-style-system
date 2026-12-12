@@ -90,6 +90,46 @@ def chromium_binary():
     return os.environ.get("WSS_CHROMIUM_BINARY")
 
 
+def overlapping_ids(pages):
+    prefixes=sorted(p['id'].lower()+'-' for p in pages)
+    return any(b.startswith(a) for a,b in zip(prefixes,prefixes[1:]))
+
+
+def session_limit(plan,settings):
+    limit=os.environ.get('WSS_CHROMIUM_SESSIONS')
+    if limit not in ('2','3') or not chromium_binary() or not settings.get('driver'):
+        return 1
+    if any(context(plan,p)['engine']!='chrome' for p in plan['pages']):
+        return 1
+    # A page owns files starting with its ID and a dash. Never overlap writes
+    # to potentially shared filenames, including on case-insensitive volumes.
+    if overlapping_ids(plan['pages']):
+        return 1
+    return int(limit)
+
+
+def inspect_pages(root,folder,plan,pages,model,revision,settings):
+    # Serial writes can still collide, e.g. orders-ref and the reference
+    # for orders. In that case use internal file stems for the entire run.
+    numbered=overlapping_ids(pages)
+    stems={p['id']:f'view{i}' if numbered else p['id'] for i,p in enumerate(pages)}
+    def review(page):
+        stem=stems[page['id']]
+        row=inspect(root,folder,plan,page,model,revision,settings,stem)
+        if numbered:
+            row['artifactStem']=stem
+        return row
+
+    workers=min(len(pages),session_limit(plan,settings))
+    if workers<2:
+        return list(map(review,pages))
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        # Each inspection creates and closes its own browser. Keep plan order
+        # and join all workers before the single writer publishes any report.
+        return list(pool.map(review,pages))
+
+
 def capture(settings, ctx, revision, rules):
     require(settings.get("driver") and settings.get("origin"),
             "No local browser configured. Connect the approved build and driver, then rerun.")
@@ -191,9 +231,10 @@ def comparable(ref,ctx):
                ) and all(actual.get(k,1)==ctx[k] for k in ("scale","zoom"))
 
 
-def inspect(root,folder,plan,page,model,revision,settings):
+def inspect(root,folder,plan,page,model,revision,settings,stem=None):
     ctx=context(plan,page)
     key=page["id"]
+    stem=stem or key
     result=dict(page=key,route=page["route"],context=ctx,revision=revision,checks=[],comparisons=[],concerns=[],images=[])
     rules={row["id"]:row for row in model["style"]["rules"]} if model else {}
     selected=[]
@@ -235,7 +276,7 @@ def inspect(root,folder,plan,page,model,revision,settings):
                 require(image.size==size and image.format=="PNG","Capture dimensions differ from the approved viewport.")
                 image.verify()
         for i,data in enumerate(observed["images"]):
-            path=folder/f"{key}-{i}.png"
+            path=folder/f"{stem}-{i}.png"
             atomic(path,data)
             result["images"].append(dict(path=path.name,sha256=file_hash(path)))
         result.update(engineVersion=observed["engineVersion"],extent=observed["extent"],offsets=offsets)
@@ -278,7 +319,7 @@ def inspect(root,folder,plan,page,model,revision,settings):
                 with Image.open(BytesIO(data)) as image:
                     require(image.size==size and image.format in ("PNG","JPEG","WEBP"),"Mismatched reference.")
                     image.verify()
-                dest=folder/(f"{key}-ref-{number}"+Path(img["path"]).suffix)
+                dest=folder/(f"{stem}-ref-{number}"+Path(img["path"]).suffix)
                 atomic(dest,data)
                 require(file_hash(dest)==img["sha256"],"Stale reference.")
                 pair["reference"]=dict(path=dest.name,sha256=img["sha256"])
@@ -296,7 +337,7 @@ def inspect(root,folder,plan,page,model,revision,settings):
         if "actionGroup" in rule["rule"]:
             verify_layout.apply(item,rule["rule"]["actionGroup"],facts.get("group"))
         if 'visual' in spec:
-            item['visual']=verify_visual.compare(root,folder,f'{key}-v4-{number}',result,
+            item['visual']=verify_visual.compare(root,folder,f'{stem}-v4-{number}',result,
                 refs[0] if len(refs)==1 else None,pair,spec['visual'],facts)
         if 'accessibility' in spec:
             item['access']=verify_access.grade(spec['accessibility'],facts.get('access'))

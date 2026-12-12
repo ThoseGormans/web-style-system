@@ -1,5 +1,27 @@
 # Web Style System development status
 
+## December 12, 2026 | V4 full reviews and listening exercise
+
+From `24b8b45`, verify.py and verify_capture.py support
+[optional concurrent Chromium sessions](docs/V4-VERIFICATION.md#optional-concurrent-chromium-sessions).
+The default is still sequential. Each condition keeps an isolated browser.
+The writer preserves plan order and checks the source before publication.
+Separate file stems protect evidence when page IDs overlap. Tests in
+verify_sessions_test.py cover limits, failure isolation, evidence identity,
+serial fallback and collisions.
+
+[Five full reviews per configuration](VALIDATION.md#v4-full-reviews-from-24b8b45)
+showed lower median times on the fictional table and dialog with three
+sessions. A separate trial lost capture and remained Incomplete.
+The setting is intended for independent read-only routes only.
+Use the existing upgrade procedure and repeat setup for changed files.
+
+The V4 keyboard example adds a [private listening copy](examples/verify-v4/README.md#listen-with-a-screen-reader)
+for checking error announcements and retry without a server. No approved
+image, wording, dashboard, hook or owner decision changed. Actual speech,
+David's visual and usability decision and the earlier token target remain
+open. No release authorized.
+
 ## December 12, 2026 | V4 accessibility and current result lookup
 
 From `29e66b6`, verify_access.py withholds keyboard credit for inherited

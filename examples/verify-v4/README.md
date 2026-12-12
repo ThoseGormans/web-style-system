@@ -81,7 +81,17 @@ inside the assertive alert and polite status. It also exercises a disabled
 fieldset and enabled first legend. These probes stay in the temporary
 browser session and do not grant owner acceptance.
 
-For a separate screen reader check, use only the fictional dialog. Record
+## Listen with a screen reader
+
+In the installed example run `python -B keyboard.py --listening-copy`.
+Open `.local/web-style-system/v2/listening.html` locally with your screen
+reader. The export uses the fixed standard CSS and markup. No server,
+driver or account is needed for listening. It refuses to replace an
+existing file. Reload to reset the fictional list and the first failure.
+No recording, verification receipt or acceptance is created.
+
+Try Escape, Enter to reopen, Tab to Delete, then Enter to hear the
+failure. Wait for speech to finish. Press Enter again to retry. Record
 the reader and browser versions, viewport and what was actually announced.
 Confirm the opening name, item, Trash consequence and initial Cancel focus.
 Check both actions in both directions, Escape and focus return. In the

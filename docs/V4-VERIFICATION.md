@@ -32,6 +32,26 @@ imposing checks on historical standards.
 }
 ```
 
+### Optional concurrent Chromium sessions
+
+Leave `WSS_CHROMIUM_SESSIONS` unset for sequential review. Set it to
+`2` or `3` only in the local process environment for an authorized
+read-only build with independent pages, enough memory and a dedicated
+driver that supports simultaneous sessions. Keep the value consistent
+across the client, local build, verifier and lookup. Recheck the source
+after changing it. The effective limit contributes to the Chromium
+evidence identity. No approval changes. Do not use this with stateful
+routes or shared mutable test accounts.
+
+Each page keeps its own fresh browser session, context checks, screenshots
+and cleanup. The verifier waits for every inspection, then writes a single
+ordered report. A failed capture remains unverified. Use the default and
+recheck if the machine is overloaded. Other values, mixed engines, missing
+Chromium binary settings and overlapping page filename prefixes use serial
+review. If affected IDs could share filenames, the run uses numbered file
+stems such as `view0` while retaining original page IDs in the ledger.
+Use recorded links instead of guessing filenames.
+
 ## Capture contract
 
 The example uses an exact image budget for the footer and tests each
