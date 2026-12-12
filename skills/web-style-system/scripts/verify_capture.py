@@ -55,6 +55,15 @@ return {ready:settled,safe:!privatePage, extent:root.scrollHeight,width:innerWid
 """
 
 
+def scroll_offsets(ctx,extent):
+    height=ctx["viewport"]["height"]
+    y=ctx["scroll"]["y"]
+    require(type(extent) is int and 0<extent<=height*80,"Review large or virtualized content separately.")
+    last=max(0,extent-height)
+    require(0<=y<=last,"Initial scroll position is outside this page.")
+    return list(dict.fromkeys([y,*range(0,last,height),last]))
+
+
 def capture(settings, ctx, revision, rules):
     require(settings.get("driver") and settings.get("origin"),
             "No local browser configured. Connect the approved build and driver, then rerun.")
@@ -94,11 +103,12 @@ def capture(settings, ctx, revision, rules):
             return data
         first=measure(y)
         extent=first["extent"]
-        require(0<extent<=h*80,"Review large or virtualized content separately.")
-        offsets=list(dict.fromkeys([y,*range(0,max(0,extent-h),h),max(0,extent-h)]))
+        offsets=scroll_offsets(ctx,extent)
         images=[]
         for position in offsets:
             result=measure(position)
+            if position==y:
+                require(result==first,"Measurements changed before capture. Wait for a stable view and retry.")
             require(result["extent"]==extent and not result["nested"],"Review changing content or nested scrolling.")
             images.append(base64.b64decode(request(driver,"GET",base+"/screenshot"),validate=True))
             require(measure(position)==result,"Measurements changed during capture.")
@@ -151,19 +161,27 @@ def inspect(root,folder,plan,page,model,revision,settings):
         return result
     try:
         observed=capture(settings,ctx,revision,[rule for rule,_ in selected])
-        require(observed["context"]==ctx and observed["revision"]==revision and observed["covered"]
-                and len(observed["findings"])==len(selected) and observed["images"],"Stale or incomplete render.")
+        offsets=scroll_offsets(ctx,observed["extent"])
+        require(observed["context"]==ctx and observed["revision"]==revision and observed["covered"] is True
+                and len(observed["findings"])==len(selected) and len(observed["images"])==len(offsets)
+                and observed.get("offsets",[0])==offsets,
+                "Stale or incomplete render. Capture the complete scroll range again.")
+        require(isinstance(observed.get("engineVersion"),str) and observed["engineVersion"].strip(),
+                "Missing browser version. Check the driver and capture again.")
         from PIL import Image
-        for i,data in enumerate(observed["images"]):
+        # Do not promote a partial image set to the next run's before capture.
+        for data in observed["images"]:
             with Image.open(BytesIO(data)) as image:
                 size=tuple(round(ctx["viewport"][k]*ctx["scale"]) for k in ("width","height"))
                 require(image.size==size and image.format=="PNG","Capture dimensions differ from the approved viewport.")
                 image.verify()
+        for i,data in enumerate(observed["images"]):
             path=folder/f"{key}-{i}.png"
             atomic(path,data)
             result["images"].append(dict(path=path.name,sha256=file_hash(path)))
-        result.update(engineVersion=observed["engineVersion"],extent=observed["extent"],offsets=observed.get("offsets"))
+        result.update(engineVersion=observed["engineVersion"],extent=observed["extent"],offsets=offsets)
     except Exception as exc:
+        result["images"].clear()
         reason=str(exc) if type(exc) is ValueError else "Browser capture failed. Check the local driver, render and image tools."
         for _,item in selected:
             item["reason"]=reason

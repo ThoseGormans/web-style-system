@@ -125,3 +125,45 @@ class CaptureTests(Fixture):
         self.model['references']['TABLE-01'][0]['context']={**self.ctx,'imageCssBounds':dict(x=3,y=3,width=220,height=500)}
         self.assertEqual(self.check()['checks'][0]['outcome'],'Unverified')
 
+
+    def test_value_cannot_change_between_initial_read_and_first_screenshot(self):
+        import base64
+        from verify_capture import MEASURE
+        samples=[]
+        def driver(endpoint,method,path,data=None):
+            if path=="/session":
+                return dict(sessionId="synthetic",capabilities=dict(browserName="chrome",browserVersion="test"))
+            if path.endswith("/execute/sync"):
+                if data["script"]!=MEASURE:
+                    return [0,0]
+                size="14px" if samples else "16px"
+                samples.append(size)
+                return dict(ready=True,safe=True,x=0,y=0,width=390,height=844,dpr=1,zoom=1,extent=844,
+                            revision="hash",role="guest",state="default",fixture="training",theme="light",
+                            nested=False,findings=[dict(visible=True,fit=True,values={"font-size":size})])
+            if path.endswith("/url"):
+                return "http://127.0.0.1:8234/orders.html"
+            if path.endswith("/screenshot"):
+                return base64.b64encode(image()).decode()
+        settings=dict(driver="http://127.0.0.1:9634",origin="http://127.0.0.1:8234")
+        with patch.object(vc,"request",side_effect=driver):
+            result=vc.inspect(self.root,self.folder,self.plan,self.page,self.model,"hash",settings)
+        self.assertEqual(samples[:2],["16px","14px"])
+        self.assertEqual(result["checks"][0]["outcome"],"Unverified")
+
+    def test_reject_partial_images_and_false_scroll_completion(self):
+        self.capture=mock_capture(self.ctx,"hash","16px")
+        self.capture.update(extent=1900,offsets=[0])
+        self.assertEqual(self.check()["checks"][0]["outcome"],"Unverified")
+        self.capture.update(offsets=[0,844,1056],images=[image(),image(),image((120,120))])
+        result=self.check()
+        self.assertEqual(result["checks"][0]["outcome"],"Unverified")
+        self.assertFalse(result["images"])
+        self.assertFalse(list(self.folder.glob("*.png")))
+
+    def test_require_full_finite_measurement_evidence(self):
+        self.capture=mock_capture(self.ctx,"hash","16px")
+        for overrides in [{"engineVersion":""},{"extent":0},{"covered":"no"}]:
+            self.capture={**mock_capture(self.ctx,"hash","16px"),**overrides}
+            self.assertEqual(self.check()["checks"][0]["outcome"],"Unverified")
+

@@ -162,3 +162,11 @@ Base `ba63db6` on the existing `develop` branch. Only disposable training copies
 - `tests/verify_host_test.py` covers these cases. Initial results included 4 failures and 4 missing features across 10 checks.
 - All 52 focused tests passed after correction. The installed probe reported project trust required and manual mode.
 - The sandbox stopped the ordinary Codex turn before instruction loading. No native execution claim follows from the probe.
+
+## Capture consistency | Tested with driver simulations
+
+- `tests/verify_capture_test.py` first reproduced 3 false matches. One response changed after the initial approved measurement.
+- `skills/web-style-system/scripts/verify_capture.py` now checks that the measurement remains stable through capture.
+- The verifier checks browser version, positive extent, complete scroll offsets and all image dimensions before retaining a comparison.
+- Partial evidence cannot become the next review's before image. All 12 capture tests passed after correction.
+- These are synthetic browser responses. A live Chromium run remains unverified.
