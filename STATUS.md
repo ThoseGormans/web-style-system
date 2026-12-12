@@ -1,5 +1,15 @@
 # Web Style System development status
 
+## December 12, 2026 | Instruction file checks and local scans
+
+CodeQL identified a race in `project-verify.mjs`. A file replaced after inspection
+could supply a different Verify preference. The reader now checks the opened file
+and its path against the original identity before reading from that handle.
+The writable check uses the same safeguards. The new replacement regression
+failed before the fix and passed afterward. All 114 isolated Node tests passed.
+The [scan record](VALIDATION.md#v3-local-scanners--december-12-2026) explains
+the four remaining CodeQL alerts and the limits of the file checks.
+
 ## December 12, 2026 | V3 dashboard accepted
 
 David accepted the V3 dashboard visuals and usability at `16a72d5`.

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /** Persist the owner's Verify preference in an assistant's project instructions. */
 import { createHash, randomUUID } from 'node:crypto';
+import { constants } from 'node:fs';
 import { link, lstat, open, readFile, realpath, rename, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,17 +31,39 @@ async function instructionPath(project, file) {
   return target;
 }
 
-async function snapshot(target) {
+function sameInstruction(info, expected) {
+  return info.isFile() && info.nlink === 1n && info.dev === expected.dev &&
+    info.ino === expected.ino && info.mode === expected.mode;
+}
+
+async function checkedFile(target, expected, writable = false) {
+  // Windows has no O_NOFOLLOW. On every platform check both the opened file and the name.
+  const access = writable ? constants.O_RDWR : constants.O_RDONLY;
+  const handle = await open(target, access | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0));
   try {
-    const info = await lstat(target);
-    if (!info.isFile() || info.isSymbolicLink() || info.nlink !== 1) {
-      throw Error('The instruction path must be an ordinary file without links.');
+    const opened = await handle.stat({bigint:true});
+    const named = await lstat(target, {bigint:true});
+    if (!sameInstruction(opened, expected) || !sameInstruction(named, expected)) {
+      throw Error('Project instructions changed during inspection. Inspect the latest file and retry.');
     }
-    return {info, bytes:await readFile(target)};
+    if (!writable) return await handle.readFile();
+  } finally {
+    await handle.close();
+  }
+}
+
+async function snapshot(target) {
+  let info;
+  try {
+    info = await lstat(target, {bigint:true});
   } catch (err) {
     if (err.code === 'ENOENT') return null;
     throw err;
   }
+  if (!info.isFile() || info.nlink !== 1n) {
+    throw Error('The instruction path must be an ordinary file without links.');
+  }
+  return {info, bytes:await checkedFile(target, info)};
 }
 
 function managedSetting(body, block) {
@@ -97,9 +120,8 @@ export async function configureProjectVerify(action, {project, file, dryRun = fa
   if (dryRun) return {...result, wouldChange:true, proposedStatus:update.intended, proposedConfigured:true};
   if (original) {
     // A writable parent can permit rename over a protected file. Require access to the file itself.
-    if (!(original.info.mode & 0o222)) throw Error('The project instruction file is read-only.');
-    const writable = await open(target, 'r+');
-    await writable.close();
+    if (!(original.info.mode & 0o222n)) throw Error('The project instruction file is read-only.');
+    await checkedFile(target, original.info, true);
   }
 
   const parent = path.dirname(target);
@@ -111,14 +133,15 @@ export async function configureProjectVerify(action, {project, file, dryRun = fa
   });
   let tempHandle;
   try {
-    tempHandle = await open(temporary, 'wx', original?.info.mode ?? 0o666);
+    const mode = original ? Number(original.info.mode & 0o777n) : 0o666;
+    tempHandle = await open(temporary, 'wx', mode);
     await tempHandle.writeFile(update.bytes);
-    if (original) await tempHandle.chmod(original.info.mode & 0o777);
+    if (original) await tempHandle.chmod(mode);
     await tempHandle.close();
     await instructionPath(project,file);
     const current = await snapshot(target);
-    if (original ? (!current || current.info.ino !== original.info.ino ||
-        current.info.mode !== original.info.mode || !original.bytes.equals(current.bytes)) : current) {
+    if (original ? (!current || !sameInstruction(current.info, original.info) ||
+        !original.bytes.equals(current.bytes)) : current) {
       throw Error('Project instructions changed during this update. Inspect the latest file and retry.');
     }
     if (original) await rename(temporary,target);

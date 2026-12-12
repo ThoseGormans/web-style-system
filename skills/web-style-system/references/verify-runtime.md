@@ -32,6 +32,11 @@ The default instruction file is `AGENTS.md` or `CLAUDE.md`, respectively for Cod
 Supply `--file path/to/rules.md` if the actual client loads a different file.
 Keep one active adapter per worktree. Review host settings before installing anything.
 
+Use a regular instruction file with one link. If Verify reports that instructions
+changed during inspection, let the other editor finish, review the current file
+and retry the same command. A failed inspection does not mean the owner opted in.
+Keep existing instructions and opt-outs intact.
+
 Add both `--driver http://127.0.0.1:9515` and `--origin http://127.0.0.1:8124` to setup for an authorized local render.
 Use distinct loopback ports. Only connect an existing dedicated browser driver to a sanitized local test build.
 The command never installs a driver. Omit both switches to record missing browser access.

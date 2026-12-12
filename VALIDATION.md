@@ -1,5 +1,85 @@
 # Package validation
 
+## V3 local scanners | December 12, 2026
+
+David authorized four disposable tools for this trial. The scans ran locally on
+Windows with no uploads, service installs or workflow changes. SHA-256 checks
+matched the release archives for CodeQL, Gitleaks and ClamAV. The original
+359-file snapshot matched the Git tree at `16a72d5`.
+
+- **Gitleaks 8.30.1** found no leaks in the tree or reachable history.
+  The repository was not shallow. The configured `--all` run reported 48 commits
+  with 50 reachable revisions including two merges. It used upstream rules,
+  an empty ignore file, disabled inline exceptions and full redaction.
+- **pip-audit 2.10.1** ran in its own virtual environment with the configured
+  strict, no-resolution options. It audited ten locked versions and reported
+  no known vulnerabilities. Independent checks confirmed all five direct pins
+  and all 36 SHA-256 digests against non-yanked PyPI files. Of those files,
+  31 were wheels and five were source archives. Every pin had a wheel.
+  The audit did not install the locked packages or test Ubuntu wheel resolution.
+- **ClamAV 1.5.5** updated and tested official databases (main 63, daily 28209,
+  bytecode 339). It scanned all 359 files with the configured PDF, archive,
+  encryption, size and two-day signature limits. Zero infected files, exit 0.
+  Published release assets were outside this local checkout scan.
+- **CodeQL 2.27.6** ran both extended security suites. The initial Python
+  extraction could not find the Windows `py` launcher. The supported
+  `python_executable_name=python` option selected Python 3.12.14.
+  The completed scan covered 51/51 Python files with zero alerts.
+  JavaScript covered 36/36 files. Its five alerts fell to four after the
+  correction. Both invocations also listed two workflow files. No managed
+  CodeQL setting changed. Managed analysis still excludes fork pull requests.
+
+### Findings review for the local scans
+
+**Medium, pre-existing, fixed.** The instruction reader checked a pathname and
+then reopened it to read the owner's preference. The new deterministic test in
+`tests/project_verify.test.mjs` substituted a second ordinary file after lookup.
+The old reader returned a result instead of refusing it. The corrected
+`skills/web-style-system/scripts/project-verify.mjs` checks device, inode, mode,
+regular file type and single link on the open handle and the current pathname.
+It reads through the same handle. Only a missing file at the initial lookup
+counts as absent. The existing lock and second snapshot remain. Unrelated
+writers can still race the final rename, so avoid concurrent instruction edits.
+
+All 11 preference tests passed, including the new substitution and hard-link
+cases. The full isolated Node suite passed 114/114 with no skips. A separate
+fresh installation retained existing instructions, preserved the disabled
+preference across removal and setup, allowed re-enabling and left all 11
+fictional inputs unchanged. The restricted shell denied hard-link creation.
+The ordinary Windows account ran both the failing and passing tests.
+Independent correctness, security and simplicity reviews confirmed the fix.
+The repeat JavaScript scan no longer reported `js/file-system-race`.
+
+With ten warm-up pairs and 50 alternating pairs on the same enabled file,
+the Node 26.14.0 in-process status median increased from 1.559 ms to 1.855 ms.
+The checks added about 0.30 ms in this sample. Both versions returned the same
+status and left the file unchanged. This excludes CLI startup and rendering.
+
+**Four alerts dismissed after review.** The two `js/xss-through-dom` paths in
+`verify_dashboard.mjs` at lines 44 and 366 receive URLs built by
+`verify_metrics.py` from a 32-digit hexadecimal run ID and either a fixed
+artifact name or a validated image basename. The replay uses the same rows.
+Local probes refused 12 unsafe image names and six invalid run IDs, omitted
+four unrecognized artifacts and preserved four valid image names. No external
+request occurred in the browser checks. The two `js/bad-tag-filter` reports
+at lines 59 and 99 of `tests/catalog-preview.test.mjs` are negative assertions
+on fixed literal inputs. They never filter application content. No scanner
+rule, exclusion or acceptance threshold changed.
+
+Gitleaks and ClamAV also passed on the corrected 359-file snapshot. Gitleaks
+and the local path and secret patterns found no matches in 21 local review
+surfaces, including HTML, JSON and the private review index. No scan implies
+that every possible secret or defect would be detected.
+
+The initial isolated run passed 112/112 Node tests. Python 3.12.14 ran 268
+tests in 164.662 s. After correction the full Python suite ran in a separate
+copy after native testing and took 169.086 s. Both runs had 266 passes,
+zero assertion failures, one error and one skip. Windows denied creation of
+a file symlink in `test_invalid_input_and_links` with WinError 1314.
+`test_symlink_image_escape_is_rejected_if_supported` skipped for the same
+capability. The junction, invalid plan, watcher and false-claim tests passed.
+No OS policy changed. The project has no separate lint or type-check command.
+
 ## V3 dashboard acceptance | December 12, 2026
 
 David explicitly accepted the **visuals and usability of the V3 dashboard**
