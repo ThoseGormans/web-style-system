@@ -123,15 +123,17 @@ def inventory(root,home,config,trigger,full=False,observe=False,turn=None):
                      gaps=last["impact"]["gaps"])
     if not delta["affected"]:
         return plan,current,model,problem,saved,None,last
-    edit_id=pending["id"] if pending else uuid.uuid4().hex
-    edit=dict(**delta,id=edit_id,source=digest(current),trigger=trigger,
-              time=pending["time"] if pending else hooks.now(),eligible=bool(delta["changes"]) or bool(pending and pending["eligible"]))
     if pending:
         edit=pending
         if full and pending.get("schema")=="edit/3":
             edit=dict(pending,**delta,expected={p["id"]:p["rules"] or [None] for p in plan["pages"]})
-            save(local(home,"edits/"+edit_id+".json"),edit)
+            save(local(home,"edits/"+edit["id"]+".json"),edit)
     else:
+        # A retry after journal publication but before checkpoint publication must
+        # find the original observation. A completed checkpoint changes the key.
+        revision=digest(current)
+        edit_id=digest([config["setupAt"],saved,revision])[:32] if saved else uuid.uuid4().hex
+        edit=dict(**delta,id=edit_id,source=revision,trigger=trigger,time=hooks.now(),eligible=bool(delta["changes"]))
         sequence=saved.get("sequence",0)+1
         saved["sequence"]=sequence
         renamed={old:new for old,kind in delta["changes"].items() if kind=="deleted"
@@ -144,7 +146,19 @@ def inventory(root,home,config,trigger,full=False,observe=False,turn=None):
                     expected={p["id"]:p["rules"] or [None] for p in plan["pages"] if p["id"] in edit["affected"]})
         if not edit["eligible"] and (prior or last):
             edit["retryOf"]=prior["id"] if prior else last["editId"]
-        save(local(home,"edits/"+edit_id+".json"),edit)
+        path=local(home,"edits/"+edit_id+".json")
+        if not path.exists():
+            save(path,edit)
+        else:
+            observed=load(path)
+            require(not local(home,"results/"+edit_id+".json").exists() and
+                    all(observed[k]==edit[k] for k in ("id","sequence","source","previous","changes","eligible")),
+                    "Conflicting journal entry. Review the saved checkpoint.")
+            if full:
+                edit.update(time=observed["time"],trigger=observed["trigger"])
+                save(path,edit)
+            else:
+                edit=observed
     # Only keep hashed event identities in private state. Preserve ownership across writers.
     turns=saved.get("pendingTurns",[]) if pending else []
     if turn and turn not in turns:

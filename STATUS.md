@@ -1,5 +1,24 @@
 # Web Style System development status
 
+## December 12, 2026 | Journal and measurement recovery
+
+In `verify.py` a retry of the same revision from the same intact checkpoint
+now finds the original journal entry after an interrupted write. In
+`verify_metrics.py` missing entries, restarted sequences and orphan receipts
+with normal edit IDs suppress unreliable rates. Valid reports remain readable.
+A V2 edit without branch information needs a validated result or the current
+snapshot digest. Invalid usage or pricing no longer overrides independent
+timings or valid token counts.
+
+The new `tests/verify_metrics_test.py` cases reproduced a delivery increase
+from 50% to 100%, duplicate observations, lost history after a restart,
+a V2 branch attribution error and unsupported cost values. All passed after
+correction. Independent reviewers rechecked the fixes. The isolated suite
+had 112 Node passes and 266 Python passes with the same file symlink error
+and skip. Five manual Chromium cycles measured 4939.14 ms for restoration
+and 572.19 ms for a passing repeat. Earlier native receipts were replayed
+separately. No new native delivery is inferred from the replay.
+
 ## December 12, 2026 | Windows directory containment
 
 At `6822a37` a disposable nested Windows junction let `verify_state.py`

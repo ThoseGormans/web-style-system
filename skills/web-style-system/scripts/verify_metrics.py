@@ -1,10 +1,8 @@
 
 """Reduce local, integrity-checked evidence to a portable allowlist for the shared calculator."""
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 import json
-import math
-from pathlib import Path
 import re
 import subprocess
 
@@ -14,6 +12,7 @@ from worksheet_io import scan_private
 INVALID = (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError, OverflowError)
 FILES = {'PAGE-VERIFICATION.pdf':'PDF', 'PAGE-VERIFICATION.md':'Report', 'AI-FIX-PROMPT.md':'Correction prompt'}
 ORIGINS = ('Stop','PostToolUse','watch','manual')
+INVENTORY_GAP = 'Missing or unreadable edit record. Totals cover known observations only.'
 
 
 def time_string(value):
@@ -30,7 +29,36 @@ def safe(value):
 
 
 def valid_number(n):
-    return type(n) in (float,int) and math.isfinite(n) and n>=0
+    # Keep counts exact in the JavaScript calculator and reject infinities and NaN.
+    return type(n) in (float,int) and 0<=n<2**53
+
+
+def public_label(value):
+    if not isinstance(value,str) or not value.strip() or not value.isprintable() or re.search(r'[?#@\\]',value):
+        return False
+    try:
+        safe(value)
+    except ValueError:
+        return False
+    return True
+
+
+def exclusive_usage(usage):
+    """Keep independent timings and token counts when optional pricing is unusable."""
+    if not (isinstance(usage,dict) and usage.get('scope')=='exclusive-turn' and usage.get('source')=='client'
+            and public_label(usage.get('model'))
+            and all(type(usage.get(k)) is int and valid_number(usage[k]) for k in ('input','cached','output'))
+            and usage['input']>=usage['cached']):
+        return None
+    tokens={k:usage[k] for k in ('input','cached','output','model')}
+    try:
+        priced=date.fromisoformat(usage.get('pricingDate'))
+    except (TypeError,ValueError):
+        return tokens
+    if (priced.isoformat()==usage['pricingDate'] and valid_number(usage.get('cost'))
+            and public_label(usage.get('pricingSource')) and public_label(usage.get('currency'))):
+        tokens.update({k:usage[k] for k in ('cost','pricingSource','pricingDate','currency')})
+    return tokens
 
 
 def observation(folder, ledger):
@@ -40,17 +68,11 @@ def observation(folder, ledger):
         require(record['ledgerSha256']==file_hash(ledger) and record['runId']==folder.name
                 and record['schema']=='observation/3' and record['scope']=='single-edit','Wrong observation.')
         result={k:record[k] for k in ('turn','receipt') if valid_number(record.get(k))}
-        usage=record.get('usage',{})
-        if (usage.get('scope')=='exclusive-turn' and usage.get('source')=='client'
-                and all(type(usage.get(k)) is int and usage[k]>=0 for k in ('input','cached','output'))
-                and usage['input']>=usage['cached'] and isinstance(usage.get('model'),str) and usage['model']):
-            result['usage']={k:usage[k] for k in ('input','cached','output','model')}
-            if (valid_number(usage.get('cost')) and usage.get('pricingSource') and usage.get('pricingDate')
-                    and usage.get('currency')):
-                result['usage'].update({k:usage[k] for k in ('cost','pricingSource','pricingDate','currency')})
-        return safe(result)
     except INVALID:
         return {}
+    if usage:=exclusive_usage(record.get('usage')):
+        result['usage']=usage
+    return result
 
 
 def picture(img, prefix):
@@ -166,20 +188,29 @@ def records(home, plan, state, warnings):
     from verify import receipt
     source=state.get('source',{})
     pending=state.get('pending') or {}
+    current_revision=digest(source)
     interruptions={p.stem for p in local(home,'interruptions').glob('*.json')}
     results={p.stem:p for p in local(home,'results').glob('*.json')}
     rows=[]
+    # The sequence belongs to the working copy across branches, before filtering.
+    sequences=set()
+    last_sequence=state.get('sequence',0)
     for path in local(home,'edits').glob('*.json'):
         try:
             edit=load(path)
             require(edit['id']==path.stem and re.fullmatch('[0-9a-f]{32}',edit['id'])
                     and type(edit['eligible']) is bool and isinstance(edit['affected'],dict)
                     and re.fullmatch('[0-9a-f]{64}',edit['source']),'Invalid edit.')
+            seq=edit.get('sequence',0)
+            require(type(seq) is int,'Invalid order.')
+            if 'sequence' in edit or edit.get('schema')=='edit/3':
+                # A lost checkpoint can restart numbering. Keep readable history by ID.
+                if not 0<seq<=last_sequence or seq in sequences:
+                    warnings.add(INVENTORY_GAP)
+                sequences.add(seq)
             if edit.get('root',source.get('root'))!=source.get('root') or edit.get('branch',source.get('branch'))!=source.get('branch'):
                 warnings.add('Other branch or working copy excluded.')
                 continue
-            seq=edit.get('sequence',0)
-            require(type(seq) is int,'Invalid order.')
             row=safe(dict(id=edit['id'],eligible=edit['eligible'],at=time_string(edit['time']),sequence=seq,
                           source=edit['source'],observer=edit.get('trigger','unknown'),origin=None,
                           changes=edit['changes'],affected=list(edit['affected']),paths=edit['affected'],
@@ -207,6 +238,12 @@ def records(home, plan, state, warnings):
                 elif edit.get('schema')=='edit/3' and seq<state.get('sequence',0):
                     outcome='Missing'
                 gap(row,edit,plan,outcome)
+            if ('branch' not in edit or 'root' not in edit) and not row['origin'] and edit['source']!=current_revision:
+                # Without a validated candidate or exact current snapshot, V2 cannot
+                # establish which branch owns an observation with no usable receipt.
+                warnings.add('Unattributed historical edit excluded. Check its original working copy.')
+                warnings.add(INVENTORY_GAP)
+                continue
             row['kind']='shared' if len(row['affected'])>1 else 'one page'
             if row.get('full'):
                 row['kind']='full'
@@ -216,7 +253,9 @@ def records(home, plan, state, warnings):
                 row['kind']='restored'
             rows.append(row)
         except INVALID:
-            warnings.add('Unreadable edit record. Totals cover known observations only.')
+            warnings.add(INVENTORY_GAP)
+    if len(sequences)!=last_sequence:
+        warnings.add(INVENTORY_GAP)
     rows.sort(key=lambda r:(r['at'],r['sequence'],r['id']))
     known=set()
     by_run={}
@@ -232,10 +271,12 @@ def records(home, plan, state, warnings):
                 rec=load(path)
                 if rec['runId'] in by_run and rec==load(results[by_run[rec['runId']]['id']]):
                     by_run[rec['runId']]['duplicates']+=1
-                else:
-                    warnings.add('Unmatched result excluded.')
+                    continue
+                warnings.add('Unmatched result excluded.')
             except INVALID:
                 warnings.add('Damaged result excluded.')
+            if re.fullmatch('[0-9a-f]{32}',path.stem):
+                warnings.add(INVENTORY_GAP)
     repeats=list(local(home,'repeats').glob('*.json'))
     if not repeats and (home/'repeat.json').exists():
         repeats=[home/'repeat.json']
@@ -322,7 +363,7 @@ def collect(home):
         if last['outcome'] in ('Unknown','Pending'):
             freshness=last['outcome']
     pages=inventory(plan,source,rows)
-    if any(w.startswith('Unreadable edit') for w in warnings):
+    if INVENTORY_GAP in warnings:
         freshness='Unknown'
         for item in pages:
             item.update(status='Stale',result='Unknown',measured=0,unresolved=item['required'])

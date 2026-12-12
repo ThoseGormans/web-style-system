@@ -104,6 +104,29 @@ class Dashboard(Command):
         self.assertIsNone(s['current'])
         self.assertEqual(s['pages'][0]['status'],'Stale')
 
+    def test_lost_interrupted_edit_cannot_improve_delivery(self):
+        self.setup('codex')
+        self.edit()
+        self.hook('PostToolUse')
+        first = next((self.home/'edits').glob('*.json'))
+        self.hook('Interrupt')
+        self.restore_header()
+        self.call('hook','--host','codex',event=dict(hook_event_name='Stop',cwd=str(self.root),
+                  session_id='synthetic',turn_id='2'))
+        self.assertEqual(self.summary()['all']['nativeRate'], 50)
+        saved = first.read_bytes()
+        first.unlink()
+        self.call('dashboard')
+        s = self.summary()
+        self.assertIsNone(s['all']['nativeRate'])
+        self.assertIsNone(s['recent']['browserRate'])
+        self.assertIsNone(s['current'])
+        self.assertEqual(s['freshness'], 'Unknown')
+        self.assertTrue(s['warnings'])
+        first.write_bytes(saved)
+        self.call('dashboard')
+        self.assertEqual(self.summary()['all']['nativeRate'], 50)
+
     def test_separate_turn_does_not_inherit_prior_pages(self):
         self.setup('codex')
         self.edit()
@@ -129,6 +152,70 @@ class Dashboard(Command):
         self.hook('Stop')
         self.assertEqual(len(list((self.home/'runs').iterdir())),1)
 
+    def test_restarted_checkpoint_preserves_all_readable_reports(self):
+        self.setup()
+        self.edit()
+        reports = [self.call('run',code=2)]
+        self.restore_header()
+        reports.append(self.call('run',code=2))
+        (self.home/'state.json').write_text('broken')
+        reports.append(self.call('run',code=2))
+        self.call('dashboard')
+        s = self.summary()
+        self.assertCountEqual([r.get('run') for r in s['rows']], [r['runId'] for r in reports])
+        self.assertIsNone(s['all']['nativeRate'])
+        self.assertIsNone(s['current'])
+
+    def test_before_checkpoint_failure_keeps_one_observation_on_retry(self):
+        self.setup()
+        self.edit()
+        config = vs.load(self.home/'config.json')
+        def fail(path,data):
+            if path.name=='state.json' and data.get('pending'):
+                raise OSError('interrupted before checkpoint')
+            vs.save(path,data)
+        with patch.object(verify,'save',side_effect=fail), self.assertRaises(OSError):
+            verify.inventory(self.root,self.home,config,'PostToolUse',observe=True)
+        first = next((self.home/'edits').glob('*.json'))
+        out = self.call('run',code=2)
+        self.assertEqual(list((self.home/'edits').glob('*.json')), [first])
+        s = self.summary()
+        self.assertEqual(s['all']['eligible'], 1)
+        self.assertEqual(s['all']['manual'], 1)
+        self.assertEqual(s['rows'][0]['observer'], 'PostToolUse')
+        self.assertEqual(s['rows'][0]['run'], out['runId'])
+
+    def test_unmatched_legacy_receipt_invalidates_denominator(self):
+        self.setup('codex')
+        self.edit()
+        self.hook('Stop')
+        # V2 had no sequence. A surviving receipt is evidence of a lost journal entry.
+        vs.save(self.home/'results'/('a'*32+'.json'),dict(runId='b'*32,sha256='c'*64))
+        self.call('dashboard')
+        self.assertIsNone(self.summary()['all']['nativeRate'])
+
+    def test_unassigned_legacy_edit_is_excluded_after_branch_change(self):
+        self.setup()
+        self.edit()
+        self.call('dashboard')
+        path = next((self.home/'edits').glob('*.json'))
+        fields = 'changes indexChanges affected excluded gaps invalidate id source trigger time eligible'.split()
+        legacy = {k:v for k,v in vs.load(path).items() if k in fields}
+        vs.save(path,legacy)
+        state = vs.load(self.home/'state.json')
+        state.pop('sequence')
+        state['pending'] = legacy
+        vs.save(self.home/'state.json',state)
+        self.call('dashboard')
+        self.assertEqual(self.summary()['all']['uncertain'],1)
+        with patch.object(vs,'branch',return_value='synthetic-other'):
+            verify.inventory(self.root,self.home,vs.load(self.home/'config.json'),'audit',observe=True)
+            from verify_metrics import collect
+            s = collect(self.home)
+        self.assertEqual(s['all']['eligible'],0)
+        self.assertIsNone(s['all']['nativeRate'])
+        self.assertTrue(s['warnings'])
+
     def test_exclusive_usage_only_with_a_bound_source(self):
         self.setup()
         self.edit()
@@ -145,6 +232,35 @@ class Dashboard(Command):
         path.with_name('observation.v3.json').write_text(json.dumps(record))
         self.call('dashboard')
         self.assertNotIn('usage',self.summary()['rows'][0])
+
+    def test_unreliable_usage_cannot_supply_cost_or_erase_turn_time(self):
+        from verify_metrics import observation
+        ledger = self.root/'ledger.json'
+        ledger.write_text('{}')
+        record = dict(schema='observation/3',runId=self.root.name,ledgerSha256=vs.file_hash(ledger),
+                      scope='single-edit',turn=900,receipt=500)
+        tokens = dict(input=120,cached=90,output=30,model='fictional')
+        price = dict(cost=0,currency='USD',pricingSource='Published rate card',pricingDate='2026-12-12')
+        def observed(**changes):
+            usage = dict(scope='exclusive-turn',source='client',**tokens,**price)
+            usage.update(changes)
+            (self.root/'observation.v3.json').write_text(json.dumps(dict(record,usage=usage)))
+            result = observation(self.root,ledger)
+            self.assertEqual((result.get('turn'),result.get('receipt')), (900,500))
+            return result.get('usage')
+        self.assertEqual(observed(), {**tokens,**price})
+        for bad in [dict(pricingDate='2026-02-30'),dict(pricingDate=True),dict(pricingSource=' '),
+                    dict(pricingSource={'label':'fictional'}),dict(currency=['USD']),dict(cost=-1),
+                    dict(pricingSource='https://example.invalid/?key=private'),dict(currency=' '),
+                    dict(cost=10**400),dict(pricingSource='example@example.invalid')]:
+            with self.subTest(**bad):
+                self.assertEqual(observed(**bad), tokens)
+        for bad in [dict(model='  '),dict(scope='cumulative'),dict(input=2**53+1),
+                    dict(cached=121),dict(output=True)]:
+            with self.subTest(**bad):
+                self.assertIsNone(observed(**bad))
+        (self.root/'observation.v3.json').write_text(json.dumps(dict(record,usage=[])))
+        self.assertEqual(observation(self.root,ledger), dict(turn=900,receipt=500))
 
     def test_legacy_observation_without_lifecycle_is_uncertain(self):
         self.setup('codex')
