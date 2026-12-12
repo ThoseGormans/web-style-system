@@ -1,5 +1,66 @@
 # Package validation
 
+## Follow-up from ba63db6 · December 11, 2026
+
+**Automatic watcher verified. Native Codex completion and Chromium rendering remain unverified.**
+The code checkpoint was `e54fcf9` on `develop`. All checks used disposable copies of the fictional example.
+See the [native trial](examples/verify-v2/README.md#prove-native-codex-execution-separately) and [diagnostic command](skills/web-style-system/references/verify-runtime.md#confirm-execution).
+
+### Native capability checks
+
+- Codex CLI 0.172.0-alpha.2 reported the hook feature enabled. The installed package saved 3 project hook definitions.
+- The real local Codex app server returned 0 project hooks. It warned that this project needed trust.
+- A separate disposable profile parsed the definitions as untrusted. Neither test granted permissions or ran a callback.
+- The ordinary Codex execution stopped before loading project instructions. The sandbox could not open a NETLINK_ROUTE socket.
+- The local Chromium launcher lacked its executable. The remote browser could not reach the disposable loopback server.
+- No native completion result, rendered comparison, browser speed or owner approval was inferred.
+
+### Corrections and evidence
+
+The regression cases reproduced a lost completion obligation after a manual report and an unsupported continuation after a turn change.
+A separate session could consume a watcher result. A second edit could also hide an earlier dependency path.
+New diagnostic tests check actual configuration scope, missing hooks and untrusted or changed definitions.
+
+Synthetic WebDriver responses exposed false matches after an unstable measurement, partial scrolling and invalid browser metadata.
+The verifier now checks all required offsets and images before accepting the capture set.
+Tests exercised the adapter independently of the live client probe.
+
+An independent editor received the ordinary header request without a verification prompt.
+The watcher was active before the first edit. No manual verifier command produced the 3 results.
+
+| Requested size | Run prefix | Trigger | Affected pages | Browser outcome |
+| --- | --- | --- | ---: | --- |
+| 14 px | `05ea005c` | watch | 3 | Incomplete |
+| 16 px restoration | `d64f1bc5` | watch | 3 | Incomplete |
+| 15 px offline | `55025e7e` | watch | 3 | Incomplete |
+
+Orders, Returns and Shipments import the shared header. About uses separate styles.
+The 3 iterations produced 3 distinct receipts and 9 Unverified browser checks. There were 0 missed receipts and 0 false passes.
+All 3 one-page PDF reports were rendered and inspected. The original approval, stylesheet and plan stayed byte-identical.
+The installed script fingerprint was `968f6da5ea281c3814e91b5e8636b1d1d2e23116043ea6f597e5bad26fae5546`.
+
+### Median command time in milliseconds
+
+Each version ran 5 times in fresh projects. The order alternated between versions.
+Each trial measured wall time including Python startup and report generation where applicable.
+The synthetic callback measured an unchanged source tree. It did not involve a live edit session.
+
+| Offline case | ba63db6 | e54fcf9 |
+| --- | ---: | ---: |
+| Full review, 4 pages | 186.97 | 187.84 |
+| Visible copy, 1 page | 185.57 | 185.85 |
+| Shared header, 3 pages | 190.71 | 205.66 |
+| Unchanged repeat, 3 pages | 181.23 | 198.77 |
+| Simulated PostToolUse | 188.74 | 131.71 |
+
+The simulated callback took 30.2% less time after removing a duplicate preference lookup.
+The offline shared and repeat reviews took 7.8% and 9.7% longer in this sample.
+All incomplete repeats required fresh attempts. No 80% time saving was demonstrated. Token use and cost remain unknown.
+
+The isolated regression commands were `node --test` and `python -m unittest discover -s tests -p "*_test.py"`.
+Node 24.24.0 passed 102 tests. Python 3.12.16 passed 221 tests. Both suites had 0 failures and 0 skips.
+No runtime dependency changed. The PDF tools were the installed versions listed in the previous validation.
+
 ## Verify V2 · December 11, 2026
 
 **Built and tested locally. Live host enforcement, browser acceptance and release remain open.**

@@ -46,6 +46,26 @@ When repeating setup, include all intended switches. An omitted driver clears th
 5. Make one ordinary authorized edit in the disposable example.
 6. Recheck `doctor` and the matching run. Record the trigger, revision, affected pages and missing evidence.
 
+For Codex, also check whether the installed client loads the exact hooks.
+
+```sh
+python -B .agents/skills/web-style-system/scripts/verify.py self-test --probe-codex
+```
+
+This explicit diagnostic starts a temporary local Codex app server.
+It requests `hooks/list` for the current project and closes the server without starting a turn.
+The check compares the project path, command, event, enabled state, execution mode and trust.
+It does not approve a project, save hook trust, sign in or invoke the hooks.
+The check reports manual mode for missing, disabled, changed or untrusted hooks.
+If the CLI lacks this query, the probe reports unavailable. Use a watcher or the manual command.
+
+`registered` means the local file contains the expected entries.
+`adapterScope` identifies the configuration check. A ready configuration alone cannot establish live delivery.
+`hostCheck.status` of `loaded` means this CLI reports all 3 expected trusted hooks.
+The current editing session may still need a reload. Inspect `/hooks` in that client.
+`completionObserved` means the adapter processed Stop for the current receipt after setup.
+A PostToolUse observation alone cannot set that flag. A different revision invalidates it.
+
 Self-test checks the local adapter configuration and requests driver readiness when configured.
 It cannot establish live enforcement. A configured hook may be disabled, untrusted, unavailable or never invoked.
 An observed event records delivery to the adapter. A simulated event can produce the same record.
@@ -94,6 +114,9 @@ An edit with no valid receipt counts as missing or pending. No system can count 
 Callbacks use host JSON responses instead of review exit codes.
 PostToolUse inventories actual final bytes, independent of tool name or arguments.
 Stop reconciles again, including a change for which an edit event never arrived.
+A watcher or manual report can finish between the edit event and Stop.
+The originating turn still receives its result. Unrelated sessions cannot consume that result.
+The adapter retains hashed session and turn identifiers locally for this purpose.
 A failed check requests a truthful outcome once. Begin the reply with `Incomplete` or `Needs adjustment` as applicable.
 A repeated unsupported completion requests a halt. Never apply corrections from this message alone.
 A Codex Interrupt stops work for that turn. Resume on a later authorized turn or explicitly reconcile.

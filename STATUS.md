@@ -170,3 +170,12 @@ Base `ba63db6` on the existing `develop` branch. Only disposable training copies
 - The verifier checks browser version, positive extent, complete scroll offsets and all image dimensions before retaining a comparison.
 - Partial evidence cannot become the next review's before image. All 12 capture tests passed after correction.
 - These are synthetic browser responses. A live Chromium run remains unverified.
+
+## Local regression and measured performance | Tested
+
+- `skills/web-style-system/references/verify-runtime.md` documents the optional native hook query and receipt status.
+- `examples/verify-v2/README.md` separates the native client trial from the background watcher trial.
+- `VALIDATION.md` records the real Codex diagnostic, 3 ordinary edits, 5 timing trials per version and remaining browser limits.
+- The corrected package passed 102 Node and 221 Python tests. Both suites reported 0 failures and 0 skips.
+- The original approval, stylesheet and plan retained their bytes. Visual acceptance remains pending.
+- No customer application, global configuration, release, deployment or change to main was part of this follow-up.
