@@ -1,5 +1,103 @@
 # Package validation
 
+## V3 live retest from 16a72d5 | December 12, 2026
+
+The [accepted dashboard](#v3-dashboard-acceptance--december-12-2026) is
+unchanged. The completed trial used the scripts committed in `78219c5`,
+including the [instruction reader correction](#v3-local-scanners--december-12-2026).
+The `verify*` fingerprint remained
+`0b1639dce966e7181abd6eb2cc3b4ef1e4f749048bde974769e3cddcbbb9a301`.
+The coordinator separately compared every installed script with the repository.
+The [tool versions](#native-evidence) were unchanged.
+
+### Trust and first attempt
+
+David authorized one temporary fictional folder and three commands. The
+client displayed a repository warning. Git found no enclosing repository.
+Windows confirmed the proposed trust target was the identical physical
+directory with different capitalization. Two unrelated plugins were excluded
+only in the fixture. The Codex client listed exactly three trusted project
+commands, PostToolUse, Stop and Interrupt. Both preflights loaded those hooks,
+started an empty session and confirmed driver readiness and an inactive watcher.
+The editor ran separately with workspace-write protection.
+
+At the original checkpoint the unchanged full baseline
+`7bde1f21528d4874ac0adbd91fbe08a1` had three Matches and one Unverified.
+The first 14 px edit produced receipt `b7e8f8a34ad34eccb6b4b86634285e70`.
+The CSS was correct and the server returned it. All three captures failed.
+The dashboard recorded one native delivery, 0/3 measured and 3/9 required
+artifacts. The verifier took 43968 ms, the edit to receipt interval was
+244573.90 ms and the turn took 478091.55 ms. Stop blocked a Needs adjustment
+response and accepted Incomplete using the same receipt. One command matched
+the coordinator's broad command pattern **after** the receipt. It could not
+have supplied that receipt. The attempt failed the three Adjust requirement
+and stopped before the next request. Its evidence remains separate.
+
+CodeQL was active during the failed capture. The precise cause was not
+established. After the scan, the coordinator restarted the dedicated driver
+with local diagnostics and reinstalled the corrected package in the same
+approved folder with a fresh journal, original inputs and identical commands.
+No timeout or acceptance rule changed.
+
+### Completed three-turn trial
+
+The fresh 16 px reference and manual baseline
+`1bfa85c2633544b9904816decfb0e5f3` matched on all three tables. About had no
+approved rule, so the full baseline was Incomplete and excluded from the
+edit denominator. Orders, Returns and Shipments import table.css and therefore
+header.css. About imports about.css and base.css. Each affected capture used
+Chromium 151.0.7922.34, 390 × 844 CSS pixels, scroll (0, 0), scale and zoom 1,
+guest, default state, light theme and training data.
+
+| Edit and automatic receipt | Three table checks | Verifier ms | Dashboard preparation ms | Edit to receipt ms | Total turn ms |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 14 px · `112c35a7a3f9440cbc4c58bf603be1ae` | 3 Adjust | 4109 | 126.00 | 187535.17 | 296752.27 |
+| Restore 16 px · `b0359b1d456e4caf84b15671325263b0` | 3 fresh Match | 4484 | 124.19 | 79977.54 | 115874.98 |
+| Offline 15 px · `efaa750b963044fea46421b0db1cd66e` | 3 Unverified | 6437 | 122.56 | 121804.15 | 159704.37 |
+
+The editor received only the [three ordinary requests](docs/V2-CODEX-HANDOFF.md#4-run-3-ordinary-turns).
+The coordinator matched the editor thread and submitted turn separately from
+reviewer activity. Every file digest matched the edit, receipt and ledger.
+PostToolUse observed each change. The new receipt fell inside its editor's
+Stop interval in all three cases. There were no manual command matches,
+Stop-only recoveries, duplicate receipts, pending checks or watcher deliveries.
+The three restored images matched the original references byte for byte.
+Only the dedicated driver was stopped before edit three. Its port refused
+connections while all three routes returned HTTP 200 with 16 px, then 15 px.
+The outage supplied no current image, browser version or measurement. The
+recovery action identified the driver. The 16 px Match remained historical.
+
+Independent checks of all three automatic HTML and JSON snapshots found
+1/1, 2/2 and 3/3 native deliveries, 3/3, 6/6 and 6/9 measured checks and
+10/10, 19/19 and 22/28 required artifacts. The last summary showed one
+verified edit, 33.33% compliance and 78.57% artifact completeness.
+The review copy bound measured times and inspection counts to the original
+ledgers. Original live snapshots retain observation-based estimates. Each
+workload has one live sample. Total turns include editor and reviewer work.
+Dashboard preparation excludes final serialization and writes. The earlier
+[five-cycle benchmark](#five-manual-cycles-on-the-corrected-package) remains
+the separate unchanged-repeat comparison.
+
+All six reports were checked against the ledgers. All 30 PDF pages were
+rendered and inspected, eight in the failed attempt and 22 in the completed
+trial. Chromium checked the original completed snapshot, review copy, failed
+attempt and new demonstration at the same three dashboard widths. All 12
+combinations passed. All 40, 31, 15 and 12 local targets opened respectively.
+No external request or script error was observed.
+
+The coordinator verified the original approvals, frozen plan and reference
+images, stopped both services and confirmed both ports refused connections.
+All 111 inventoried evidence files retained their digests after adapter removal.
+Codex removed the temporary folder and three hook trust entries. All other
+configuration values were unchanged. Only sanitized results are published.
+
+No live editor claimed success on an incomplete result. The blocked wording
+above is separate from the isolated false-success test. Cumulative client
+usage cannot establish comparable per-edit savings. The 60% target and the
+two [Windows file symlink checks](#v3-local-scanners--december-12-2026)
+remain unverified. The dashboard acceptance does not approve the fictional
+project, a customer page or a release.
+
 ## V3 local scanners | December 12, 2026
 
 David authorized four disposable tools for this trial. The scans ran locally on

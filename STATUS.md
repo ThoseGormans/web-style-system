@@ -1,5 +1,21 @@
 # Web Style System development status
 
+## December 12, 2026 | V3 live verification on the corrected package
+
+The [fresh native trial](VALIDATION.md#v3-live-retest-from-16a72d5--december-12-2026)
+verified the scripts in `78219c5`. All three ordinary edits produced one
+automatic receipt each with the watcher off. The 14 px change produced three
+Adjust checks. Restoring 16 px produced three fresh Match checks. The 15 px
+outage produced three Unverified checks. One earlier failed capture attempt
+remains separate. The dashboard reconciled with both attempts.
+
+David accepted the dashboard at `16a72d5`. All four local scanners ran.
+The instruction-file race was fixed. All 114 Node tests and 266 of 268 Python
+tests passed. Two file symlink checks still need a capable environment.
+Live rejection of a false success claim and comparable token savings remain
+unobserved. The temporary adapter and trust entries were removed. Original
+approvals are unchanged. No deployment or release was authorized.
+
 ## December 12, 2026 | Instruction file checks and local scans
 
 CodeQL identified a race in `project-verify.mjs`. A file replaced after inspection
