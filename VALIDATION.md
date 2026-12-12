@@ -1,5 +1,88 @@
 # Package validation
 
+## Local result lookup from 14cba12
+
+On December 12, 2026 we tested a separate, opt-in reader for the V3
+journal. The command uses the existing snapshot, receipt and dashboard
+row validators. It checks the last non-repeat row against the saved
+sequence, source and receipt, then checks the inputs again. It leaves the
+writer lock available to native hooks. This is a point-in-time observation.
+Files can change after it returns. A current scoped result says nothing
+about approval of the entire project or resolution of earlier gaps.
+
+### Installed trial
+
+The installer copied the skill into a new fictional project. Chromium and
+ChromeDriver 151.0.7922.34 used the same local training conditions as the
+[direct trial](#direct-local-recheck). The manual adapter had no active
+watcher. The full baseline returned Incomplete with three Match checks and
+one Unverified page. Switching the shared header between LF and CRLF made
+the prior result unavailable before the next run. Three fresh matches
+followed. Five manual repeats reused the same 15 checks in total. After
+each repeat the separate lookup still identified the original producer.
+Restoring the source again withheld the old result until a new receipt
+recorded three fresh matches.
+
+| Local lookup | Samples | Process time in ms, in order |
+| --- | ---: | --- |
+| Incomplete baseline | 1 | 255.25 |
+| Changed source, before verification | 2 | 206.18, 198.97 |
+| After passing repeats | 5 | 246.73, 262.80, 251.21, 255.03, 259.27 |
+| After fresh restoration | 1 | 270.56 |
+
+The five repeat lookups had a median of 255.03 ms including Python startup.
+Every lookup preserved every evidence file hash. The six passing lookups
+and the baseline agreed with the verifier output and dashboard revision,
+run ID and check counts. The final dashboard still counted two eligible
+manual edits, six measurements, five repeats and zero duplicates. The nine
+lookups generated no records. These are local process measurements. No
+client turn was submitted for them and no usage or price was inferred.
+The [paired token experiment](#v3-paired-review-measurements--december-12-2026)
+remains the basis for the 60% target.
+
+Chromium opened 33 evidence targets and passed keyboard, touch, filter and
+layout checks at 320, 390 and 1280 CSS pixels. All 18 PDF pages were rendered.
+We inspected 12 distinct images and matched the other six by hash.
+The temporary adapter was removed and both test services stopped.
+
+### Findings and regression checks
+
+Independent review identified three problems in the new reader. Holding the
+writer lock could interfere with native events, replacing a report during
+lookup could leave a stale pass and other-branch history could suppress a
+valid current result. The reader now avoids the lock, revalidates evidence
+and distinguishes inventory gaps from unrelated warnings. The initial
+lock test ran in the wrong directory. The corrected test acquired the lock
+during the actual fixture scan. A separate test showed that the reader could
+return a result without Git protection for the evidence folder. It now
+requires the existing ignore rule without repairing or creating files.
+All four cases passed on recheck. Independent review found no remaining
+material issue in those changes.
+
+The isolated index copy passed 114/114 Node 26.14.0 tests (1.828 s).
+Python 3.12.14 ran 278 tests in 180.869 s with 276 passes including all
+ten lookup tests, zero assertion failures, one error and one skip. The
+two Windows file symlink limitations remain. The two test file hashes
+matched the [prior Linux run](#file-symlink-coverage). Neither that guest
+nor a live trusted editing session was rerun. The lookup is independent
+of the automatic hook entry points and no trust setting changed.
+
+### Local scanner scope
+
+- CodeQL 2.27.6 extended security analysis covered 53/53 Python files,
+  including the new command and its tests, with zero alerts. The first
+  two extraction attempts failed on the Windows Python alias and missing
+  launcher. Selecting the installed Python with the documented extractor
+  option resolved both. JavaScript was unchanged and its
+  [earlier findings](#v3-local-scanners--december-12-2026) remain separate.
+- Gitleaks 8.30.1 found no leaks in the isolated implementation snapshot
+  or local Git history. Separate staged checks covered private paths.
+- The audit input check validated ten hashed pins and all five direct
+  requirements. pip-audit 2.10.1 found no known vulnerabilities in the ten
+  pinned packages. The new command adds no dependency.
+- ClamAV 1.5.5 used official signatures and found zero infected files
+  among the 361 files in the isolated implementation snapshot.
+
 ## Codex input and call review from 201ac63
 
 ### Initial input

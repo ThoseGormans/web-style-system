@@ -90,6 +90,10 @@ Reconcile the independent edit inventory with checksummed receipts. Missing or s
 Track observed edits, automatic coverage, consumers, exclusions, recurring differences, approval gaps, inspections, time and reuse.
 Report costs and token use only with reliable measurements. Target zero silent omissions, stale passes and unnecessary repeat decisions.
 The targets for unchanged work are 80% less review time and 60% fewer tokens. Measure them independently.
+The optional [local result lookup](docs/PAGE-VERIFICATION.md#check-a-result-without-another-model-turn)
+reads the latest scoped receipt without creating an observation or starting a model.
+Withhold stale or ambiguous results. A lookup counts toward neither automatic delivery
+nor a new review, browser measurement, token sample or owner decision.
 
 The [V3 dashboard](docs/PAGE-VERIFICATION.md#open-the-v3-dashboard) extends the V2 journal and local commands within the same four phases.
 Keep HTML and `dashboard/3` JSON in agreement. Show the active plan, including exclusions and never-reviewed contexts.

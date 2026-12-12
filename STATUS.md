@@ -1,5 +1,21 @@
 # Web Style System development status
 
+## December 12, 2026 | Local result lookup
+
+From `14cba12`, the optional
+[local command](docs/PAGE-VERIFICATION.md#check-a-result-without-another-model-turn)
+answers a scoped status question without a model session or new review.
+`scripts/local-result.py` inside the skill uses the existing receipt and
+dashboard checks. It leaves native hook code and the installed verifier
+fingerprint unchanged. Ten tests in `tests/local_result_test.py` cover the
+new behavior. REQUIREMENTS.md and the user guide distinguish lookup from
+verification and acceptance.
+
+[Five measured lookups](VALIDATION.md#local-result-lookup-from-14cba12)
+took a median of 255.03 ms. The earlier 60% Codex token target remains
+unmet for equivalent model tasks. Choosing a local lookup avoids that
+task entirely for a status question. All previous approvals stand.
+
 ## December 12, 2026 | Codex input and model calls
 
 The [local prompt investigation](VALIDATION.md#codex-input-and-call-review-from-201ac63)

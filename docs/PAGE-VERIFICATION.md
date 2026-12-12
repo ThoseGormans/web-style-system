@@ -57,6 +57,40 @@ Check the dashboard for missing receipts before reporting success.
 
 ## Check a result without another model turn
 
+For the latest recorded result against the files on disk, run this from
+the configured project root with the same Python and browser environment
+as the verifier.
+
+```sh
+python -B .agents/skills/web-style-system/scripts/local-result.py
+```
+
+The command reads local evidence and checks the current source. It prints
+JSON with the recorded outcome, Match, Adjust and Unverified counts,
+affected and excluded pages, revision, run ID, observer and producer.
+It leaves the journal and dashboard unchanged. It starts no model session,
+opens no browser and creates no repeat, edit or receipt.
+
+| Exit | Meaning | What to do |
+| --- | --- | --- |
+| 0 | Verified for the recorded scope | Check the named pages and comparison images. Owner acceptance remains separate. |
+| 1 | Needs adjustment | Inspect the differences before authorizing fixes. |
+| 2 | Incomplete | Resolve the missing evidence or scope before relying on the result. |
+| 3 | Unavailable | No trustworthy current result was found. Wait for any active writer, check setup and the journal, then recheck if needed. |
+
+Use this for a quick status question. It cannot verify an external build,
+detect a changed live browser state or certify the whole project. A lookup
+after reuse shows the original producer. Review the dashboard for repeat
+history, gaps and prior problems. Keep the normal review for new edits.
+
+The script ships with the skill. For an existing project, follow the
+[upgrade procedure](../skills/web-style-system/references/verify-runtime.md#upgrade-or-remove)
+and keep the journal, plan and approval files. Run the script from the
+reviewed installation, adjusting the example path for a versioned directory.
+To stop using it, return to the dashboard and diagnostic commands below.
+The lookup itself needs no schema migration, new dependency or change of
+preference.
+
 Choose the local action that answers your question. Keep the normal automatic
 checks on for edits. None of these actions changes owner acceptance.
 
