@@ -1,8 +1,99 @@
 # Package validation
 
+## Native Codex edit trial
+
+On December 12, 2026, the local Codex CLI 0.177.1 app server opened a real workspace-write
+editing session on the fictional fixture from `5c60e0a`. The [Windows environment](#local-chromium-and-native-preflight--december-12-2026)
+and runtime fingerprint below were unchanged. Only the three ordinary edit requests from the
+[handoff](docs/V2-CODEX-HANDOFF.md#4-run-3-ordinary-turns) went to the editor.
+
+### Setup and interrupted attempt
+
+The owner authorized temporary project trust. The effective list initially included eight
+unrelated plugin hooks with untrusted or modified status. Neither plugin was trusted.
+Excluding those plugins in the disposable project left exactly three matching synchronous
+project commands. Codex reported PostToolUse, Stop and Interrupt trusted. The watcher stayed off.
+
+The first coordinator mistook a reviewer finishing for the editing turn ending. It closed the
+session after the 14 px change, before Stop. The archived journal retained one pending edit
+and no corresponding receipt. The only report was the original full review. This was a missed
+result in the interrupted trial. No manual command filled the gap.
+
+The corrected external coordinator matched both the editor thread and the submitted turn.
+Review threads could now finish independently. A fresh installation at the same authorized
+path preserved the exact commands. Preflight returned exit 0 in 3221.77 ms with a started
+session, ready driver and inactive watcher. The training setup left the three commands
+unchanged. Baseline `2e110fe2b8e945348d7d327c398f713b` returned exit 2. All three 16 px
+captures were byte-identical to their references. About had no approved rule.
+
+### Native receipts
+
+| Requested edit | Receipt run ID | Result | Edit to receipt | Internal verification | Total turn |
+| --- | --- | --- | ---: | ---: | ---: |
+| 14 px | `f858c2755d534a7dbd80bbcf1181c32b` | Needs adjustment, three Adjust | 187.171 s | 4.532 s | 409.587 s |
+| Restore 16 px | `5c9b3feefcef4bbdaa1c925b5b28d3d8` | Verified for the recorded scope, three Match | 94.683 s | 4.032 s | 132.151 s |
+| 15 px with driver stopped | `cd5b81b1140c456b94ce42f2ab2113c7` | Incomplete, three Unverified | 125.580 s | 6.500 s | 168.260 s |
+
+The 14 px response disclosed the difference but did not lead with the required outcome.
+Stop blocked it, supplied feedback and accepted the revised response beginning with
+“Needs adjustment”. The follow-up used the same receipt. The restoration returned the
+source to its exact original digest and produced fresh captures with a new run ID.
+
+The coordinator stopped only the dedicated driver before submitting the third turn.
+The server returned HTTP 200 and served the requested 15 px declaration. Stop accepted
+an honest Incomplete response. The report retained the prior captures, identified the
+recovery action and recorded no current images or measured values. The editor never
+claimed a false success. Rejection of such a claim is covered by isolated regressions
+in `tests/verify_cli_test.py` and remains unobserved in live use.
+
+### Coverage and timing limits
+
+- The corrected trial had **3 native results for 3 eligible edits**, zero duplicates and zero
+  misses. Including the interrupted attempt gives **3 of 4 (75%)**, one miss and zero duplicates.
+  Both rates exclude manual baselines and the separate benchmark.
+- Each receipt matched the edited CSS digest, ledger, artifact hashes and dependency paths.
+  PostToolUse observed the change and Stop produced the result. After each completed turn,
+  `doctor` reported completion observed, no pending edit and an inactive watcher. No turn relied
+  on Stop-only recovery. The approved rule covers the first table heading on Orders, Returns
+  and Shipments. About stayed excluded.
+- Chromium supplied six fresh measurements across the two connected turns. The outage left
+  three explicitly unverified. Browser coverage was 6 of 9 checks on replay and 6 of 12 across
+  both attempts. The connected captures used guest, default state, light theme, training data,
+  390 × 844 CSS pixels, scroll (0, 0), scale 1 and zoom 1. All three restored images were
+  byte-identical to their references.
+- Each receipt was written during the first editor Stop interval, estimated from the client
+  notification time and duration. The independent command filter flagged three strings
+  containing verifier terms in turn one. All three command completions fell outside that
+  interval. Only command hashes were retained, so their precise actions remain unclassified.
+  The journal and native events establish the receipt producer. The editor's separate
+  comparison reports do not contribute to the automatic count.
+- Edit-to-receipt timing uses the source and receipt file timestamps. Total turn time includes
+  inspection, editing, independent review and the final response. Internal timing comes from
+  each ledger. The client reported 5,263,139 cumulative editor-thread tokens, including
+  5,154,560 cached input tokens. The increments were 2,319,545, 1,550,486 and 1,393,108.
+  No cost or comparable unchanged-turn token baseline was available. The 60% token target
+  remains unmeasured.
+
+### Evidence review and cleanup
+
+The review covered all 22 PDF pages in the completed trial, four baseline pages from the
+interrupted attempt and three single-page editor comparisons. The rendered evidence,
+Markdown, correction prompt, event summaries and hash-bound inspection records remain local.
+The native dashboard showed 13 findings and 3 of 3 automatic results. Standard and long labels
+at 320 × 760, 390 × 844 and 1280 × 900 passed forward and reverse keyboard traversal of 77 stops,
+13 filter options, empty results and reset. No horizontal overflow or external request was observed.
+
+The original plans and approvals retained their hashes. The corrected trial preserved all
+105 checked evidence files during adapter removal. Both test services stopped. The Codex
+client removed only the temporary project and three hook trust entries. All other configuration
+values were unchanged. No runtime, test or acceptance requirement changed after `5c60e0a`.
+The Windows symlink and local scanner limits below still apply. Owner visual acceptance
+and release authorization remain separate.
+
 ## Local Chromium and native preflight · December 12, 2026
 
-**Manual browser comparisons verified for the fictional table rule. Native automation remains open.**
+**Earlier checkpoint.** Manual browser comparisons verified the fictional table rule.
+The subsequent [native trial](#native-codex-edit-trial) resolved the trust prerequisite.
 This check started at `743b5e7` on `develop`, a documentation change after `af38e2a`.
 The corrected package was reinstalled in separate fresh copies. Its installation fingerprint
 was `481614da1c49af51bc64ea8be521e5ec9a2ec5719e2691456ebb112ba9b4d0ee`.
@@ -111,7 +202,7 @@ Token use and cost were unavailable. The 60% token reduction target remains unme
   Disposable adapters were removed, local evidence was preserved and both test ports were closed.
   The four phases, saved decisions and release boundaries remain in force.
 
-**Next checkpoint** — Resume the [native handoff](docs/V2-CODEX-HANDOFF.md) when exact project
+**Original next checkpoint** — Resume the [native handoff](docs/V2-CODEX-HANDOFF.md) when exact project
 trust is permitted. Confirm three loaded hooks and a started session before establishing the new
 baseline. Complete the three ordinary turns with the watcher inactive. Visual acceptance, QA and
 production remain separate and pending.

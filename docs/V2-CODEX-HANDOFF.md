@@ -1,10 +1,13 @@
 # V2 handoff for local Codex
 
-**Next task** — Prove that an ordinary page edit triggers verification in a live Codex session.
+**Trial objective** — Prove that an ordinary page edit triggers verification in a live Codex session.
 Keep the watcher off throughout the native trial. Use the fictional example only.
 
-**December 12 update** — Read the [Windows preflight and manual Chromium results](../VALIDATION.md#local-chromium-and-native-preflight--december-12-2026).
-That session stopped before project trust. The earlier host results below remain historical.
+**December 12 update** — The [native trial](../VALIDATION.md#native-codex-edit-trial) on `5c60e0a`
+produced all three expected receipts with the watcher off. See the trial record for the
+interrupted attempt and the remaining validation limits. The [earlier Windows preflight and
+manual Chromium results](../VALIDATION.md#local-chromium-and-native-preflight--december-12-2026)
+and the original checkpoints below remain historical.
 Use the current `develop` runtime in a fresh copy. If necessary,
 [select the matching Chromium build](../skills/web-style-system/references/verify-runtime.md#select-a-dedicated-chromium-build)
 before starting any test process. Manual results cannot satisfy the three native turns.
@@ -96,6 +99,12 @@ python -B .agents/skills/web-style-system/scripts/verify.py self-test --probe-co
 python -B demo.py preflight
 ```
 
+If the client lists additional hooks, review their sources before accepting anything.
+For this trial, use an isolated project with only the three reviewed commands.
+The Windows trial excluded two unrelated plugins with untrusted hooks in the disposable
+project's local configuration. No user-wide plugin choice changed. Keep managed requirements,
+existing protections and owner preferences in force. Stop if you cannot isolate the trial.
+
 Require the current installation, an enabled preference and 3 trusted hooks named `PostToolUse`, `Stop` and `Interrupt`.
 Require `hostCheck.status=loaded` in self-test and the following preflight values.
 
@@ -146,6 +155,11 @@ The verifier must preserve the requested CSS after every turn. The restoration r
 A restored source hash can equal the baseline hash. Require fresh capture evidence and a new receipt.
 
 Use the coordinating terminal after each turn. Record the evidence before continuing.
+
+When coordinating through the local Codex app server, match both the editing thread ID
+and the turn ID returned at submission. A reviewer can finish before the editor.
+Record review activity separately. Wait for the editing turn's own completion before
+reading the final receipt or closing the client. Keep identifiers private.
 
 ```sh
 python -B .agents/skills/web-style-system/scripts/verify.py doctor

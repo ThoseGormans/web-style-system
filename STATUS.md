@@ -1,10 +1,27 @@
 # Web Style System development status
 
-**Resume V2 in local Codex** — [Native verification handoff](docs/V2-CODEX-HANDOFF.md)
+**V2 verification** — [Live results](VALIDATION.md#native-codex-edit-trial) · [Native trial procedure](docs/V2-CODEX-HANDOFF.md)
 
-## December 12, 2026 | Chromium tested, native delivery open
+## December 12, 2026 | Native automatic verification demonstrated
 
-The latest [validation record](VALIDATION.md#local-chromium-and-native-preflight--december-12-2026)
+Local Codex used the `5c60e0a` runtime with three trusted project hooks and the watcher off.
+PostToolUse identified the three shared tables and excluded About. Stop issued one fresh
+receipt per ordinary edit. Chromium measured three differences at 14 px and three matches
+after restoration to 16 px. With the driver stopped, all three 15 px checks stayed Unverified.
+
+The completed trial delivered 3 of 3 results with no duplicates. Including the earlier
+coordinator interruption gives 3 of 4. The external coordinator now waits for the editing
+thread and turn before closing the session. The reports, image hashes, native timing and
+remaining limits are in [VALIDATION.md](VALIDATION.md#native-codex-edit-trial).
+
+The client enforced the opening outcome and accepted an honest Incomplete response.
+No live false success claim occurred. Two Windows symlink checks still need a capable host,
+and token savings remain unmeasured. Temporary trust was removed. Visual acceptance and any
+release remain separate owner decisions.
+
+## Earlier December 12 checkpoint | Chromium and Windows corrections
+
+The [earlier validation record](VALIDATION.md#local-chromium-and-native-preflight--december-12-2026)
 continues from `743b5e7` on `develop`. Earlier checkpoints below describe their original environments.
 
 - The fictional example retains the approved 16 px stylesheet. Windows checkout and edit handling now preserve the distinction between served source and approved bytes.
@@ -12,10 +29,7 @@ continues from `743b5e7` on `develop`. Earlier checkpoints below describe their 
 - Commands tolerate brief writer contention. PDF reports embed their fonts. Dashboard thumbnails reserve space during keyboard navigation.
 - Five manual Chromium cycles covered the three shared tables, an Orders copy edit and repeat behavior. A separate manual driver outage left all three tables Unverified and preserved the requested 15 px edit.
 - All 102 Node tests and 65 focused Python tests passed. The full Python run had 238 passes, one error and one skip. Both symlink restrictions reproduced on the original revision.
-- **Still required** — Project trust and the three reviewed commands in a real, disposable Codex session. The driver was ready and the watcher inactive. No native turn began. Automatic delivery, completion enforcement and native timing remain unknown.
-
-Resume at [native setup](docs/V2-CODEX-HANDOFF.md#2-prepare-a-separate-editing-session) only when the client can trust the exact test project.
-Keep the watcher off and establish a fresh reference after preflight. Visual acceptance and release decisions remain with the owner.
+- The first preflight stopped at project trust. The driver was ready and the watcher inactive. The later native trial above used a fresh installation after authorization.
 
 ## Earlier checkpoints
 
