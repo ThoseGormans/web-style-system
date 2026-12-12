@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {metrics, history, selectPeriod} from '../skills/web-style-system/scripts/verify_metrics.mjs';
+import {metrics, history, selectPeriod, summarize} from '../skills/web-style-system/scripts/verify_metrics.mjs';
 
 const fixture = JSON.parse(readFileSync(new URL('../examples/verify-v3/scenarios.json', import.meta.url)));
 function rows(statuses) {
@@ -68,4 +68,23 @@ test('selection keeps order and compares equal windows, missing scope never impl
   assert.deepEqual(previous,ed.slice(4,7));
   assert.equal(metrics(current).missing,1);
   assert.equal(selectPeriod(ed,{trigger:'manual'}).current.length,0);
+});
+
+test('summarizing twice is stable, reviews without a new edit cannot introduce another return',()=>{
+  const data={rows:rows(['Adjust','Match','Adjust'])};
+  data.rows[2].eligible=false;
+  const first=structuredClone(summarize(data));
+  assert.deepEqual(summarize(data),first);
+  assert.equal(first.issues[0].returns,0);
+});
+
+test('independent properties of the same rule have separate issue histories',()=>{
+  const edits=rows(['Adjust','Adjust','Adjust']);
+  for(const [i,row] of edits.entries()) for(const c of row.checks){
+    c.expected={'font-size':'16px',color:'black'};
+    c.differences=[i===1?'color':'font-size'];
+    c.fit='Confirmed';
+    c.reference='approved.png';
+  }
+  assert.deepEqual(history(edits).map(x=>x.returns),[1,0]);
 });

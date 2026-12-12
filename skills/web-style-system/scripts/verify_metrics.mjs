@@ -22,11 +22,19 @@ export function selectPeriod(rows, {from='', to='', trigger='', window='10'} = {
 export function history(rows) {
   const issues = new Map();
   for (const edit of rows) {
+    if (edit.reused || (!edit.eligible && !edit.full && !edit.retryOf)) continue;
     const groups = new Map();
     for (const check of edit.checks) {
       if (!check.group) continue;
-      if (!groups.has(check.group)) groups.set(check.group,[]);
-      groups.get(check.group).push(check);
+      for (const property of Object.keys(check.expected || {'':null})) {
+        const key = check.group + '/' + property;
+        if (!groups.has(key)) groups.set(key,[]);
+        let status = check.status;
+        if (property && status==='Adjust' && !check.differences.includes(property)) {
+          status = check.fit==='Confirmed' && check.reference ? 'Match' : 'Unverified';
+        }
+        groups.get(key).push({...check,status,property});
+      }
     }
     for (const [key, checks] of groups) {
       const failures = checks.filter(c => c.status === 'Adjust');
@@ -48,7 +56,7 @@ export function history(rows) {
         issue.returns = issue.occurrences-1;
       } else if (issue.pages.length && !open.size) event('Fixed');
       issue.pages = [...open];
-      issue.properties = [...new Set([...issue.properties,...failures.flatMap(c=>c.differences)])];
+      issue.properties = [checks[0].property];
     }
   }
   return [...issues.values()];
@@ -110,6 +118,7 @@ export function metrics(rows) {
 }
 
 export function summarize(data) {
+  data = {...data,rows:data.rows.map(row=>({...row,returns:0}))};
   const edits = eligible(data.rows);
   let number=0;
   for (const r of edits) {

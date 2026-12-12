@@ -74,17 +74,27 @@ def inventory(root,home,config,trigger,full=False,observe=False,turn=None):
     delta=state.impact(previous,current)
     last=receipt(home,saved.get("last"))
     pending=saved.get("pending")
+    prior=None
+    interrupted=pending and saved.get("interrupted")==pending["id"]
+    if pending and (pending["source"]!=digest(current) or interrupted and not observe):
+        # A different snapshot must never replace an observed edit without a receipt.
+        prior=pending
+        pending=None
+        if not delta["changes"] and interrupted:
+            full=True
+    carry=pending or prior
     if not saved or (saved.get("last") and not last):
         full=True
-    if pending:
-        for key,paths in pending["affected"].items():
+    if carry and current["branch"]==previous["branch"]:
+        for key,paths in carry["affected"].items():
             if key in current["pages"]:
                 chains=delta["affected"].setdefault(key,[])
                 chains.extend(path for path in paths if path not in chains)
-        delta["changes"]={**pending["changes"],**delta["changes"]}
-        delta["gaps"]=sorted(set(delta["gaps"])|set(pending["gaps"]))
-        delta["indexChanges"]=sorted(set(delta["indexChanges"])|set(pending["indexChanges"]))
-        delta["invalidate"] |= pending["invalidate"]
+        if pending:
+            delta["changes"]=pending["changes"]
+        delta["gaps"]=sorted(set(delta["gaps"])|set(carry["gaps"]))
+        delta["indexChanges"]=sorted(set(delta["indexChanges"])|set(carry["indexChanges"]))
+        delta["invalidate"] |= carry["invalidate"]
     changed=bool(delta["changes"] or delta["invalidate"] or full)
     if full:
         delta["affected"]={k:delta["affected"].get(k,[]) for k in current["pages"]}
@@ -104,10 +114,21 @@ def inventory(root,home,config,trigger,full=False,observe=False,turn=None):
     edit=dict(**delta,id=edit_id,source=digest(current),trigger=trigger,
               time=pending["time"] if pending else hooks.now(),eligible=bool(delta["changes"]) or bool(pending and pending["eligible"]))
     if pending:
-        edit["trigger"]=pending["trigger"]
-    if pending and pending.get("trigger")=="audit" and trigger!="audit":
-        edit["trigger"]=trigger
-    save(local(home,"edits/"+edit_id+".json"),edit)
+        edit=pending
+    else:
+        sequence=saved.get("sequence",0)+1
+        saved["sequence"]=sequence
+        renamed={old:new for old,kind in delta["changes"].items() if kind=="deleted"
+                 for new,op in delta["changes"].items() if op=="added"
+                 and previous["files"].get(old)==current["files"].get(new)}
+        edit.update(schema="edit/3",sequence=sequence,branch=current["branch"],root=current["root"],
+                    plan=current["plan"],standard=current["standard"],engine=current["engine"],
+                    renamed=renamed,original=saved.setdefault("original",digest(previous)),
+                    version=model["style"]["version"] if model else None,
+                    expected={p["id"]:p["rules"] or [None] for p in plan["pages"] if p["id"] in edit["affected"]})
+        if not edit["eligible"] and (prior or last):
+            edit["retryOf"]=prior["id"] if prior else last["editId"]
+        save(local(home,"edits/"+edit_id+".json"),edit)
     # Only keep hashed event identities in private state. Preserve ownership across writers.
     turns=saved.get("pendingTurns",[]) if pending else []
     if turn and turn not in turns:
@@ -157,8 +178,11 @@ def run(root,home,config,trigger,full=False,observe=False,turn=None,continuation
         if last:
             result=dict(brief(last),reused=True,freshChecks=0,reusedChecks=len(last["checks"]))
             if trigger=="manual":
-                save(home/"repeat.json",dict(runId=last["runId"],time=hooks.now(),checks=result["reusedChecks"],
-                                            elapsedMs=round(1000*(time.monotonic()-start),2)))
+                repeat=dict(runId=last["runId"],time=hooks.now(),checks=result["reusedChecks"],
+                            elapsedMs=round(1000*(time.monotonic()-start),2))
+                save(home/"repeat.json",repeat)
+                local(home,"repeats").mkdir(mode=0o700,exist_ok=True)
+                save(local(home,"repeats/"+uuid.uuid4().hex+".json"),dict(repeat,schema="repeat/3"))
                 from verify_reports import dashboard
                 dashboard(home)
             owners=saved.get("reviewTurns",[])
@@ -336,7 +360,17 @@ def perform(root,home,args,payload):
         return info
     if cmd=="hook":
         event=hooks.event(root,home,config,args.host,payload)
-        if event in ("disabled","Interrupt"):
+        if event=="disabled":
+            return {}
+        if event=="Interrupt":
+            saved=read_state(home)
+            turn=digest([payload.get("session_id"),payload.get("turn_id")])
+            if saved.get("pending") and turn in saved.get("pendingTurns",[]):
+                saved["interrupted"]=saved["pending"]["id"]
+                local(home,"interruptions").mkdir(mode=0o700,exist_ok=True)
+                save(local(home,"interruptions/"+saved["interrupted"]+".json"),
+                     dict(schema="interrupt/3",time=hooks.now(),editId=saved["interrupted"]))
+                save(home/"state.json",saved)
             return {}
         turn=digest([payload.get("session_id"),payload["turn_id"]]) if payload.get("turn_id") else None
         session=digest(payload.get("session_id"))

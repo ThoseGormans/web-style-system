@@ -96,7 +96,8 @@ def rollback(change):
 
 
 def fingerprint():
-    return digest({p.name:file_hash(p) for p in sorted(HERE.glob("verify*.py"))})
+    return digest({p.name:file_hash(p) for p in sorted(HERE.glob("verify*"))
+                   if p.suffix in {".py",".mjs",".css"}})
 
 
 def setup(root,home,args):

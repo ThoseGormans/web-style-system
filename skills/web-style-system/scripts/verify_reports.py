@@ -361,6 +361,6 @@ def dashboard(home):
     chunks.extend(['<button type="reset">Clear filters</button></form><p id="count" role="status"></p>',
                    *cards,'<footer>Local evidence only. Visual acceptance and release require separate decisions.</footer>',
                    '</main><script>'+FILTER+'</script></body></html>'])
-    atomic(local(home,"dashboard.html"),"\n".join(chunks).encode())
-    return dict(path="dashboard.html",eligible=n,missed=missed,automatic=automatic)
+    from verify_dashboard import collect,publish
+    return publish(home,collect(home),"\n".join(chunks).encode())
 

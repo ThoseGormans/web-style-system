@@ -1,0 +1,317 @@
+
+"""Reduce local, integrity-checked evidence to a portable allowlist for the shared calculator."""
+from collections import Counter
+from datetime import datetime, timezone
+import json
+import math
+from pathlib import Path
+import re
+import subprocess
+
+from verify_state import HERE, context, digest, file_hash, load, local, read_json, read_plan, require
+from worksheet_io import scan_private
+
+INVALID = (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError, OverflowError)
+FILES = {'PAGE-VERIFICATION.pdf':'PDF', 'PAGE-VERIFICATION.md':'Report', 'AI-FIX-PROMPT.md':'Correction prompt'}
+ORIGINS = ('Stop','PostToolUse','watch','manual')
+
+
+def time_string(value):
+    t = datetime.fromisoformat(value)
+    require(t.tzinfo is not None, 'Time zone missing.')
+    return t.astimezone(timezone.utc).isoformat(timespec='milliseconds')
+
+
+def safe(value):
+    scan_private(value)
+    require(not re.search(r'(?i)([a-z]:[/\\]|/(users|home)/|[\w.+-]+@[\w.-]+\.\w+)',json.dumps(value)),
+            'Private path or identifier.')
+    return value
+
+
+def valid_number(n):
+    return type(n) in (float,int) and math.isfinite(n) and n>=0
+
+
+def observation(folder, ledger):
+    """Optional host measurements. Never trust cumulative counters or assign a thread total."""
+    try:
+        record=read_json(local(folder,'observation.v3.json'))
+        require(record['ledgerSha256']==file_hash(ledger) and record['runId']==folder.name
+                and record['schema']=='observation/3' and record['scope']=='single-edit','Wrong observation.')
+        result={k:record[k] for k in ('turn','receipt') if valid_number(record.get(k))}
+        usage=record.get('usage',{})
+        if (usage.get('scope')=='exclusive-turn' and usage.get('source')=='client'
+                and all(type(usage.get(k)) is int and usage[k]>=0 for k in ('input','cached','output'))
+                and usage['input']>=usage['cached'] and isinstance(usage.get('model'),str) and usage['model']):
+            result['usage']={k:usage[k] for k in ('input','cached','output','model')}
+            if (valid_number(usage.get('cost')) and usage.get('pricingSource') and usage.get('pricingDate')
+                    and usage.get('currency')):
+                result['usage'].update({k:usage[k] for k in ('cost','pricingSource','pricingDate','currency')})
+        return safe(result)
+    except INVALID:
+        return {}
+
+
+def picture(img, prefix):
+    if not img:
+        return None
+    name=img['path']
+    require(re.fullmatch(r'[\w-]+\.(?:png|jpe?g|webp)',name,re.I),'Invalid image name.')
+    return prefix+name
+
+
+def check_rows(run, prefix):
+    style=run.get('standard') or {}
+    rules={rule['id']:rule for rule in style.get('rules',[])}
+    checks=[]
+    for page in run['pages']:
+        ctx=page['context']
+        key=page['page']
+        require(page['revision']==run['candidate']['revision'] and ctx['page']==page['route'],
+                'Inconsistent page context.')
+        pairs={p['check']:p for p in page['comparisons']}
+        for c in page['checks']:
+            rule=rules.get(c['ruleId'],{})
+            pair=pairs.get(c['id'],{})
+            expected=c['expected']
+            actual=c['observed']
+            measured=bool(expected and actual and page['images'] and page.get('engineVersion')
+                          and c['context']==ctx==pair.get('context') and c['evidence']==page['images']
+                          and pair.get('current')==page['images'][0] and rule.get('expected')==expected
+                          and all(isinstance(actual.get(k),str) and actual[k] for k in expected))
+            status=c['outcome']
+            require(status in ('Match','Adjust','Unverified') and (not actual or measured)
+                    and (status=='Unverified' or measured)
+                    and (status!='Match' or pair.get('reference')), 'Invalid check evidence.')
+            fit='Unknown' if not measured else ('Review' if any(x.startswith(c['id']+' ') for x in page['concerns'])
+                                                else 'Confirmed')
+            component=rule.get('component') or c.get('selector') or c['ruleId']
+            # A shared rule across routes is one issue per comparable role, state and property.
+            group=digest([run['impact'].get('standard',digest(style)),component,c['ruleId'],
+                          {k:v for k,v in ctx.items() if k!='page'}])
+            checks.append(dict(page=key,rule=c['ruleId'],status=status,measured=measured,component=component,
+                               context=ctx,group=group,fit=fit,approval=c['approval'],reason=c['reason'],
+                               expected=expected,observed=actual,tolerance=rule.get('tolerance',{}),
+                               differences=c.get('differences',[]),reference=picture(pair.get('reference'),prefix),
+                               current=picture(pair.get('current'),prefix),before=picture(page.get('before'),prefix),
+                               images=[picture(img,prefix) for img in page['images']]))
+    require(run['checks']==[c for p in run['pages'] for c in p['checks']] and
+            set(run['impact']['affected'])=={p['page'] for p in run['pages']},'Inconsistent ledger.')
+    return checks
+
+
+def evidence(home, edit, run):
+    from verify_reports import review_notes
+    rid=run['runId']
+    require(re.fullmatch('[0-9a-f]{32}',rid) and run['editId']==edit['id'] and run['impact']==edit,
+            'Invalid receipt owner.')
+    prefix='runs/'+rid+'/'
+    folder=home/'runs'/rid
+    links={FILES[k]:prefix+k for k in run['artifacts'] if k in FILES}
+    links['Evidence']=prefix+'page-verification.json'
+    checks=check_rows(run,prefix)
+    summary=run['summary']
+    count=Counter(c['status'] for c in checks)
+    require(all(summary['counts'][k]==count[k] for k in ('Match','Adjust','Unverified'))
+            and valid_number(summary['elapsedMs']),'Invalid counts or timing.')
+    expected=edit.get('expected')
+    if expected is not None:
+        require(Counter((p,r) for p,rules in expected.items() for r in rules)==
+                Counter((c['page'],c['rule']) for c in checks),'Wrong check scope.')
+    outcome=summary['outcome']
+    if outcome=='Verified for the recorded scope':
+        require(checks and count['Match']==len(checks) and not summary['coverageGaps'],'Unsupported pass.')
+        outcome='Verified'
+    require(outcome in ('Verified','Needs adjustment','Incomplete'),'Unknown outcome.')
+    style=run.get('standard') or {}
+    engine=', '.join(sorted({p['engineVersion'] for p in run['pages'] if p.get('engineVersion')}))
+    artifacts=3+int(count['Adjust']>0)
+    valid=len(links)
+    for page in run['pages']:
+        # Require the scroll capture set plus an approved reference for each required comparison.
+        artifacts+=max(1,len(page['images']))+len(page['checks'])
+        valid+=len(page['images'])+sum(bool(p['reference']) for p in page['comparisons'])
+    notes=review_notes(home,run)
+    result=dict(run=rid,links=links,origin=run['trigger'] if run['trigger'] in ORIGINS else 'unknown',
+                checks=checks,outcome=outcome,action=summary['nextAction'],full=run['full'],
+                version=style.get('version'),approvalScope=style.get('approval',{}).get('scope'),
+                exceptions=style.get('exceptions',[]),deferrals=style.get('deferrals',[]),
+                owner=summary.get('ownerAcceptance','Unknown'),notes=notes,engine=engine,
+                internal=summary['elapsedMs'],validArtifacts=valid,requiredArtifacts=artifacts,
+                conditions=digest([p['context'] for p in run['pages']])[:10],
+                **observation(folder,folder/'page-verification.json'))
+    if 'receipt' not in result and run['trigger'] in ('Stop','PostToolUse','watch'):
+        # Timestamp of first observation through the original receipt write is only an estimate.
+        when=(home/'results'/(edit['id']+'.json')).stat().st_mtime
+        delay=when-datetime.fromisoformat(edit['time']).timestamp()
+        if 0<=delay<86400:
+            result.update(receipt=round(delay*1000,2),estimated=True)
+    return safe(result)
+
+
+def gap(row, edit, plan, outcome):
+    rules=edit.get('expected')
+    if rules is None:
+        known={p['id']:p['rules'] or [None] for p in plan['pages']}
+        rules={p:known[p] for p in row['affected'] if p in known}
+    row['scopeUnknown']=not rules or set(rules)!=set(row['affected']) or bool(edit.get('gaps'))
+    checks=[dict(page=page,rule=rule,measured=False,status=outcome)
+            for page,ids in rules.items() for rule in ids]
+    row.update(checks=checks,outcome=outcome,validArtifacts=0,requiredArtifacts=3+len(rules)+len(checks),
+               action='Check the trigger and review the current source. Preserve the earlier gap.')
+
+
+def records(home, plan, state, warnings):
+    from verify import receipt
+    source=state.get('source',{})
+    pending=state.get('pending') or {}
+    interruptions={p.stem for p in local(home,'interruptions').glob('*.json')}
+    results={p.stem:p for p in local(home,'results').glob('*.json')}
+    rows=[]
+    for path in local(home,'edits').glob('*.json'):
+        try:
+            edit=load(path)
+            require(edit['id']==path.stem and re.fullmatch('[0-9a-f]{32}',edit['id'])
+                    and type(edit['eligible']) is bool and isinstance(edit['affected'],dict)
+                    and re.fullmatch('[0-9a-f]{64}',edit['source']),'Invalid edit.')
+            if edit.get('root',source.get('root'))!=source.get('root') or edit.get('branch',source.get('branch'))!=source.get('branch'):
+                warnings.add('Other branch or working copy excluded.')
+                continue
+            seq=edit.get('sequence',0)
+            require(type(seq) is int,'Invalid order.')
+            row=safe(dict(id=edit['id'],eligible=edit['eligible'],at=time_string(edit['time']),sequence=seq,
+                          source=edit['source'],observer=edit.get('trigger','unknown'),origin=None,
+                          changes=edit['changes'],affected=list(edit['affected']),paths=edit['affected'],
+                          excluded=edit.get('excluded',[]),gaps=edit.get('gaps',[]),links={},duplicates=0,
+                          version=edit.get('version'),retryOf=edit.get('retryOf'),renamed=edit.get('renamed',{})))
+            if path.stem in results:
+                try:
+                    record=load(results[path.stem])
+                    run=receipt(home,record)
+                    require(run and run['editId']==path.stem,'No receipt.')
+                    if run['candidate']['branch']!=source.get('branch'):
+                        warnings.add('Another branch excluded.')
+                        continue
+                    row.update(evidence(home,edit,run))
+                    row['scopeUnknown']=bool(row['gaps'])
+                except INVALID:
+                    warnings.add('Invalid receipt or altered evidence. Review the affected source again.')
+                    gap(row,edit,plan,'Invalid')
+            else:
+                outcome='Unknown'
+                if path.stem in interruptions and load(home/'interruptions'/path.name)['editId']==path.stem:
+                    outcome='Missing'
+                elif path.stem==pending.get('id') and edit.get('schema')=='edit/3':
+                    outcome='Pending' if row['observer'] in ('PostToolUse','watch') else 'Unknown'
+                elif edit.get('schema')=='edit/3' and seq<state.get('sequence',0):
+                    outcome='Missing'
+                gap(row,edit,plan,outcome)
+            row['kind']='shared' if len(row['affected'])>1 else 'one page'
+            if row.get('full'):
+                row['kind']='full'
+            elif not row['eligible']:
+                row['kind']='unresolved repeat'
+            elif row['source']==edit.get('original'):
+                row['kind']='restored'
+            rows.append(row)
+        except INVALID:
+            warnings.add('Unreadable edit record. Totals cover known observations only.')
+    rows.sort(key=lambda r:(r['at'],r['sequence'],r['id']))
+    known=set()
+    by_run={}
+    for row in rows:
+        if row['eligible'] and row['source'] in known and not row.get('full'):
+            row['kind']='restored'
+        known.add(row['source'])
+        if row.get('run'):
+            by_run[row['run']]=row
+    for path in results.values():
+        if not (home/'edits'/path.name).is_file():
+            try:
+                rec=load(path)
+                if rec['runId'] in by_run and rec==load(results[by_run[rec['runId']]['id']]):
+                    by_run[rec['runId']]['duplicates']+=1
+                else:
+                    warnings.add('Unmatched result excluded.')
+            except INVALID:
+                warnings.add('Damaged result excluded.')
+    repeats=list(local(home,'repeats').glob('*.json'))
+    if not repeats and (home/'repeat.json').exists():
+        repeats=[home/'repeat.json']
+    for path in repeats:
+        try:
+            rep=load(path)
+            owner=by_run[rep['runId']]
+            require(owner['outcome']=='Verified' and rep['checks']==len(owner['checks'])
+                    and valid_number(rep['elapsedMs']),'Invalid reuse.')
+            rows.append(dict(owner,id='repeat-'+digest(path.stem),at=time_string(rep['time']),eligible=False,
+                             reused=rep['checks'],internal=rep['elapsedMs'],kind='unchanged',origin='manual',
+                             retryOf=owner['id'],receipt=None,turn=None,usage=None))
+        except INVALID:
+            warnings.add('Invalid repeat excluded.')
+    return sorted(rows,key=lambda r:(r['at'],r['sequence'],r['id']))
+
+
+def inventory(plan, source, rows):
+    pages=[]
+    for p in plan['pages']:
+        key=p['id']
+        ctx=context(plan,p)
+        reviews=[r for r in rows if not r.get('reused') and key in r['affected']]
+        latest=reviews[-1] if reviews else {}
+        checks=[c for c in latest.get('checks',[]) if c['page']==key]
+        historical=next((r for r in reversed(reviews) if any(c['measured'] and c['page']==key
+                         and c['context']==ctx for c in r['checks'])),None)
+        deleted=p['file'] not in source.get('files',{})
+        status='Unknown'
+        if latest:
+            status=latest['outcome']
+            if any(c.get('context',ctx)!=ctx for c in checks) or deleted:
+                status='Stale'
+            elif latest['origin']:
+                status=next((v for v in ('Adjust','Unverified') if any(c['status']==v for c in checks)),'Match')
+        excluded=bool(rows and key in rows[-1]['excluded'])
+        pages.append(dict(id=key,route=p['route'],context=ctx,contextId=digest([key,ctx]),
+                          deleted=deleted,renamed=latest.get('renamed',{}).get(p['file']),
+                          status='Excluded' if excluded else status,result=status,latest=latest.get('id'),
+                          evidence=historical['id'] if historical else None,
+                          measured=sum(c['measured'] for c in checks),required=len(p['rules'] or [None]),
+                          unresolved=sum(c['status']!='Match' for c in checks),
+                          dependencies=list(source.get('pages',{}).get(key,{}))))
+    return safe(pages)
+
+
+def summarize(data):
+    # Run the very same module that drives offline date and trigger changes.
+    program="""import {summarize} from './verify_metrics.mjs';
+import {readFileSync} from 'node:fs';
+process.stdout.write(JSON.stringify(summarize(JSON.parse(readFileSync(0,'utf8')))));"""
+    proc=subprocess.run(['node','--input-type=module','-e',program],cwd=HERE,
+                        input=json.dumps(data,allow_nan=False).encode(),timeout=30,capture_output=True)
+    require(proc.returncode==0,'Cannot calculate dashboard metrics. Check Node and the local records.')
+    return json.loads(proc.stdout)
+
+
+def collect(home):
+    from verify_hooks import now
+    root=home.parents[2]
+    config=load(local(home,'config.json'))
+    require(config['root']==digest(str(root)),'Wrong project.')
+    plan=read_plan(root,config['plan'])
+    require(digest(plan)==config['planHash'],'Plan changed. Review setup.')
+    state=load(local(home,'state.json'))
+    source=state['source']
+    require(source['root']==config['root'],'Wrong working copy.')
+    warnings=set()
+    rows=records(home,plan,state,warnings)
+    last=next((r for r in reversed(rows) if not r.get('reused')),None)
+    freshness='Unknown'
+    if last:
+        freshness='Current at refresh' if last['origin'] and last['source']==digest(source) else 'Stale'
+        if last['outcome'] in ('Unknown','Pending'):
+            freshness=last['outcome']
+    return summarize(dict(schema='dashboard/3',fictional=bool(plan.get('fictional')),updated=now(),
+                          revision=digest(source),freshness=freshness,rows=rows,warnings=sorted(warnings),
+                          pages=inventory(plan,source,rows),gaps=source['gaps'],
+                          basis='Scoped edit journal, validated receipts and rendered checks. Manual baselines and unchanged retries excluded.'))

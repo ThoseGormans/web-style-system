@@ -1,5 +1,19 @@
 # Web Style System development status
 
+## December 12, 2026 | V3 journal and evidence projection
+
+`verify.py` preserves distinct source revisions, interrupted edits and individual
+reuse timings. `verify_hooks.py` fingerprints dashboard resources. The new
+`verify_metrics.py` checks local evidence and sends only dashboard fields to
+the shared calculator. `verify_dashboard.py` publishes the paired snapshot and
+restores the previous JSON if HTML publication fails.
+
+The regression for a second pending change failed at 1 instead of 2 before the
+fix. Repeated aggregation, separate property histories and uncertain legacy
+lifecycle also failed before correction. Seven calculator tests and nine
+integration cases passed. The archived completed trial yielded 3/3 native
+results, 6/9 measured and 1 verified. The V3 views and live trial remain pending.
+
 ## December 12, 2026 | V3 baseline and counting rules
 
 At `fa808bb`, five manual Chromium cycles measured medians of 4532.52 ms full,
