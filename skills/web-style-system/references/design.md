@@ -1,8 +1,8 @@
 # Define the site's visual standard
 
-This is Part 1 of the [four-stage workflow](workflow.md). Use `STYLE-STANDARD` filenames. The default format-only document/PDF is **CSS Format Review**; an explicitly scoped broader component standard is **Visual Style Standard**. Its output is a measured rulebook, shared CSS and verified annotated examples. `AFFECTED-PAGES` and implementation/release evidence belong to later stages. Read [consistency.md](consistency.md) for brand/theme, table, header/footer and symmetry rules.
+This is Phase 1 of the [four-phase workflow](workflow.md). Use `STYLE-STANDARD` filenames. The default format-only document/PDF is **CSS Format Review**; an explicitly scoped broader component standard is **Visual Style Standard**. Its output is a measured rulebook, shared CSS and verified annotated examples. `AFFECTED-PAGES` and implementation/release evidence belong to later stages. Read [consistency.md](consistency.md) for brand/theme, table, header/footer and symmetry rules.
 
-Use the [site decision sheet](../templates/COMPONENT-DECISIONS.md) in the Step 1 packet. Show the owner the complete table and pager on representative consumers, plus typed examples and distinct decisions for appearance, behavior and formatting. See [approval examples and evidence](component-standard.md).
+Use the [site decision sheet](../templates/COMPONENT-DECISIONS.md) in the Phase 1 packet. Show the owner the complete table and pager on representative consumers, plus typed examples and distinct decisions for appearance, behavior and formatting. See [approval examples and evidence](component-standard.md).
 
 ## Establish the source of truth
 
@@ -66,7 +66,7 @@ Show exact measured and expected sizes with units as well as token names. Use **
 
 Start with the task the person came to this view to do. Read the visible titles in order, then inspect the headings and levels available to someone navigating by heading. Can they tell which page they are on and find the section they need? For a proposed heading, identify the content it introduces and its parent section. For supporting text, identify the field, value, instruction or action it explains. Inspect visually prominent plain text as well as elements exposed as headings. If the task or grouping is ambiguous, record the question for the owner.
 
-For example, “Studio visit” could be the main title on a booking detail page. On its rescheduling form, “Reschedule visit” may better identify the task while “Studio visit” identifies the booking. “Available times” can introduce a section when it groups several scheduling options, or serve as a field label when it names one selector. In Step 1, show the owner both views and explain the proposed roles using the visible content and task.
+For example, “Studio visit” could be the main title on a booking detail page. On its rescheduling form, “Reschedule visit” may better identify the task while “Studio visit” identifies the booking. “Available times” can introduce a section when it groups several scheduling options, or serve as a field label when it names one selector. In Phase 1, show the owner both views and explain the proposed roles using the visible content and task.
 
 ## The style standard
 

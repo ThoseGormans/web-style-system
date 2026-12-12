@@ -1,6 +1,6 @@
 # Authorized release and human handoff
 
-This is Part 4. The skill describes evidence and checks; it does not install a hosting integration or grant release permission. Start delivery only on the owner's later authorization of the identified environment and release scope. The [guided process](guided.md) ends at the Phase 3 deployment question. Follow the target project's current instructions and the user's actual authorization. A prior release instruction is not standing permission for later work when the project requires each release separately.
+This is Phase 4. The skill describes evidence and checks; it does not install a hosting integration or grant release permission. Start delivery only on the owner's later authorization of the identified environment and release scope. The [guided process](guided.md) ends at the Phase 3 deployment question. Follow the target project's current instructions and the user's actual authorization. A prior release instruction is not standing permission for later work when the project requires each release separately.
 
 Carry the approved [component and formatting decisions](component-standard.md), candidate-bound test evidence, affected consumers and open checks into the owner handoff. Identify which results came from local tests and which were observed at the authorized destination.
 

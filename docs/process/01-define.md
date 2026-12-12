@@ -8,7 +8,7 @@ In Phase 1, you decide how your site should look and where each style belongs. Y
 
 Your assistant starts with the project instructions and any branding you've approved. If the project allows instruction updates, the assistant sets up Verify after page edits and tells you where it saved the setting. An earlier choice to turn Verify off still applies. Checks begin once you've approved the styles for the page.
 
-For a full review, the assistant traces routes, nested views, shared components, local overrides and responsive styles through the source to the running application. It reviews public pages, sign-in, signed-in pages, email, browser print and generated PDFs separately. You can limit the review to part of the application. With only a URL, the assistant records what it sees and marks the source unavailable. [Full Phase 1 procedure](../../skills/web-style-system/references/phase-one-source-and-visual.md)
+For a full review, the assistant traces routes, nested views, shared components, local overrides and responsive styles through the source to the running application. It reviews public pages, sign-in, signed-in pages, email, browser print and generated PDFs separately. Sampling is available only if you explicitly limit the review or provide URL-only access. The assistant lists what it saw and which source or visual checks remain open. [Full Phase 1 procedure](../../skills/web-style-system/references/phase-one-source-and-visual.md)
 
 The assistant visits each page and subpage in scope, checks the relevant states and scrolls through long content at iPhone, narrow mobile and desktop widths. For actions that change data, it uses isolated local test records. The coverage matrix links each page, component and state to its source and visual evidence. It gives a reason for each blocked, deferred or excluded check and identifies gaps that prevent approval for the whole site.
 
@@ -29,7 +29,11 @@ Choose one body text size for ordinary text, including table and chart labels, f
 
 ## Keep scope visible
 
-List the properties the assistant may propose changing. A format-only review covers the selected typography, text colors and control colors. A component-alignment review can also cover spacing, dimensions, borders, table layout and how the page adapts to different screen sizes. Before expanding the scope, identify the affected components and every page that uses them.
+List the properties the assistant may propose changing. A format-only review covers selected typography and text colors. For action colors, name each control, state and color property.
+
+For example, changing the Save button’s background in its default state leaves its disabled state unchanged. Selecting “forms” alone cannot change a form panel’s background.
+
+A component-alignment review can also cover spacing, dimensions, borders, table layout and how the page adapts to different screen sizes. Before expanding the scope, identify the affected components and every page that uses them.
 
 Keep the wording, data, icons and meaningful background colors. A new button color, for example, leaves a category icon or warning background alone. Preserve routes, action order, required fields, validation, permissions and the rest of the workflow. Any layout change that affects behavior needs a separate decision.
 

@@ -1,11 +1,28 @@
 # Web Style System
 
-| ⚠️ Older version? | 🍵 Buy me a tea |
-| :--- | :--- |
-| I’m sorry my update broke reviews. I’ve fixed it. Please back up your copy and reinstall from `main`. | If you like Web Style System, a cup of tea is always welcome. Thanks for giving it a try! |
-| **[Reinstall guide](docs/BEGINNERS-GUIDE.md#update-an-existing-installation)** | **[Open Venmo](https://venmo.com/u/BeastISNT)** |
+Turn your website into an illustrated style guide and a matching stylesheet. Compare each page with the design you approved. Choose which differences to fix.
 
-Web Style System is a skill for Codex, Claude Code and other AI assistants. It turns examples from your website into an illustrated style guide and a matching stylesheet. After you approve them, you can see how each page edit compares with your design.
+[Install the skill](#install-for-your-ai-assistant) · [Update an older copy](docs/BEGINNERS-GUIDE.md#update-an-existing-installation) · [See an example](docs/examples/cedar-studio/owner-review/README.md)
+
+## Choose where to start
+
+Open your project in Codex and paste the request that fits your goal. In Claude Code, start with `/web-style-system` instead of `Use $web-style-system`. [Other assistants](#use-another-ai-assistant)
+
+| Goal | Request | What you get |
+| --- | --- | --- |
+| [Guided review](docs/BEGINNERS-GUIDE.md#start-the-guided-review) | `Use $web-style-system to guide me through the complete visual review.` | A proposal, an audit and local fixes as you approve each phase. Deployment needs separate approval. |
+| [Phase 1 only](docs/BEGINNERS-GUIDE.md#expanded-phase-1-prompt) | `Use $web-style-system for Phase 1 only. Stop after the proposal.` | An illustrated PDF and matching CSS for review. The audit waits. |
+| [Verify](#verify-a-page-after-editing) | `Use $web-style-system verify on the page I just edited.` | A read-only comparison with your approved styles. Missing evidence stays visible. |
+
+**[Cedar Studio F-06](docs/examples/cedar-studio/owner-review/README.md) · LINK-01** · Projects / first project link / default view
+
+“Botanical identity” looks like plain text. An underline helps readers see which name opens the project.
+
+**Recommendation** · Underline the link and use the existing green. Keep the 16 px label and its project.html destination.
+
+Select the change, request a revision or defer it. Implementation needs separate approval.
+
+**Update notice** · An earlier version interrupted reviews. Back up that copy before you [reinstall from `main`](docs/BEGINNERS-GUIDE.md#update-an-existing-installation). Keep your project's saved decisions and reports.
 
 <p align="center"><img src="docs/assets/hero.svg" alt="Web Style System: one visual language, every page" width="1040"></p>
 
@@ -13,13 +30,9 @@ Web Style System is a skill for Codex, Claude Code and other AI assistants. It t
 
 I built this because I kept fixing the same details on different pages. I'd get the Save button right on one form, then find a smaller label on the next. I wanted Codex to remember what I'd already approved and show me when something changed. [David Gorman](https://www.linkedin.com/in/davidlgorman/)
 
-In a guided review, you see the proposed styles on your own pages, choose which differences to fix and compare the results side by side. You decide separately whether to deploy.
-
-Once the skill is installed, open your project in Codex and say **“Use $web-style-system to start Phase 1.”** The owner's guide has prompts for the full process and examples of what to say at each decision. [Start the guided review](docs/BEGINNERS-GUIDE.md#start-the-guided-review)
-
 ## Contents
 
-- [Owner's guide](docs/BEGINNERS-GUIDE.md#start-the-guided-review) · [Four stages](#one-standard-four-clear-stages) · [60-second video](#watch-the-process-in-60-seconds)
+- [Owner's guide](docs/BEGINNERS-GUIDE.md#start-the-guided-review) · [4 phases](#one-standard-four-clear-phases) · [60-second video](#watch-the-process-in-60-seconds)
 - [Installation](#install-for-your-ai-assistant) · [Codex](#install-in-codex) · [Claude Code](#install-in-claude-code) · [Other assistants](#use-another-ai-assistant) · [Updates](docs/BEGINNERS-GUIDE.md#update-an-existing-installation)
 - [Start a review](#start-with-a-clear-request) · [Verify a page after editing](#verify-a-page-after-editing) · [What gets checked](#what-consistency-includes)
 - [Sample PDFs](#see-the-owner-facing-documents) · [Run the demo](#try-the-fictional-site-locally) · [What the evidence shows](#evidence-and-capability-limits)
@@ -97,7 +110,7 @@ node skills/web-style-system/scripts/install-skill.mjs --dest /YOUR/ASSISTANT/SK
 node skills/web-style-system/scripts/install-skill.mjs --dest /YOUR/ASSISTANT/SKILLS/web-style-system
 ```
 
-Otherwise, give your assistant access to the whole skill folder. Ask it to read [`SKILL.md`](skills/web-style-system/SKILL.md) and the guidance for your stage, then tell you which tools it can use. [Copy the loading prompt](docs/AI-COMPATIBILITY.md#assistants-without-a-skill-loader)
+Otherwise, give your assistant access to the whole skill folder. Ask it to read [`SKILL.md`](skills/web-style-system/SKILL.md) and the guidance for your phase, then tell you which tools it can use. [Copy the loading prompt](docs/AI-COMPATIBILITY.md#assistants-without-a-skill-loader)
 
 Check file, browser, terminal and PDF access in the session you plan to use. A chat-only assistant can work from examples you provide. A live page comparison requires a browser, and inspecting a PDF requires a way to render its pages.
 
@@ -116,10 +129,10 @@ Open `STYLE-STANDARD.pdf` to see the proposal. The matching `proposed.css` conta
 
 The assistant revises both files and asks whether you approve that version and want to start the audit. After the audit, you choose the fixes and authorize the work. Once you approve a transition, the assistant continues without asking you to paste another prompt. [Walk through the decisions](docs/BEGINNERS-GUIDE.md#start-the-guided-review)
 
-To stop after the style proposal, ask for Phase 1 only. “Stage 1” means the same thing in the sample prompts. If the site requires sign-in, ask for a browser handoff so you can sign in yourself. [Phase 1 prompt with sign-in guidance](docs/BEGINNERS-GUIDE.md#2-paste-this-basic-stage-1-prompt)
+To stop after the style proposal, ask for Phase 1 only. Earlier prompts that say “Stage 1” still work. If the site requires sign-in, ask for a browser handoff so you can sign in yourself. [Phase 1 prompt with sign-in guidance](docs/BEGINNERS-GUIDE.md#2-paste-this-basic-phase-1-prompt)
 
 ```text
-Use $web-style-system for Stage 1 of my existing website.
+Use $web-style-system for Phase 1 only on my existing website.
 Use this repository and its authorized test site to define the theme. Scan
 the full application source, then inspect every in-scope page, nested view
 and relevant state in the running application. Record gaps and their scope.
@@ -131,40 +144,46 @@ links to the illustrated STYLE-STANDARD.pdf and matching proposed.css.
 List decisions and gaps, prepare AI-AUDIT-PROMPT.md, and stop for my approval.
 ```
 
-For a smaller review, say “Limit Stage 1 to the invoice list and detail pages.” If you only have a URL, say “Review the authorized site visually and mark source bindings unverified.” The report lists what the assistant could inspect. Once you approve the PDF and stylesheet version, you can request the Phase 2 audit. [Phase 1 procedure](skills/web-style-system/references/phase-one-source-and-visual.md) · [Stage templates](skills/web-style-system/templates)
+For a smaller review, say “Limit Phase 1 to the invoice list and detail pages.” If you only have a URL, say “Review the authorized site visually and mark source bindings unverified.” The report lists what the assistant could inspect. Once you approve the PDF and stylesheet version, you can request the Phase 2 audit. [Phase 1 procedure](skills/web-style-system/references/phase-one-source-and-visual.md) · [Phase templates](skills/web-style-system/templates)
 
 ## Verify a page after editing
 
 With Verify on, your assistant checks each page it edits against the styles you approved. Suppose a shared table header switches from 16 px to 14 px. The assistant checks the pages that use it and shows the **Approved reference** beside the **Updated page**. It includes **Before this edit** when a comparable capture is available and lists any pages or states it couldn't check.
 
-Phase 1 sets up Verify by default, even if you ask for “Phase 1 only.” The assistant saves the rule in your project instructions, usually `AGENTS.md` for Codex or `CLAUDE.md` for Claude Code. Checks begin once you approve the styles that apply to the page. The Codex rule includes this request.
+Phase 1 sets up Verify by default when your project allows instruction changes. This includes “Phase 1 only.” The assistant respects any saved choice to turn it off.
+
+The assistant usually saves the setting in `AGENTS.md` for Codex or `CLAUDE.md` for Claude Code. Checks begin once you approve the styles that apply to the page. You can also request setup directly.
 
 > Use $web-style-system to turn on Verify after every page edit for this project.
 
-At the end of Phase 3 you get a side-by-side review of the fixes, with links to the images and any remaining differences. The assistant also confirms the setting for future edits. If the rule is missing, it adds it once. It tells you where the setting is saved or why it couldn't write to the file.
+At the end of Phase 3, you get a side-by-side review of fixes and remaining differences. The assistant checks the setting again. It restores a missing rule only if permitted and reports where it saved the setting.
 
 Say **“Turn off Verify after page edits”** to keep checks on demand. That choice survives a Phase 1 restart and the Phase 3 handoff. Say “Turn on Verify after page edits” to restore automatic checks. For a one-time review, use `$web-style-system verify` in Codex or `/web-style-system verify` in Claude Code. [Manage Verify after page edits](docs/PAGE-VERIFICATION.md#manage-verify-after-page-edits)
 
-## One standard, four clear stages
+<a id="one-standard-four-clear-stages"></a>
+
+## One standard, four clear phases
 
 [![Guided workflow. Approve the revised style to start the audit, approve selected fixes to begin local work, then review the result and decide separately whether to deploy.](docs/assets/guided-owner-workflow.png)](docs/assets/guided-owner-workflow.png)
 
-| Stage | What happens | Owner document | Example handoff |
+| Phase | What happens | Owner document | Example handoff |
 | --- | --- | --- | --- |
 | 1 · Define | The assistant compares your source with the running site. You review the examples and gaps, then approve a specific version of the guide and stylesheet. | [Style Standard PDF](docs/examples/cedar-studio/01-STYLE-STANDARD.pdf) | [Audit prompt](docs/examples/cedar-studio/01-CODEX-AUDIT-PROMPT.md) |
 | 2 · Audit | The assistant checks each page, component and state in scope from top to bottom against that version. You see where they differ and which checks are still open. | [Page Audit PDF](docs/examples/cedar-studio/02-PAGE-AUDIT.pdf) | [Implementation prompt](docs/examples/cedar-studio/02-CODEX-IMPLEMENTATION-PROMPT.md) |
 | 3 · Implement | You choose the fixes. The assistant applies them locally, compares the results with the approved design and confirms the [Verify setting for future edits](#verify-a-page-after-editing). | [Implementation Review PDF](docs/examples/cedar-studio/03-IMPLEMENTATION-REVIEW.pdf) | [Release prompt](docs/examples/cedar-studio/03-CODEX-RELEASE-PROMPT.md) |
 | 4 · Release | You authorize deployment separately. The assistant checks that the intended version is available at the agreed destination and records your acceptance or any recovery work. | [Release Handoff PDF](docs/examples/cedar-studio/04-RELEASE-HANDOFF.pdf) | [Continuation prompt](docs/examples/cedar-studio/04-CODEX-CONTINUATION-PROMPT.md) |
 
-Each report distinguishes what the assistant observed, what it proposed, what you approved and what it verified. Any gaps stay visible. You have the final say on how the pages look and work.
+If a required check blocks quality assurance (QA), the report shows the gap and the next corrective step. You can still review the report. Once the work qualifies for QA, you decide whether to deploy that version and scope to the named environment.
 
-The handoff records your decisions for the next stage. New files use `AI-…` names. The `CODEX-…` names in the older examples still work. If you switch assistants, the same approved version, decisions and permissions apply.
+Each report separates observations, proposals, approvals and verified results. You have the final say on how the pages look and work.
+
+The handoff records your decisions for the next phase. New files use `AI-…` names. The `CODEX-…` names in the older examples still work. If you switch assistants, the same approved version, decisions and permissions apply.
 
 ## Watch the process in 60 seconds
 
 [![Watch the Web Style System explainer](docs/video/preview.png)](docs/video/web-style-system-linkedin-60s.mp4)
 
-The 1080p video follows the fictional Cedar Studio site through all four stages and opens a sample review PDF. It includes synthetic narration, original instrumental music and on-screen explanations. [Watch or download the LinkedIn MP4](docs/video/web-style-system-linkedin-60s.mp4)
+The 1080p video follows the fictional Cedar Studio site through all 4 phases and opens a sample review PDF. It includes synthetic narration, original instrumental music and on-screen explanations. [Watch or download the LinkedIn MP4](docs/video/web-style-system-linkedin-60s.mp4)
 
 [Spoken-word captions](docs/video/web-style-system-linkedin-60s.srt) · [Narration script](docs/video/NARRATION.md) · [Silent version](docs/video/web-style-system-60s.mp4) · [Editable source and build instructions](tools/video/VIDEO-BUILD.md)
 
@@ -191,7 +210,9 @@ For examples of the decisions you'll make in Phase 1, see the [component guide](
 
 I'm still working on the application that inspired this skill, so I'm keeping its design, screenshots and audit reports private. I created Cedar Studio as a fictional site with its own design and sample data.
 
-These PDFs come from release 0.3.1 and use the original Codex filenames. The approvals apply only to the example. The release is simulated, and the example doesn't document a live Claude Code trial.
+The [current F-06 example](docs/examples/cedar-studio/owner-review/README.md) uses the standard page audit format.
+
+The 4 PDFs below come from release 0.3.1 and use the original Codex filenames. The approvals apply only to the example. The release is simulated, and the example doesn't document a live Claude Code trial.
 
 Select a preview to open the PDF. The images are embedded, so you can read it offline on a computer or phone, including an iPhone. The page size can differ from the browser size used for the screenshots.
 
@@ -213,7 +234,7 @@ npm run demo:site
 
 Choose Overview, Projects, Project details, Invoices or Studio settings. The matching pages in `before/` and `after/` use the same content and interactions. Try comparing the Invoices table in both versions. [Open Cedar Studio locally](http://127.0.0.1:4369/examples/cedar-studio/after/overview.html)
 
-The original pages have deliberate inconsistencies. The demo runs without a backend or real accounts. It saves no changes and processes no payments. The walkthrough links each stage to its style version, PDF and prompt. [Cedar Studio walkthrough](docs/examples/cedar-studio/README.md)
+The original pages have deliberate inconsistencies. The demo runs without a backend or real accounts. It saves no changes and processes no payments. The walkthrough links each phase to its style version, PDF and prompt. [Cedar Studio walkthrough](docs/examples/cedar-studio/README.md)
 
 ## Evidence and capability limits
 
@@ -225,8 +246,16 @@ The assistant records any advice from specialists or plugins. Your project's per
 
 ## Develop and validate
 
+Run both test suites in an isolated copy from the repository root. See the [test setup](CONTRIBUTING.md#validate-locally) for prerequisites.
+
 ```sh
-npm test
+node --test
+python -m unittest discover -s tests -p "*_test.py"
+```
+
+To rebuild the fictional example, use the same isolated copy.
+
+```sh
 npm run demo:build
 python tools/build-demo-docs.py
 ```

@@ -1,4 +1,4 @@
-Use the web-style-system skill for Part 1: define a visual style standard from this existing application and demonstrate it for the owner.
+Use the web-style-system skill for Phase 1: define a visual style standard from this existing application and demonstrate it for the owner.
 
 Load the complete skill using the current assistant's supported invocation or explicit file access. Follow its [assistant compatibility guidance](../references/assistant-compatibility.md), including the capability check and portable handoff rules.
 
@@ -28,7 +28,7 @@ Use measured Current and Proposed examples and separate control-only crops. Use 
 - Matching `proposed.css`, searchable `STYLE-STANDARD.md` and HTML, and page recipes with approval status. Record the final CSS version and SHA-256 in the standard.
 - A coverage matrix linking source and rendered evidence, with dispositions and approval impact. On full runs, have the designated specialists check the findings one at a time, resolve discrepancies and disclose unavailable reviewers.
 - `DECISION-REGISTER.json` with stable IDs, exact values, callout references and history. Record approvals, amendments, retained exceptions and deferrals distinctly. Use the owner's requested review format, defaulting to one illustrated decision at a time.
-- `AI-AUDIT-PROMPT.md` populated from the Part 2 template with the exact standard/version, scope, branch/access rules and fresh output paths. If selection is pending, label it draft. Creating this prompt does not execute Part 2.
+- `AI-AUDIT-PROMPT.md` populated from the Phase 2 template with the exact standard/version, scope, branch/access rules and fresh output paths. If selection is pending, label it draft. Creating this prompt does not execute Phase 2.
 - Updated documentation index/checkpoint with coverage and exact next step.
 
 Run the worksheet checks, build the versioned packet, render every final PDF page, inspect it and verify the saved page results. Present the direct PDF and stylesheet links. Report document readiness (inspected pages / final PDF pages) and application coverage (reviewed conditions / known in-scope conditions), with unknown totals, exclusions and approval impact. For Phase 1 only, ask for approval of named rules in their demonstrated scope and finish at handoff. For the complete [guided workflow](../references/guided.md), initialize the worksheet with `--guided`. Present the initial package and then its first visual decision. Incorporate the recorded choices into a fresh complete version and re-present it with both hashes. A final approval covering this version, named scope and proceeding to Phase 2 activates the internal audit handoff.

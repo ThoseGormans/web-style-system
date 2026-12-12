@@ -1,8 +1,10 @@
 # Approving and testing the site's components
 
-Use this guide in a Step 1 owner review and when building or verifying a page. A table can use the right font while its last column sits under the wrong header. An amount can use the right currency symbol while the system has rounded away its value. Give the designer a visible specimen and give QA a known input and expected result for the same rule.
+Use this guide in a Phase 1 owner review and when building or verifying a page. A table can use the right font while its last column sits under the wrong header. An amount can use the right currency symbol while the system has rounded away its value. Give the designer a visible specimen and give QA a known input and expected result for the same rule.
 
-## What to approve in Step 1
+<a id="what-to-approve-in-step-1"></a>
+
+## What to approve in Phase 1
 
 Start with two actual pages that serve different data through the same kind of component. For a shared table, capture the whole frame through the paginator. Record the existing differences, propose the best-supported theme, and show how it would look on both pages. Include a narrow viewport and enough data to see a page change. If the app has just one consumer, use it and label any additional demonstration as a fixture. Give a distinct report or print variant its own name and reason.
 

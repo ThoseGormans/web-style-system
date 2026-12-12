@@ -1,6 +1,6 @@
 # Component and formatting decisions
 
-Copy the relevant sections into the target application's Step 1 standard. Record the selected version and the project-relative paths to its CSS, references and decisions in the documentation index. Use sanitized fixtures.
+Copy the relevant sections into the target application's Phase 1 standard. Record the selected version and the project-relative paths to its CSS, references and decisions in the documentation index. Use sanitized fixtures.
 
 | Rule ID and version | Component, field or behavior | Pages / variant | Owner decision, date and evidence | Named exception and reason |
 | --- | --- | --- | --- | --- |
@@ -36,4 +36,4 @@ Show each applicable table from the top border through the paginator. Annotate t
 | --- | --- | --- | --- | --- |
 | … | … | … | … | … |
 
-Keep Step 1 expectations separate from actual runs. During the audit, build or Verify run, add the inspected candidate, observed value, evidence layer (render, mock, API or persistence), outcome and reason to the existing report. Carry the rule IDs, version and remaining gaps to the next handoff.
+Keep Phase 1 expectations separate from actual runs. During the audit, build or Verify run, add the inspected candidate, observed value, evidence layer (render, mock, API or persistence), outcome and reason to the existing report. Carry the rule IDs, version and remaining gaps to the next handoff.

@@ -6,7 +6,7 @@ You decide whether to deploy the reviewed changes. After an authorized release, 
 
 ![Preview of the human release handoff](../assets/sample04-preview.png)
 
-Deployment requires a separate instruction naming the destination and scope. That applies even if you approved the design, local tests passed and the assistant prepared a release prompt. Your project's rules govern branches, commits, pushes, automation and production releases.
+Deployment requires separate approval for the exact version, scope and destination. That applies even if you approved the design, local tests passed and the assistant prepared a release prompt. Your project's rules govern branches, commits, pushes, automation and production releases.
 
 ## Make the release traceable
 

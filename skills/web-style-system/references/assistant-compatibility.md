@@ -38,8 +38,8 @@ Record the actual assistant/client and available version, loaded skill path/vers
 | Approved authentication or supported user sign-in handoff | Inspection of permitted authenticated roles/states | Follow the environment's real sign-in process or request user assistance. Never invent an API, extract sessions or store passwords in artifacts. |
 | Local command execution | The bundled Node.js 22+ record/report helpers and the project's local checks | Prepare a precise handoff with commands and inputs. Do not claim helpers or checks ran. |
 | PDF creation plus PDF rendering/inspection | The required illustrated, offline owner document and all-page quality review | Use another already-permitted document tool if suitable. Otherwise provide the editable report and name the missing PDF/inspection step; the stage's PDF gate remains unfinished. |
-| Source editing and local application runtime | Authorized Stage 3 implementation and verification | Finish independent planning/evidence work; do not report changes implemented or verified. |
-| Authorized delivery tools | Separately authorized Stage 4 release and identity checks | Produce a truthful preparation/blocked report. Never call it deployed. |
+| Source editing and local application runtime | Authorized Phase 3 implementation and verification | Finish independent planning/evidence work; do not report changes implemented or verified. |
+| Authorized delivery tools | Separately authorized Phase 4 release and identity checks | Produce a truthful preparation/blocked report. Never call it deployed. |
 
 Use whichever browser, document and delegation tools the active environment permits. The skill provides no model API, account, browser connector or tool permission. Do not install a plugin, weaken a sandbox, expand access or change models merely to make a capability available. A single assistant can perform role passes; it must not claim those passes were independent agents.
 

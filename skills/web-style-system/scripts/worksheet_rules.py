@@ -388,6 +388,25 @@ def _check_callout(callout, rules, tokens, proposed, state, *, format_only):
     return rule
 
 
+def measured_topics(rule, sheet, callout, current):
+    """Return only topics demonstrated by both sides of the same example."""
+    if sheet.get("status") != "Proposed" or current is None or rule.get("status") == "Observed":
+        return set()
+    if current["ruleId"] != rule["id"] or current["selector"] != callout["selector"]:
+        raise ValueError("A matched object needs the same rule and selector on both sides.")
+    topics = set(rule["topics"])
+    # A reason for an absent measurement cannot supply a value for either side.
+    measured_both = callout["styles"].keys() & current["styles"].keys()
+    needs = set(rule["styles"])
+    if topics & (HEADINGS | ORDINARY | BUTTONS | FORMATS | {"table-header", "table-row", "table-numeric"}):
+        needs.update(ANNOTATIONS)
+    if not needs <= measured_both:
+        return set()
+    if topics & BUTTONS and sheet.get("presentation") != "specimens-only":
+        topics -= BUTTONS
+    return topics
+
+
 def validate_rules(data, *, legacy=False):
     """Validate canonical rules and topic demonstrations; validate_evidence checks capture provenance."""
     tokens, rules = _model(data, legacy=legacy)
@@ -406,23 +425,8 @@ def validate_rules(data, *, legacy=False):
                 current_calls[item["id"]] = item
         for callout in _records(sheet.get("callouts"), "sheet.callouts"):
             rule = _check_callout(callout, rules, tokens, proposed, sheet.get("state"), format_only=format_only)
-            topics = set(rule["topics"])
-            current = current_calls.get(callout["id"])
-            if not proposed or current is None or rule.get("status") == "Observed":
-                continue
-            if current["ruleId"] != rule["id"] or current["selector"] != callout["selector"]:
-                raise ValueError("A matched object needs the same rule and selector on both sides.")
-            # A reason for an absent measurement belongs on the worksheet, but cannot
-            # supply the measurement for the corresponding rule or text annotation.
-            measured_both = callout["styles"].keys() & current["styles"].keys()
-            needs = set(rule["styles"])
-            if topics & (HEADINGS | ORDINARY | BUTTONS | FORMATS | {"table-header", "table-row", "table-numeric"}):
-                needs.update(ANNOTATIONS)
-            if not needs <= measured_both:
-                continue
-            if topics & BUTTONS and sheet.get("presentation") != "specimens-only":
-                topics -= BUTTONS
-            else:
+            topics = measured_topics(rule, sheet, callout, current_calls.get(callout["id"]))
+            if topics == set(rule["topics"]):
                 illustrated.add(rule["id"])
             demonstrated.update(topics)
     required = set(REQUIRED_TOPICS)

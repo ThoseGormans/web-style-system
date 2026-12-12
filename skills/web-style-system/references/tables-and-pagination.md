@@ -2,11 +2,13 @@
 
 Treat a table and its paginator as one component for owner review. A person moving from Orders to Inventory should recognize the grid, row rhythm and paging controls even when every column and value changes. An interactive data table and a printed report can have different requirements. Give each deliberate variant a name, a reason and a list of consumers. Reuse the site's existing component and rules where they apply. [Component and symmetry scope](consistency.md)
 
-## Step 1 owner decision
+<a id="step-1-owner-decision"></a>
+
+## Phase 1 owner decision
 
 Choose a representative rendered table with the owner. Show the current and proposed versions of the **same** table, using the same fixture, viewport, state and scroll position. Capture from the column headers through the paginator. For long tables use a sequence of labeled captures with a readable header, typical rows, final row and pager. Include a second page that uses the same family, with its own data. Compare corresponding parts at matching theme and width. If only one consumer exists, identify the intended reuse and leave cross-page comparison pending.
 
-For each variant, put its actual component, selectors, tokens, resolved values and approved exceptions in the site's versioned style pack. Annotate the rendered specimens in the Step 1 PDF. A useful callout ties a visible edge to a measurable expectation, for example “Header divider · `TableHead` · `border-block-end` · 1 CSS px solid · resolved theme border color.” That example illustrates the level of detail. Choose thicknesses, values and names from the site's proposal. Have the owner select the visual variant and paging behavior separately and record where each applies.
+For each variant, put its actual component, selectors, tokens, resolved values and approved exceptions in the site's versioned style pack. Annotate the rendered specimens in the Phase 1 PDF. A useful callout ties a visible edge to a measurable expectation, for example “Header divider · `TableHead` · `border-block-end` · 1 CSS px solid · resolved theme border color.” That example illustrates the level of detail. Choose thicknesses, values and names from the site's proposal. Have the owner select the visual variant and paging behavior separately and record where each applies.
 
 | Part | Decisions to illustrate and record |
 | --- | --- |
@@ -53,6 +55,6 @@ For other typed columns, use dates that cross a month or year, negative and miss
 
 ## Evidence through audit, build and verify
 
-During Step 2 or `$web-style-system verify`, use permitted read-only navigation and report coverage per page, state and viewport. During the authorized local build, use disposable records or a controlled service to test slow/error responses and known sequences. Record whether the evidence exercises a mock, real query or local persistence. A captured grid can establish border and typography findings. Return separate outcomes for order, completeness, keyboard use and query behavior based on the evidence available. Mark a relevant, unobserved check **Unverified** and state what would resolve it.
+During Phase 2 or `$web-style-system verify`, use permitted read-only navigation and report coverage per page, state and viewport. During the authorized local build, use disposable records or a controlled service to test slow/error responses and known sequences. Record whether the evidence exercises a mock, real query or local persistence. A captured grid can establish border and typography findings. Return separate outcomes for order, completeness, keyboard use and query behavior based on the evidence available. Mark a relevant, unobserved check **Unverified** and state what would resolve it.
 
 In the human report, show the approved table beside the current table from header to paginator, mark the visible discrepancies, then give one expected/actual data example per behavioral failure. Bind rule IDs to the shared implementation and each affected page in the assistant handoff. Recheck the changed consumer and a representative sibling when shared code changes. Carry uninspected pages and unresolved owner decisions into subsequent reports.

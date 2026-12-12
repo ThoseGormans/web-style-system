@@ -1,4 +1,4 @@
-Use the web-style-system skill for Part 4, following this project's current release rules.
+Use the web-style-system skill for Phase 4, following this project's current release rules.
 
 Load the complete skill using the current assistant's supported invocation or explicit file access. Follow its [assistant compatibility guidance](../references/assistant-compatibility.md), including the capability check and portable handoff rules.
 

@@ -1,4 +1,4 @@
-Use the web-style-system skill for Part 2: a complete presentation audit against this project's selected Part 1 style standard.
+Use the web-style-system skill for Phase 2: a complete presentation audit against this project's selected Phase 1 style standard.
 
 Load the complete skill using the current assistant's supported invocation or explicit file access. Follow its [assistant compatibility guidance](../references/assistant-compatibility.md), including the capability check and portable handoff rules.
 

@@ -61,6 +61,129 @@ class Stage1Tests(unittest.TestCase):
         return self.command("init", "--project", "Fictional studio", "--owner", "Example owner",
                             "--version", "v1", "--out", self.root / output, *options)
 
+    def test_new_format_only_worksheet_uses_the_format_review_title(self):
+        result = self.start_worksheet("new.json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads((self.root / "new.json").read_text(encoding="utf-8"))
+        self.assertEqual(data["worksheet"]["changeScope"], "format-only")
+        self.assertEqual(data["title"], "CSS Format Review")
+
+    def owner_views(self):
+        self.save()
+        data, _, stats = stage1.checked(self.manifest)
+        stats["decisionSummary"] = stage1.decision_summary(data["worksheet"])
+        self.pack.mkdir(parents=True)
+        # Only the PDF digest is needed to write the text companions.
+        (self.pack / "STYLE-STANDARD.pdf").write_bytes(b"fixture for handoff digest only")
+        stage1.write_companions(self.pack, data, stats)
+        return [(self.pack / name).read_text(encoding="utf-8")
+                for name in ("STYLE-STANDARD.md", "STYLE-STANDARD.html")]
+
+    def test_owner_views_lead_with_one_supported_rule_and_readable_coverage(self):
+        ws = self.data["worksheet"]
+        ws["coverage"]["systems"]["email"].update(inventory="unknown", basis="Mail templates unavailable")
+        ws["coverage"]["rows"][1]["reason"] = "<script>fixture</script> [external](https://example.invalid)"
+        current = self.data["sheets"][0]["reference"]["callouts"][0]
+        current["styles"]["font-size"] = "14px"
+        for view in self.owner_views():
+            top, appendix = view.split("Theme tokens", 1)
+            for text in ("Phase 1", "fixture-1", "Fictional", "format-only", "1 of 2", "unknown", "email",
+                         "action", "Primary action", "14px", "16px", "/exhibit", "populated", "defer",
+                         "Focus appearance needs its own review.", "STYLE-STANDARD.pdf", "proposed.css"):
+                self.assertIn(text, top)
+            for text in ("front/action", "192 × 96", "fixture: action", "Mail templates unavailable",
+                         "pending", "show-action", "uninspected", "SHA-256"):
+                self.assertIn(text, appendix)
+            for raw in ('"inventory":', '&quot;inventory&quot;:', '"viewport":', '&quot;viewport&quot;:',
+                        "<script>", 'href="https://example.invalid"'):
+                self.assertNotIn(raw, view)
+            if view.startswith("#"):
+                self.assertNotIn("[external](https://example.invalid)", view)
+
+    def test_unpaired_rule_cannot_request_approval(self):
+        ws = self.data["worksheet"]
+        sheet = self.data["sheets"][0]
+        del sheet["reference"]
+        sheet["comparisonGap"] = "Original view unavailable."
+        ws["topicGaps"].update(dict.fromkeys(ws["rules"][0]["topics"], "Missing current example."))
+        row = ws["coverage"]["rows"][0]
+        del row["sheet"]
+        row.update(disposition="blocked", reason="View unavailable", approvalImpact="Keep this rule open.")
+        for view in self.owner_views():
+            top = view.split("Theme tokens", 1)[0]
+            self.assertIn("Original view unavailable.", top)
+            self.assertIn("Restore", top)
+            self.assertNotIn("Approve this", top)
+
+    def test_missing_current_measurement_does_not_become_a_recommendation(self):
+        current = self.data["sheets"][0]["reference"]["callouts"][0]
+        del current["styles"]["font-size"]
+        current["unavailableStyles"] = {"font-size": "Label size unavailable."}
+        ws = self.data["worksheet"]
+        ws["topicGaps"].update(dict.fromkeys(ws["rules"][0]["topics"], "Label size unavailable."))
+        for view in self.owner_views():
+            top = view.split("Theme tokens", 1)[0]
+            self.assertIn("Restore", top)
+            self.assertIn("Label size unavailable.", top)
+            self.assertNotIn("Approve this", top)
+
+    def test_missing_current_display_value_blocks_a_format_comparison(self):
+        ws = self.data["worksheet"]
+        rule = ws["rules"][0]
+        rule["topics"].append("date")
+        rule["example"] = dict(input="2026-01-01", display="Jan 1, 2026", context="en-US")
+        self.data["sheets"][0]["callouts"][0]["displayText"] = rule["example"]["display"]
+        for view in self.owner_views():
+            top = view.split("Theme tokens", 1)[0]
+            self.assertIn("Restore", top)
+            self.assertNotIn("Approve this choice", top)
+
+    def test_guided_selection_needs_a_final_scope_decision(self):
+        ws = self.data["worksheet"]
+        choice = dict(id="D-20", choice="approved", members=["action"], scope="Entry forms",
+                      terms="Use the ordinary size for the primary action.")
+        ws["decisionHistory"] = {"schemaVersion": "guided-decisions/2", "phase": 1,
+                                 "items": [choice], "history": []}
+        for view in self.owner_views():
+            top = view.split("Theme tokens", 1)[0]
+            for text in ("D-20", "Entry forms", "Selected for final review", choice["terms"], "Phase 2"):
+                self.assertIn(text, top)
+            self.assertNotIn("Approve this choice", top)
+
+    def test_approved_exception_can_be_kept_but_never_presented_as_new(self):
+        rule = self.data["worksheet"]["rules"][0]
+        rule.update(status="Approved", approval="Recorded choice 12",
+                    exception={"name": "Action labels", "reason": "Use the available width."})
+        for view in self.owner_views():
+            top = view.split("Theme tokens", 1)[0]
+            for text in ("Action labels", "Recorded choice 12", "Keep this existing exception", "defer"):
+                self.assertIn(text, top)
+            self.assertNotIn("Approve this choice", top)
+
+    def test_revised_selection_with_missing_measurement_stays_on_hold(self):
+        ws = self.data["worksheet"]
+        choice = dict(id="D-20", choice="approved", members=["action"], scope="Entry forms",
+                      terms="Use the ordinary size for the primary action.")
+        ws["decisionHistory"] = {"schemaVersion": "guided-decisions/2", "phase": 1,
+                                 "items": [choice], "history": []}
+        ws["rules"][0]["evidenceGap"] = "New design still needs a fresh capture."
+        for view in self.owner_views():
+            top = view.split("Theme tokens", 1)[0]
+            self.assertIn("New design still needs a fresh capture.", top)
+            self.assertIn("Restore", top)
+            self.assertNotIn("Approve this", top)
+
+    def test_decision_export_supersedes_the_initial_choice(self):
+        ws = self.data["worksheet"]
+        choice = dict(id="D-19", choice="deferred", members=["action"], scope="Entry forms",
+                      terms="Keep the label open for another review.")
+        ws["decisionHistory"] = {"phase": 1, "items": [choice], "history": []}
+        for view in self.owner_views():
+            top = view.split("Theme tokens", 1)[0]
+            for value in ("D-19", "Entry forms", "Deferred", choice["terms"], "No rules selected"):
+                self.assertIn(value, top)
+            self.assertNotIn("Approve this", top)
+
     def test_phase_one_start_sets_verify_once_and_guided_restart_respects_off(self):
         instructions = self.root / "AGENTS.md"
         existing = b"# Fictional studio\r\nPreserve page wording.\r\n"
@@ -169,6 +292,48 @@ class Stage1Tests(unittest.TestCase):
         self.save()
         with self.assertRaisesRegex(ValueError, "Credential"):
             stage1.checked(self.manifest)
+
+    def owner_pdf(self):
+        from pypdf import PdfReader
+        self.save()
+        with redirect_stdout(StringIO()):
+            stage1.build(self.manifest, self.packs)
+        return PdfReader(self.pack / "STYLE-STANDARD.pdf").pages
+
+    @unittest.skipUnless(PDF_BUILD and importlib.util.find_spec("pypdf"), "Requires optional PDF tools")
+    def test_pdf_cover_opens_with_the_same_measured_choice_as_owner_views(self):
+        self.data["sheets"][0]["reference"]["callouts"][0]["styles"]["font-size"] = "14px"
+        pages = self.owner_pdf()
+        cover = pages[0].extract_text()
+        for value in ("Phase 1", "fixture-1", "Fictional owner", "format-only", "1 of 2",
+                      "action · Primary action", "Font size 14px", "Font size 16px",
+                      "/exhibit", "populated", "Focus appearance needs its own review.",
+                      "Approve this choice, adjust it, or defer it?"):
+            self.assertIn(value, cover)
+        self.assertEqual([image.image.size for image in pages[0].images], [(128, 36), (128, 36)])
+        self.assertNotIn("SHA-256", cover)
+        self.assertTrue(any("Stylesheet SHA-256" in page.extract_text() for page in pages[1:]))
+
+    @unittest.skipUnless(PDF_BUILD and importlib.util.find_spec("pypdf"), "Requires optional PDF tools")
+    def test_pdf_cover_defers_to_saved_decision_ids_and_scope(self):
+        choice = dict(id="D-20", choice="approved", members=["action"], scope="Entry forms",
+                      terms="Use the ordinary size for the primary action.")
+        self.data["worksheet"]["decisionHistory"] = {"schemaVersion": "guided-decisions/2", "phase": 1,
+                                                       "items": [choice], "history": []}
+        cover = self.owner_pdf()[0].extract_text()
+        for value in ("D-20", "Entry forms", choice["terms"], "Phase 2"):
+            self.assertIn(value, cover)
+        self.assertNotIn("Approve this choice", cover)
+
+    @unittest.skipUnless(PDF_BUILD and importlib.util.find_spec("pypdf"), "Requires optional PDF tools")
+    def test_pdf_cover_omits_images_and_approval_when_evidence_is_missing(self):
+        self.data["worksheet"]["rules"][0]["evidenceGap"] = "A fresh capture is required."
+        first = self.owner_pdf()[0]
+        self.assertEqual(len(first.images), 0)
+        cover = first.extract_text()
+        for value in ("A fresh capture is required.", "Restore", "defer"):
+            self.assertIn(value, cover)
+        self.assertNotIn("Approve this choice", cover)
 
     @unittest.skipUnless(PDF_BUILD, "Requires optional ReportLab and Pillow")
     def test_build_receipt_never_overwrites_and_detects_stale_outputs(self):

@@ -34,3 +34,21 @@ Keep previously approved style packs, saved decisions and inspection records int
 - `skills/web-style-system/references/phase-one-source-and-visual.md` describes the supported selectors.
 - `tests/worksheet_rules_test.py` exposed 31 failing cases across 3 tests before the fix.
 - The isolated run passed 42 rule, worksheet evidence and historical stylesheet tests.
+
+## 3. Owner reports and quick start | Tested
+
+- `README.md`, `REQUIREMENTS.md`, `CONTRIBUTING.md`, `docs/README.md`, `docs/BEGINNERS-GUIDE.md` and `docs/AI-COMPATIBILITY.md` explain the 3 entry points, coverage and saved Verify preference.
+- `docs/process/01-define.md`, `02-audit.md`, `03-implement.md`, `04-release.md` and `skills/web-style-system/SKILL.md` describe decisions and separate permissions.
+- `docs/examples/cedar-studio/owner-review/` adds a README, page-audit.json and 2 unchanged copies of the archived project images.
+- `scripts/stage1.py`, `scripts/worksheet_rules.py`, `scripts/render-visual-atlas.py` and `templates/STAGE1-WORKSHEET.json` put the next supported choice before technical details.
+- `scripts/page-audit.mjs` and `scripts/render-page-audit-pdf.py` share coverage, saved decision groups, comparison evidence and owner scope.
+- Under the skill, `references/page-audit.md`, `references/apply.md`, `templates/GUIDED-DECISION.md` and `templates/START-IMPLEMENTATION.md` explain the evidence, scope and QA rules.
+- Updated phase labels in the workflow, audit, design, assistant compatibility, consistency, release, Verify, object, control, table, component and formatting references.
+- The start, component and Verify templates use the same phase names. Historical anchors, records and CODEX handoffs remain available.
+- `tests/stage1_test.py`, `tests/page_audit.test.mjs` and `tests/page_audit_pdf_test.py` cover the new reports.
+- Regression cases caught partial checks counted as reviewed, omitted group scope, unsupported choices and missing image links before corrections.
+- Preserved both original warning assertions. Added full-sentence checks and cases that remove a required word.
+- The isolated build passed 102 Node tests and 155 Python tests. No tests skipped.
+- Inspected all 13 Phase 1 fixture pages and 5 Cedar Studio audit pages. Compared both covers with their earlier versions.
+- The Phase 1 fixture uses solid color blocks for geometry. Cedar Studio uses archived images. Neither proves live application coverage.
+- Offline HTML checks covered both reports, long headings, long links, Tab and Shift+Tab at 3 widths. Browser styling needs separate confirmation.

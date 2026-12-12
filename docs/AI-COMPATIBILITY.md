@@ -4,15 +4,17 @@
 
 Use `main` for new installs and updates. Codex, Claude Code and other assistants use the same skill files. Where you install them and how you start a review depend on your assistant. For a full visual review, you’ll need a browser that can open your site and a way to render the reports. [Installation options](../README.md#install-for-your-ai-assistant)
 
+The examples below stop after the proposal. You can also [start a guided review](BEGINNERS-GUIDE.md#start-the-guided-review) or [verify an edited page](PAGE-VERIFICATION.md). Older requests such as “Stage 1 only” still work.
+
 ## Choose a loading method
 
 | Assistant | Where to install | How to start | What to check |
 | --- | --- | --- | --- |
-| Codex | Use `install-codex.mjs` with the full path to a Codex skill folder. | `Use $web-style-system for Stage 1 only.` | See the validation record for the Codex checks we ran. |
-| Claude Code | Use `install-claude.mjs` with `.claude/skills/web-style-system` in your project or `~/.claude/skills/web-style-system` for a personal install. | `/web-style-system Stage 1 only.` | Confirm that the skill appears in your local session. |
-| Cursor | The Skills CLI uses `.agents/skills/` in the project for `--agent cursor`. | Ask the agent to use `web-style-system` for Stage 1 only. | Check that Cursor finds the skill and can use the browser and document tools. |
-| GitHub Copilot | The Skills CLI uses `.agents/skills/` in the project for `--agent github-copilot`. | Ask the coding agent to use `web-style-system` for Stage 1 only. | Copilot CLI supports shared skill folders. For an IDE or cloud session, check which folders it reads. [Copilot CLI guide](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) |
-| Gemini CLI | The Skills CLI uses `.agents/skills/` in the project for `--agent gemini-cli`. | Run `/skills list`, then ask to use `web-style-system` for Stage 1 only. | Gemini CLI recognizes this shared folder. The Gemini web app has a separate setup. [Gemini CLI guide](https://geminicli.com/docs/cli/skills/) |
+| Codex | Use `install-codex.mjs` with the full path to a Codex skill folder. | `Use $web-style-system for Phase 1 only.` | See the validation record for the Codex checks we ran. |
+| Claude Code | Use `install-claude.mjs` with `.claude/skills/web-style-system` in your project or `~/.claude/skills/web-style-system` for a personal install. | `/web-style-system Phase 1 only.` | Confirm that the skill appears in your local session. |
+| Cursor | The Skills CLI uses `.agents/skills/` in the project for `--agent cursor`. | Ask the agent to use `web-style-system` for Phase 1 only. | Check that Cursor finds the skill and can use the browser and document tools. |
+| GitHub Copilot | The Skills CLI uses `.agents/skills/` in the project for `--agent github-copilot`. | Ask the coding agent to use `web-style-system` for Phase 1 only. | Copilot CLI supports shared skill folders. For an IDE or cloud session, check which folders it reads. [Copilot CLI guide](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) |
+| Gemini CLI | The Skills CLI uses `.agents/skills/` in the project for `--agent gemini-cli`. | Run `/skills list`, then ask to use `web-style-system` for Phase 1 only. | Gemini CLI recognizes this shared folder. The Gemini web app has a separate setup. [Gemini CLI guide](https://geminicli.com/docs/cli/skills/) |
 | Another assistant with a skill loader | Use `install-skill.mjs` to copy the folder to a location the assistant supports. | Use the assistant’s skill command. | Confirm that the assistant finds the skill and has the tools for your task. |
 | An assistant without a skill loader | Give it access to `SKILL.md`, the references, templates and helpers. | Use the prompt below. | Check which tools it has permission to use for browsing, editing files and making PDFs. |
 
@@ -57,22 +59,24 @@ Replace the folder path and website URL in this request.
 
 ```text
 Read <full skill folder>/SKILL.md and the supporting references it selects.
-Use Web Style System for Stage 1 only on <authorized website URL>.
+Use Web Style System for Phase 1 only on <authorized website URL>.
 First read this project's instructions and report which permitted tools you
 have for files, browser inspection, local commands and PDF rendering.
 Follow the shared workflow using your own available tools. Do not assume
 Codex-specific or Claude-specific APIs exist, install tools or gain access.
 Preserve content, icons, meaningful fills, data and workflows. Keep this
 initial review read-only and distinguish observed, proposed and approved styles.
-Produce the Stage 1 style documents, illustrated offline PDF, readable CSS,
+Produce the Phase 1 style documents, illustrated offline PDF, readable CSS,
 versioned decisions and AI-AUDIT-PROMPT.md. Record anything your tools cannot
-inspect or produce; do not substitute an invented observation or PDF link.
-Stop after Stage 1 for owner review.
+inspect or produce. Never invent an observation or PDF link.
+Stop after Phase 1 for owner review.
 ```
 
 Without browser access, the assistant can draft a standard from supplied material. It should label the work **source/evidence review** and mark the live pages unverified. If it can’t generate or inspect a PDF, ask it to record the missing step for someone with the right tools. Changing an HTML file’s extension to `.pdf` won’t produce a PDF.
 
-## Check capabilities before each stage
+<a id="check-capabilities-before-each-stage"></a>
+
+## Check capabilities before each phase
 
 | Task | What the assistant needs | If it’s missing |
 | --- | --- | --- |
@@ -89,14 +93,14 @@ Follow the project’s sign-in process in each assistant. Keep passwords, cookie
 
 In a guided run, the assistant uses the handoff after you approve the transition. If you switch assistants, point the new one to the handoff for the phase you just finished. It can read either filename.
 
-| Stage just completed | Next-stage handoff | Accepted earlier name |
+| Completed phase | Handoff for the next phase | Accepted earlier name |
 | --- | --- | --- |
 | 1 · Define | `AI-AUDIT-PROMPT.md` | `CODEX-AUDIT-PROMPT.md` |
 | 2 · Audit | `AI-HANDOFF.md` | `CODEX-HANDOFF.md` |
 | 3 · Implement | `AI-RELEASE-PROMPT.md` | `CODEX-RELEASE-PROMPT.md` |
 | 4 · Release | `AI-CONTINUATION-PROMPT.md` | `CODEX-CONTINUATION-PROMPT.md` |
 
-The page-audit helper writes the same handoff to `AI-HANDOFF.md` and `CODEX-HANDOFF.md`. Any assistant that can read the files can use the earlier Codex examples and reviewed PDFs. Keep one decision record across assistants.
+The page-audit helper writes the same handoff to `AI-HANDOFF.md` and `CODEX-HANDOFF.md`. Any assistant that can read the files can use the earlier Codex examples and reviewed PDFs. Keep one decision record across assistants. On resume, confirm the current phase, last decision and next allowed action.
 
 Pass on the selected style version, rule decisions, finding IDs, paths to source and evidence, coverage gaps, test results, and branch and release instructions. The next assistant checks its access and tools and continues only within the recorded approvals. A draft handoff grants no permission to proceed.
 

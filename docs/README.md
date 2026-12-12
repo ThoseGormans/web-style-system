@@ -21,7 +21,7 @@ In a guided review, you see the full proposal or audit before discussing individ
 
 1. Choose the style standard. Approve a specific version, the rules that apply and any exceptions. A style you see often on the site still needs your approval.
 2. Choose the fixes. The audit is read-only. You decide which changes the assistant may make to the application and its layout. Branches and publication require their own authorization.
-3. Decide whether to release. After local testing, the assistant asks whether to deploy the reviewed version to the named environment. Your project's rules govern the scope, push and deployment.
+3. Decide whether to release. If local checks block quality assurance (QA), the report shows the next corrective step. Once eligible, the assistant asks separately about deploying the exact version and scope to the named QA environment. Your project’s rules govern the scope, push and deployment.
 
 Once you approve a transition, the assistant uses the saved handoff to continue. You can also request just one phase. Test results, screenshots and similarity scores help you judge the work. You have the final say on how the site looks and feels.
 
@@ -37,7 +37,7 @@ Decide which cards, columns, controls and page edges should line up and how thei
 
 Install or update the skill from the main branch. You can use the following request in Codex. [Repository instructions](../README.md)
 
-> Use $web-style-system for Stage 1. Review this application's existing branding and real components. Propose a versioned style standard covering typography, color usage, buttons, links, tables, headers, footers and named symmetry groups. Preserve workflows, copy, icons and data. Produce the human PDF and a project-filled AI prompt for Stage 2. Record the allowed properties and keep unapproved layout changes separate.
+> Use $web-style-system for Phase 1 only. Review this application's existing branding and real components. Propose a versioned style standard covering typography, color usage, buttons, links, tables, headers, footers and named symmetry groups. Preserve workflows, copy, icons and data. Produce the human PDF and a project-filled AI prompt for Phase 2. Record the allowed properties and keep unapproved layout changes separate.
 
 In Claude Code, use `/web-style-system` with the same request. Other assistants can read the skill files directly. [Load the shared skill](AI-COMPATIBILITY.md#assistants-without-a-skill-loader)
 
@@ -45,15 +45,17 @@ New handoffs use `AI-…` filenames. Earlier `CODEX-…` files, including the fi
 
 ## Verify an individual page between edits
 
-At the start of Phase 1, the assistant turns on Verify after page edits in your project instructions if it can save the setting. It checks the setting again at the end of Phase 3. If you turn it off, it stays off.
+Phase 1 enables Verify after page edits when your project permits instruction changes. The assistant checks the setting again at the end of Phase 3. Both checks respect a saved choice to turn Verify off.
 
-With Verify on, once you've approved the relevant styles, the assistant compares each page it edits with the approved reference and shows you the two together. You can also ask for a one-time check with `$web-style-system verify`. Verify is read-only unless you authorize specific corrections.
+With Verify on, once you've approved the relevant styles, the assistant compares each page it edits with the approved reference and shows you the two together. You can also ask for a one-time check with `$web-style-system verify`. Verify is read-only. Corrections need separate authorization.
 
 You get an illustrated PDF, a short Markdown report and a structured record. Missing references and inaccessible states appear as gaps. You can repeat the check after a fix without starting another phase. [Page verification guide and prompts for Codex and Claude Code](PAGE-VERIFICATION.md)
 
 ## See the complete fictional example
 
-Cedar Studio is a fictional workspace for creative projects. Compare its original pages with the revised design to see what changed in the dashboard, page titles, project cards, tables, invoices and reports. The examples also cover forms, buttons and the shared header and footer. [Open Cedar Studio](examples/cedar-studio/README.md)
+Start with [F-06 in the current audit format](examples/cedar-studio/owner-review/README.md). Compare “Botanical identity” with the underlined green link in the reference. Would you select this change, request a revision or defer the choice?
+
+The 4 historical reports below show all phases for Cedar Studio, a fictional workspace for creative projects. Compare its original pages with the revised design to see what changed in the dashboard, page titles, project cards, tables, invoices and reports. The examples also cover forms, buttons and the shared header and footer. [Open Cedar Studio](examples/cedar-studio/README.md)
 
 | Define the style | Audit the pages |
 | --- | --- |
@@ -78,6 +80,8 @@ python tools/build-demo-docs.py
 
 The builder regenerates the four example PDFs and their README thumbnails, then renders each PDF page. Inspect every rendered page before publishing.
 
-The Python packages are optional documentation tools. The installed skill's Node helpers need no runtime npm packages. `npm run demo:build` rebuilds the fictional HTML and CSS and preserves any reviewed audit ledger. The demo uses its own record format, which the general inventory and page-audit validators don't accept.
+The Python packages are optional documentation tools. The installed skill's Node helpers need no runtime npm packages. `npm run demo:build` rebuilds the fictional HTML and CSS and preserves any reviewed audit ledger.
+
+The historical demo uses a separate record format. The general validators cannot read that ledger. The [F-06 example](examples/cedar-studio/owner-review/README.md) uses `page-audit/1.0`.
 
 For contribution checks and dependency updates, the repository uses a separate dependency lock for Linux CI. The PDF setup above works across platforms. [Repository security](REPOSITORY-SECURITY.md)

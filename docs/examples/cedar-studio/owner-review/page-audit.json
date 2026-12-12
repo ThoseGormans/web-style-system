@@ -1,0 +1,191 @@
+{
+  "schemaVersion": "page-audit/1.0",
+  "project": {
+    "name": "Cedar Studio",
+    "url": "https://example.invalid"
+  },
+  "run": {
+    "id": "cedar-link-review",
+    "title": "Make project links easy to spot",
+    "createdAt": "2026-12-11T21:54:00-05:00",
+    "kind": "audit-results",
+    "status": "in-progress"
+  },
+  "style": {
+    "version": "1.0.0",
+    "path": "../../../../examples/cedar-studio/style-standard.json",
+    "status": "selected",
+    "rules": [
+      {
+        "id": "LINK-01",
+        "description": "Underline text links so users can find them.",
+        "expected": {
+          "font-size": "16px",
+          "color": "#14594C",
+          "text-decoration": "underline"
+        }
+      }
+    ]
+  },
+  "scope": {
+    "coverage": "all-discovered-pages",
+    "allowedOrigins": [
+      "https://example.invalid"
+    ],
+    "roles": [
+      "demo"
+    ],
+    "viewports": [
+      {
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "discoveryComplete": false,
+    "discoverySources": [
+      {
+        "kind": "Cedar Studio example",
+        "status": "reviewed",
+        "detail": "Archived project list. This review covers 1 example only."
+      }
+    ]
+  },
+  "pages": [
+    {
+      "id": "projects",
+      "name": "Projects",
+      "route": "/projects.html",
+      "pageType": "list",
+      "discoveryEvidence": "Cedar Studio demo files and recorded captures",
+      "expectedStates": [
+        "default"
+      ],
+      "roles": [
+        "demo"
+      ],
+      "disposition": "partially-reviewed",
+      "reason": "This example covers 1 of 6 project links in the default view.",
+      "checks": [
+        {
+          "id": "C-01",
+          "role": "demo",
+          "state": "default",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "disposition": "reviewed",
+          "coverage": {
+            "text": {
+              "status": "partial",
+              "inspected": 1,
+              "discovered": 6,
+              "reason": "This example covers the first project link only."
+            },
+            "controls": {
+              "status": "partial",
+              "inspected": 1,
+              "discovered": 6,
+              "reason": "This example covers the first project link only."
+            },
+            "scroll": {
+              "status": "partial",
+              "inspected": 1,
+              "discovered": 2,
+              "reason": "This example covers the top of the page. Lower content remains open."
+            }
+          },
+          "evidence": [
+            {
+              "path": "before-projects-mobile.jpg",
+              "note": "Cedar Studio demo. Original project list."
+            }
+          ],
+          "findingIds": [
+            "F-06"
+          ]
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-06",
+      "pageIds": [
+        "projects"
+      ],
+      "checkIds": [
+        "C-01"
+      ],
+      "ruleId": "LINK-01",
+      "kind": "link",
+      "priority": "medium",
+      "classification": "candidate",
+      "object": "Botanical identity",
+      "selector": ".project-link",
+      "current": {
+        "summary": "The project name looks like plain text.",
+        "provenance": "supplied",
+        "styles": {
+          "color": "#53665F",
+          "font-size": "16px",
+          "text-decoration": "none"
+        }
+      },
+      "expected": {
+        "summary": "The project name has a visible underline.",
+        "styles": {
+          "color": "#14594C",
+          "font-size": "16px",
+          "text-decoration": "underline"
+        }
+      },
+      "recommendation": "Underline the link and use the existing green. Keep the 16 px label and its project.html destination.",
+      "evidence": [
+        {
+          "path": "before-projects-mobile.jpg",
+          "note": "Cedar Studio demo. Original project list."
+        },
+        {
+          "path": "after-projects-mobile.jpg",
+          "note": "Cedar Studio demo. Example design."
+        }
+      ],
+      "comparison": {
+        "reference": "after-projects-mobile.jpg",
+        "current": "before-projects-mobile.jpg",
+        "context": {
+          "page": "/projects.html",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "scroll": {
+            "x": 0,
+            "y": 0
+          },
+          "fixture": "6 projects",
+          "role": "demo",
+          "state": "default",
+          "engine": "Edge / Chromium",
+          "origin": "fictional-render"
+        },
+        "differences": "Title and table sizes also differ. This choice covers only the link.",
+        "focusBounds": {
+          "x": 17,
+          "y": 613,
+          "width": 344,
+          "height": 133
+        }
+      },
+      "scope": "Projects / first project link / default view",
+      "impact": "An underline helps readers see which name opens the project."
+    }
+  ],
+  "notes": [
+    "Fictional example. The captures come from the original Cedar Studio demonstration. No real application approval applies."
+  ],
+  "nextSteps": [
+    "Check the 5 remaining links and their keyboard and touch behavior."
+  ]
+}

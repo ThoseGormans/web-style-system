@@ -1,6 +1,6 @@
 # Build, align, and verify
 
-For a read-only check of one edited page after Step 1 approval, use [Verify mode](verify.md). It does not require a full page audit or authorize source changes. This document governs implementation and any expressly authorized corrections requested with `verify and fix`. That focused mode uses the implementation/check requirements below but retains Verify's report outputs; it does not automatically produce the full Stage 3 package or release prompt.
+For a read-only check of one edited page after Phase 1 approval, use [Verify mode](verify.md). It does not require a full page audit or authorize source changes. This document governs implementation and any expressly authorized corrections requested with `verify and fix`. That focused mode uses the implementation/check requirements below but retains Verify's report outputs; it does not automatically produce the full Phase 3 package or release prompt.
 
 ## Preconditions
 
@@ -50,7 +50,7 @@ Compare the supplied reference, or latest approved reference, with the actual im
 
 Show the project owner or designated design approver both reference and implementation together, clearly labeled, preferably side by side. Explain legitimate differences in dynamic data or browser rendering. If either is unavailable, explicitly state the limitation and do not claim a match. The owner retains final visual and usability acceptance even when automated checks pass.
 
-For button-specimen sheets, provide paired actual button crops/style details without surrounding headers, footers or forms. Separately show real page-context annotations, including approved frame/table/symmetry examples. Use `IMPLEMENTATION-REVIEW.pdf` for this stage; CSS Format Review remains the default Part 1 title. Recommendations stay visibly separate from applied rules.
+For button-specimen sheets, provide paired actual button crops/style details without surrounding headers, footers or forms. Separately show real page-context annotations, including approved frame/table/symmetry examples. Use `IMPLEMENTATION-REVIEW.pdf` for this stage; CSS Format Review remains the default Phase 1 title. Recommendations stay visibly separate from applied rules.
 
 ## Report and handoff
 
@@ -62,4 +62,4 @@ In `IMPLEMENTATION-REVIEW.pdf` and the ledger, report separate counts for approv
 
 Report whether changes are local, committed, pushed, or deployed based on observed facts. Do not move to a later stage solely because the checks pass. Keep private screenshots and run artifacts local unless sharing is explicitly authorized.
 
-Provide `AI-RELEASE-PROMPT.md` using [the release template](../templates/START-RELEASE.md), tied to the tested version, proposed testing environment, complete queued release scope, exclusions and project rules. Present the inspected PDF and direct links to the finding ledger, test evidence and release prompt. In a [guided run](guided.md), end by asking whether to deploy the identified version and scope to the identified testing environment. Wait there for a later answer. Producing the prompt grants no release authority. Follow [release.md](release.md) only when the owner separately authorizes delivery.
+Provide `AI-RELEASE-PROMPT.md` using [the release template](../templates/START-RELEASE.md), tied to the tested version, proposed testing environment, complete queued release scope, exclusions and project rules. Present the inspected PDF and direct links to the finding ledger, test evidence and release prompt. In a [guided run](guided.md), check the target project QA rules. If blocked, show the missing evidence and next corrective step first. Keep the report available. Only when eligible, show the exact version, release scope and QA environment. Ask separately about deployment and wait for an answer. Producing the prompt grants no release authority. Follow [release.md](release.md) only when the owner separately authorizes delivery.

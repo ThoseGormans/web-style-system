@@ -19,11 +19,16 @@ AI-assisted contributions are welcome. Review the diff yourself and describe wha
 
 ## Validate locally
 
-Run the Node tests with Node.js 22+ from the repository root. The helpers have no runtime npm dependencies.
+Use an isolated copy with Node.js 22+ and Python 3.11+. The Node helpers have no runtime npm dependencies. For PDF checks, use the [document setup](docs/README.md#rebuild-the-example-documents).
+
+Run both suites from the repository root. The Python command includes the guided review, worksheet, evidence and PDF tests.
 
 ```sh
 node --test
+python -m unittest discover -s tests -p "*_test.py"
 ```
+
+Record the revision, runtime versions and pass, failure and skip counts for each suite. Report any missing tools or differences from the specified package versions.
 
 When you change a script, check the result a user sees, cases the script should refuse, and compatibility with existing inputs. Report failures and skipped checks, including pre-existing failures. Name an assistant, browser or site as tested only if you used it.
 

@@ -171,3 +171,126 @@ test('scoped counts distinguish excluded, partial, blocked and missing checks in
     assert.match(output,/Excluded checks: 6/);
   }
 });
+
+const cedar = async () => JSON.parse(await readFile(
+  new URL('../docs/examples/cedar-studio/owner-review/page-audit.json', import.meta.url), 'utf8'));
+
+test('F-06 leads the report with the same choice and linked comparison in both owner views', async () => {
+  const d = await cedar();
+  const f = d.findings[0];
+  const {html,markdown,handoff,summary} = renderPageAudit(d);
+  assert.equal(summary.firstFindingId,'F-06');
+  for (const output of [html,markdown]) {
+    const intro = output.slice(0,output.indexOf('Governing rules')).replaceAll('\\','');
+    for (const text of ['F-06','LINK-01',f.impact,f.scope,f.recommendation,summary.nextAction,
+                        f.comparison.current, f.comparison.reference]) assert.ok(intro.includes(text),text);
+    assert.ok(intro.indexOf(f.comparison.current)<intro.indexOf(f.comparison.reference));
+    assert.doesNotMatch(output.replaceAll('\\',''),/\{"font-size"/);
+  }
+  assert.match(html, /alt="Current/);
+  assert.equal(JSON.parse(handoff.match(/```json\n([\s\S]*?)\n```/)[1]).findings[0].scope,f.scope);
+});
+
+test('missing comparisons stay open and unsafe or mismatched comparison paths are rejected',async () => {
+  const d=await cedar();
+  const f=d.findings[0];
+  for(const update of [{reference:'../unsafe.png'},{current:'other.png'},
+    {current:f.comparison.reference},{context:{...f.comparison.context,state:'empty'}},
+    {focusBounds:{x:300,y:0,width:120,height:22}}]) {
+    const changed=structuredClone(d);
+    Object.assign(changed.findings[0].comparison,update);
+    assert.throws(()=>renderPageAudit(changed), /comparison/i);
+  }
+  f.comparison={gap:'Reference is missing.'};
+  const out=renderPageAudit(d);
+  assert.equal(out.summary.firstFindingId,null);
+  assert.match(out.html,/Reference is missing/);
+  assert.doesNotMatch(out.html,/<img\b/);
+  delete f.comparison;
+  assert.match(renderPageAudit(d).summary.nextAction,/missing evidence/);
+});
+
+test('the next action respects scope and existing decisions',async()=>{
+  assert.match(summarizePageAudit(prepared()).nextAction,/inspection/);
+  const d=completed();
+  d.findings=[];d.pages[0].checks[0].findingIds=[];d.pages[0].disposition='reviewed-no-change';
+  assert.match(renderPageAudit(d).summary.nextAction,/No fixes/);
+  d.run.status='in-progress';
+  assert.match(renderPageAudit(d).summary.nextAction,/remaining checks/);
+  const final=await cedar();
+  final.run.status='complete-with-gaps';
+  final.findings[0].recommendationStatus='deferred';
+  final.findings[0].recommendationDecision={by:'Fictional owner',at:final.run.createdAt,scope:'Project names'};
+  const result=renderPageAudit(final);
+  assert.equal(result.summary.openDecisions,0);
+  assert.doesNotMatch(result.html,/Select this fix/);
+});
+
+test('the per-page handoff uses the same reviewed count as the total for a partial page',async()=>{
+  const {handoff,summary}=renderPageAudit(await cedar());
+  const payload=JSON.parse(handoff.match(/```json\n([\s\S]*?)\n```/)[1]);
+  assert.equal(payload.pages[0].reviewedChecks,summary.reviewedChecks);
+});
+
+test('guided decisions keep their saved ID, terms, members and exact owner scope',async()=>{
+  const d=await cedar(), f=d.findings[0];
+  d.findings.push({...structuredClone(f),id:'F-07',priority:'high'});
+  d.pages[0].checks[0].findingIds.push('F-07');
+  d.inventoryReconciliation=[];
+  const group={id:'D-4',terms:'Use green links for both names.',members:['F-06','F-07'],scope:'Mobile only'};
+  d.decisionHistory={schemaVersion:'guided-decisions/2',phase:2,items:[{...group,choice:'pending'}],history:[]};
+  const {markdown,html,handoff,summary}=renderPageAudit(d);
+  assert.equal(summary.openDecisions,1);
+  assert.deepEqual(summary.firstDecision,group);
+  for (const body of [markdown,html,handoff]) {
+    for (const value of [group.id,group.terms,group.scope]) assert.ok(body.replaceAll('\\','').includes(value),value);
+  }
+  assert.match(handoff,/project QA rules/);
+  for(const each of d.findings){
+    each.recommendationStatus='deferred';
+    each.recommendationDecision={by:'Owner',at:d.run.createdAt,scope:'Phones below 400 px'};
+  }
+  d.decisionHistory.items[0].choice='deferred';
+  const later=renderPageAudit(d);
+  assert.equal(later.summary.openDecisions,0);
+  assert.match(later.handoff,/Phones below 400 px/);
+  assert.match(later.html,/Phones below 400 px/);
+});
+
+test('an owner may select a candidate for review or keep an approved exception',async()=>{
+  const d=await cedar(), f=d.findings[0];
+  assert.match(renderPageAudit(d).summary.nextAction,/confirm.*before implementation/i);
+  f.classification='exception';
+  f.exceptionApproval={by:'Owner',at:d.run.createdAt,scope:'Project pages'};
+  assert.match(renderPageAudit(d).summary.nextAction,/keep.*exception/i);
+});
+
+test('a gap in a group holds that decision and identifies its missing member', async()=>{
+  const d=await cedar(), f=d.findings[0];
+  d.findings.push({...structuredClone(f),id:'F-07',comparison:{gap:'Missing second image.'}});
+  d.pages[0].checks[0].findingIds.push('F-07');
+  const item={id:'D-4',terms:'Use green links.',members:['F-06','F-07'],scope:'Mobile',choice:'pending'};
+  d.decisionHistory={schemaVersion:'guided-decisions/2',phase:2,items:[item],history:[]};
+  const result=renderPageAudit(d);
+  assert.equal(result.summary.firstDecision.id,'D-4');
+  assert.equal(result.summary.gapFindingId,'F-07');
+  assert.match(result.html,/D-4.*F-07.*Missing second image/s);
+  assert.doesNotMatch(result.html,/<img\b/);
+  item.members.push('F-07');
+  assert.throws(()=>renderPageAudit(d),/decision member/);
+});
+
+test('a separate report directory has the referenced images and never overwrites evidence',async t=>{
+  const root=await mkdtemp(path.join(os.tmpdir(),'wss-output-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const d=await cedar(), out=path.join(root,'fresh');
+  const pair=d.findings[0].comparison;
+  for(const file of [pair.current,pair.reference]) await writeFile(path.join(root,file),file);
+  await writePageAudit(d,out,root);
+  assert.equal(await readFile(path.join(out,pair.reference),'utf8'),pair.reference);
+  const other=await mkdtemp(path.join(root,'occupied-'));
+  await writeFile(path.join(other,pair.reference),'earlier');
+  await assert.rejects(writePageAudit(d,other,root),/exists/);
+  assert.equal(await readFile(path.join(other,pair.reference),'utf8'),'earlier');
+  await assert.rejects(readFile(path.join(other,'AFFECTED-PAGES.html')),/ENOENT/);
+});

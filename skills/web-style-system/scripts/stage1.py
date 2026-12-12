@@ -1,4 +1,4 @@
-"""Build and inspect a local Stage 1 proposal. Python 3.11+, no network access."""
+"""Build and inspect a local Phase 1 proposal. Python 3.11+, no network access."""
 
 import argparse
 from contextlib import contextmanager
@@ -16,7 +16,7 @@ import tempfile
 
 from worksheet_evidence import SYSTEMS, mark_inspection_raster, validate_evidence
 from worksheet_io import file_hash, read_json, safe_local_path, scan_private, write_json
-from worksheet_rules import GUIDED_TOPICS, REQUIRED_TOPICS, build_stylesheet, validate_rules
+from worksheet_rules import GUIDED_TOPICS, REQUIRED_TOPICS, build_stylesheet, measured_topics, validate_rules
 
 
 HERE = Path(__file__).resolve().parent
@@ -31,7 +31,7 @@ AUDIT_INPUTS = {"branch": "Designated branch", "origins": "Permitted origins and
 def metadata(data):
     scan_private(data)
     if not isinstance(data, dict) or data.get("schemaVersion") != "1.0" or data.get("status") != "Proposed":
-        raise ValueError("Stage 1 generates Proposed worksheets using atlas schemaVersion 1.0.")
+        raise ValueError("Phase 1 generates Proposed worksheets using atlas schemaVersion 1.0.")
     version = data.get("version")
     if not isinstance(version, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", version) or version.endswith(".") or Path(version).is_reserved():
         raise ValueError("Use a version safe for one directory name.")
@@ -170,47 +170,207 @@ def decision_summary(worksheet):
     return rows
 
 
+def review_examples(data):
+    """Prefer changed examples, using the same pair requirements as worksheet validation."""
+    rules = {r["id"]: r for r in data["worksheet"]["rules"]}
+    changed, unchanged = {}, {}
+    for sheet in data["sheets"]:
+        if not sheet.get("reference"):
+            continue
+        baseline = {c["id"]: c for c in sheet["reference"]["callouts"]}
+        for proposed in sheet["callouts"]:
+            rule = rules[proposed["ruleId"]]
+            current = baseline[proposed["id"]]
+            if rule.get("evidenceGap") or measured_topics(rule, sheet, proposed, current) != set(rule["topics"]):
+                continue
+            differs = any(current["styles"][k] != proposed["styles"][k] for k in rule["styles"])
+            if rule.get("example"):
+                if not isinstance(current.get("displayText"), str) or not current["displayText"].strip():
+                    continue
+                differs = differs or current["displayText"] != proposed.get("displayText")
+            (changed if differs else unchanged).setdefault(rule["id"], (rule, sheet, current, proposed))
+    for key, example in unchanged.items():
+        changed.setdefault(key, example)
+    return changed
+
+
+def missing_example(ws, rule):
+    reason = rule.get("evidenceGap") or next((ws["topicGaps"][t] for t in rule["topics"] if t in ws["topicGaps"]),
+                                              "No complete pair of measurements.")
+    return "Evidence needed", [
+        ("Rule", rule["id"] + " · " + rule["name"]),
+        ("Evidence", reason),
+        ("Next step", "Restore missing evidence before a decision, or defer the affected rule.")], None
+
+
+def next_choice(data, stats):
+    """Return the owner heading, labeled details and optional matched image pair."""
+    ws = data["worksheet"]
+    examples = review_examples(data)
+    if stats.get("decisionSummary"):
+        selected = [item for item in ws["decisionHistory"]["items"] if item["choice"] in ("approved", "retained")]
+        if not selected:
+            return "No rules selected", [
+                ("Deferred", ", ".join(item["id"] for item in ws["decisionHistory"]["items"])),
+                ("Next step", "Review the gaps or revisit a deferred choice. Phase 2 stays on hold.")], None
+        members = {key for item in selected for key in item["members"]}
+        missing = [rule for rule in ws["rules"] if rule["id"] in members and rule["id"] not in examples]
+        if missing:
+            return missing_example(ws, missing[0])
+        rows = [("Selected", ", ".join(item["id"] for item in selected))]
+        if len(selected) == 1:
+            rows.extend([("Agreed terms", selected[0]["terms"]), ("Decision scope", selected[0]["scope"])])
+        rows.append(("Your choice", "Approve this version for the listed scope or request changes. "
+                     "Confirm whether to proceed to Phase 2."))
+        return "Final review", rows, None
+
+    eligible = {r["id"]: r for r in ws["rules"] if r.get("status", "Proposed") == "Proposed"
+                or (r.get("status") == "Approved" and r.get("exception"))}
+    if not eligible:
+        return "No new choice", [
+            ("Next step", "Review the recorded rules and coverage gaps. Existing approvals stay in effect.")], None
+    example = next((v for k, v in examples.items() if k in eligible), None)
+    if not example:
+        return missing_example(ws, next(iter(eligible.values())))
+    rule, sheet, current, proposed = example
+
+    def measured(callout):
+        values = [f"{name.replace('-', ' ').capitalize()} {callout['styles'][name]}" for name in rule["styles"]]
+        if rule.get("example") and "displayText" in callout:
+            values.insert(0, str(callout["displayText"]))
+        return " · ".join(values)
+
+    keep = rule.get("status") == "Approved"
+    rows = [
+        ("Applies to", f"{sheet['page']} · {sheet['state']} · {sheet['provenance']['role']}"),
+        ("Today", measured(current)),
+        ("Existing exception" if keep else "Proposed", measured(proposed)),
+        ("Recommended use", rule["useWhen"])]
+    if keep:
+        rows.append((rule["exception"]["name"], f"{rule['exception']['reason']} · {rule['approval']}"))
+    rows.append(("Your choice", "Keep this existing exception, request an adjustment, or defer it?"
+                 if keep else "Approve this choice, adjust it, or defer it?"))
+    return f"{rule['id']} · {rule['name']}", rows, (sheet, current, proposed)
+
+
+def coverage_row(row):
+    details = [row["disposition"], row["system"], row["page"], f"Component {row['component']}",
+               f"State {row['state']}", f"Role {row['role']}", f"Fixture {row['fixture']}"]
+    view = row.get("viewport")
+    if view:
+        details.append(f"Viewport {view['width']} × {view['height']}")
+    fields = (("source", "Source"), ("sourceGap", "Source gap"), ("sheet", "Evidence"),
+              ("reason", "Reason"), ("approvalImpact", "Impact"), ("ownerDecision", "Owner decision"))
+    details.extend(f"{label} — {row[key]}" for key, label in fields if row.get(key))
+    return row["id"], " · ".join(details)
+
+
+def review_summary(ws, stats):
+    scope = ws["coverage"]["scope"]
+    rows = [
+        ("Requested scope", f"{scope.capitalize()} review · {ws.get('changeScope', 'format-only')}"),
+        ("Coverage", f"{stats['reviewed']} of {stats['total']} known conditions reviewed · {stats['excluded']} excluded")]
+    if stats["unknownSystems"]:
+        rows.append(("Inventory", "Count unknown for " + ", ".join(stats["unknownSystems"])))
+    open_rows = [r for r in ws["coverage"]["rows"] if r["disposition"] not in ("reviewed", "excluded")]
+    if open_rows:
+        first = next((r for r in open_rows if r["disposition"] == "blocked"), open_rows[0])
+        rows.append(("Approval limit", f"{first['page']} · {first['state']} · {first['approvalImpact']}"))
+    excluded = [name for name, record in stats["systems"].items() if record["inventory"] == "excluded"]
+    if excluded:
+        rows.append(("Excluded systems", ", ".join(excluded)))
+    if stats["comparisonGapDetails"]:
+        rows.append(("Missing comparison", stats["comparisonGapDetails"][0]))
+    gaps = [("Topics", len(ws["topicGaps"])), ("Source links", stats["sourceGaps"]),
+            ("Blocked", sum(r["disposition"] == "blocked" for r in open_rows)),
+            ("Unverified pairs", stats["preservationTotal"] - stats["preservationReviewed"])]
+    if any(count for _, count in gaps):
+        rows.append(("Open gaps", " · ".join(f"{label} {count}" for label, count in gaps if count)))
+    return rows
+
+
+REVIEW_STYLE = """
+body{margin:0 auto;padding:2rem 1rem 4rem;max-width:52rem;color:#172d3f;
+     font:1rem/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+header{border-top:.35rem solid #166458;padding-top:1rem}
+h1,h2,p,dl,dd{margin:0}
+h1{font-size:clamp(1.8rem,5vw,2.5rem);line-height:1.2;margin:.4rem 0}
+h2{font-size:1.3rem;line-height:1.3;margin:1.5rem 0 .5rem}
+header p:first-child,dt{font-weight:650;color:#29515a}
+a{color:#095d80;text-underline-offset:.18em}
+a:focus-visible{outline:.2rem solid #8b4300;outline-offset:.2rem}
+nav{display:flex;gap:.6rem 1.5rem;flex-wrap:wrap;margin:1rem 0}
+dl div{display:grid;grid-template-columns:minmax(10rem,25%) 1fr;gap:.25rem 1rem;
+       border-top:1px solid #ccd9de;padding:.55rem 0;break-inside:avoid}
+section:first-child{background:#eff7f5;border-left:.3rem solid #166458;padding:1rem 1.15rem}
+section:first-child h2{margin-top:0}
+section:first-child div:last-child{font-weight:650}
+@media(max-width:35rem){dl div{grid-template-columns:1fr}}
+@media print{body{padding:0}h2{break-after:avoid}section:first-child{break-inside:avoid}}
+"""
+
+
 def write_companions(folder, data, stats):
     ws = data["worksheet"]
     scope = ws["coverage"]["scope"]
     rules = ws["rules"]
-    sections = [
-        ("Proposal", [data["project"]["name"], f"Version {data['version']} · {ws['date']}", approval_label(data),
-                      f"Stylesheet SHA-256 {stats['cssSha256']}", f"Requested scope: {scope}. {coverage_text(stats)}"]),
-        ("Theme tokens", [f"{t['name']} = {t['value']} · {t['role']} · {t['useWhen']}" for t in ws["tokens"]]),
-        ("Rule decisions", [
-            f"{r['id']} · {r['name']} ({r.get('status', 'Proposed')}). {r['useWhen']} "
-            + f"{r['selector']} — " + ", ".join(f"{k}: {v}" for k, v in r["styles"].items())
-            + (" · Named exception: " + r["exception"]["name"] + " — " + r["exception"]["reason"] if r.get("exception") else "")
-            + (" · " + ", ".join(f"{k}: {v}" for k, v in r["example"].items()) if r.get("example") else "")
-            + (" · Evidence gap: " + r["evidenceGap"] if r.get("evidenceGap") else "")
-            + (" · Existing approval: " + r["approval"] if r.get("approval") else "")
-            for r in rules]),
-        ("Undemonstrated worksheet topics", [f"{k}: {v}" for k, v in ws["topicGaps"].items()]),
-        ("Presentation systems", [f"{k}: {json.dumps(v, ensure_ascii=False)}" for k, v in ws["coverage"]["systems"].items()]),
-        ("Coverage matrix", [json.dumps(r, ensure_ascii=False) for r in ws["coverage"]["rows"]]),
-        ("Coverage gaps and approval impact", stats["gaps"]),
-    ]
+    heading = f"Phase 1 · {data['project']['name']} · Version {data['version']} · {ws['date']}"
+    if stats["mode"] == "fictional":
+        heading += " · Fictional example"
+    md = ["# " + markdown_text(data["title"]), markdown_text(heading), markdown_text(approval_label(data)),
+          "[Illustrated PDF](STYLE-STANDARD.pdf) · [Proposed stylesheet](proposed.css)"]
+    body = ['<!doctype html><html lang="en"><head><meta charset="utf-8">',
+            '<meta name="viewport" content="width=device-width,initial-scale=1">',
+            f'<title>{html.escape(data["title"])}</title><style>{REVIEW_STYLE}</style></head><body>',
+            f'<header><p>{html.escape(heading)}</p><h1>{html.escape(data["title"])}</h1>',
+            f'<p>{html.escape(approval_label(data))}</p>',
+            '<nav><a href="STYLE-STANDARD.pdf">Illustrated PDF</a><a href="proposed.css">Proposed stylesheet</a></nav>',
+            '</header><main>']
+    choice, details, _ = stats.get("ownerChoice") or next_choice(data, stats)
+    sections = [(choice, details), ("Scope and gaps", stats.get("reviewSummary") or review_summary(ws, stats))]
     if stats.get("decisionSummary"):
-        sections.insert(1, ("Your choices for this version",
-                            [title + ". " + ". ".join(details) for title, details in stats["decisionSummary"]]))
-    md = ["# " + markdown_text(data["title"]), "[Illustrated PDF](STYLE-STANDARD.pdf) · [Proposed stylesheet](proposed.css)"]
-    body = ['<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
-            '<style>body{max-width:78ch;margin:2rem auto;padding:0 1rem;font:1rem/1.5 system-ui;overflow-wrap:anywhere}</style>',
-            "<title>" + html.escape(data["title"]) + "</title><h1>" + html.escape(data["title"]) + "</h1>",
-            '<a href="STYLE-STANDARD.pdf">Illustrated PDF</a> · <a href="proposed.css">Proposed stylesheet</a>']
+        sections.append(("Your choices for this version",
+                         [(title, " · ".join(details)) for title, details in stats["decisionSummary"]]))
+    sections.extend([
+        ("Theme tokens", [(t["name"], f"{t['value']} · {t['role']} · {t['useWhen']}") for t in ws["tokens"]]),
+        ("Rule decisions", [
+            (f"{r['id']} · {r['name']}", f"{r.get('status', 'Proposed')} · {r['useWhen']} · "
+             + f"{r['selector']} — " + ", ".join(f"{k}: {v}" for k, v in r["styles"].items())
+             + (" · Named exception: " + r["exception"]["name"] + " — " + r["exception"]["reason"] if r.get("exception") else "")
+             + (" · " + ", ".join(f"{k}: {v}" for k, v in r["example"].items()) if r.get("example") else "")
+             + (" · Evidence gap: " + r["evidenceGap"] if r.get("evidenceGap") else "")
+             + (" · Existing approval: " + r["approval"] if r.get("approval") else ""))
+            for r in rules]),
+        ("Undemonstrated worksheet topics", ws["topicGaps"].items()),
+        ("Presentation systems", [
+            (key, f"{s['inventory']} · {s['basis']}"
+             + (" · Owner decision — " + s["ownerDecision"] if s["inventory"] == "excluded" else ""))
+            for key, s in ws["coverage"]["systems"].items()]),
+        ("Coverage matrix", [coverage_row(r) for r in ws["coverage"]["rows"]]),
+        ("Coverage gaps and approval impact", [("Gap", gap) for gap in stats["gaps"] + stats["comparisonGapDetails"]]),
+        ("Technical evidence", [("Coverage", coverage_text(stats)), ("Stylesheet SHA-256", stats["cssSha256"])])
+    ])
     for title, rows in sections:
-        md.extend(["## " + title, "\n".join("- " + markdown_text(s) for s in rows) or "None recorded."])
-        body.append("<h2>" + title + "</h2><ul>" + "".join("<li>" + html.escape(s) + "</li>" for s in rows) + "</ul>")
+        md.extend(["## " + markdown_text(title),
+                   "\n".join(f"- **{markdown_text(k)}** — {markdown_text(v)}" for k, v in rows) or "None recorded."])
+        body.append(f"<section><h2>{html.escape(title)}</h2>")
+        if rows:
+            body.append("<dl>" + "".join(f"<div><dt>{html.escape(k)}</dt><dd>{html.escape(v)}</dd></div>"
+                                         for k, v in rows) + "</dl>")
+        else:
+            body.append("<p>None recorded.</p>")
+        body.append("</section>")
+    md.append(f"[Decision register]({REGISTER})")
+    body.append(f'<p><a href="{REGISTER}">Decision register</a></p></main></body></html>')
     (folder / "STYLE-STANDARD.md").write_text("\n\n".join(md) + "\n", encoding="utf-8")
-    (folder / "STYLE-STANDARD.html").write_text("<!doctype html>\n" + "\n".join(body), encoding="utf-8")
+    (folder / "STYLE-STANDARD.html").write_text("\n".join(body), encoding="utf-8")
     rule_ids = ", ".join(r["id"] for r in rules) or "none recorded"
     decision_lines = ["- " + markdown_text(title + ". " + ". ".join(details))
                       for title, details in stats.get("decisionSummary", [])]
     audit_inputs = ws.get("auditInputs", {})
     audit_lines = [f"- {label}: {markdown_text(audit_inputs.get(key, 'Confirm from project instructions before execution.'))}"
                    for key, label in AUDIT_INPUTS.items()]
-    prompt = (f"# Draft · Stage 2 audit prompt\n\n{markdown_text(approval_label(data))}.\n\n"
+    prompt = (f"# Draft · Phase 2 audit prompt\n\n{markdown_text(approval_label(data))}.\n\n"
               f"Project: {markdown_text(data['project']['name'])}. Version: {markdown_text(data['version'])}. "
               f"Scope: {scope}. Candidate rule IDs: {markdown_text(rule_ids)}.\n\n"
               f"[Style proposal](STYLE-STANDARD.pdf) · PDF SHA-256 `{file_hash(folder / FILES[0])}`.\n"
@@ -218,7 +378,7 @@ def write_companions(folder, data, stats):
               f"[Decision register]({REGISTER})\n\n"
               "Use the owner's dated final decision for the exact version, hashes, rule IDs, exceptions and scope. "
               "In a guided run, consume this handoff as soon as the owner approves the revised package and proceeding "
-              "to Phase 2. For a Phase 1-only request, keep the handoff parked until a separate Stage 2 request. "
+              "to Phase 2. For Phase 1 only, wait for a separate Phase 2 request. A separate Stage 2 request also works. "
               "Compare the delivered stylesheet hash with the approval and build records. Resolve a mismatch before auditing. "
               "Then use the installed START-PAGE-AUDIT.md template with those decisions, the coverage matrix, "
               "the existing branch and access instructions, and fresh reviewed and private output paths.\n")
@@ -266,6 +426,8 @@ def fresh_output(destination, receipt_name):
 def build(manifest, parent):
     data, css, stats = checked(manifest)
     stats["decisionSummary"] = decision_summary(data["worksheet"])
+    stats["ownerChoice"] = next_choice(data, stats)
+    stats["reviewSummary"] = review_summary(data["worksheet"], stats)
     destination = parent / data["version"]
     with fresh_output(destination, "build.json") as stage:
         (stage / "proposed.css").write_bytes(css)
@@ -497,4 +659,4 @@ if __name__ == "__main__":
     try:
         main()
     except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError) as exc:
-        sys.exit(f"Stage 1: {exc}")
+        sys.exit(f"Phase 1: {exc}")

@@ -1,4 +1,4 @@
-Use the web-style-system skill for Part 3: implement and verify the explicitly accepted presentation findings below.
+Use the web-style-system skill for Phase 3: implement and verify the explicitly accepted presentation findings below.
 
 Load the complete skill using the current assistant's supported invocation or explicit file access. Follow its [assistant compatibility guidance](../references/assistant-compatibility.md), including the capability check and portable handoff rules.
 
@@ -30,4 +30,4 @@ Follow the [Phase 3 handoff](../references/apply.md#report-and-handoff) to confi
 - Updated ledger and plan with separate counts for approved groups implemented, verified pages/consumers/states, automated test results, PDF pages inspected and owner visual acceptance. List blocked, deferred, excluded and uninspected checks.
 - `AI-RELEASE-PROMPT.md` from the release template, identifying the proposed testing environment, tested version, complete release scope, exclusions and target project's delivery rules. The prompt itself grants no delivery authority.
 
-Embed PDF media/fonts and render/inspect every page. Show clearly labeled reference and actual implementation together. Provide clickable links to the inspected PDF, ledger, test evidence and release handoff. For the [guided process](../references/guided.md), ask whether to deploy the tested version and identified scope to the named testing environment. Stop at that question. For a standalone implementation, finish within its authorized scope. Do not infer commit, push, Actions, merge, deployment or environment changes from passing checks.
+Embed PDF media/fonts and render/inspect every page. Show clearly labeled reference and actual implementation together. Provide clickable links to the inspected PDF, ledger, test evidence and release handoff. For the [guided process](../references/guided.md), check the project QA rules. Show gaps and the corrective step first if blocked. Keep the report available. Only when eligible, show the exact version, scope and QA environment. Ask separately about deployment. Wait for approval. For a standalone implementation, finish within its authorized scope. Do not infer commit, push, Actions, merge, deployment or environment changes from passing checks.

@@ -5,21 +5,32 @@ description: Guide an owner through visual standards, page audits and local fixe
 
 # Web Style System
 
-Use this skill for an evidence-backed visual standard, consistency audit or authorized presentation implementation. The default **format review** covers exact typography, text and identified control colors while preserving geometry. **Component alignment** additionally covers explicitly approved table, card, header/footer, spacing, alignment and responsive rules. Read the [scope and symmetry contract](references/consistency.md); a wish for consistency is not approval of each proposed geometry change. Preserve copy, icons/images, meaningful fills and workflows. The [format contract](references/design.md#css-format-contract) defines the narrower default.
+Use this skill for an evidence-backed visual standard, consistency audit or authorized presentation implementation. The default **format review** preserves geometry and covers selected typography and text colors. For action colors, require an explicit control, state and color property. A general forms topic cannot authorize a panel fill. **Component alignment** additionally covers explicitly approved table, card, header/footer, spacing, alignment and responsive rules. Read the [scope and symmetry contract](references/consistency.md); a wish for consistency is not approval of each proposed geometry change. Preserve copy, icons/images, meaningful fills and workflows. The [format contract](references/design.md#css-format-contract) defines the narrower default.
 
 Use the [working roles](references/roles.md) to assign clear responsibilities. Delegate independent work when available and useful. Keep implementation and final verification separate where feasible; a single agent may use explicit role passes without claiming independence. No particular model is required.
 
 Use the same skill in Codex, Claude Code or another assistant that can load its files. Native invocation is `$web-style-system` in Codex or `/web-style-system` in Claude Code; otherwise load this `SKILL.md` and the relevant supporting files explicitly. Before starting, read [assistant compatibility](references/assistant-compatibility.md) to establish available tools and truthful capability limits. Keep project instructions and authorization boundaries in force when moving between assistants.
 
-## Select the stage, then the mode
+<a id="select-the-stage-then-the-mode"></a>
 
-When the user asks to update the skill itself, edit its reusable instructions and templates. An application prompt supplied as an example describes the future workflow. Execute a project stage only when the user asks to run it.
+## Select the phase, then the mode
 
-For a repository-backed site-wide theme or an explicit full Phase 1 request, follow the [combined source and visual review](references/phase-one-source-and-visual.md). Trace the complete presentation source, inspect each in-scope page and state locally, and reconcile coverage across browser, email, print and generated documents. An explicitly scoped or URL-only starter can use representative pages with documented limits.
+Accept older wording such as “Stage 1”, “Step 1” and “Part 1” for the corresponding numbered phase.
 
-Read [workflow.md](references/workflow.md). For a complete process, use [guided review](references/guided.md). Present the whole package, discuss one visual choice at a time by default, then rebuild it for final approval. The owner can request a batch and decide separately on its displayed choices. Approval of the exact version, scope and next phase activates the internal handoff immediately. Phase 3 ends at a separate question naming the deployment version, complete release scope and testing environment. An explicit phase limit or Verify request takes precedence. Stop or quit in chat or steering interrupts any mode. Preserve the checkpoint and wait for explicit resume.
+When the user asks to update the skill itself, edit its reusable instructions and templates. An application prompt supplied as an example describes the future workflow. Execute a project phase only when the user asks to run it.
 
-Phase 1 defines styles, Phase 2 audits their use, Phase 3 implements approved local fixes, and Phase 4 documents a separately authorized release. Each stage supplies an illustrated PDF and a continuation prompt. The default format-only Phase 1 PDF is **CSS Format Review**; component alignment uses **Visual Style Standard**. Both use `STYLE-STANDARD` filenames. Lead with actual rendered objects and specimens. Show button-only crops without page chrome.
+For a repository-backed site-wide theme or an explicit full Phase 1 request, follow the [combined source and visual review](references/phase-one-source-and-visual.md). Trace the complete presentation source, inspect each in-scope page and state locally, and reconcile coverage across browser, email, print and generated documents. Use a sample only for explicitly limited or URL-only reviews. Document what the sample covers and what remains unverified.
+
+Read [workflow.md](references/workflow.md). Use [guided review](references/guided.md) for the complete process. An explicit phase limit or Verify request takes precedence.
+
+1. Give the owner the whole package before asking for a choice.
+2. Present [1 visual decision](templates/GUIDED-DECISION.md) at a time unless the owner requests a batch. Keep the decision ID, recommendation and scope consistent across chat, reports and saved records.
+3. Rebuild the package with the recorded decisions for final approval.
+4. Use the internal handoff immediately when the owner approves the exact version, scope and next phase. Deployment requires separate authorization.
+
+Stop or quit in chat or steering interrupts any mode. Save the checkpoint and wait for explicit resume. On resume, show the current phase, last decision and next allowed action. Reuse verified work and identify stale evidence before relying on it.
+
+Phase 1 defines styles, Phase 2 audits their use, Phase 3 implements approved local fixes, and Phase 4 documents a separately authorized release. Each phase supplies an illustrated PDF and a continuation prompt. The default format-only Phase 1 PDF is **CSS Format Review**; component alignment uses **Visual Style Standard**. Both use `STYLE-STANDARD` filenames. Lead with actual rendered objects and specimens. Show button-only crops without page chrome.
 
 | Mode | Result | Read |
 | --- | --- | --- |
@@ -29,7 +40,7 @@ Phase 1 defines styles, Phase 2 audits their use, Phase 3 implements approved lo
 | Propose | CSS Format Review, explicit property allowlist, baseline/override comparison and component-only specimens | [design.md](references/design.md) |
 | Build | New page using an approved site style pack | [apply.md](references/apply.md) |
 | Align | Approved visual changes to existing pages | [apply.md](references/apply.md) |
-| Verify | Check one edited page against approved Step 1 styles; report matches, adjustments and unverified checks | [verify.md](references/verify.md) |
+| Verify | Check one edited page against approved Phase 1 styles; report matches, adjustments and unverified checks | [verify.md](references/verify.md) |
 | Release | Observed authorized delivery, version/destination checks and human PDF | [release.md](references/release.md) |
 
 Read the target repository's current instructions before acting. An audit request does not authorize application edits; a design approval does not authorize a push or release. The reusable package contains no target application's private design or access rules.
@@ -40,23 +51,33 @@ Starting Phase 1 in a project sets up [Verify after edits](references/verify.md#
 
 Once applicable Phase 1 styles are approved and the setting is on, run Verify at the end of each page-changing iteration. Include affected consumers of shared UI. Show the labeled approved reference and updated page together, with the pre-edit view when available.
 
-After Step 1 approval, invoke `$web-style-system verify` in Codex or `/web-style-system verify` in Claude Code. Infer the page, local runtime and approved style paths from the current task. Ask for missing inputs when needed. Read the [verification guide](references/verify.md) and use the [page verification template](templates/VERIFY-PAGE.md).
+After Phase 1 approval, invoke `$web-style-system verify` in Codex or `/web-style-system verify` in Claude Code. Infer the page, local runtime and approved style paths from the current task. Ask for missing inputs when needed. Read the [verification guide](references/verify.md) and use the [page verification template](templates/VERIFY-PAGE.md).
 
-Verification is read-only by default and can run between page edits without repeating Step 1 or completing the full Step 2 audit. Check the actual updated render against the frozen approved rules and reference, including typography, buttons, links and applicable component variants. Report Match, Adjust or Unverified with measured evidence; missing approval or rendering cannot pass. Provide `PAGE-VERIFICATION.md`/PDF, `page-verification.json`, paired visual evidence and a scoped `AI-FIX-PROMPT.md` when adjustments remain. This is selected-page coverage, not a whole-site audit or owner acceptance. A request to **verify and fix** also follows [apply.md](references/apply.md) and authorizes only the concrete correction scope given in the session.
+Verification is read-only by default and can run between page edits without repeating Phase 1 or completing the full Phase 2 audit. Check the actual updated render against the frozen approved rules and reference, including typography, buttons, links and applicable component variants. Report Match, Adjust or Unverified with measured evidence; missing approval or rendering cannot pass. Provide `PAGE-VERIFICATION.md`/PDF, `page-verification.json`, paired visual evidence and a scoped `AI-FIX-PROMPT.md` when adjustments remain. This is selected-page coverage, not a whole-site audit or owner acceptance. A request to **verify and fix** also follows [apply.md](references/apply.md) and authorizes only the concrete correction scope given in the session.
 
-Read [object-catalog.md](references/object-catalog.md) when collecting or reconciling object evidence. A requested full audit/catalog includes all recorded roles, variants, usage rules and unknowns. Part 1 uses that evidence to publish positive style rules and a shared stylesheet; its standard/PDF need not repeat the diagnostic catalog or an affected-page audit. Part 2 groups adjustments by page against the selected style version.
+Read [object-catalog.md](references/object-catalog.md) when collecting or reconciling object evidence. A requested full audit/catalog includes all recorded roles, variants, usage rules and unknowns. Phase 1 uses that evidence to publish positive style rules and a shared stylesheet; its standard/PDF need not repeat the diagnostic catalog or an affected-page audit. Phase 2 groups adjustments by page against the selected style version.
 
-At the Part 1 handoff, link directly to the versioned `STYLE-STANDARD.pdf` and matching `proposed.css`. Ask the owner to approve the version and scope or request revisions. Include a site-filled `AI-AUDIT-PROMPT.md` using [the launch template](templates/START-PAGE-AUDIT.md). Bind it to the exact version, rule decisions, project instructions and output paths. Keep it in draft while approval is pending.
+At the Phase 1 handoff, link directly to the versioned `STYLE-STANDARD.pdf` and matching `proposed.css`. Ask the owner to approve the version and scope or request revisions. Include a site-filled `AI-AUDIT-PROMPT.md` using [the launch template](templates/START-PAGE-AUDIT.md). Bind it to the exact version, rule decisions, project instructions and output paths. Keep it in draft while approval is pending.
 
-For Part 2, freeze the selected style-pack version and per-rule acceptance state before inspecting pages. Discover the application through available routes/source, navigation and sitemap evidence, then reconcile that inventory with rendered coverage. Inspect each page's full scroll range, text roles, controls and links plus reachable states. Do not silently retain a prior page cap or treat a truncated DOM sample as everything. Record every in-scope page/role/state as reviewed, needing adjustment, blocked or uninspected with evidence/reason; shared-component deduplication must retain its consumers. Unknown rendering or access is never a pass.
+For Phase 2, freeze the selected style-pack version and per-rule acceptance state before inspecting pages. Discover the application through available routes/source, navigation and sitemap evidence, then reconcile that inventory with rendered coverage. Inspect each page's full scroll range, text roles, controls and links plus reachable states. Do not silently retain a prior page cap or treat a truncated DOM sample as everything. Record every in-scope page/role/state as reviewed, needing adjustment, blocked or uninspected with evidence/reason; shared-component deduplication must retain its consumers. Unknown rendering or access is never a pass.
 
-Publish `PAGE-AUDIT.pdf` for the user, `AFFECTED-PAGES.md`/`.html`, `page-audit.json` and `AI-HANDOFF.md`. The PDF explains where and why changes are recommended; the handoff binds finding IDs, selectors, expected rules, evidence, dependencies and verification to the next assistant task. A prepared run prompt or empty record is not a completed audit. Audit and handoff alone authorize no repairs, branch, commit, push or deployment.
+Publish `PAGE-AUDIT.pdf`, `AFFECTED-PAGES.md`/`.html`, `page-audit.json` and `AI-HANDOFF.md`. Lead with status, version, scope, gaps and the next permitted decision. Show the first supported recommendation and comparison on page 1 when available. If evidence is missing, name the gap and the next check.
 
-Part 3 produces `IMPLEMENTATION-REVIEW.pdf`, a finding-status ledger and `AI-RELEASE-PROMPT.md`. Part 4 produces `RELEASE-HANDOFF.pdf` with observed source/deployment identity, permitted availability checks, exclusions and remaining owner review, plus `AI-CONTINUATION-PROMPT.md`. New handoffs use `AI-*` names; existing `CODEX-*` counterparts remain accepted as described in the compatibility guidance. A fictional release example must say **Simulated - not deployed**, with no invented deployment evidence. See the [stage templates](templates/START-STYLE-REVIEW.md).
+Use labeled rows and text for status. Keep technical evidence in the appendix and structured records. Bind finding IDs, selectors, expected rules, evidence, dependencies and verification in the handoff. An empty record or prepared prompt cannot establish completion. Audit and handoff alone authorize no repairs, branch, commit, push or deployment.
+
+Use local records for progress. Show reviewed versus required checks, blocked checks, open decisions and verified versus selected fixes. Separate tests passed, failed and skipped from PDF pages inspected and owner acceptance. Mark unknown counts as unknown. Keep partial coverage visible and list approved exclusions separately.
+
+Phase 3 produces `IMPLEMENTATION-REVIEW.pdf`, a finding-status ledger and `AI-RELEASE-PROMPT.md`.
+
+Keep the report available when QA is blocked. Lead with the missing evidence and next corrective step, including when 0 of 1 selected fixes are verified. Report completion gives no QA clearance or owner acceptance.
+
+Apply the target project’s QA rules. Only when eligible, show the exact version, full release scope and named QA environment. In guided review, then ask separately for deployment authorization.
+
+Phase 4 produces `RELEASE-HANDOFF.pdf` with observed source/deployment identity, permitted availability checks, exclusions and remaining owner review, plus `AI-CONTINUATION-PROMPT.md`. New handoffs use `AI-*` names; existing `CODEX-*` counterparts remain accepted as described in the compatibility guidance. A fictional release example must say **Simulated - not deployed**, with no invented deployment evidence. See the [phase templates](templates/START-STYLE-REVIEW.md).
 
 ## Establish the site pack
 
-Use the [component and formatting standard](references/component-standard.md) in Step 1 and each subsequent check. Record how a shared table and its paginator look and behave, how typed values render in the effective locale and zone, and which tests establish the expected outcomes. Bind the decisions and exceptions to the site's versioned pack. A storage or business-behavior finding needs its own repair scope.
+Use the [component and formatting standard](references/component-standard.md) in Phase 1 and each subsequent check. Record how a shared table and its paginator look and behave, how typed values render in the effective locale and zone, and which tests establish the expected outcomes. Bind the decisions and exceptions to the site's versioned pack. A storage or business-behavior finding needs its own repair scope.
 
 Identify scope, allowed origins/paths, page limit, roles, intended viewports, brand source, and approved reference. Use available project context before asking for missing information. Ask only for information that affects the current operation.
 
@@ -95,9 +116,9 @@ Use the [inventory schema](references/inventory-schema.json) when populating rec
 
 The renderer produces `UI-VISUAL-SPECIFICATION.md`, `UI-VISUAL-SPECIFICATION.html`, and `STYLE-PREVIEW.html`. The preview demonstrates the recorded style; verify the actual application separately.
 
-These helpers render inventory reports. They do not discover or exhaust an application and do not by themselves complete the Part 1 shared-stylesheet package or Part 2. Follow the [page-audit process](references/page-audit.md) for its coverage ledger, presentation checks and required PDF/assistant outputs; use the stage-specific helper only as documented there.
+These helpers render inventory reports. They do not discover or exhaust an application and do not by themselves complete the Phase 1 shared-stylesheet package or Phase 2. Follow the [page-audit process](references/page-audit.md) for its coverage ledger, presentation checks and required PDF/assistant outputs; use the phase-specific helper only as documented there.
 
-For new Part 1 packets, use the [illustrated worksheet and validation commands](references/phase-one-source-and-visual.md#build-and-check-the-worksheet). The same rule record supplies the proposal CSS, measured captions and owner worksheet. Report PDF pages visually inspected and application conditions reviewed with separate denominators. Use [visual-guide requirements](references/design.md#annotated-visual-guide) when gathering evidence. The [standalone atlas and technical companion](references/workflow.md#annotated-visual-atlas-pdf-helper) remain available for older records.
+For new Phase 1 packets, use the [illustrated worksheet and validation commands](references/phase-one-source-and-visual.md#build-and-check-the-worksheet). The same rule record supplies the proposal CSS, measured captions and owner worksheet. Report PDF pages visually inspected and application conditions reviewed with separate denominators. Use [visual-guide requirements](references/design.md#annotated-visual-guide) when gathering evidence. The [standalone atlas and technical companion](references/workflow.md#annotated-visual-atlas-pdf-helper) remain available for older records.
 
 With a catalog it also produces `OBJECT-CATALOG.md` and `OBJECT-CATALOG.html`. Generate a requested offline catalog PDF with `python scripts/render-catalog-pdf.py DIR/inventory.json --out DIR/STYLE-PREVIEW.pdf` when its optional Python dependencies are available; render and inspect every page. Record primary, secondary, selection, destructive and disabled roles separately. Cancel is an enabled secondary action, not a disabled control.
 
@@ -107,7 +128,7 @@ Approve the intended visual direction and concrete change plan before modifying 
 
 General design heuristics and optional named plugin advice are advisory. Record availability and what was actually consulted; do not install a plugin, upload material or convert a website to native iOS merely to obtain advice. The preservation contract takes precedence over those suggestions.
 
-Use the existing designated branch while defining the style or auditing pages. Part 3 records the branch required for implementation/impact validation; when a new branch is requested or required, agree its baseline/name and obtain explicit approval under the project's branch policy before creating it. Do not infer permission to commit, push, open a PR, add Actions, or deploy from invoking this skill. Follow any existing authorization for the specific operation.
+Use the existing designated branch while defining the style or auditing pages. Phase 3 records the branch required for implementation/impact validation; when a new branch is requested or required, agree its baseline/name and obtain explicit approval under the project's branch policy before creating it. Do not infer permission to commit, push, open a PR, add Actions, or deploy from invoking this skill. Follow any existing authorization for the specific operation.
 
 ## Required visual verification
 

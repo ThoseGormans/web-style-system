@@ -1,14 +1,14 @@
 # Verify one edited page
 
-Use this mode during page development after the owner approves Step 1. It answers: **Does this updated page use the approved styles correctly?** It does not repeat style discovery or require the full Step 2 audit. Read the [assistant capability guidance](assistant-compatibility.md) and project instructions first. Use [VERIFY-PAGE.md](../templates/VERIFY-PAGE.md) for a portable request.
+Use this mode during page development after the owner approves Phase 1. It answers: **Does this updated page use the approved styles correctly?** It does not repeat style discovery or require the full Phase 2 audit. Read the [assistant capability guidance](assistant-compatibility.md) and project instructions first. Use [VERIFY-PAGE.md](../templates/VERIFY-PAGE.md) for a portable request.
 
 ## Invocation and scope
 
 `$web-style-system verify the page I just updated` selects this mode in Codex. In Claude Code use `/web-style-system verify ...`; other assistants load the complete skill and this reference. These are natural-language skill requests, not a new command-line executable.
 
-Infer the current page, local runtime, candidate and style paths from the task and repository when unambiguous. Do not ask the user to repeat available information. If the page or approved style version is ambiguous, ask for that input while continuing independent source/context review. Limit the run to the selected page, its relevant states and explicitly included shared consumers. Keep the four-stage workflow unchanged.
+Infer the current page, local runtime, candidate and style paths from the task and repository when unambiguous. Do not ask the user to repeat available information. If the page or approved style version is ambiguous, ask for that input while continuing independent source/context review. Limit the run to the selected page, its relevant states and explicitly included shared consumers. Keep the four-phase workflow unchanged.
 
-Default to **read-only**: inspect and report without editing application code, styles or data. A `verify and fix` request must identify or inherit a concrete authorized presentation scope. Reuse that authorization without asking again, follow the implementation and check requirements in [apply.md](apply.md), and leave new rules or broader changes pending. Retain this mode's verification reports rather than automatically generating the full Stage 3 package or a release handoff. A style approval, failed check or fix prompt alone is not permission to implement. No mode implicitly creates branches, commits, pushes, runs Actions, merges or deploys.
+Default to **read-only**: inspect and report without editing application code, styles or data. A `verify and fix` request must identify or inherit a concrete authorized presentation scope. Reuse that authorization without asking again, follow the implementation and check requirements in [apply.md](apply.md), and leave new rules or broader changes pending. Retain this mode's verification reports rather than automatically generating the full Phase 3 package or a release handoff. A style approval, failed check or fix prompt alone is not permission to implement. No mode implicitly creates branches, commits, pushes, runs Actions, merges or deploys.
 
 ## Turn on Verify after edits
 
@@ -37,7 +37,7 @@ On first activation the helper saves the [Verify instruction](../templates/VERIF
 
 Record these inputs before judging conformance:
 
-- Exact approved Step 1 version, specification/stylesheet paths and stylesheet digest or immutable revision, approved rule IDs, named exceptions and approval provenance. Validate a supported inventory with `validate-pack.mjs` when applicable; a valid record does not establish approval. A proposed or missing rule cannot become an approved requirement.
+- Exact approved Phase 1 version, specification/stylesheet paths and stylesheet digest or immutable revision, approved rule IDs, named exceptions and approval provenance. Validate a supported inventory with `validate-pack.mjs` when applicable; a valid record does not establish approval. A proposed or missing rule cannot become an approved requirement.
 - Page or safe route, source checkpoint including relevant uncommitted file hashes, local origin, fixture/role and capture time. Record current source and measured selectors. Mark a locator from an earlier audit as historical until it is resolved in this render. Bind the report and evidence hashes to that candidate. Apply the [changed-control checks](control-quality.md) within the current authorization.
 - Latest approved page or component references with their provenance and supported states/viewports. The page before this edit is useful regression evidence, but is not automatically an approved reference.
 - Intended viewports, actual browser engine, zoom/device scale, theme, role, state and scroll conditions. Resizing Chromium is not testing Safari. Use the project's chosen sizes rather than inventing a universal phone viewport.
@@ -112,4 +112,4 @@ Keep the ledger portable and explicit:
 | `summary` | Scoped overall result, outcome counts, fit/accessibility concerns, coverage gaps, PDF status and owner acceptance separately |
 | `fixes` | For authorized repairs only: exact properties/files, authorization source, check IDs and post-fix re-verification evidence |
 
-Update the project's verification index/checkpoint without changing the approved standard or falsely closing broader audit findings. If a Step 2 finding is referenced, attach this scoped evidence and retain its remaining consumers/states. End with the scoped outcome, actionable differences, limitations, paired views, report links and whether authorized corrections remain local. A completed verification never authorizes publication.
+Update the project's verification index/checkpoint without changing the approved standard or falsely closing broader audit findings. If a Phase 2 finding is referenced, attach this scoped evidence and retain its remaining consumers/states. End with the scoped outcome, actionable differences, limitations, paired views, report links and whether authorized corrections remain local. A completed verification never authorizes publication.
