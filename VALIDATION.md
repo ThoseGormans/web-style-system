@@ -1,5 +1,29 @@
 # Package validation
 
+## V3 dashboard acceptance | December 12, 2026
+
+David explicitly accepted the **visuals and usability of the V3 dashboard**
+at `16a72d5` after receiving the desktop and phone comparison pairs and the
+interactive demonstration. This supersedes earlier pending decisions for that
+dashboard. It changes no project approvals, example records, opt-outs or
+release permissions. No visual or runtime file changed in this milestone.
+
+The [replay](examples/verify-v3/README.md) rebuilt the fictional views from
+the original completed and interrupted V2 trials. Independent arithmetic
+reconciled all three HTML snapshots with their JSON summaries. Native delivery
+was 3/3 for the completed attempt and 3/4 including the interruption. Browser
+coverage was 6/9 and 6/12 respectively. The illustration had 9/10 deliveries,
+27/30 measurements and two returns. These counts describe the selected records.
+
+Chromium 151.0.7922.34 exercised the three views at 320 × 760, 390 × 844 and
+1280 × 900. All nine combinations passed touch, forward and reverse keyboard
+navigation, focus, long labels, filters, reset, delayed images and page bounds.
+The three views opened 31, 31 and 12 local targets respectively with no external
+request or page error. The nine labeled overview, missing result and shared
+issue comparison pairs had identical SHA-256 digests to the set supplied for
+acceptance. This comparison is between review sets. The separate design and
+implementation differences remain documented in the original trial.
+
 ## V3 follow-up from 6822a37 | December 12, 2026
 
 The tested corrections on develop are `4fb4257` and `9cdf2e4`. This pass used the same

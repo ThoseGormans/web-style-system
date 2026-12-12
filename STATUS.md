@@ -1,5 +1,14 @@
 # Web Style System development status
 
+## December 12, 2026 | V3 dashboard accepted
+
+David accepted the V3 dashboard visuals and usability at `16a72d5`.
+The [acceptance record](VALIDATION.md#v3-dashboard-acceptance--december-12-2026)
+includes a fresh replay of the approved desktop and phone comparisons, nine
+Chromium checks and 74 working evidence targets. The fictional examples retain
+their own approval states. This decision covers the dashboard only.
+Earlier pending dashboard decisions below are historical.
+
 ## December 12, 2026 | V3 follow-up checks
 
 Continue from the [follow-up validation](VALIDATION.md#v3-follow-up-from-6822a37--december-12-2026).
