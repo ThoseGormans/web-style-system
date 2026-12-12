@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from directory_link import directory_link
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / 'skills/web-style-system/scripts'
@@ -113,10 +114,21 @@ class InventoryTest(Fixture):
         (self.root/'site/link.js').symlink_to(self.root/'site/base.css')
         with self.assertRaises(ValueError):
             self.snapshot()
+
+    def test_invalid_plans(self):
         for plan in [{},dict(self.plan, pages=self.plan['pages']*2),dict(self.plan,source=['..'])]:
             (self.root/'bad.json').write_text(json.dumps(plan))
             with self.assertRaises(ValueError):
                 vs.read_plan(self.root,'bad.json')
+
+    def test_nested_directory_link_is_rejected_before_reading_sources(self):
+        link = self.root/'site/nested'
+        with tempfile.TemporaryDirectory() as outside, directory_link(link, Path(outside)):
+            (Path(outside)/'other.css').write_text('body{}')
+            self.assertTrue(link.samefile(outside))
+            with self.assertRaisesRegex(ValueError, 'Linked source'):
+                self.snapshot()
+        self.assertNotIn('site/nested/other.css', self.snapshot()['files'])
 
     def test_interrupted_update_and_two_writers(self):
         home=vs.storage(self.root)

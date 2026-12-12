@@ -211,6 +211,8 @@ def snapshot(root,plan):
                 continue
             require(not path.is_symlink(),"Linked source. Declare the real folder explicitly.")
             if path.is_dir():
+                # A Windows junction can redirect the scan without being a symlink.
+                require(path.resolve(strict=True)==path,"Linked source. Declare the real folder explicitly.")
                 scan(path)
             elif path.is_file():
                 files[path.relative_to(root).as_posix()]=file_hash(path)

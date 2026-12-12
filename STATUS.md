@@ -1,5 +1,17 @@
 # Web Style System development status
 
+## December 12, 2026 | Windows directory containment
+
+At `6822a37` a disposable nested Windows junction let `verify_state.py`
+scan outside the chosen source. The new test failed before the correction.
+The inventory now rejects a redirected directory before entering it.
+Four focused cases passed under the ordinary Windows user, including
+the three bad plans now tested independently, source containment,
+PDF image containment and preservation of both dashboard files on a
+redirected journal. Tests use `tests/directory_link.py` with disposable
+targets. The two original file symlink cases remain blocked by Windows
+privileges. Directory junctions provide additional coverage only.
+
 ## December 12, 2026 | V3 native trial and regression evidence
 
 Start from `ff1e7bd` for the tested source and read the latest

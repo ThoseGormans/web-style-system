@@ -1,12 +1,33 @@
 
 """Exercise supported entry points. Never synthesize live-host evidence here."""
 import json
+from pathlib import Path
+import tempfile
 from unittest.mock import patch
+from directory_link import directory_link
 from verify_cli_test import Command, vs
 import verify
 
 
 class Dashboard(Command):
+    def test_linked_journal_cannot_replace_a_snapshot(self):
+        self.setup()
+        self.edit()
+        self.call('run',code=2)
+        outputs = [self.home/'dashboard.html', self.home/'dashboard-summary.v3.json']
+        before = [p.read_bytes() for p in outputs]
+        edits = self.home/'edits'
+        backup = self.home/'saved-edits'
+        edits.rename(backup)
+        try:
+            with tempfile.TemporaryDirectory() as outside, directory_link(edits, Path(outside)):
+                self.assertIn('Linked', self.call('dashboard',code=3)['error'])
+                self.assertEqual([p.read_bytes() for p in outputs], before)
+                self.assertEqual(list(Path(outside).iterdir()), [])
+        finally:
+            backup.rename(edits)
+        self.assertEqual(self.call('dashboard')['eligible'], 1)
+
     def test_prior_receipt_cannot_stand_in_for_an_intervening_miss(self):
         self.setup('codex')
         self.call('run','--full',code=2)
