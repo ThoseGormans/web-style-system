@@ -148,3 +148,17 @@ Base `012b255` on the approved `develop` branch. All V2 tests use disposable fic
 - Final isolated regression passed 102 Node and 208 Python tests with 0 skips. The independent upgrade preserved all 5 tracked inputs.
 - The local watcher handled all 3 ordinary edits. Live native enforcement, real Chrome comparisons and visual acceptance remain open.
 - No release, QA deployment, production deployment, application installation or change to main was authorized or performed.
+
+## Live Codex diagnostics and completion checks | Tested locally
+
+Base `ba63db6` on the existing `develop` branch. Only disposable training copies were used.
+
+- The CLI reported an enabled hook feature. The live app server listed no project hooks and warned about project trust.
+- The saved configuration alone said the adapter was ready. No project trust, hook trust or permissions were changed.
+- `skills/web-style-system/scripts/verify_hooks.py` now inspects effective hooks through an explicit read-only Codex query.
+- `skills/web-style-system/scripts/verify.py` separates configuration, effective registration and completion evidence.
+- The verifier preserves turn ownership across background and manual results. A continuation cannot silently clear an incomplete review.
+- Pending edits retain all observed dependency paths. A separate session cannot consume another turn's watcher result.
+- `tests/verify_host_test.py` covers these cases. Initial results included 4 failures and 4 missing features across 10 checks.
+- All 52 focused tests passed after correction. The installed probe reported project trust required and manual mode.
+- The sandbox stopped the ordinary Codex turn before instruction loading. No native execution claim follows from the probe.

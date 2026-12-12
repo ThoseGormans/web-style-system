@@ -4,6 +4,8 @@ import os
 from pathlib import Path
 import shlex
 import subprocess
+import shutil
+import threading
 import sys
 from datetime import datetime, timezone
 
@@ -162,9 +164,9 @@ def event(root,home,config,host,payload):
     require(host in CONFIG and config["host"]==host and kind in rows(host,""),"Unknown event or host.")
     require(isinstance(payload.get("cwd"),str) and Path(payload["cwd"]).resolve().is_relative_to(root),
             "Unexpected hook working directory.")
-    if pref(root,config["file"])["status"]=="disabled":
-        return "disabled"
     status=diagnostic(root,home,config)
+    if status["preference"]=="disabled":
+        return "disabled"
     require(status["registered"] and status["currentInstallation"],"Missing or outdated adapter. Rerun setup.")
     require(status["trigger"]!="manual","Review disabled host settings.")
     token=digest([payload.get("session_id"),payload.get("turn_id")])
@@ -186,4 +188,78 @@ def stop_response(event_data,outcome,reason):
     if event_data.get("stop_hook_active"):
         return {"continue":False,"stopReason":text}
     return {"decision":"block","reason":text}
+
+
+def host_status(root,config,result):
+    """Check the current CLI's effective configuration, without returning unrelated hooks."""
+    entries=[item for item in result["data"] if item.get("cwd")==str(root)]
+    require(len(entries)==1 and not entries[0].get("errors"),"Cannot read effective project hooks.")
+    path=str(local(root,CONFIG["codex"]))
+    events={}
+    for event in rows("codex",config["hook"]):
+        expected=event[:1].lower()+event[1:]
+        exact=[item for item in entries[0]["hooks"]
+               if item.get("eventName")==expected and item.get("source")=="project"
+               and item.get("sourcePath")==path and item.get("handlerType")=="command"
+               and item.get("command")==config["hook"]]
+        if len(exact)!=1:
+            state="duplicate" if exact else "missing"
+        elif exact[0].get("enabled") is not True:
+            state="disabled"
+        elif exact[0].get("async") or exact[0].get("matcher"):
+            state="different settings"
+        elif exact[0].get("trustStatus")!="trusted":
+            state="review required"
+        else:
+            state="trusted"
+        events[event]=state
+    return {"status":"loaded" if all(v=="trusted" for v in events.values()) else "not loaded",
+            "events":events}
+
+
+def codex_probe(root,config):
+    """Explicit local self-test only. Never start a turn, ask for login or change trust."""
+    try:
+        program=shutil.which("codex")
+        require(program and not Path(program).resolve().is_relative_to(root),"Use an installed Codex CLI.")
+        with subprocess.Popen([program,"app-server","--stdio"],cwd=root,stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE,stderr=subprocess.DEVNULL) as proc:
+            deadline=threading.Timer(8,proc.kill)
+            deadline.start()
+            trust_warning=False
+
+            def rpc(method,params,number=None):
+                nonlocal trust_warning
+                msg=dict(method=method,params=params)
+                if number:
+                    msg["id"]=number
+                proc.stdin.write((json.dumps(msg)+"\n").encode())
+                proc.stdin.flush()
+                if not number:
+                    return
+                for _ in range(64):
+                    obj=json.loads(proc.stdout.readline(2*1024*1024))
+                    if obj.get("method")=="configWarning":
+                        warning=obj.get("params",{}).get("summary","")
+                        if str(root/".codex") in warning and "until the project is trusted" in warning:
+                            trust_warning=True
+                    if obj.get("id")==number:
+                        return obj["result"]
+                raise ValueError("Codex did not respond.")
+            try:
+                rpc("initialize",dict(clientInfo=dict(name="wss_probe",version="2"),
+                                      capabilities=dict(experimentalApi=True)),1)
+                rpc("initialized",{})
+                result=host_status(root,config,rpc("hooks/list",dict(cwds=[str(root)]),2))
+                if trust_warning:
+                    result.update(status="project trust required")
+                return result
+            finally:
+                proc.stdin.close()
+                if proc.poll() is None:
+                    proc.terminate()
+                proc.wait()
+                deadline.cancel()
+    except (OSError,ValueError,KeyError,TypeError,AttributeError,subprocess.SubprocessError):
+        return {"status":"unavailable"}
 

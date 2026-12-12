@@ -65,7 +65,7 @@ def receipt(home,entry):
         return None
 
 
-def inventory(root,home,config,trigger,full=False,observe=False):
+def inventory(root,home,config,trigger,full=False,observe=False,turn=None):
     plan,current,model,problem=snapshot(root,config)
     saved=read_state(home)
     previous=saved.get("source",current)
@@ -77,7 +77,8 @@ def inventory(root,home,config,trigger,full=False,observe=False):
     if pending:
         for key,paths in pending["affected"].items():
             if key in current["pages"]:
-                delta["affected"].setdefault(key,paths)
+                chains=delta["affected"].setdefault(key,[])
+                chains.extend(path for path in paths if path not in chains)
         delta["changes"]={**pending["changes"],**delta["changes"]}
         delta["gaps"]=sorted(set(delta["gaps"])|set(pending["gaps"]))
         delta["indexChanges"]=sorted(set(delta["indexChanges"])|set(pending["indexChanges"]))
@@ -105,7 +106,11 @@ def inventory(root,home,config,trigger,full=False,observe=False):
     if pending and pending.get("trigger")=="audit" and trigger!="audit":
         edit["trigger"]=trigger
     save(local(home,"edits/"+edit_id+".json"),edit)
-    saved.update(source=current,pending=edit)
+    # Only keep hashed event identities in private state. Preserve ownership across writers.
+    turns=saved.get("pendingTurns",[]) if pending else []
+    if turn and turn not in turns:
+        turns.append(turn)
+    saved.update(source=current,pending=edit,pendingTurns=turns)
     save(home/"state.json",saved)
     return plan,current,model,problem,saved,edit,last
 
@@ -140,9 +145,9 @@ def source_hint(root,plan,page,check,edit):
         check["sourceHint"]="; ".join(hints)
 
 
-def run(root,home,config,trigger,full=False,observe=False,turn=None):
+def run(root,home,config,trigger,full=False,observe=False,turn=None,continuation=False):
     start=time.monotonic()
-    plan,current,model,problem,saved,edit,last=inventory(root,home,config,trigger,full,observe)
+    plan,current,model,problem,saved,edit,last=inventory(root,home,config,trigger,full,observe,turn)
     if observe:
         return {"pending":bool(edit)}
     if not edit:
@@ -153,9 +158,10 @@ def run(root,home,config,trigger,full=False,observe=False,turn=None):
                                             elapsedMs=round(1000*(time.monotonic()-start),2)))
                 from verify_reports import dashboard
                 dashboard(home)
-            if trigger=="Stop" and turn and turn!=saved.get("turn"):
-                # A background watcher can reconcile the edit before Stop. Notify once in that case.
-                if last["trigger"]!="watch" or saved.get("notified")==last["runId"]:
+            owners=saved.get("reviewTurns",[])
+            if trigger=="Stop" and turn and not continuation and turn!=saved.get("turn") and turn not in owners:
+                # A watcher can finish first. Only unowned observations can be claimed by another turn.
+                if owners or last["trigger"]!="watch" or saved.get("notified")==last["runId"]:
                     return {}
                 saved.update(turn=turn,notified=last["runId"])
                 save(home/"state.json",saved)
@@ -234,7 +240,10 @@ def run(root,home,config,trigger,full=False,observe=False,turn=None):
     atomic(ledger,json.dumps(data,indent=2,ensure_ascii=False).encode())
     record=dict(runId=run_id,sha256=file_hash(ledger))
     save(local(home,"results/"+edit["id"]+".json"),record)
-    saved.update(last=record,pending=None,source=current,turn=turn)
+    owners=saved.pop("pendingTurns",[])
+    if not owners and last and last["candidate"]["revision"]==revision:
+        owners=saved.get("reviewTurns",[])
+    saved.update(last=record,pending=None,source=current,turn=turn,reviewTurns=owners)
     if outcome==PASS:
         saved["lastSuccess"]=record
     save(home/"state.json",saved)
@@ -258,6 +267,9 @@ def status(root,home,config):
     info.update(pending=bool(changed or saved.get("pending") or (saved.get("last") and not last)),
                 revision=digest(current),approval=model["style"]["version"] if model else None,
                 issue=problem,lastResult=brief(last) if last else None,lastSuccess=saved.get("lastSuccess"))
+    completion=saved.get("completion",{})
+    info["completionObserved"]=bool(last and not info["pending"] and completion.get("runId")==last["runId"]
+                                   and completion.get("installation")==config["setupAt"])
     if info["pending"]:
         info["nextAction"]="Source or evidence changed. Recheck before reporting success."
     return info
@@ -286,7 +298,15 @@ def perform(root,home,args,payload):
         info=status(root,home,config)
         if cmd=="self-test":
             info["adapter"]="ready" if info["trigger"]!="manual" else "manual"
+            info["adapterScope"]="configuration only"
+            info["hostCheck"]={"status":"not checked"}
             info["liveEnforcement"]="unverified"
+            if args.probe_codex:
+                require(config["host"]=="codex","Select a Codex project for this check.")
+                info["hostCheck"]=hooks.codex_probe(root,config)
+                if info["hostCheck"]["status"]!="loaded":
+                    info.update(adapter="manual",trigger="manual",
+                                nextAction="Check the project and /hooks in Codex. Use the watcher or manual command meanwhile.")
             info["browser"]="unavailable"
             if config["driver"]:
                 try:
@@ -302,10 +322,20 @@ def perform(root,home,args,payload):
         if event in ("disabled","Interrupt"):
             return {}
         turn=digest([payload.get("session_id"),payload["turn_id"]]) if payload.get("turn_id") else None
-        result=run(root,home,config,event,observe=event=="PostToolUse",turn=turn)
+        session=digest(payload.get("session_id"))
+        prior=read_state(home).get("completion",{})
+        continuation=(payload.get("stop_hook_active") is True and prior.get("blocked")
+                      and prior.get("session")==session and prior.get("installation")==config["setupAt"])
+        result=run(root,home,config,event,observe=event=="PostToolUse",turn=turn,continuation=continuation)
         if event=="PostToolUse" or not result.get("affected"):
             return {}
-        return hooks.stop_response(payload,result["outcome"],"Read .local/web-style-system/v2/dashboard.html. "+result["nextAction"])
+        response=hooks.stop_response(payload,result["outcome"],
+                                     "Read .local/web-style-system/v2/dashboard.html. "+result["nextAction"])
+        saved=read_state(home)
+        saved["completion"]=dict(runId=result["runId"],blocked=response.get("decision")=="block",
+                                 installation=config["setupAt"],session=session)
+        save(home/"state.json",saved)
+        return response
     if cmd=="dashboard":
         inventory(root,home,config,"audit",observe=True)
         from verify_reports import dashboard
@@ -324,7 +354,10 @@ def main():
     for name in ["file","origin","driver"]:
         parser.add_argument("--"+name)
     parser.add_argument("--full",action="store_true")
+    parser.add_argument("--probe-codex",action="store_true",help="Ask the installed Codex CLI to list active project hooks.")
     args=parser.parse_args()
+    if args.probe_codex and args.action!="self-test":
+        parser.error("--probe-codex requires self-test")
     payload={}
     try:
         root=args.project.resolve(strict=True)
