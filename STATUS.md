@@ -1,5 +1,21 @@
 # Web Style System development status
 
+## December 12, 2026 | Offline dashboard and training replay
+
+`verify_dashboard.py`, `verify_dashboard.mjs`, `verify_dashboard.css` and
+`verify_reports.py` now render the V3 views and V2 evidence filters. The archive
+reader in `examples/verify-v3/replay.py` reproduced 3/3 and 3/4 native delivery
+and built an isolated 9/10 fictional example. Each of the nine Chromium checks
+(three scenarios at 320, 390 and 1280 px) passed after fixing date focus,
+missing-result wording, selected page and filtered evidence navigation.
+The ledger now records the preceding revision to avoid showing an image from
+before a missed edit. The focused regression failed before this change and passed after it.
+
+The isolated run before the last preceding-revision test had 109 Node passes,
+255 Python passes, one Windows symlink error and one symlink skip. Further
+review of multi-property timelines and the fresh live trial are still underway.
+No owner acceptance or release decision is implied.
+
 ## December 12, 2026 | V3 journal and evidence projection
 
 `verify.py` preserves distinct source revisions, interrupted edits and individual

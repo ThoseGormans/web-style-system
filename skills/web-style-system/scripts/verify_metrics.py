@@ -24,7 +24,7 @@ def time_string(value):
 
 def safe(value):
     scan_private(value)
-    require(not re.search(r'(?i)([a-z]:[/\\]|/(users|home)/|[\w.+-]+@[\w.-]+\.\w+)',json.dumps(value)),
+    require(not re.search(r'(?i)(\b[a-z]:[/\\]|/(users|home)/|[\w.+-]+@[\w.-]+\.\w+)',json.dumps(value)),
             'Private path or identifier.')
     return value
 
@@ -250,6 +250,16 @@ def records(home, plan, state, warnings):
                              retryOf=owner['id'],receipt=None,turn=None,usage=None))
         except INVALID:
             warnings.add('Invalid repeat excluded.')
+    times={f.stem:f for f in local(home,'timings').glob('*.json')}
+    for row in rows:
+        if row['id'] in times:
+            try:
+                sample=load(times[row['id']])
+                require(sample['schema']=='timing/3' and sample['id']==row['id'] and sample['run']==row['run']
+                        and valid_number(sample['generation']),'Unrelated sample.')
+                row['generation']=sample['generation']
+            except INVALID:
+                warnings.add('Invalid timing sample excluded.')
     return sorted(rows,key=lambda r:(r['at'],r['sequence'],r['id']))
 
 
@@ -273,7 +283,7 @@ def inventory(plan, source, rows):
                 status=next((v for v in ('Adjust','Unverified') if any(c['status']==v for c in checks)),'Match')
         excluded=bool(rows and key in rows[-1]['excluded'])
         pages.append(dict(id=key,route=p['route'],context=ctx,contextId=digest([key,ctx]),
-                          deleted=deleted,renamed=latest.get('renamed',{}).get(p['file']),
+                          deleted=deleted,hasRules=bool(p['rules']),renamed=latest.get('renamed',{}).get(p['file']),
                           status='Excluded' if excluded else status,result=status,latest=latest.get('id'),
                           evidence=historical['id'] if historical else None,
                           measured=sum(c['measured'] for c in checks),required=len(p['rules'] or [None]),
@@ -311,7 +321,14 @@ def collect(home):
         freshness='Current at refresh' if last['origin'] and last['source']==digest(source) else 'Stale'
         if last['outcome'] in ('Unknown','Pending'):
             freshness=last['outcome']
+    pages=inventory(plan,source,rows)
+    if any(w.startswith('Unreadable edit') for w in warnings):
+        freshness='Unknown'
+        for item in pages:
+            item.update(status='Stale',result='Unknown',measured=0,unresolved=item['required'])
+        for row in rows:
+            row['inventoryUnknown']=True
     return summarize(dict(schema='dashboard/3',fictional=bool(plan.get('fictional')),updated=now(),
                           revision=digest(source),freshness=freshness,rows=rows,warnings=sorted(warnings),
-                          pages=inventory(plan,source,rows),gaps=source['gaps'],
+                          pages=pages,gaps=source['gaps'],
                           basis='Scoped edit journal, validated receipts and rendered checks. Manual baselines and unchanged retries excluded.'))

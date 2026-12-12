@@ -74,6 +74,19 @@ def inventory(root,home,config,trigger,full=False,observe=False,turn=None):
     delta=state.impact(previous,current)
     last=receipt(home,saved.get("last"))
     pending=saved.get("pending")
+    if pending and local(home,"results/"+pending["id"]+".json").exists():
+        # Publication can finish before the atomic state checkpoint does.
+        record=load(local(home,"results/"+pending["id"]+".json"))
+        completed=receipt(home,record)
+        require(completed and completed["impact"]==pending,"Damaged pending receipt. Review the journal.")
+        saved.update(last=record,pending=None,reviewTurns=saved.pop("pendingTurns",[]))
+        if completed["summary"]["outcome"]==PASS:
+            saved["lastSuccess"]=record
+        save(home/"state.json",saved)
+        pending=None
+        last=completed
+        from verify_reports import dashboard
+        dashboard(home)
     prior=None
     interrupted=pending and saved.get("interrupted")==pending["id"]
     if pending and (pending["source"]!=digest(current) or interrupted and not observe):
@@ -82,7 +95,7 @@ def inventory(root,home,config,trigger,full=False,observe=False,turn=None):
         pending=None
         if not delta["changes"] and interrupted:
             full=True
-    carry=pending or prior
+    carry=pending or (prior if turn and turn in saved.get("pendingTurns",[]) and not interrupted else None)
     if not saved or (saved.get("last") and not last):
         full=True
     if carry and current["branch"]==previous["branch"]:
@@ -115,6 +128,9 @@ def inventory(root,home,config,trigger,full=False,observe=False,turn=None):
               time=pending["time"] if pending else hooks.now(),eligible=bool(delta["changes"]) or bool(pending and pending["eligible"]))
     if pending:
         edit=pending
+        if full and pending.get("schema")=="edit/3":
+            edit=dict(pending,**delta,expected={p["id"]:p["rules"] or [None] for p in plan["pages"]})
+            save(local(home,"edits/"+edit_id+".json"),edit)
     else:
         sequence=saved.get("sequence",0)+1
         saved["sequence"]=sequence
@@ -123,7 +139,7 @@ def inventory(root,home,config,trigger,full=False,observe=False,turn=None):
                  and previous["files"].get(old)==current["files"].get(new)}
         edit.update(schema="edit/3",sequence=sequence,branch=current["branch"],root=current["root"],
                     plan=current["plan"],standard=current["standard"],engine=current["engine"],
-                    renamed=renamed,original=saved.setdefault("original",digest(previous)),
+                    renamed=renamed,previous=digest(previous),original=saved.setdefault("original",digest(previous)),
                     version=model["style"]["version"] if model else None,
                     expected={p["id"]:p["rules"] or [None] for p in plan["pages"] if p["id"] in edit["affected"]})
         if not edit["eligible"] and (prior or last):
@@ -182,9 +198,10 @@ def run(root,home,config,trigger,full=False,observe=False,turn=None,continuation
                             elapsedMs=round(1000*(time.monotonic()-start),2))
                 save(home/"repeat.json",repeat)
                 local(home,"repeats").mkdir(mode=0o700,exist_ok=True)
-                save(local(home,"repeats/"+uuid.uuid4().hex+".json"),dict(repeat,schema="repeat/3"))
+                key=uuid.uuid4().hex
+                save(local(home,"repeats/"+key+".json"),dict(repeat,schema="repeat/3"))
                 from verify_reports import dashboard
-                dashboard(home)
+                dashboard(home,attempt="repeat-"+digest(key))
             owners=saved.get("reviewTurns",[])
             if trigger=="Stop" and turn and not continuation and turn!=saved.get("turn") and turn not in owners:
                 # A watcher can finish first. Only unowned observations can be claimed by another turn.
@@ -206,7 +223,8 @@ def run(root,home,config,trigger,full=False,observe=False,turn=None,continuation
             continue
         row=browser.inspect(root,folder,plan,page,model,revision,config)
         row["beforeReason"]="No matching capture of the immediately preceding source."
-        if last and last["candidate"]["revision"]!=revision and not edit["invalidate"]:
+        if (last and last["candidate"]["revision"]==edit.get("previous")
+                and edit["previous"]!=revision and not edit["invalidate"]):
             before=next((p for p in last["pages"] if p["page"]==key and p["context"]==row["context"]
                          and p["images"]),None)
             if before:
@@ -274,7 +292,7 @@ def run(root,home,config,trigger,full=False,observe=False,turn=None,continuation
     if outcome==PASS:
         saved["lastSuccess"]=record
     save(home/"state.json",saved)
-    dashboard(home)
+    dashboard(home,attempt=edit["id"])
     return brief(data)
 
 

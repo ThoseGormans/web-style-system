@@ -45,6 +45,14 @@ test('incomplete, unchanged and repeated reviews cannot resolve or duplicate a p
   assert.deepEqual(history(edits).map(x=>x.returns),[0,0]);
 });
 test('empty history is unknown and producer and observer remain independent',()=>{
+  const damaged=rows(['Match']);
+  damaged[0].inventoryUnknown=true;
+  assert.equal(metrics(damaged).automaticRate,null);
+  assert.equal(summarize({rows:damaged}).current,null);
+  const outage=rows(['Match','Unverified']);
+  outage[1].eligible=false;
+  outage[1].retryOf='0';
+  assert.equal(summarize({rows:outage}).current,'1');
   assert.equal(metrics([]).nativeRate,null);
   assert.equal(metrics([]).browserRate,null);
   const ed=rows(['Match','Match','Match','Match','Missing']);

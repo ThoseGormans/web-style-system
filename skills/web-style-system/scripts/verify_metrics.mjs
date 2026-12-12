@@ -91,14 +91,16 @@ export function metrics(rows) {
   const origin = value => count(r=>r.origin===value);
   const native = origin('Stop') + origin('PostToolUse');
   const watcher = origin('watch');
-  const known = !edits.some(r=>r.scopeUnknown);
+  const complete = !edits.some(r=>r.inventoryUnknown);
+  const known = complete && !edits.some(r=>r.scopeUnknown);
   const match = checks.filter(c=>c.status==='Match').length;
   const measured = checks.filter(c=>c.measured).length;
   const sum = field => edits.reduce((n,r)=>n+(r[field] || 0),0);
   const valid = sum('validArtifacts'), required = sum('requiredArtifacts');
   return {
     eligible:edits.length, recorded:count(r=>!!r.origin),
-    native, nativeRate:rate(native,edits.length), automatic:native+watcher,
+    native, nativeRate:complete ? rate(native,edits.length) : null, automatic:native+watcher,
+    automaticRate:complete ? rate(native+watcher,edits.length) : null,
     stopOnly:count(r=>r.observer==='Stop' && r.origin==='Stop'),
     watcher, manual:origin('manual'), unknown:origin('unknown'),
     duplicates:sum('duplicates'), missing:count(r=>r.outcome==='Missing'),
@@ -135,7 +137,9 @@ export function summarize(data) {
       }
     }
   }
-  return {...data,issues, all:metrics(edits), recent:metrics(edits.slice(-10)),
+  const last=data.rows.findLast(r=>!r.reused);
+  const current=last && !last.inventoryUnknown && (!data.revision || data.revision===last.source) ? last.id : null;
+  return {...data,issues,current, all:metrics(edits), recent:metrics(edits.slice(-10)),
     performance:performanceGroups(data.rows), latest:edits.at(-1)?.id??null,
     lastVerified:data.rows.findLast(r=>r.outcome==='Verified' && !r.reused)?.id??null};
 }

@@ -7,6 +7,124 @@ import verify
 
 
 class Dashboard(Command):
+    def test_prior_receipt_cannot_stand_in_for_an_intervening_miss(self):
+        self.setup('codex')
+        self.call('run','--full',code=2)
+        self.edit()
+        self.hook('PostToolUse')
+        interrupted=vs.load(self.home/'state.json')['pending']
+        self.hook('Interrupt')
+        css=self.root/'site/header.css'
+        css.write_bytes(css.read_bytes()+b' ')
+        self.call('run',code=2)
+        record=self.summary()['rows'][-1]
+        journal=vs.load(self.home/'edits'/(record['id']+'.json'))
+        self.assertEqual(journal.get('previous'),interrupted['source'])
+        self.assertFalse(any(c.get('before') for c in record['checks']))
+
+    def test_repeat_history_and_dashboard_preparation(self):
+        self.setup()
+        self.edit()
+        self.call('run',code=2)
+        self.call('run',code=2)
+        self.call('dashboard')
+        s=self.summary()
+        self.assertEqual(len(s['rows']),2)
+        self.assertEqual(s['all']['eligible'],1)
+        self.assertEqual(s['rows'][1]['retryOf'],s['rows'][0]['id'])
+        self.assertTrue(all(g['generation']['n']==1 for g in s['performance']))
+
+    def test_duplicate_receipt_and_escaped_project_values(self):
+        self.plan['context']['role']='</script><script>throw 42</script>'
+        (self.root/'plan.json').write_text(json.dumps(self.plan))
+        self.setup()
+        self.edit()
+        self.call('run',code=2)
+        results=self.home/'results'
+        (results/'extra.json').write_bytes(next(results.glob('*.json')).read_bytes())
+        self.call('dashboard')
+        s=self.summary()
+        self.assertEqual([s['all']['duplicates'],s['all']['eligible']],[1,1])
+        self.assertNotIn('<script>throw 42',(self.home/'dashboard.html').read_text())
+
+    def test_branch_change_cannot_adopt_older_results(self):
+        self.setup()
+        self.edit()
+        self.call('run',code=2)
+        cfg=vs.load(self.home/'config.json')
+        with patch.object(vs,'branch',return_value='synthetic-other'):
+            verify.inventory(self.root,self.home,cfg,'audit',observe=True)
+            from verify_metrics import collect
+            s=collect(self.home)
+        self.assertIsNone(s['all']['nativeRate'])
+        self.assertEqual(s['all']['eligible'],0)
+        self.assertFalse(any(p['evidence'] for p in s['pages']))
+
+    def test_full_review_of_a_pending_page_still_checks_the_plan(self):
+        self.setup()
+        self.edit()
+        self.call('dashboard')
+        out=self.call('run','--full',code=2)
+        self.assertEqual(set(out['affected']),{'orders','shipments','returns','about'})
+        self.assertEqual(self.summary()['all']['eligible'],1)
+
+    def test_source_loss_fails_closed(self):
+        self.setup()
+        self.edit()
+        self.call('run',code=2)
+        self.restore_header()
+        self.call('dashboard')
+        newest=vs.load(self.home/'state.json')['pending']
+        (self.home/'edits'/(newest['id']+'.json')).write_text('{}')
+        self.call('dashboard')
+        s=self.summary()
+        self.assertIsNone(s['all']['nativeRate'])
+        self.assertIsNone(s['all']['automaticRate'])
+        self.assertIsNone(s['current'])
+        self.assertEqual(s['pages'][0]['status'],'Stale')
+
+    def test_separate_turn_does_not_inherit_prior_pages(self):
+        self.setup('codex')
+        self.edit()
+        self.hook('PostToolUse')
+        self.hook('Interrupt')
+        about=self.root/'site/about.html'
+        about.write_bytes(about.read_bytes()+b' ')
+        self.call('hook','--host','codex',event=dict(hook_event_name='Stop',cwd=str(self.root),
+                  session_id='synthetic',turn_id='next'))
+        self.assertEqual(self.summary()['rows'][-1]['affected'],['about'])
+
+    def test_receipt_survives_checkpoint_failure(self):
+        self.setup('codex')
+        self.edit()
+        self.hook('PostToolUse')
+        config=vs.load(self.home/'config.json')
+        def fail(path,data):
+            if path.name=='state.json' and data.get('last'):
+                raise OSError('interrupted after receipt')
+            vs.save(path,data)
+        with patch.object(verify,'save',side_effect=fail), self.assertRaises(OSError):
+            verify.run(self.root,self.home,config,'Stop')
+        self.hook('Stop')
+        self.assertEqual(len(list((self.home/'runs').iterdir())),1)
+
+    def test_exclusive_usage_only_with_a_bound_source(self):
+        self.setup()
+        self.edit()
+        out=self.call('run',code=2)
+        path=self.home/out['ledger']
+        record=dict(schema='observation/3',runId=out['runId'],ledgerSha256=vs.file_hash(path),
+                    scope='single-edit',turn=900,receipt=500,usage=dict(scope='exclusive-turn',
+                    model='fictional',source='client',input=120,cached=90,output=30,cost=0.02,
+                    currency='USD',pricingSource='https://example.invalid/pricing',pricingDate='2026-12-12'))
+        path.with_name('observation.v3.json').write_text(json.dumps(record))
+        self.call('dashboard')
+        self.assertEqual(self.summary()['rows'][0]['usage']['input'],120)
+        record['scope']='cumulative'
+        path.with_name('observation.v3.json').write_text(json.dumps(record))
+        self.call('dashboard')
+        self.assertNotIn('usage',self.summary()['rows'][0])
+
     def test_legacy_observation_without_lifecycle_is_uncertain(self):
         self.setup('codex')
         self.edit()
