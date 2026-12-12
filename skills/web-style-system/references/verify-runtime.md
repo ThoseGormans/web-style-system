@@ -62,8 +62,12 @@ If the CLI lacks this query, the probe reports unavailable. Use a watcher or the
 `registered` means the local file contains the expected entries.
 `adapterScope` identifies the configuration check. A ready configuration alone cannot establish live delivery.
 `hostCheck.status` of `loaded` means this CLI reports all 3 expected trusted hooks.
+`trusted, execution unconfirmed` means the probe confirmed trust before any event arrived.
 The current editing session may still need a reload. Inspect `/hooks` in that client.
 `completionObserved` means the adapter processed Stop for the current receipt after setup.
+`lastResult.observedBy` identifies the first recorded observer of the edit.
+`lastResult.trigger` identifies the command or event that produced the report.
+A Stop event can process an existing manual report. Check both fields and the native event history.
 A PostToolUse observation alone cannot set that flag. A different revision invalidates it.
 
 Self-test checks the local adapter configuration and requests driver readiness when configured.

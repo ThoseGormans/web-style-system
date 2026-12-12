@@ -112,3 +112,54 @@ class CompletionTests(Command):
         self.assertIn("run --project",info["manualCommand"])
         self.assertEqual(info["liveEnforcement"],"unverified")
 
+
+    def probe(self,host="loaded"):
+        from argparse import Namespace
+        with patch.object(hooks,"codex_probe",return_value={"status":host}):
+            return verify.perform(self.root,self.home,Namespace(action="self-test",probe_codex=True),{})
+
+    def test_confirmed_trust_never_claims_delivery_or_asks_to_check_trust_again(self):
+        info=self.probe()
+        self.assertEqual(info["trigger"],"trusted, execution unconfirmed")
+        self.assertNotIn("trust",info["nextAction"].lower())
+        self.assertIn("driver",info["nextAction"].lower())
+        self.assertFalse(info["completionObserved"])
+        self.assertEqual(info["liveEnforcement"],"unverified")
+
+    def test_explicit_opt_out_wins_over_loaded_or_missing_hooks(self):
+        import subprocess
+        from verify_state_test import SCRIPTS
+        subprocess.run(["node",str(SCRIPTS/"project-verify.mjs"),"disable","--project",str(self.root),
+                        "--file","AGENTS.md"],capture_output=True,check=True)
+        for state in ["loaded","not loaded"]:
+            info=self.probe(state)
+            self.assertEqual(info["trigger"],"manual")
+            self.assertIn("off",info["nextAction"].lower())
+            self.assertNotIn("watcher",info["nextAction"].lower())
+
+    def test_diagnostic_shows_edit_and_result_origins_separately(self):
+        self.edit()
+        self.hook("PostToolUse")
+        self.stop()
+        first=self.call("doctor")
+        self.assertEqual(first["lastResult"]["observedBy"],"PostToolUse")
+        self.assertEqual(first["lastResult"]["trigger"],"Stop")
+        self.assertTrue(first["completionObserved"])
+        self.assertEqual(self.probe()["liveEnforcement"],"unverified")
+        self.header.write_text(self.original)
+        self.hook("PostToolUse")
+        self.call("run",code=2)
+        self.stop()
+        manual=self.call("doctor")
+        self.assertEqual(manual["lastResult"]["observedBy"],"PostToolUse")
+        self.assertEqual(manual["lastResult"]["trigger"],"manual")
+        self.assertTrue(manual["completionObserved"])
+        self.assertFalse(manual["pending"])
+
+    def test_loaded_project_does_not_hide_a_pending_source_change(self):
+        self.edit()
+        info=self.probe()
+        self.assertTrue(info["pending"])
+        self.assertIn("Recheck",info["nextAction"])
+        self.assertEqual(info["trigger"],"trusted, execution unconfirmed")
+

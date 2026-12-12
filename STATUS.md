@@ -179,3 +179,14 @@ Base `ba63db6` on the existing `develop` branch. Only disposable training copies
 - The corrected package passed 102 Node and 221 Python tests. Both suites reported 0 failures and 0 skips.
 - The original approval, stylesheet and plan retained their bytes. Visual acceptance remains pending.
 - No customer application, global configuration, release, deployment or change to main was part of this follow-up.
+
+## Trusted hook reporting | Tested
+
+Base `67bf21c` on `develop`. All trials used disposable examples.
+
+- The live probe reported all 3 hooks trusted but still asked for trust.
+- `skills/web-style-system/scripts/verify.py` separates trusted configuration, edit observation, report generation and completion.
+- Disabled preferences remain manual. Pending changes retain their recheck instruction.
+- `tests/verify_host_test.py` reproduced 3 failures and 1 missing field. All 14 host tests then passed.
+- `skills/web-style-system/references/verify-runtime.md` explains how to interpret both receipt fields.
+- No test inferred native execution from trust, a simulated callback or a manual review.

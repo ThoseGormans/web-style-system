@@ -119,6 +119,7 @@ def brief(data):
     summary=data["summary"]
     return dict(outcome=summary["outcome"],nextAction=summary["nextAction"],affected=data["impact"]["affected"],
                 excluded=data["impact"]["excluded"],runId=data["runId"],trigger=data["trigger"],
+                observedBy=data["impact"].get("trigger",data["trigger"]),
                 ledger="runs/"+data["runId"]+"/page-verification.json",counts=summary["counts"])
 
 
@@ -270,7 +271,9 @@ def status(root,home,config):
     completion=saved.get("completion",{})
     info["completionObserved"]=bool(last and not info["pending"] and completion.get("runId")==last["runId"]
                                    and completion.get("installation")==config["setupAt"])
-    if info["pending"]:
+    if info["preference"]!="enabled":
+        info["nextAction"]="Verify is off or unset. Run a manual review only when requested."
+    elif info["pending"]:
         info["nextAction"]="Source or evidence changed. Recheck before reporting success."
     return info
 
@@ -305,8 +308,11 @@ def perform(root,home,args,payload):
                 require(config["host"]=="codex","Select a Codex project for this check.")
                 info["hostCheck"]=hooks.codex_probe(root,config)
                 if info["hostCheck"]["status"]!="loaded":
-                    info.update(adapter="manual",trigger="manual",
-                                nextAction="Check the project and /hooks in Codex. Use the watcher or manual command meanwhile.")
+                    info.update(adapter="manual",trigger="manual")
+                    if info["preference"]=="enabled" and not info["pending"]:
+                        info["nextAction"]="Check the project and /hooks in Codex. Use the manual command meanwhile."
+                elif info["adapter"]=="ready" and not info["event"]:
+                    info["trigger"]="trusted, execution unconfirmed"
             info["browser"]="unavailable"
             if config["driver"]:
                 try:
@@ -316,6 +322,15 @@ def perform(root,home,args,payload):
                 except Exception:
                     info["browser"]="driver did not confirm readiness"
             info["liveExecution"]="Run an ordinary edit to establish live evidence."
+            if info["adapter"]=="manual":
+                info["liveExecution"]="Automatic execution is unavailable."
+                if info["hostCheck"]["status"]=="loaded" and info["preference"]=="enabled" and not info["pending"]:
+                    info["nextAction"]="Review the local installation and rerun setup."
+            elif info["hostCheck"]["status"]=="loaded" and not info["pending"]:
+                if info["browser"]!="driver ready, render unverified":
+                    info["nextAction"]="Connect the local build and driver before testing rendered comparisons."
+                elif not info["event"]:
+                    info["nextAction"]=info["liveExecution"]
         return info
     if cmd=="hook":
         event=hooks.event(root,home,config,args.host,payload)
