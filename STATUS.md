@@ -1,5 +1,7 @@
 # Web Style System development status
 
+**Resume V2 in local Codex** — [Native verification handoff](docs/V2-CODEX-HANDOFF.md)
+
 Base commit `d50705c` on `develop`. The owner requested this branch directly.
 All examples use fictional data. Owner acceptance remains pending.
 
@@ -220,3 +222,13 @@ Base `67bf21c` on `develop`. All trials used disposable examples.
 - A separate offline comparison showed changes and exact restorations for 3 tables. Chromium remains unverified.
 - All 40 manual timing receipts stayed Incomplete without browser evidence. Automatic verification timing remains unknown.
 - Temporary project trust was removed. The original approvals remain unchanged. No QA or production deployment occurred.
+
+## Local Codex handoff | Documentation tested
+
+- `docs/V2-CODEX-HANDOFF.md` records the checkpoint, isolated setup, 3 ordinary edit requests and evidence requirements.
+- `STATUS.md` links directly to that procedure. The last runtime validation remains at `af38e2a`.
+- The latest trusted preflight on that revision returned exit 2 in 331.27 ms. No edit reached a native turn.
+- The sandbox and Chromium driver remained unavailable. Temporary trust was removed.
+- The documentation check validated 11 links and exercised the setup commands in another disposable copy.
+- An untrusted project correctly stopped at preflight. Diagnosis and removal preserved the original example files.
+- Native edit delivery, Chromium rendering, browser timings and owner acceptance remain open.
