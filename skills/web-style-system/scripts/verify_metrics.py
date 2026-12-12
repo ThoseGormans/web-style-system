@@ -244,7 +244,7 @@ def gap(row, edit, plan, outcome):
                action='Check the trigger and review the current source. Preserve the earlier gap.')
 
 
-def records(home, plan, state, warnings):
+def records(home, plan, state, warnings, current_only=False):
     from verify import receipt
     source=state.get('source',{})
     pending=state.get('pending') or {}
@@ -255,7 +255,10 @@ def records(home, plan, state, warnings):
     # The sequence belongs to the working copy across branches, before filtering.
     sequences=set()
     last_sequence=state.get('sequence',0)
-    for path in local(home,'edits').glob('*.json'):
+    edits=list(local(home,'edits').glob('*.json'))
+    # An unmatched receipt may duplicate any run. Resolve ownership in full.
+    skip_history=current_only and results.keys()<={p.stem for p in edits}
+    for path in edits:
         try:
             edit=load(path)
             require(edit['id']==path.stem and re.fullmatch('[0-9a-f]{32}',edit['id'])
@@ -276,6 +279,12 @@ def records(home, plan, state, warnings):
                           changes=edit['changes'],affected=list(edit['affected']),paths=edit['affected'],
                           excluded=edit.get('excluded',[]),gaps=edit.get('gaps',[]),links={},duplicates=0,
                           version=edit.get('version'),retryOf=edit.get('retryOf'),renamed=edit.get('renamed',{})))
+            # Lookup still needs every journal entry for sequence, branch and
+            # time ordering. Only explicit older owners can skip report I/O.
+            if (skip_history and path.stem in results and edit.get('schema')=='edit/3' and 0<seq<last_sequence
+                    and 'root' in edit and 'branch' in edit):
+                rows.append(row)
+                continue
             if path.stem in results:
                 try:
                     record=load(results[path.stem])
@@ -337,6 +346,9 @@ def records(home, plan, state, warnings):
                 warnings.add('Damaged result excluded.')
             if re.fullmatch('[0-9a-f]{32}',path.stem):
                 warnings.add(INVENTORY_GAP)
+    if current_only:
+        # Never return a metadata-only row if the clock and journal disagree.
+        return rows[-1:] if rows and rows[-1]['sequence']==last_sequence else []
     repeats=list(local(home,'repeats').glob('*.json'))
     if not repeats and (home/'repeat.json').exists():
         repeats=[home/'repeat.json']

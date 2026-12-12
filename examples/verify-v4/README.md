@@ -75,7 +75,20 @@ skill installed, run `python -B keyboard.py` in this folder. It checks the
 fixed fictional markup and standard CSS in memory, including reverse Tab,
 modal focus, Escape, cancellation, failed movement and retry. It never
 drives a project URL. This is separate from live verification and speech
-output still requires an assistive technology session.
+output still requires an assistive technology session. The probe checks
+Chromium's exposed dialog name, description, focused buttons and the text
+inside the assertive alert and polite status. It also exercises a disabled
+fieldset and enabled first legend. These probes stay in the temporary
+browser session and do not grant owner acceptance.
+
+For a separate screen reader check, use only the fictional dialog. Record
+the reader and browser versions, viewport and what was actually announced.
+Confirm the opening name, item, Trash consequence and initial Cancel focus.
+Check both actions in both directions, Escape and focus return. In the
+fictional failure state, listen for the retry instruction with the dialog
+still open. On successful retry, check for one current success message and
+focus at the status. Flag absent, duplicate or stale announcements.
+Keep observations private and separate from automated receipts.
 
 If markup, the standard digest or capture conditions change, restore the
 reviewed inputs and repeat setup in a fresh copy. Stop only your own services,

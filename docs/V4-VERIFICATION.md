@@ -97,6 +97,14 @@ Check error identification and labels (3.3.1, 3.3.2). In the fixture the
 red action is also explicitly labeled. The fixture tests a reversible
 in-memory move only. Do not replay it against an application.
 
+When a native modal is open, the verifier withholds accessibility credit
+outside it. With multiple open modals it leaves the active layer for
+review. Keyboard and contrast checks account for disabled state inherited
+from a fieldset, including the first legend exception. Review custom
+widgets separately. The [keyboard example](../examples/verify-v4/README.md)
+also checks Chromium's accessibility tree on fixed synthetic data.
+It never reads the tree from a project page or saves it in a report.
+
 ## Reading evidence and recovery
 
 Open dashboard.html locally. Select an edit and a condition for images,

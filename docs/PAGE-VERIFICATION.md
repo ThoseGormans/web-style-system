@@ -86,6 +86,14 @@ detect a changed live browser state or certify the whole project. A lookup
 after reuse shows the original producer. Review the dashboard for repeat
 history, gaps and prior problems. Keep the normal review for new edits.
 
+Lookup checks the entire edit journal for ordering and missing observations.
+For earlier V3-format edits with explicit branch and working copy ownership
+and a result entry, it can skip reopening historical report files. An
+unmatched result requires a full ownership check. The current receipt and
+its evidence are validated again before returning. Use the dashboard
+command to revalidate historical artifacts. A current scoped result
+cannot establish the integrity of an earlier report.
+
 The script ships with the skill. For an existing project, follow the
 [upgrade procedure](../skills/web-style-system/references/verify-runtime.md#upgrade-or-remove)
 and keep the journal, plan and approval files. Run the script from the

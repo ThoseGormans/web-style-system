@@ -1,5 +1,26 @@
 # Web Style System development status
 
+## December 12, 2026 | V4 accessibility and current result lookup
+
+From `29e66b6`, verify_access.py withholds keyboard credit for inherited
+disabled state and leaves controls outside the active native modal
+unverified. The fictional keyboard.py now inspects Chromium's accessibility
+tree for focus, naming, error and success evidence. See the
+[fixture guide](examples/verify-v4/README.md) for speech checks.
+
+local-result.py uses a current-only mode in verify_metrics.py. It keeps
+journal ordering and integrity checks and avoids reopening superseded
+report artifacts when their ownership is explicit. Dashboard review
+continues to validate the full history. New local_result_test.py regressions
+cover chronology, missing inventory, interruptions and duplicates.
+[Ten paired lookups](VALIDATION.md#v4-follow-up-from-29e66b6) cut median
+time by 47.7% on the measured history. This does not measure token savings.
+
+Follow the [upgrade instructions](docs/V4-VERIFICATION.md) for changed
+verifier files. No approval or baseline changed. David's V4 visual and
+usability acceptance, wording review and real screen reader listening
+remain open. Prior native trials are historical evidence.
+
 ## December 12, 2026 | V4 comparison and accessibility
 
 The separate dialog milestone reached develop at `f410e66`. The second

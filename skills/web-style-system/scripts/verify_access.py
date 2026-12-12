@@ -24,7 +24,9 @@ CHECKS={
 
 MEASURE_ACCESS="""
 function access(n,s,b,rule,fit){
-  if(!n.checkVisibility({opacityProperty:true,visibilityProperty:true})||n.closest('[aria-hidden=true],[inert]'))return {};
+  if(!n.checkVisibility({opacityProperty:true,visibilityProperty:true})||n.closest('[aria-hidden="true" i],[inert]'))return {};
+  const modals=document.querySelectorAll('dialog:modal');
+  if(modals.length && (modals.length!==1 || !modals[0].contains(n)))return {};
   const text=v=>(v||'').trim().replace(/\\s+/g,' ').toLowerCase();
   const ids=k=>textIds(n.getAttribute(k)).map(id=>document.getElementById(id));
   function textIds(v){return (v||'').trim().split(/\\s+/).filter(Boolean)}
@@ -32,6 +34,7 @@ function access(n,s,b,rule,fit){
   const visible=text(n.innerText);
   const named=labels.length?text(labels.map(a=>a?.textContent).join(' ')):text(n.getAttribute('aria-label'));
   const button=n.matches('button')&&!n.hasAttribute('role');
+  const disabled=n.matches(':disabled');
   const name=named||(button?visible:'')||text(n.title);
   const focused=n===document.activeElement;
   const tag=n.localName;
@@ -44,7 +47,7 @@ function access(n,s,b,rule,fit){
   }
   function contrast(){
     const fg=unwrap(s.color),bg=unwrap(s.backgroundColor);
-    if(!visible||!fg||!bg||n.childElementCount||n.disabled||s.textShadow!=='none'||s.webkitTextFillColor!==s.color||
+    if(!visible||!fg||!bg||n.childElementCount||disabled||s.textShadow!=='none'||s.webkitTextFillColor!==s.color||
        s.backgroundImage!=='none'||parseFloat(s.fontSize)>=(parseFloat(s.fontWeight)>=700?18.6667:24))return null;
     for(let a=n;a;a=a.parentElement){
       const cs=getComputedStyle(a);
@@ -74,7 +77,7 @@ function access(n,s,b,rule,fit){
     state:typeof rule.expanded==='boolean'?expanded===String(rule.expanded):null,
     relationships:references.length?references.every(a=>!!text(a?.textContent)):null,
     contrast:contrast(),target:b.width>=24&&b.height>=24?true:null,
-    keyboard:button&&!n.disabled&&n.tabIndex>=0&&!n.closest('[inert]')?true:null,
+    keyboard:button&&!disabled&&n.tabIndex>=0?true:null,
     visibleFocus:outline(),
     obscured:focused&&n.contains(hit)?true:null,
     heading:rule.level?tag==='h'+rule.level&&!n.hasAttribute('role')&&!!visible:null,

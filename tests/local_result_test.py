@@ -11,6 +11,50 @@ import verify
 
 
 class LocalResult(Command):
+    def test_damaged_interruption_still_blocks_lookup(self):
+        self.recorded()
+        old = next((self.home/'results').glob('*.json'))
+        self.restore_header()
+        self.call('run', code=2)
+        old.unlink()
+        interruptions = self.home/'interruptions'
+        interruptions.mkdir(exist_ok=True)
+        (interruptions/old.name).write_bytes(b'damaged')
+        self.assertEqual(self.lookup(3)['outcome'], 'Unavailable')
+
+    def test_duplicate_of_older_result_does_not_hide_latest(self):
+        self.recorded()
+        old = next((self.home/'results').glob('*.json'))
+        self.restore_header()
+        current = self.call('run', code=2)
+        old.with_name('a'*32+'.json').write_bytes(old.read_bytes())
+        self.assertEqual(self.lookup(2)['runId'], current['runId'])
+
+    def test_current_lookup_leaves_historical_reports_to_dashboard(self):
+        old = self.recorded()
+        self.restore_header()
+        current = self.call('run', code=2)
+        lookup = runpy.run_path(str(SCRIPTS/'local-result.py'))['current_result']
+        old_report = (self.home/old['ledger']).parent/'PAGE-VERIFICATION.pdf'
+        with patch.object(verify, 'file_hash', wraps=vs.file_hash) as hashed:
+            self.assertEqual(lookup(self.root, self.home)['runId'], current['runId'])
+            self.assertNotIn(old_report, [call.args[0] for call in hashed.call_args_list])
+        old_report.write_bytes(b'damaged')
+        import verify_metrics
+        rows = verify_metrics.records(self.home, self.plan, vs.load(self.home/'state.json'), set())
+        self.assertEqual(rows[0]['outcome'], 'Invalid')
+        self.assertEqual(self.lookup(2)['runId'], current['runId'])
+        next(p for p in (self.home/'edits').glob('*.json') if vs.load(p)['sequence']==1).unlink()
+        self.assertEqual(self.lookup(3)['outcome'], 'Unavailable')
+
+    def test_newer_timestamp_on_prior_sequence_withholds_current_result(self):
+        self.recorded()
+        self.restore_header()
+        self.call('run', code=2)
+        path = next(p for p in (self.home/'edits').glob('*.json') if vs.load(p)['sequence']==1)
+        vs.save(path, dict(vs.load(path), time='2099-01-01T00:00:00+00:00'))
+        self.assertEqual(self.lookup(3)['outcome'], 'Unavailable')
+
     def test_lookup_leaves_the_writer_available_during_scans(self):
         self.recorded()
         import verify_metrics

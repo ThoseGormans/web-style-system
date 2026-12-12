@@ -23,11 +23,11 @@ def current_result(root, home):
     if issue or saved.get('pending') or saved['source'] != current or not saved.get('last'):
         return None
 
-    # Rebuild the same validated rows as the dashboard. A saved HTML or JSON
-    # snapshot cannot establish freshness, and repeats are not new edits.
+    # Verify journal order and current evidence using the dashboard validators.
+    # Repeats and historic report contents cannot establish freshness.
     warnings = set()
-    rows = metrics.records(home, plan, saved, warnings)
-    latest = next((r for r in reversed(rows) if not r.get('reused')), None)
+    rows = metrics.records(home, plan, saved, warnings, True)
+    latest = rows[-1] if rows else None
     # Excluded branches and optional timing samples do not affect this scope.
     if (metrics.INVENTORY_GAP in warnings or not latest or latest['sequence'] != saved['sequence']
             or latest['source'] != state.digest(current) or latest['duplicates']

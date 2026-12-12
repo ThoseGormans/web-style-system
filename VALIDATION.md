@@ -1,5 +1,109 @@
 # Package validation
 
+## V4 follow-up from 29e66b6
+
+December 12, 2026. Local Windows tests on develop with fictional data,
+Chromium and ChromeDriver 151.0.7922.34. No change to approved images,
+dialog wording, dashboard design, hook commands or owner decisions.
+
+### Accessibility evidence
+
+Two regressions failed before the fixes. A background control behind
+the native modal received accessibility credit. A Save button disabled
+through its fieldset received keyboard credit. Both now stay Unverified.
+The first legend's Help button still qualifies. Multiple native modals
+also leave the active layer for separate review. The test uses a temporary
+in-memory document. Chromium exposed the expected dialog role, name,
+description, modal state and focused Cancel and Delete controls. The
+failed move produced the retry text inside an assertive alert. The retry
+moved one item and exposed its confirmation inside a focused polite
+status. Keyboard navigation, cancellation, Escape and return focus passed.
+
+The fresh installed fixture returned nine Match, then three Match and
+six Adjust for pale Cancel, then nine Match. The dashboard reported nine
+valid comparisons for nine required, 27 fresh checks and three contrast
+failures among 18 observations. Lookup confirmed each receipt and left
+file contents unchanged. This was a separate manual trial. The seven
+prior native turns were not repeated or counted again. Screen reader
+speech and David's final V4 visual and usability assessment remain open.
+
+### Lookup and verification costs
+
+Profiling the 30-row table history showed 26 calls to the receipt validator
+for one lookup. The reader was rebuilding earlier report rows. The new
+mode checks every journal entry and validates current evidence twice.
+It avoids historical report reads for older results with explicit owners.
+The full dashboard still reports a damaged historical PDF as invalid.
+
+Ten paired process measurements used the identical fresh 25-receipt,
+five-repeat history and installed verifier. The harness alternated the
+order of the 29e66b6 reader (full history default) and current reader.
+The first harness attempt passed unexpected arguments and failed before
+collecting pairs. Corrected measurements include Python startup. Medians
+were 532.465 ms (458.74–557.09) and 278.495 ms (265.19–317.29), down 47.7%.
+All ten pairs returned identical JSON with the expected revision, original
+run and counts. All 339 evidence files retained their hashes and mtimes.
+These are read-only latency measurements. No model usage was measured.
+
+The independent reviewers identified two early optimization regressions.
+A damaged interruption could be missed and a duplicate of an older receipt
+could suppress the current result. Both failed focused tests. Missing
+results now follow the original interruption path and unmatched receipts
+force full ownership validation. Both tests and independent parity checks
+passed after correction. Missing journal entries, changed current files
+and conflicting chronology still withhold the answer.
+
+A separate fresh install completed five table cycles with the original
+390 × 844 conditions. Wall times in milliseconds follow.
+
+| Case | Updated median | Range | 29e66b6 retry median (range) | Change |
+| --- | ---: | ---: | ---: | ---: |
+| full | 4838.16 | 4455.38–5858.35 | 4683.04 (4468.31–5074.47) | 3.3% |
+| copy | 2250.51 | 1856.68–2532.94 | 2135.49 (1963.79–2432.13) | 5.4% |
+| shared | 4774.84 | 4411.33–6020.94 | 4738.89 (4681.49–4922.07) | 0.8% |
+| repeat14 | 4819.05 | 4586.23–6241.72 | 4855.86 (4716.19–4897.7) | -0.8% |
+| restore | 5064.96 | 4471.61–6110.26 | 4809.72 (4541.06–4999.25) | 5.3% |
+| repeat16 | 432.51 | 378.47–696.25 | 500.48 (405.49–703.91) | -13.6% |
+| lookup | 271.15 | 215.56–282.08 | 420.36 (315.82–572.91) | -35.5% |
+
+Full includes the About gap. Shared changes affect three pages. A failed
+repeat produced fresh checks each time. Passing repeats reused all three.
+An attempted fresh 29e66b6 comparison stopped during cycle two when one
+repeat14 capture failed and two font differences remained visible.
+Cause unconfirmed. No assertion was changed. After the updated run and
+regressions finished, a clean archive of 29e66b6 completed all five cycles.
+These sequential trials show mixed costs and overlapping review ranges.
+They cannot isolate a full-review speedup. The paired test above isolates
+the lookup change on the same files.
+The equivalent-session token reduction target remains unmet.
+
+Opened all 380 local dashboard targets across the stopped baseline,
+completed table and fresh dialog trials. Rendered 195 pages across 37
+PDFs and inspected 98 distinct raster images at contact sheet resolution.
+The separate baseline retry added 240 working links and 115 rendered
+pages across 25 reports, with 47 distinct page images inspected.
+No manual acceptance or speech results were inferred.
+
+### Follow-up regression and security checks
+
+Isolated staged tree `80641f5` before these status and validation notes.
+Node passed 117/117. Python ran 302 tests in 219.41 seconds with 300 passes.
+Windows again denied inventory symlink creation (WinError 1314) and skipped
+the PDF link case. The Windows suite exited with an error. Both tests and
+their target link-handling code are unchanged. The Linux results below
+belong to the earlier checkpoint. No new Linux run or OS policy change.
+
+Local CodeQL 2.27.6 extended queries covered 60/60 Python files and 37/37
+JavaScript files. No Python alerts. The same five JavaScript alerts
+documented below recurred at the same locations. The two test assertions
+and three dashboard sinks were unchanged. Rechecked rejection of 15 tile
+URLs, 12 unsafe image names and six invalid run IDs. Four unsupported
+report names were omitted. No new confirmed security findings.
+Gitleaks 8.30.1 found no leaks in 58 reachable commits or the isolated
+source. ClamAV 1.5.5 with fresh official signatures found no matches in
+375 files. pip-audit 2.10.1 found no known vulnerabilities in ten pinned
+packages. No hosted workflow, code upload, release or deployment.
+
 ## V4 milestone 2 from f410e66
 
 December 12, 2026. Local fictional data only. The additional native
