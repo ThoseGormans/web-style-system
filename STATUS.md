@@ -1,5 +1,18 @@
 # Web Style System development status
 
+## December 12, 2026 | V4 dialog accepted
+
+David accepted the V4 fictional dialog visuals and usability at `884a603`
+after the comparison and listening copy were presented. This decision
+covers the dialog only. Existing approvals, references and release
+permissions are unchanged. No deployment.
+
+This follow-up updates STATUS.md and [VALIDATION.md](VALIDATION.md#v4-dialog-acceptance-and-mixed-workload-at-884a603)
+only. Five fresh mixed cycles met their expected outcomes. The historical
+intermittent failure did not recur. Narrator ran temporarily but speech
+could not be observed. Keep speech unverified and retain the unmet 60%
+equivalent-session token reduction target.
+
 ## December 12, 2026 | V4 browser reliability
 
 From `52e6179`, [driver diagnostics](docs/V4-VERIFICATION.md#diagnose-a-failed-browser-review)

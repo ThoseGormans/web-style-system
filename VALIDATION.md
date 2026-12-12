@@ -1,5 +1,60 @@
 # Package validation
 
+## V4 dialog acceptance and mixed workload at 884a603
+
+December 12, 2026. David explicitly accepted the fictional dialog visuals
+and usability. The 320 × 710 approved reference, restored implementation
+and listening copy capture had identical PNG hashes. No baseline changed.
+This decision does not certify accessibility or authorize release.
+
+### Speech evidence boundary
+
+The local listening file opened at 390 × 844 in Chromium 151.0.7922.34
+with initial focus on Cancel. Windows Narrator 10.0.26100.10075 started
+separately with permission. The Windows control client could not bind
+the preview reliably, system output recording failed before capture on
+three attempts and the Narrator window timed out before Speech Recap
+could be inspected. Confirmed the trial reader and its helper stopped.
+No audio, microphone input, speech transcript or listener observations
+were collected. Announcement wording, order, repetition and timing remain
+Unverified. Keep the [listening exercise](examples/verify-v4/README.md#listen-with-a-screen-reader)
+separate from keyboard, accessibility tree and owner acceptance evidence.
+
+### Three-session mixed regression
+
+Fresh fictional table install on Windows, dedicated Chromium and matching
+driver 151.0.7922.34, 390 × 844, manual mode, watcher inactive. Five cycles
+in a single growing history. Process wall time in milliseconds.
+
+| Case | Median | Range |
+| --- | ---: | ---: |
+| Full review | 2640.09 | 2545.20–4021.50 |
+| Single page copy | 2027.88 | 1952.46–2157.89 |
+| Shared 14 px | 2784.44 | 2720.01–2964.57 |
+| Unchanged 14 px | 2821.76 | 2722.68–2893.49 |
+| Restore 16 px | 2932.71 | 2873.42–3089.72 |
+| Unchanged 16 px | 578.90 | 463.63–624.58 |
+| Local lookup | 292.78 | 264.77–345.37 |
+
+Verified source hashes, affected pages, observed sizes and receipt links
+for 15 edits and 25 fresh reviews. All 65 covered captures returned the
+expected measurement. The five full reviews remained Incomplete for the
+known About gap. All ten 14 px runs required adjustment. Every failing
+repeat produced a fresh receipt. The five copy edits and five restorations
+passed their recorded scope. Each passing repeat reused the restoration.
+Each lookup left file inventory and modification times unchanged.
+Checked 240 dashboard targets, rendered and hash-checked 115 pages from
+25 PDFs and inspected 47 distinct page images on contact sheets.
+No unexpected loss of capture. The earlier failure remains unexplained.
+No additional native edits or token measurements are claimed.
+
+The [previous regression and scan results](#regression-and-scan-results)
+cover the unchanged runtime, tests and dependency lock. Compared the
+symlink test scripts, helper, target modules, fixture and lock against
+`29e66b6` with no changes. The three test and helper hashes also matched
+the saved Linux log. This was an evidence check only. The Windows error
+and skip remain recorded. No operating system settings were changed.
+
 ## V4 browser reliability from 52e6179
 
 December 12, 2026. Windows, Chromium and ChromeDriver 151.0.7922.34,
