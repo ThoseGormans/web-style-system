@@ -43,7 +43,55 @@ def same_baseline(data):
     sheet["reference"] = {"state": sheet["state"], "callouts": deepcopy(sheet["callouts"])}
 
 
+def control_fixture(selector, disabled, state):
+    data = fixture()
+    role, interaction = ("button-disabled", "disabled") if disabled else ("button-primary", "actionable")
+    rule, obj = replace_topics(data, [role, interaction])
+    rule.update(selector=selector, interaction=interaction,
+                controlColorScope=dict(selector=selector, state=state, properties=["background-color"]))
+    obj.update(selector=selector, interaction=interaction, disabled=disabled)
+    rule["styles"]["background-color"] = obj["styles"]["background-color"] = "#fff"
+    data["sheets"][0].update(presentation="specimens-only", state=state)
+    same_baseline(data)
+    return data
+
+
 class WorksheetRuleTests(unittest.TestCase):
+    def test_control_color_selector_must_match_the_demonstrated_interaction(self):
+        for disabled, selectors in (
+                (True, (":disabled", "[disabled]", '[disabled="disabled"]', '[aria-disabled="true"]',
+                        "[aria-disabled=true]", ":not(:enabled)", ":not([aria-disabled='false'])")),
+                (False, (":enabled", "[aria-disabled='false']", ":not(:disabled)", ":not([disabled])",
+                         ':not( [aria-disabled = "true"] )', ":not([aria-disabled])"))):
+            for suffix in selectors:
+                selector = ".save" + suffix
+                with self.subTest(selector=selector):
+                    valid = control_fixture(selector, disabled, "disabled" if disabled else "enabled")
+                    validate_rules(valid)
+                    self.assertIn(selector, build_stylesheet(valid))
+                    invalid = control_fixture(selector, not disabled, "enabled" if disabled else "disabled")
+                    for check in (build_stylesheet, validate_rules):
+                        with self.subTest(check=check), self.assertRaisesRegex(ValueError, "controlColorScope"):
+                            check(invalid)
+
+    def test_control_color_state_must_match_interaction_even_for_a_base_selector(self):
+        for disabled in (True, False):
+            with self.subTest(disabled=disabled):
+                for selector in (".save", '[data-label=":disabled"] .save', ".panel:enabled > .save"):
+                    validate_rules(control_fixture(selector, disabled, "disabled" if disabled else "enabled"))
+                invalid = control_fixture(".save", disabled, "enabled" if disabled else "disabled")
+                with self.assertRaisesRegex(ValueError, "controlColorScope"):
+                    validate_rules(invalid)
+
+    def test_ambiguous_control_state_is_invalid_only_for_new_format_scopes(self):
+        for selector in (".save[aria-disabled]", ".save:enabled[disabled]", ".save:DISABLED"):
+            with self.subTest(selector=selector):
+                record = control_fixture(selector, False, "enabled")
+                with self.assertRaisesRegex(ValueError, "controlColorScope"):
+                    validate_rules(record)
+                validate_rules(record, legacy=True)
+                self.assertIn(selector, build_stylesheet(record, legacy=True))
+
     def test_rebuilt_css_projects_scoped_decisions_and_retains_original_proposals(self):
         record = fixture()
         ws = record["worksheet"]

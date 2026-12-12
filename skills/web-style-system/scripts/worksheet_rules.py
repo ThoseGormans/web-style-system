@@ -99,14 +99,45 @@ def rule_css(rule):
     return block
 
 
+def _check_control_selector(selector, disabled):
+    """Check simple state predicates on the action itself, excluding ancestors and siblings."""
+    parts = re.findall(r"\[[^]]*\]|:[\w-]+(?:\([^()]*\))?|[ +>~]+", selector.casefold())
+    for part in reversed(parts):
+        if part[0] in " +>~":
+            break
+        negated = part.startswith(":not(")
+        predicate = part[5:-1].strip() if negated else part
+        if predicate == ":enabled":
+            selects_disabled = False
+        elif predicate == ":disabled" or re.fullmatch(r"\[\s*disabled\s*(?:=[^]]+)?\]", predicate):
+            selects_disabled = True
+        elif re.fullmatch(r"\[\s*aria-disabled\s*\]", predicate):
+            if not negated:
+                raise ValueError("Use an explicit aria-disabled value for controlColorScope.")
+            selects_disabled = True
+        else:
+            aria = re.fullmatch(r"""\[\s*aria-disabled\s*=\s*(['"]?)(true|false)\1(?:\s+[is])?\s*\]""", predicate)
+            if not aria:
+                continue
+            selects_disabled = aria[2] == "true"
+        if negated:
+            selects_disabled = not selects_disabled
+        if selects_disabled != disabled:
+            raise ValueError("controlColorScope selector conflicts with the control interaction.")
+
+
 def _control_colors(rule, topics, selector, properties):
     """Scope the two non-text colors to one action and its captured state."""
     scope = _object(rule.get("controlColorScope"), "rule.controlColorScope")
-    _text(scope.get("state"), "controlColorScope.state")
+    state = _text(scope.get("state"), "controlColorScope.state").strip().casefold()
     if (rule.get("interaction") not in ("actionable", "disabled")
             or not topics & (BUTTONS | {"actionable"})
             or scope.get("selector") != selector or "," in selector or selector.strip() in ("*", ":root")):
         raise ValueError("controlColorScope requires one matching action selector and interaction.")
+    disabled = rule["interaction"] == "disabled"
+    if state in ("enabled", "actionable", "disabled") and (state == "disabled") != disabled:
+        raise ValueError("controlColorScope state conflicts with the control interaction.")
+    _check_control_selector(selector, disabled)
     allowed = scope.get("properties")
     if (not isinstance(allowed, list) or len(allowed) != len(properties)
             or not all(isinstance(name, str) for name in allowed) or set(allowed) != properties):

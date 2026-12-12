@@ -26,3 +26,11 @@ Keep previously approved style packs, saved decisions and inspection records int
 - `tests/worksheet_rules_test.py` and `tests/legacy_stylesheet_test.py` cover scope limits, extra variables and archived packages.
 - The new cases exposed scope and variable errors before the fix. All 57 isolated tests passed after the fix.
 - The run covered rule validation, archived stylesheets, Phase 1, evidence, guided review and package handoffs.
+
+### 2a. Action states | Tested
+
+- A second review found enabled actions could target disabled controls.
+- `skills/web-style-system/scripts/worksheet_rules.py` rejects conflicting state selectors and ambiguous ARIA attributes.
+- `skills/web-style-system/references/phase-one-source-and-visual.md` describes the supported selectors.
+- `tests/worksheet_rules_test.py` exposed 31 failing cases across 3 tests before the fix.
+- The isolated run passed 42 rule, worksheet evidence and historical stylesheet tests.
