@@ -178,6 +178,9 @@ A page may override individual context keys with `context`.
 Include a separate route or deterministic fixture for each required interaction state.
 Explicitly list generated inputs, shared layouts, copy, tokens, fonts and framework imports that static discovery cannot resolve.
 The inventory follows literal local imports, includes, CSS URLs and HTML resource links.
+Use real directories under the project root. The scan rejects nested directory links,
+including Windows junctions. Remove a linked path from the declared scope or choose
+the authorized source folder directly. Preserve the original target and its contents.
 It compares previous and current dependency paths, actual working bytes and the Git index.
 Unresolved changed files or routes broaden the review and keep gaps visible.
 Move unrelated documentation and generated output outside the declared source roots.
@@ -274,6 +277,17 @@ its one recorded sample. Never extrapolate a series. `timings/` records dashboar
 after publication. The first snapshot shows its own preparation time at the top level.
 The next rebuild can include it in historical groups. No index can authorize verification.
 
+If a writer stops between saving an edit and updating an intact checkpoint, retry the same
+revision with the same setup. The verifier identifies the existing observation by the installation,
+checkpoint and source revision. It keeps the original observer and observation time. A later
+manual report still counts as manual. Repeated sequence numbers after checkpoint loss do not
+merge distinct reports. Missing sequence entries or unmatched result files with normal edit IDs
+leave the rates and current result Unknown. Verified duplicate receipts remain separate.
+The sequence covers the working copy before branch filtering. A receiptless V2 entry without
+branch identity needs the exact current snapshot digest to count. Otherwise the dashboard
+warns and excludes it. If the original V2 edit and all traces of it are lost, no rate can
+account for that unobserved edit.
+
 Compare like workloads, measurement modes, engines and contexts by sample count, median and range.
 The ledger records internal verifier time. The dashboard clock covers collection and preparation,
 excluding final serialization and writes. The default edit-to-receipt estimate spans first journal
@@ -286,7 +300,12 @@ and the available `receipt` and `turn` durations. Supply `usage` only for a reli
 `exclusive-turn` scope from source `client` with `model`, `input`, `cached` and `output`.
 Input includes cached input. A recorded `cost` also requires `currency`, `pricingSource`
 and `pricingDate`. Never assign a cumulative thread total, duplicate cached input, fetch prices
-or infer savings. Unknown usage and cost stay Unknown. Keep identifying data out of these files.
+or infer savings. Use nonnegative whole token counts below 2⁵³ with cached input no larger
+than total input. Use a real calendar date in `YYYY-MM-DD` form and nonblank printable
+labels for the model, currency and pricing source. Omit private paths, account identifiers,
+URL queries and fragments. Cost can be zero. Invalid pricing leaves cost Unknown while
+valid token counts remain visible. Invalid usage does not erase valid independent durations.
+The observer remains responsible for the accuracy of the supplied figures.
 
 ## Upgrade or remove
 

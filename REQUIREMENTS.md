@@ -97,6 +97,8 @@ Make each of the last ten eligible edits selectable. Preserve dated history, app
 Count each required check, including missed measurements. Target 100% delivery, browser coverage and Match within approved scope, with zero silent misses and duplicates.
 Keep native and watcher results separate. A delivered Incomplete can satisfy delivery while failing both evidence and design targets.
 Show unknown values when scope or reliable measurements are missing. Rebuilds, filters and inspection records cannot approve or verify a page.
+Preserve readable reports if edit sequence numbers restart. Show Unknown rates when the journal is incomplete.
+Keep measured timings independent of optional client usage and pricing. Reject redirected source folders.
 Keep private data local. Require same-scale comparisons, keyboard and touch access, offline operation and testing at 320, 390 and 1280 px.
 
 

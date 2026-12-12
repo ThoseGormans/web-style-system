@@ -1,5 +1,123 @@
 # Package validation
 
+## V3 follow-up from 6822a37 | December 12, 2026
+
+The tested corrections on develop are `4fb4257` and `9cdf2e4`. This pass used the same
+[local tool versions](#native-evidence) as the earlier trial. The installed fingerprint was
+`0b1639dce966e7181abd6eb2cc3b4ef1e4f749048bde974769e3cddcbbb9a301`.
+The approved designs, V2 example inputs, hook commands and decision records remain unchanged.
+No open owner issue or pull request feedback was found. The two open dependency proposals
+had no comments and were outside this verification work.
+
+### Findings review
+
+| Severity | Reproduction and impact | Correction and recheck |
+| --- | --- | --- |
+| High | Removing the interrupted edit from a two-edit journal raised native delivery from 50% to 100%. A leftover V2 receipt with no edit could also leave a confident rate. | `verify_metrics.py` checks sequence continuity and unmatched results with normal edit IDs after duplicate handling. Rates and freshness became Unknown. Restoring the original edit restored 50%. |
+| Medium | `verify_state.py` entered a nested Windows junction outside the chosen source. | The scan now checks resolved directories before descending. An independent PDF test rejected a linked external image. A redirected journal refused the dashboard write, preserved both prior files and left the external directory empty. |
+| Medium | Failure between edit and checkpoint publication duplicated a single change on retry. The first sequence fix also hid two of three readable reports after a checkpoint reset. | `verify.py` finds the previous observation for the same intact checkpoint and revision. The retry retained one ID, the first observer and manual producer. `verify_metrics.py` keeps all three reports visible with unreliable totals suppressed. |
+| Medium | An older receiptless entry without a branch appeared in a different branch's denominator. | The original snapshot digest allows the uncertain V2 observation in its own context. The synthetic branch switch excluded it with a warning. Valid archived trials still reconcile. |
+| Medium | Blank labels, nested price metadata, an impossible date or a token count beyond JavaScript's exact range could reach the output. Malformed usage could discard valid timings. | `verify_metrics.py` validates tokens and cost separately. Zero cost with valid metadata survived. Invalid cost stayed Unknown, cumulative usage was absent and independent times survived. |
+
+The first sequence correction was a regression during this pass. The other issues were
+present at the starting checkpoint. Independent correctness, security and simplicity reviews
+rechecked the fixes. No material issue remained in the reviewed diff. Coverage limits below
+remain open. [Recovery and calculation details](skills/web-style-system/references/verify-runtime.md#local-records-and-timing)
+apply to the existing [dashboard command](docs/PAGE-VERIFICATION.md#open-the-v3-dashboard).
+
+### Fresh checks and archived evidence
+
+A fresh Codex CLI 0.177.1 project had the three requested commands configured.
+The initial list showed unrelated plugin hooks. Neither plugin was trusted.
+Automatic approval review rejected folder trust because the client warned that trust
+could extend to an enclosing repository. The client exited without granting it.
+The subsequent preflight returned exit 2 with host check unavailable, driver ready,
+watcher inactive, session not started and live enforcement unverified.
+There were no editing turns, edits or receipts. Native delivery for this build is
+unknown. The adapter was removed, all 11 original inputs matched and both test ports closed.
+
+An independent **manual** project used Chromium and ChromeDriver 151.0.7922.34 with the
+390 × 844 guest, light, default training context, scale and zoom 1, scroll (0, 0).
+Baseline `cf31770e68584c38a75e5a78c285adcb` had three Matches and one Unverified.
+About imports separate styles and had no applicable rule. Each header edit reached
+Orders, Returns and Shipments through the shared table stylesheet.
+
+| Manual run | Result | Internal time |
+| --- | --- | ---: |
+| `714ee924c3eb4d59ab8b68d67af44304` | 14 px, three Adjust | 4156 ms |
+| `449e77879ac041018661f66847f52646` | Restored 16 px, three fresh Match images identical to their references | 3969 ms |
+| `4130c84fbd7f48bf95f98b30ea6f558f` | 15 px with the dedicated driver stopped, three Unverified | 6421 ms |
+
+The server still supplied 15 px. No current image, browser version or measurement was
+present for the outage. The summary recorded three manual edits, zero automatic deliveries,
+6/9 measured, one verified and 22/28 required artifacts. The last Match remained historical.
+
+The independent replay of the original V3 trial matched the live records, evidence hashes,
+observation timings and inspection counts. The separate V2 completed and combined views
+reproduced 3/3 and 3/4 native delivery, 6/9 and 6/12 measured, and 22/28 and 22/37 artifacts.
+The fictional demonstration retained 9/10 delivery, 27/30 measured, two returns and one miss.
+These are replays of earlier evidence and a demonstration. None establishes fresh native execution.
+
+Chromium exercised each of those four views and the fresh manual project at 320 × 760,
+390 × 844 and 1280 × 900. All 15 checks passed for touch, keyboard in both directions,
+focus, long labels, filters, reset, delayed images, local links and horizontal bounds.
+The respective link counts were 31, 31, 31, 12 and 40. The separate benchmark opened 240
+targets. Nine additional width and scenario combinations verified damaged and restored
+history, unavailable cost and rejected cumulative usage in the rendered views. No external
+request or script error was observed. All nine labeled comparison pairs were byte-identical
+to the prior implementation comparisons. The earlier reference differences and owner
+acceptance remain as recorded below. No layout or stylesheet changed.
+
+### Five manual cycles on the corrected package
+
+The same benchmark sequence and browser context ran concurrently with the isolated tests.
+Times are milliseconds with five samples per workload. The independent wall clock includes
+process startup and publication.
+
+| Case | Wall median | Range | Internal median |
+| --- | ---: | ---: | ---: |
+| Full | 4972.30 | 4537.20–5395.99 | 4453 |
+| Orders copy | 2257.67 | 1967.23–2603.31 | 1766 |
+| Shared 14 px | 4943.06 | 4661.19–5176.76 | 4485 |
+| Unchanged 14 px | 4847.45 | 4715.32–4972.37 | 4281 |
+| Restore 16 px | 4939.14 | 4760.81–5414.29 | 4359 |
+| Unchanged 16 px | 572.19 | 398.09–660.53 | 16 |
+
+The passing repeat was **88.4% faster** than restoration in this series. Its median
+was 93.48 ms slower than the previous V3 series despite the lower internal median.
+The wall clock includes startup, evidence validation and dashboard publication.
+Concurrent activity and the overlapping ranges limit attribution. No speedup is
+claimed for unresolved retries. Their 15 checks were fresh. Passing retries reused
+15 checks. The 30 commands produced 25 receipts with 65 fresh browser measurements.
+The 15 eligible manual edits independently yielded 35/35 measurements, 20 Match,
+15 Adjust and 120/120 required artifacts. The earlier scaling results retain their scope.
+
+### Suite and scan limits
+
+- In an isolated copy, `node --test` passed 112/112 with no skips. Python 3.12.14
+  ran `python -m unittest discover -s tests -p "*_test.py"` in 178.629 s.
+  **266 of 268 passed, zero assertion failures, one error and one skip.**
+  Both original file symlink cases remain unavailable under the normal Windows user.
+  `test_invalid_input_and_links` raised WinError 1314. The PDF symlink case skipped.
+  WSL was unavailable. The three invalid plans now run independently. Real directory
+  junction tests passed on Windows without an OS policy change. An earlier restrictive
+  shell could neither create those junctions nor launch Node from the Python helper.
+- The isolated false-success and watcher regressions passed. Actual live rejection of
+  a false success remains unobserved. The earlier wording correction is distinct.
+  Client totals cannot establish exclusive per-edit usage or the 60% savings target.
+- Both demo builds passed. There is no separate project lint or type-check command.
+  All 138 new report pages were rendered and inspected using page hashes to group
+  identical renders. These comprise 115 benchmark pages with 47 unique images,
+  22 manual trial pages and one additional boundary-test page.
+- The lock checker validated ten exact hashed pins and five direct packages.
+  PyPI metadata listed no advisories for the ten versions on the check date.
+  Redacted local patterns checked staged files, reachable Git history and 18 local
+  dashboard and JSON outputs. The five historical matches were the same synthetic
+  negative cases in three tests. No new secret candidate was identified.
+  Gitleaks, pip-audit, local CodeQL and ClamAV were unavailable. The local checks
+  have narrower coverage. No dependencies were installed or hosted scans started.
+  Managed CodeQL excludes fork pull requests.
+
 ## V3 dashboard and native regression | December 12, 2026
 
 Work began at `fa808bb` on develop. The approved workflow phases, V2 commands,

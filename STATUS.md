@@ -1,5 +1,21 @@
 # Web Style System development status
 
+## December 12, 2026 | V3 follow-up checks
+
+Continue from the [follow-up validation](VALIDATION.md#v3-follow-up-from-6822a37--december-12-2026).
+Tested code `9cdf2e4` preserves readable reports and rejects unreliable rates,
+costs and redirected sources. The independent manual Chromium trial confirmed
+14 px Adjust, fresh 16 px Match and 15 px offline Unverified across three tables.
+The archived V3 trial still reports 3/3 native deliveries. The fresh native
+preflight stopped before editing because trust was blocked. The watcher stayed off.
+
+The isolated suites passed 112 Node and 266 Python cases. Two existing file
+symlink checks still need a capable environment. The passing repeat was 88.4%
+faster than restoration in the new series. Live false-success rejection,
+comparable token savings, unavailable scanners and David's visual and usability
+decision remain open. See [recovery guidance](docs/PAGE-VERIFICATION.md#open-the-v3-dashboard).
+The approved inputs are unchanged. No deployment or release occurred.
+
 ## December 12, 2026 | Journal and measurement recovery
 
 In `verify.py` a retry of the same revision from the same intact checkpoint

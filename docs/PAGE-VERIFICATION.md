@@ -31,6 +31,12 @@ Check disk space and permissions if publication failed. Keep the journal, receip
 Rebuild using the command above. A rebuild never captures a browser page. Review the current revision
 after recovery and retain the earlier miss. Opening a saved file alone cannot detect later changes.
 
+If a journal warning appears, treat the counts as a partial history. Keep the original files.
+Check that the project, branch and local evidence folder belong together. Restore missing
+records only from the same working copy and matching backup, then rebuild. A new full review
+can document the current source. It cannot replace an earlier lost observation or prove its result.
+If a folder is linked, use its real, authorized project path. Keep external directories out of scope.
+
 [Fictional dashboard walkthrough](../examples/verify-v3/README.md)
 
 ## Check what actually runs
