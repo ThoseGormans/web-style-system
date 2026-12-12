@@ -1,7 +1,7 @@
 """Read-only, opt-in capture from a dedicated local WebDriver and an authorized local build."""
 import base64
 from hashlib import sha256
-from http.client import HTTPConnection
+from http.client import HTTPConnection, HTTPException
 from io import BytesIO
 from pathlib import Path
 import json
@@ -22,14 +22,41 @@ def endpoint(value):
     return value
 
 
+def driver_stage(method,path):
+    if path=='/session':
+        return 'startup'
+    if method=='DELETE':
+        return 'cleanup'
+    if path.endswith('/url'):
+        return 'navigation' if method=='POST' else 'route check'
+    if path.endswith('/execute/sync'):
+        return 'measurement'
+    if path.endswith('/screenshot'):
+        return 'screenshot'
+    return 'browser configuration'
+
+
 def request(driver, method, path, data=None):
+    stage=driver_stage(method,path)
     conn=HTTPConnection("127.0.0.1",urlsplit(endpoint(driver)).port,timeout=12)
     try:
         conn.request(method,path,json.dumps(data).encode() if data is not None else None,
                      {"Content-Type":"application/json"})
         response=conn.getresponse()
-        require(response.status==200,"Local browser rejected the request. Check the driver and application.")
-        return json.loads(response.read(32*1024*1024))["value"]
+        require(response.status==200,f"Local driver {stage} request rejected. Check the driver and application.")
+        payload=json.loads(response.read(32*1024*1024))
+        require(isinstance(payload,dict) and 'value' in payload,f"Local driver {stage} returned an invalid response.")
+        if method=='DELETE':
+            require(payload["value"] is None,"Local driver cleanup returned an invalid response.")
+        return payload["value"]
+    except TimeoutError:
+        raise ValueError(f"Local driver {stage} timed out. Check load and session capacity.") from None
+    except ConnectionRefusedError:
+        raise ValueError(f"Local driver {stage} refused the connection. Check the dedicated driver.") from None
+    except (OSError,HTTPException):
+        raise ValueError(f"Local driver {stage} disconnected. Check the dedicated driver.") from None
+    except (json.JSONDecodeError,UnicodeError):
+        raise ValueError(f"Local driver {stage} returned an invalid response.") from None
     finally:
         conn.close()
 
@@ -130,6 +157,10 @@ def inspect_pages(root,folder,plan,pages,model,revision,settings):
         return list(pool.map(review,pages))
 
 
+def capture_reason(error):
+    return str(error) if type(error) is ValueError else "Browser capture failed. Check the local driver, render and image tools."
+
+
 def capture(settings, ctx, revision, rules):
     require(settings.get("driver") and settings.get("origin"),
             "No local browser configured. Connect the approved build and driver, then rerun.")
@@ -143,14 +174,19 @@ def capture(settings, ctx, revision, rules):
         require(Path(binary).is_absolute() and Path(binary).is_file(),"Check the local Chromium executable.")
         options["goog:chromeOptions"]=dict(binary=binary,args=["--headless","--disable-background-networking"])
     session=request(driver,"POST","/session",{"capabilities":{"alwaysMatch":options}})
-    sid=session["sessionId"]
-    require(re.fullmatch("[A-Za-z0-9-]+",sid),"Invalid local browser session.")
+    sid=session.get("sessionId") if isinstance(session,dict) else None
+    require(isinstance(sid,str) and re.fullmatch("[A-Za-z0-9-]+",sid),"Local driver startup returned an invalid response.")
     base="/session/"+sid
     def execute(js,args=None):
         return request(driver,"POST",base+"/execute/sync",{"script":js,"args":args or []})
+    failure=None
     try:
-        caps=session["capabilities"]
+        caps=session.get("capabilities")
+        require(isinstance(caps,dict) and "browserName" in caps,
+                "Local driver startup returned an invalid response.")
         require(caps["browserName"]==engine,"Browser engine mismatch.")
+        require(isinstance(caps.get("browserVersion"),str) and caps["browserVersion"].strip(),
+                "Local driver startup returned an invalid response.")
         w,h=ctx["viewport"]["width"],ctx["viewport"]["height"]
         if binary:
             # Desktop Chrome may clamp the outer window above the required CSS width.
@@ -209,8 +245,16 @@ def capture(settings, ctx, revision, rules):
             require(measure(position)==result,"Measurements changed during capture.")
         return dict(images=images,findings=first["findings"],covered=True,extent=extent,
                     context=ctx,revision=revision,engineVersion=caps["browserVersion"],offsets=offsets)
+    except Exception as exc:
+        failure=capture_reason(exc)
+        raise
     finally:
-        request(driver,"DELETE",base)
+        try:
+            request(driver,"DELETE",base)
+        except Exception:
+            if failure is None:
+                raise
+            raise ValueError(failure+" Browser cleanup also failed. Check the dedicated driver.") from None
 
 
 def matches(value, expected, tolerance):
@@ -282,7 +326,7 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None):
         result.update(engineVersion=observed["engineVersion"],extent=observed["extent"],offsets=offsets)
     except Exception as exc:
         result["images"].clear()
-        reason=str(exc) if type(exc) is ValueError else "Browser capture failed. Check the local driver, render and image tools."
+        reason=capture_reason(exc)
         for _,item in selected:
             item["reason"]=reason
         return result

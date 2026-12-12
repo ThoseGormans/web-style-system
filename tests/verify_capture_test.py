@@ -21,6 +21,58 @@ def mock_capture(conditions, revision, size="14px"):
 
 
 class CaptureTests(Fixture):
+    def test_driver_diagnostics_keep_the_stage_without_private_data(self):
+        from http.client import RemoteDisconnected
+        for method,path,error,expected in [
+                ('POST','/session',TimeoutError,'startup timed out'),
+                ('POST','/session/private/url',ConnectionRefusedError,'navigation refused'),
+                ('GET','/session/private/url',RemoteDisconnected,'route check disconnected'),
+                ('GET','/session/private/screenshot',TimeoutError,'screenshot timed out'),
+                ('POST','/session/private/execute/sync',TimeoutError,'measurement timed out'),
+                ('DELETE','/session/private',TimeoutError,'cleanup timed out')]:
+            with self.subTest(path=path),patch.object(vc,'HTTPConnection') as client:
+                conn=client.return_value
+                conn.getresponse.side_effect=error('private')
+                with self.assertRaisesRegex(ValueError,expected) as caught:
+                    vc.request('http://127.0.0.1:9515',method,path)
+                self.assertNotIn('private',str(caught.exception))
+                conn.request.assert_called_once()
+                conn.close.assert_called_once()
+
+    def test_cleanup_rejects_error_in_success_response(self):
+        with patch.object(vc,'HTTPConnection') as client:
+            response=client.return_value.getresponse.return_value
+            response.status=200
+            response.read.return_value=b'{"value":{"error":"private"}}'
+            with self.assertRaisesRegex(ValueError,'cleanup returned an invalid response') as caught:
+                vc.request('http://127.0.0.1:9515','DELETE','/session/private')
+            self.assertNotIn('private',str(caught.exception))
+
+    def test_invalid_driver_payload_stays_private_and_unverified(self):
+        with patch.object(vc,'HTTPConnection') as client:
+            response=client.return_value.getresponse.return_value
+            response.status=200
+            response.read.return_value=b'{"private":"not a driver response"}'
+            row=vc.inspect(self.root,self.folder,self.plan,self.page,self.model,'hash',
+                           dict(driver='http://127.0.0.1:9515',origin='http://127.0.0.1:8124'))
+        self.assertEqual(row['checks'][0]['outcome'],'Unverified')
+        self.assertIn('startup returned an invalid response',row['checks'][0]['reason'])
+        self.assertNotIn('private',str(row))
+        self.assertFalse(row['images'])
+
+    def test_failed_cleanup_cannot_replace_the_original_capture_failure(self):
+        def driver(_,method,path,data=None):
+            if path=='/session':
+                return dict(sessionId='fixture',capabilities=dict(browserName='wrong'))
+            raise TimeoutError('private')
+        with patch.object(vc,'request',side_effect=driver) as calls:
+            row=vc.inspect(self.root,self.folder,self.plan,self.page,self.model,'hash',
+                           dict(driver='http://127.0.0.1:9515',origin='http://127.0.0.1:8124'))
+        self.assertEqual(calls.call_args.args[1],'DELETE')
+        self.assertIn('Browser engine mismatch',row['checks'][0]['reason'])
+        self.assertIn('cleanup',row['checks'][0]['reason'])
+        self.assertNotIn('private',str(row))
+
     def setUp(self):
         super().setUp()
         self.page=self.plan['pages'][0]

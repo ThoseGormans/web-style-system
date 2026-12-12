@@ -1,5 +1,20 @@
 # Web Style System development status
 
+## December 12, 2026 | V4 browser reliability
+
+From `52e6179`, [driver diagnostics](docs/V4-VERIFICATION.md#diagnose-a-failed-browser-review)
+identify the failed operation and preserve the initial cause if cleanup
+also fails. The verifier rejects malformed cleanup acknowledgements.
+No new retries, timeout changes or changes to default concurrency.
+Use the normal package upgrade and repeat setup for changed files.
+
+[Local validation](VALIDATION.md#v4-browser-reliability-from-52e6179)
+covers stalled and refused connections, full reviews, contrast failure
+and recovery, keyboard navigation and Chromium accessibility data.
+The earlier capture failure remains unexplained. No approval, visual,
+hook or reference changes. Listening with a screen reader, David's final
+decision and the earlier token target remain open.
+
 ## December 12, 2026 | V4 full reviews and listening exercise
 
 From `24b8b45`, verify.py and verify_capture.py support

@@ -52,6 +52,20 @@ review. If affected IDs could share filenames, the run uses numbered file
 stems such as `view0` while retaining original page IDs in the ledger.
 Use recorded links instead of guessing filenames.
 
+### Diagnose a failed browser review
+
+Read the affected check in the dashboard or ledger. Driver errors identify
+startup, browser configuration, navigation, route check, measurement,
+screenshot or cleanup. Check the dedicated driver if it refused a connection
+or disconnected. For a timeout, check host load and session capacity before
+trying a fresh full review with the default limit. A timed-out startup may
+have opened a browser without returning a session ID. Check for leftover
+sessions on the dedicated test driver before rerunning.
+
+The verifier does not replay the request. If cleanup also fails, the original
+capture reason stays visible. An invalid cleanup acknowledgement alone also
+leaves the affected checks unverified. Keep the failed run for comparison.
+
 ## Capture contract
 
 The example uses an exact image budget for the footer and tests each

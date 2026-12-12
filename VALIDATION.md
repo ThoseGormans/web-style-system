@@ -1,5 +1,82 @@
 # Package validation
 
+## V4 browser reliability from 52e6179
+
+December 12, 2026. Windows, Chromium and ChromeDriver 151.0.7922.34,
+fictional manual projects and inactive watcher. No new native trials,
+trust entries, deployment, account measurements or changes to approvals.
+
+### Driver failure evidence
+
+The earlier three-session failure had only generic browser errors and
+15,532 ms internal time. Elapsed time cannot identify the failing call.
+Tests reproduced missing operation names, cleanup obscuring the first
+failure and a successful HTTP status hiding an error in the cleanup body.
+All 18 capture tests passed after correction. Independent review rechecked
+seven simulated cleanup cases. The 12 second socket timeout is unchanged.
+
+A local HTTP stub delayed startup for 14 seconds. Three sessions made
+exactly three startup requests. Full review returned Incomplete in 13.50 s.
+With the listener stopped it reported startup refusal in 3.94 s. Both runs
+had nine Unverified, no images, correct dashboard and ledger reasons and
+lookup exit 2 for the same run. This demonstrates two known failures
+without attributing the historical incident to either.
+
+### Dialog and accessibility checks
+
+After the stricter cleanup check, two concurrent sessions on the standard
+dialog returned nine Match, three Match and six Adjust after reducing
+Cancel contrast, then nine Match after restoration. Local lookup preserved
+all evidence hashes. Dashboard totals agreed with 27 fresh checks, nine
+valid required groups and three Adjust among 18 contrast observations.
+Keyboard navigation, focus, retry and accessibility tree assertions passed.
+The listening export refused replacement and the 320 × 710 driver capture
+matched the approved PNG byte for byte. No system recording or observed
+screen reader speech. Timing, order, repetition and David's visual and
+usability acceptance remain open.
+
+### Repeated full reviews
+
+Five forced table reviews per limit per batch, separate fresh installs.
+Wall milliseconds include startup, evidence and dashboard. Median and range.
+First batch ran 3, 2, 1 before tightening the cleanup response check.
+Second ran 1, 2, 3 with that check and regression and scan workloads
+running in the background. Load varied and the batches were not randomized.
+
+| Sessions | First batch | Second batch |
+| --- | ---: | ---: |
+| 1 | 4752.31 (4508.87–4824.81) | 5808.39 (5183.05–6059.12) |
+| 2 | 3586.83 (3409.69–3791.59) | 4861.01 (4472.08–6222.88) |
+| 3 | 2644.99 (2614.63–2776.04) | 3081.82 (2982.77–3245.67) |
+
+All 90 covered captures matched. Each run remained Incomplete with
+the known About gap and zero reuse. Three sessions reduced the median
+by 44.3% and 46.9% respectively against one in each batch. Two sessions
+had the slowest individual run under load. These samples cannot establish
+a failure rate or isolate load effects. Keep sequential review as default.
+Across both batches and the dialog checks, rendered 168 pages from 35
+PDFs, reviewed contact sheets and opened 334 local dashboard targets
+without a broken link.
+
+### Regression and scan results
+
+Isolated index tree `2c160d6` before documentation updates. Node passed
+117/117. Python ran 312 tests in 273.877 s. 310 passed. Windows denied
+symlink creation in the inventory test (WinError 1314) and the PDF symlink
+test skipped. The suite exited with an error. The two cases and link
+validation code are unchanged. Earlier Linux evidence remains historical.
+
+Local Gitleaks 8.30.1 reported zero leaks in 60 scanned commits and the
+snapshot. ClamAV 1.5.5 scanned 376 files with fresh official signatures
+and found no matches. pip-audit 2.10.1 reported no known vulnerabilities
+for ten locked packages. Local CodeQL 2.27.6 security-extended covered
+61/61 Python files with no alerts and 37/37 JavaScript/TypeScript files
+with the same five alerts. Two catalog test assertions do not sanitize
+input. Three dashboard URL assignments receive checked filenames.
+Rechecks rejected 15 invalid tiles, 12 invalid image names and six
+invalid run IDs, and omitted four unknown report names. No new confirmed
+security issue. No uploads. Managed CodeQL excludes fork pull requests.
+
 ## V4 full reviews from 24b8b45
 
 December 12, 2026. Windows, fictional builds, dedicated Chromium and
