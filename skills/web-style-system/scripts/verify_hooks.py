@@ -76,7 +76,23 @@ def modify(root,host,old,new):
     if not body and not new:
         path.unlink(missing_ok=True)
     else:
-        atomic(path,(json.dumps(body,indent=2,ensure_ascii=False)+"\n").encode())
+        written=(json.dumps(body,indent=2,ensure_ascii=False)+"\n").encode()
+        if written!=previous:
+            atomic(path,written)
+            return path,previous,written
+
+
+def rollback(change):
+    if not change:
+        return
+    path,previous,written=change
+    if (path.resolve()!=path or not path.is_file() or path.stat().st_nlink!=1
+            or path.read_bytes()!=written):
+        return
+    if previous is None:
+        path.unlink()
+    else:
+        atomic(path,previous)
 
 
 def fingerprint():
@@ -99,22 +115,29 @@ def setup(root,home,args):
         require(args.driver!=args.origin,"Use separate driver and build ports.")
     path=local(root,file)
     was=pref(root,file)
-    before=path.read_bytes() if path.exists() else b""
+    before=path.read_bytes() if path.exists() else None
     cmd=command("hook","--host",host,"--project",root)
     config=dict(host=host,file=file,hook=cmd,plan=args.plan,planHash=digest(plan),root=digest(str(root)),
                 installation=fingerprint(),origin=args.origin,driver=args.driver,setupAt=now(),
                 added=previous.get("added",False),created=previous.get("created",not path.exists()))
+    # A refused registration never owns the existing hooks.
+    registration=modify(root,host,previous.get("hook"),cmd)
+    instructions=None
     try:
-        modify(root,host,previous.get("hook"),cmd)
         result=pref(root,file,"activate")
-        if not was["configured"] and result["changed"]:
+        if result["changed"]:
             text=path.read_bytes()
-            require(text.startswith(before),"Instructions changed. Review the new block.")
-            config["added"]=text[len(before):].decode("utf-8")
+            if not was["configured"]:
+                prefix=before or b""
+                require(text.startswith(prefix),"Instructions changed. Review the new block.")
+                config["added"]=text[len(prefix):].decode("utf-8")
+            instructions=path,before,text
         save(home/"config.json",config)
     except Exception:
-        if host!="manual" and local(root,CONFIG[host]).exists():
-            modify(root,host,cmd,previous.get("hook"))
+        try:
+            rollback(instructions)
+        finally:
+            rollback(registration)
         raise
     return config
 

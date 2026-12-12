@@ -200,3 +200,13 @@ Base `67bf21c` on `develop`. All trials used disposable examples.
 - The installed preflight reported 3 trusted hooks, an unavailable sandbox, no ready driver and an inactive watcher.
 - It returned exit 2 and created no receipt. The ordinary edit and the Chromium trial remain open.
 - Testing also exposed unwanted hook removal after a refused setup with missing local state. The next step tracks this defect.
+
+## Setup recovery | Tested
+
+- A disposable reinstall lacked its previous configuration. The rejected setup deleted all 3 existing hook entries.
+- `skills/web-style-system/scripts/verify_hooks.py` now rolls back only files written by the failed attempt.
+- It checks current contents before restoring prior bytes. It leaves independent owner edits in place.
+- `tests/verify_cli_test.py` reproduced the deletion, changes to unrelated formatting and loss of concurrent edits.
+- All 9 setup tests passed after correction. The installed retry refused the same registration with exit 3.
+- All 13 checked files stayed byte-identical, including the hook file, owner instructions, approval and plan.
+- Restoring the original disposable configuration allowed setup to continue. Codex still reported all 3 trusted commands.

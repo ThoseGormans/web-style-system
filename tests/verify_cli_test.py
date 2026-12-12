@@ -62,6 +62,59 @@ class SetupTests(Command):
         (self.root/'plan.json').write_text('{}')
         self.assertIn("plan",self.call("run",code=3)["error"].lower())
 
+
+    def test_lost_state_refusal_leaves_existing_hooks_and_approval_intact(self):
+        self.setup('codex')
+        hook=self.root/'.codex/hooks.json'
+        files=[hook,self.root/'AGENTS.md',self.root/'style/approval.json',self.root/'style/standard.css']
+        expected=[p.read_bytes() for p in files]
+        (self.home/'config.json').rename(self.home/'backup.json')
+        response=self.call('setup','--plan','plan.json','--host','codex',code=3)
+        self.assertIn('previous Verify hook',response['error'])
+        self.assertTrue(hook.is_file())
+        self.assertEqual([p.read_bytes() for p in files],expected)
+        self.assertFalse((self.home/'config.json').exists())
+
+    def test_config_write_failure_rolls_back_only_our_changes(self):
+        from unittest.mock import patch
+        from argparse import Namespace
+        import verify_hooks as hooks
+        home=vs.storage(self.root)
+        path=self.root/'.codex/hooks.json'
+        path.parent.mkdir()
+        original=b'{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"local-tool"}]}]}}\r\n'
+        path.write_bytes(original)
+        note=self.root/'AGENTS.md'
+        args=Namespace(host="codex",file=None,plan="plan.json",driver=None,origin=None)
+        for saved in (None,b'',b'Owner notes\r\n'):
+            if saved is not None:
+                note.write_bytes(saved)
+            with patch.object(hooks,"save",side_effect=OSError("write failed")):
+                with self.assertRaises(OSError):
+                    hooks.setup(self.root,home,args)
+            self.assertEqual(path.read_bytes(),original)
+            self.assertEqual(note.read_bytes() if note.exists() else None,saved)
+            self.assertFalse((home/'config.json').exists())
+
+    def test_failed_setup_preserves_concurrent_owner_edits(self):
+        from unittest.mock import patch
+        from argparse import Namespace
+        import verify_hooks as hooks
+        home=vs.storage(self.root)
+        path=self.root/'.codex/hooks.json'
+        note=self.root/'AGENTS.md'
+        def fail(*_):
+            path.write_bytes(b'{"hooks":{}}\n')
+            note.write_text("Updated independently.")
+            raise OSError("write failed")
+        args=Namespace(host="codex",file=None,plan="plan.json",driver=None,origin=None)
+        with patch.object(hooks,"save",side_effect=fail):
+            with self.assertRaises(OSError):
+                hooks.setup(self.root,home,args)
+        self.assertEqual(note.read_text(),"Updated independently.")
+        self.assertTrue(path.exists())
+        self.assertEqual(path.read_bytes(),b'{"hooks":{}}\n')
+
     def test_malformed_hook_file_is_preserved(self):
         folder=self.root/'.codex'
         folder.mkdir()
