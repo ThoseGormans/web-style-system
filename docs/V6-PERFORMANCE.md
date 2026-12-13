@@ -1,5 +1,55 @@
 # V6 performance protocol and interim results
 
+### Driver capacity follow-up from a2d6a79
+
+The same four-arm, five-cycle protocol as the V6A series below. Source tree 164f8dadf3d836dea0c78aeab691bdbb0ff7218b before documentation. Windows 11 build 26300, AMD64 family 25 model 80, 12 logical processors, 16 GiB, Node 26.14.0, Python 3.12.14 and full Chromium and ChromeDriver 151.0.7922.34. Eight source files, four planned views, three concurrent sessions maximum. Each arm preserved byte-matched inputs and conditions. Standard lookup histories grew by five through 25 receipts. Automatic histories grew by two from three through eleven. Fresh processes, no cache flush. First and later samples shown separately. Manual host, no hooks, watcher or AI calls in this comparison. Full review retains the expected incomplete scope. Unchanged passing review is repeat16. Units are milliseconds.
+
+All 140 records met expected outcomes. The measured commands recorded 233 session starts, 233 quits, 233 screenshots and no driver timeout responses. Five automatic repairs passed. See [five ordinary card edits](../VALIDATION.md#five-ordinary-card-edits) for the separate native trial, including one failed capture. These manual workload results cannot establish reliable native delivery.
+
+| Workload | Median [min–max] | First | Later median |
+| --- | ---: | ---: | ---: |
+| V4 full | 2829.7 [2653.5–2946.5] | 2653.5 | 2832.5 |
+| V5 full | 2795.3 [2698.4–3037.5] | 2852.0 | 2764.7 |
+| V6 full | 2838.1 [2595.5–2934.3] | 2595.5 | 2855.2 |
+| V5 guide | 165.7 [153.2–171.1] | 171.1 | 160.4 |
+| V6 guide | 163.8 [156.7–168.8] | 156.7 | 165.9 |
+| V6 automatic guide | 160.8 [159.6–167.3] | 159.6 | 163.6 |
+| V4 copy | 2181.3 [2069.4–2419.7] | 2069.4 | 2215.4 |
+| V5 copy | 2205.9 [2122.5–2271.1] | 2122.5 | 2220.0 |
+| V6 copy | 2187.7 [2078.1–2363.9] | 2078.1 | 2244.9 |
+| V6 automatic copy | 2171.5 [2064.8–2245.3] | 2064.8 | 2189.4 |
+| V4 shared | 2919.5 [2750.2–3104.0] | 2946.9 | 2892.0 |
+| V5 shared | 2874.2 [2776.3–2961.6] | 2941.8 | 2860.6 |
+| V6 shared | 2949.3 [2800.8–3047.9] | 2949.3 | 2963.2 |
+| V4 repeat14 | 2850.6 [2631.0–3308.4] | 2631.0 | 2989.8 |
+| V5 repeat14 | 3011.0 [2843.4–3126.5] | 2851.6 | 3028.0 |
+| V6 repeat14 | 2848.7 [2712.4–3198.0] | 2848.7 | 2912.0 |
+| V4 restore | 3033.2 [2816.5–3205.1] | 2816.5 | 3101.3 |
+| V5 restore | 3003.5 [2845.2–3085.6] | 2845.2 | 3017.2 |
+| V6 restore | 3019.3 [2944.1–3116.7] | 2944.1 | 3062.7 |
+| V4 repeat16 | 568.1 [408.1–729.8] | 408.1 | 631.0 |
+| V5 repeat16 | 500.3 [400.0–584.6] | 400.0 | 516.0 |
+| V6 repeat16 | 508.0 [409.2–573.6] | 409.2 | 534.8 |
+| V4 lookup | 278.0 [269.6–320.4] | 269.6 | 283.9 |
+| V5 lookup | 344.0 [270.1–422.5] | 270.1 | 359.6 |
+| V6 lookup | 348.8 [259.5–437.5] | 259.5 | 370.3 |
+| V6 automatic repair | 5348.5 [5115.2–5608.1] | 5265.3 | 5425.4 |
+| V6 automatic detectionInternal | 2422.0 [2266.0–2500.0] | 2422.0 | 2461.0 |
+| V6 automatic patch | 173.5 [170.2–188.7] | 171.4 | 173.9 |
+| V6 automatic recheck | 2173.9 [2109.5–2298.3] | 2173.9 | 2203.3 |
+| V6 automatic browserWindow | 4481.0 [4236.0–4632.0] | 4481.0 | 4511.5 |
+| V6 automatic editToExit | 5348.5 [5115.2–5608.1] | 5265.3 | 5425.4 |
+| V6 automatic autoLookup | 347.8 [313.6–425.1] | 314.9 | 360.8 |
+
+V6 relative to V4 for full +0.30%, copy +0.29%, shared +1.02%, repeat14 -0.07%, restore -0.46%, repeat16 -10.58%, lookup +25.49%.
+V6 relative to V5 for full +1.53%, copy -0.83%, shared +2.61%, repeat14 -5.39%, restore +0.52%, repeat16 +1.55%, lookup +1.40%.
+
+Individual absolute target overruns in ms
+
+- None
+
+**Relative lookup remains open.** Median 348.837 ms versus V4 at 277.970 ms. The relative ceiling was 319.666 ms. The pairs at 15, 20 and 25 receipts exceeded 15 percent. V6 was 1.40 percent above V5. No experimental filesystem change was retained, so the lower overhead compared with the preceding +31.50 percent series does not establish an optimization.
+
 ### V6A matched series from 70d3168
 
 Windows 11 build 26300, AMD64 family 25 model 80, 12 logical CPUs, 16 GiB, Python 3.12.14, Node 26.14.0 and Chromium and ChromeDriver 151.0.7922.34. Same manual protocol below, V4 1f3801c, V5 5b28327 and V6 source tree 5829e85. Eight source files and four planned views, three-session cap, five alternating cycles, independent subprocesses and no OS cache flush. First sample separated from four subsequent samples. No watcher, model calls or native hook delay in this benchmark. Unchanged passing review is repeat16. Repeat14 retains the failing result. The full workload retains an intentionally unavailable comparison. Lookup histories were 5, 10, 15, 20 and 25 receipts for each comparison version, and 3, 5, 7, 9 and 11 in the separate automatic arm.

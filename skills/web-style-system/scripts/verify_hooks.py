@@ -2,13 +2,14 @@
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import subprocess
 import threading
 import sys
 from datetime import datetime, timezone
 
-from verify_state import HERE, VERSION, atomic, digest, file_hash, load, local, read_json, read_plan, require, save
+from verify_state import HERE, PRIVATE, VERSION, atomic, digest, file_hash, load, local, read_json, read_plan, require, save
 from verify_capture import endpoint
 
 CONFIG={"codex":".codex/hooks.json","claude":".claude/settings.local.json"}
@@ -210,6 +211,23 @@ def event(root,home,config,host,payload):
         return "Interrupt"
     save(home/"event.json",dict(host=host,kind=kind,time=now(),turn=token))
     return kind
+
+
+def stop_guidance(result):
+    """Give the editor a narrow evidence pointer without copying page-derived instructions."""
+    if not isinstance(result, dict):
+        result = {}
+    run = result.get("runId")
+    counts = result.get("counts")
+    labels = ("Match", "Adjust", "Unverified")
+    dashboard = f"Review the affected checks in {PRIVATE}/dashboard.html for details."
+    if (type(run) is not str or not re.fullmatch("[0-9a-f]{32}", run)
+            or not isinstance(counts, dict) or set(counts) != set(labels)
+            or not all(type(n) is int and 0 <= n < 2**53 for n in counts.values())):
+        return f"Check the current evidence before reporting. {dashboard}"
+    summary = ", ".join(f"{label} {counts[label]}" for label in labels)
+    return (f"{summary}. Report this scope and any gaps. "
+            f"The ledger is {PRIVATE}/runs/{run}/page-verification.json. {dashboard}")
 
 
 def stop_response(event_data,outcome,reason):

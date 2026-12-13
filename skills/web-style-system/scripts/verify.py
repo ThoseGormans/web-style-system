@@ -549,7 +549,7 @@ def perform(root,home,args,payload):
         if event=="PostToolUse" or not result.get("affected"):
             return {}
         response=hooks.stop_response(payload,result["outcome"],
-                                     "Read .local/web-style-system/v2/dashboard.html. "+result["nextAction"])
+                                     hooks.stop_guidance(result))
         saved=read_state(home)
         saved["completion"]=dict(runId=result["runId"],blocked=response.get("decision")=="block",
                                  installation=config["setupAt"],session=session)

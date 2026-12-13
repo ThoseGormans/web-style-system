@@ -1,5 +1,55 @@
 # Package validation
 
+## V6 driver capacity and Stop guidance from a2d6a79
+
+### Reproduction and findings
+
+Starting commit a2d6a79. The working source export before validation notes was 164f8dadf3d836dea0c78aeab691bdbb0ff7218b, 422 files. No application project, deployment or changes to prior approvals.
+
+Reproduce the targeted tests with python -B -m unittest discover -s tests -p PATTERN for verify_sessions_test.py, verify_capture_test.py, correction_pipeline_test.py, verify_stop_summary_test.py and verify_host_test.py. The browser cases use simulated driver failures to test inaccessible conditions independently of native timing.
+
+Earlier full Chromium driver transcripts showed five outstanding transactions at configured limits two and three, measured from InitSession command to Quit response. This is not a count of live processes. In the three-session trial the next startup arrived with three previous shutdown replies still 22.880, 9.357 and 22.757 seconds away. A missing or late response does not release capacity. No timeout extensions, new retries or suppressed comparisons. Three new failure cases first admitted extra work. Separate failed-start rollback testing reproduced two startup calls before the fix and one after. The test requires the pre-repair bytes to return and all three restored measurements to remain Unverified. A clean new invocation has its own guard. If driver capacity is uncertain, stop using that driver and restart the dedicated local service before the next review. No automatic kill or persistent lock on unrelated processes.
+
+### Token evidence
+
+Offline replay covered 21 earlier outcomes. Fourteen verified results stayed silent. Seven blocked results retained the correct three counts, scoped ledger, dashboard link, prohibition on application writes and the existing continued-Stop suppression. Block messages measured 347–348 bytes. The generic fallback rejects untrusted or malformed values without printing them. This does not measure model consumption.
+
+Across the 15 historical ordinary card edits, the seven blocked turns had 31 subsequent command events and 53 subsequent PostToolUse events. Their median was 334,306 tokens, versus 113,847.5 for eight verified turns with no further commands. Failed verification and different follow-up work prevent a like-for-like inference. The existing five equivalent-session pairs remain 46,265 fresh and 46,286 unchanged at median. Initial input alone exceeded the 18,506 ceiling. The ten authorized starts are exhausted. No new equivalent-session starts or 60 percent savings claimed.
+
+### Lookup investigation
+
+Used the preserved five-cycle V6A workload at 25 receipts for diagnostics, without changing acceptance workloads. An experimental handle-bound Windows reader lost the required strict resolution error on an artifact. The existing test_unresolved_artifact_never_counts_as_evidence exposed it. An independent non-BMP folder test also reproduced incorrect path length handling. With the original artifact checks restored, five alternating diagnostic reads gave 371.22 ms median for unmodified V6 and 366.69 ms for the journal-only prototype. V4 was 252.76 ms. All 742 retained files were unchanged. The small gain did not justify a new Windows-specific reader. Both prototypes were excluded from the package. These timings cannot replace a balanced end-to-end benchmark.
+
+The foreground safety check encountered the Windows lock screen. No NVDA launch, speech logging, recording or new download. Screen reader speech remains unverified.
+
+### Platform regression
+
+From the immutable export on Windows 11, node --test passed 128/128. Python 3.12.14 with -B -m unittest discover -s tests -p "*_test.py" -v ran 486 tests in 355.147 seconds. There were 484 passes, one WinError 1314 in verify_state_test.InventoryTest.test_invalid_input_and_links and one skip in style_standard_pdf_test.StandardPDFTests.test_symlink_image_escape_is_rejected_if_supported. The original strict artifact test passed. Earlier sandbox setup did not allow creating the Windows test junction or installing the temporary Node instructions. Host tests used the approved temporary root and existing tools.
+
+On the same source, pinned non-root QEMU/Alpine with no networking, Linux 6.18.67 and Python 3.12.16, both file-link tests and regular controls passed. Nine inventory and 13 metrics/correction tests passed. Ordered history and all 22 injected failure positions passed. Guest exit zero. The Linux subset does not replace the Windows browser suite.
+
+### Five ordinary card edits
+
+Verified 90 fixture and skill blobs and byte-identical installation, the same 390 × 844 fictional references from ce545b1, Chromium 151.0.7922.34, three-session limit and three project hooks. Watcher inactive. Baseline db11be231ffe469dac0240c32f0cab1c passed 64/64. Each ordinary request changed .third-field in site/cards.css from 16 px to 14 px. Five turns, one automatic receipt each, no manual verification command inside the editing turns.
+
+| Edit | Original Match / Adjust / Unverified | Result | Edit to receipt ms | Patch ms | Recheck ms |
+|---|---|---|---:|---:|---:|
+| D1 | 42 / 14 / 8 | Skipped | 44816.420 | — | — |
+| D2 | 48 / 16 / 0 | Verified 64/64 | 24579.002 | 436.034 | 9044.218 |
+| D3 | 48 / 16 / 0 | Verified 64/64 | 24794.729 | 448.009 | 8243.399 |
+| D4 | 48 / 16 / 0 | Verified 64/64 | 23223.881 | 432.248 | 8572.020 |
+| D5 | 48 / 16 / 0 | Verified 64/64 | 22296.415 | 430.778 | 8409.346 |
+
+Across all five edits the original review median was 9828 ms (8437–37547), internal verification 18687 ms (17172–37547), Stop 21260 ms (19561–41167), and whole turn 45781.05 ms (42676.16–153243.61). Stop includes verification. Adding these intervals would count the same work twice. The four successful patches had a 434.141 ms median and rechecks 8490.683 ms. The skipped edit had no patch or recheck.
+
+All-edit median 24579.002 ms, successful median 23901.442 ms. Later median 23901.442 ms. All exceeded 20 seconds. D1 timed out on viewport configuration for documents_pending. ExecuteCDP returned a renderer timeout at 26043 ms and Quit responded in another 5366 ms. CPU 84–88 percent with 1.2 GiB free sampled near the end, insufficient to establish causation. Stop blocked then stopped on follow-up. After the failure audit, a separate manual reset restored only the fault and verified 64/64. All 48 clean screenshots across six reviews matched retained images. All 88 starts had Quit responses, 87 screenshot responses, no blank GetUrl, peak three outstanding sessions. No uncertain shutdown occurred in this series, so only the synthetic tests exercise the new guard. Metadata reflected three journal publications per successful repair. Only D4 prepared was directly sampled. Eight tool failures. Session counters totalled 811,226 including 703,232 cached. The skipped turn used 380,327. No savings inference. Confirmed 116 pins, revoked writes and temporary trust, verified zero active project hooks and six expected cleanup changes among 1,728 files.
+
+See the [matched series](docs/V6-PERFORMANCE.md#driver-capacity-follow-up-from-a2d6a79) for the separate small-project timing protocol.
+
+### Security review of the driver and Stop changes
+
+All 422 source export blobs matched before and after inspection. Gitleaks 8.30.1 reported no matches in the exported files and 82 commits. ClamAV 1.5.5 found no infections. Strict pip-audit 2.10.1 found no known advisories for ten documentation pins or four direct optional audio pins. Audio transitives were outside the audit. Local CodeQL 2.27.6 security-extended covered 95 Python files, 42 JavaScript/TypeScript files and two Actions files. Zero Python or Actions alerts. The six JavaScript reports were identical to the prior reviewed output. Three dashboard paths rely on restricted filenames, run IDs and escaped generated content. Three negative assertions check synthetic unsafe URLs. No changed source on those paths, nine focused tests passed and no suppressions added. No confirmed scanner findings in this scope. GitHub-managed configuration unchanged.
+
 ## V6A shared list controls from 70d3168
 
 ### Reproduction and boundaries

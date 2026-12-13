@@ -179,6 +179,11 @@ def session_limit(plan,settings):
 
 
 def inspect_pages(root,folder,plan,pages,model,revision,settings):
+    from threading import Event
+    # An expired client wait does not release a driver slot. Stop admitting
+    # views in this batch while already-started sessions finish their cleanup.
+    if '_capacity_unknown' not in settings:
+        settings=dict(settings,_capacity_unknown=Event())
     # Serial writes can still collide, e.g. orders-ref and the reference
     # for orders. In that case use internal file stems for the entire run.
     numbered=overlapping_ids(pages)
@@ -221,9 +226,17 @@ def capture(settings, ctx, revision, rules):
         # Keep its deadline beyond both client waits (12 s and 24 s), but
         # inside the cleanup window so a queued DELETE can still complete.
         options["timeouts"]={"pageLoad":26000}
-    session=request(driver,"POST","/session",{"capabilities":{"alwaysMatch":options}})
-    sid=session.get("sessionId") if isinstance(session,dict) else None
-    require(isinstance(sid,str) and re.fullmatch("[A-Za-z0-9-]+",sid),"Local driver startup returned an invalid response.")
+    uncertain=settings.get('_capacity_unknown')
+    require(uncertain is None or not uncertain.is_set(),
+            "Local driver session capacity unknown after startup or cleanup failure. Check the dedicated driver.")
+    try:
+        session=request(driver,"POST","/session",{"capabilities":{"alwaysMatch":options}})
+        sid=session.get("sessionId") if isinstance(session,dict) else None
+        require(isinstance(sid,str) and re.fullmatch("[A-Za-z0-9-]+",sid),"Local driver startup returned an invalid response.")
+    except Exception:
+        if uncertain is not None:
+            uncertain.set()
+        raise
     base="/session/"+sid
     def execute(js,args=None):
         return request(driver,"POST",base+"/execute/sync",{"script":js,"args":args or []})
@@ -309,6 +322,8 @@ def capture(settings, ctx, revision, rules):
         try:
             request(driver,"DELETE",base)
         except Exception:
+            if uncertain is not None:
+                uncertain.set()
             if failure is None:
                 raise
             raise ValueError(failure+" Browser cleanup also failed. Check the dedicated driver.") from None

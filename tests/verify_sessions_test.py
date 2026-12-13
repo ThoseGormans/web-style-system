@@ -1,5 +1,6 @@
 """Independent browser sessions must preserve the normal evidence path."""
 import os
+import sys
 from threading import Barrier, current_thread
 from unittest.mock import patch
 
@@ -9,6 +10,65 @@ import verify
 
 
 class Sessions(Command):
+    def test_uncertain_startup_blocks_new_sessions_only_in_that_batch(self):
+        os.environ.update(WSS_CHROMIUM_BINARY=sys.executable,WSS_CHROMIUM_SESSIONS='1')
+        model=vs.standard(self.root,self.plan)
+        def batch():
+            return verify.browser.inspect_pages(self.root,self.home,self.plan,self.plan['pages'],model,'hash',self.config)
+        for failure in (ValueError('Local driver startup timed out.'), {'sessionId':'../unsafe'}):
+            with self.subTest(failure=failure),patch.object(verify.browser,'request',side_effect=[failure]) as driver:
+                rows=batch()
+                self.assertEqual(driver.call_count,1)
+                self.assertEqual([p['page'] for p in rows],['orders','returns','shipments','about'])
+                for page in rows[1:3]:
+                    self.assertFalse(page['images'])
+                    self.assertIn('session capacity',page['checks'][0]['reason'])
+                    self.assertEqual(page['checks'][0]['outcome'],'Unverified')
+        # A rejected capture with a confirmed DELETE must leave its slot usable.
+        with patch.object(verify.browser,'request',side_effect=[{'sessionId':'id'},None]*3) as driver:
+            rows=batch()
+            self.assertEqual([c.args[1] for c in driver.call_args_list],['POST','DELETE']*3)
+            self.assertNotIn('session capacity',rows[2]['checks'][0]['reason'])
+
+    def test_uncertain_quit_discards_the_image_and_stops_queued_work(self):
+        import base64
+        os.environ.update(WSS_CHROMIUM_BINARY=sys.executable,WSS_CHROMIUM_SESSIONS='2')
+        pair=Barrier(2,timeout=4)
+        revision=vs.digest(verify.snapshot(self.root,self.config)[1])
+        routes={}
+        def request(driver,method,path,data=None):
+            if path=='/session':
+                return dict(sessionId=str(current_thread().ident),
+                            capabilities=dict(browserName='chrome',browserVersion='fixture'))
+            if path.endswith('/goog/cdp/execute'):
+                return {}
+            if path.endswith('/url'):
+                if method=='POST':
+                    routes[path]=data['url']
+                return routes[path]
+            if path.endswith('/execute/sync'):
+                return dict(ready=True,safe=True,x=0,y=0,width=390,height=844,dpr=1,zoom=1,
+                            extent=844,nested=False,revision=revision,role='guest',state='default',
+                            fixture='training',theme='light',findings=[{'values':{'font-size':'16px'}}])
+            if path.endswith('/screenshot'):
+                return base64.b64encode(image()).decode()
+            if method=='DELETE':
+                pair.wait()
+                raise ValueError('Local driver cleanup timed out.')
+            raise AssertionError('Unexpected browser request')
+        with patch.object(verify.browser,'request',side_effect=request) as driver:
+            result=verify.run(self.root,self.home,self.config,'manual',full=True)
+        calls=driver.call_args_list
+        self.assertEqual(sum(c.args[2]=='/session' for c in calls),2)
+        self.assertEqual(sum(c.args[2].endswith('/screenshot') for c in calls),2)
+        self.assertEqual(sum(c.args[1]=='DELETE' for c in calls),2)
+        self.assertEqual(result['counts'],dict(Match=0,Adjust=0,Unverified=4))
+        pages=verify.receipt(self.home,vs.load(self.home/'state.json')['last'])['pages']
+        for page in pages[:2]:
+            self.assertIn('cleanup timed out',page['checks'][0]['reason'])
+        self.assertIn('session capacity',pages[2]['checks'][0]['reason'])
+        self.assertTrue(all(not page['images'] for page in pages))
+
     def test_two_sessions_bound_the_number_of_concurrent_browsers(self):
         from threading import Lock
         os.environ['WSS_CHROMIUM_SESSIONS']='2'

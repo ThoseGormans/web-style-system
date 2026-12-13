@@ -107,6 +107,9 @@ def process(root,home,config,plan,current,model,data,record,start):
                     and verify.correction_evidence(home,data['runId'])==data
                     and proposal(root,current,model,data,permission,key,targets)==(name,before,after,changes))
 
+        from threading import Event
+        # Rechecking the restored bytes uses the same driver as the attempted repair.
+        recheck_config = dict(config, _capacity_unknown=Event())
         evidence={}
         def recheck(stage):
             new_plan,source,new_model,issue=verify.snapshot(root,config)
@@ -116,7 +119,7 @@ def process(root,home,config,plan,current,model,data,record,start):
             require(not issue and source==dict(current,files=expected),
                     'Build or another editor changed the affected scope.')
             edit=dict(data['impact'],source=digest(source),originalRun=initial)
-            fresh,entry=verify.measure(root,home,config,data['trigger'],data['full'],start,
+            fresh,entry=verify.measure(root,home,recheck_config,data['trigger'],data['full'],start,
                                        new_plan,source,new_model,issue,edit,None,True)
             require(verify.correction_evidence(home,fresh['runId'])==fresh,'Recheck evidence changed.')
             evidence[fresh['runId']]=(fresh,entry,source)

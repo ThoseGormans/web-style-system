@@ -296,6 +296,24 @@ class Pipeline(Command):
         from correction_transaction import history
         self.assertEqual(history(self.home)[0]['status'],'rolledBack')
 
+    def test_uncertain_driver_capacity_is_not_reused_for_rollback(self):
+        normal = self.measure
+        capture = verify.browser.capture
+        def failed_start(settings, *args):
+            if self.calls < 3:
+                return normal(settings, *args)
+            return capture(dict(settings, driver='http://127.0.0.1:9515', origin='http://127.0.0.1:8124'), *args)
+        self.measure = failed_start
+        with patch.object(verify.browser, 'request', side_effect=ValueError('Startup timed out')) as driver:
+            result = self.check('automatic')
+        self.assertEqual(driver.call_count, 1)
+        self.assertIn('14px', self.header.read_text())
+        from correction_transaction import history
+        event = history(self.home)[0]
+        self.assertEqual(event['status'], 'rolledBack')
+        self.assertFalse(event['restorationVerified'])
+        self.assertEqual(result['counts']['Unverified'], 3)
+
     def test_failed_recheck_restores_original(self):
         normal=self.measure
         def unreliable(*args):

@@ -1,5 +1,16 @@
 # Web Style System development status
 
+## V6 driver capacity and Stop guidance from a2d6a79
+
+The existing approvals, measurement baselines and scopes remain in force. No page styling changed.
+
+- In verify_capture.py, a failed startup, malformed session identity or uncertain shutdown stops admissions for the remaining batch. Already admitted sessions still clean up. A rejected view with confirmed cleanup does not disable healthy sessions. correction_engine.py carries the same guard into rollback inspection. A restored source without trusted fresh measurements remains unverified.
+- In verify.py and verify_hooks.py, blocked Stop responses now include validated counts and the scoped ledger location. Existing dashboard review, no-write instructions and blocking rules remain. The response omits dynamic next-action strings. Invalid counts or IDs produce a fixed fallback.
+- verify_sessions_test.py, correction_pipeline_test.py and verify_stop_summary_test.py cover admission, rollback and response safety. The experimental Windows evidence reader was rejected. Artifact resolution, evidence hashing, historic checks, worker count and lookup semantics remain unchanged.
+
+
+**V6 remains open.** The [five native card edits](VALIDATION.md#five-ordinary-card-edits) returned five receipts. Four repairs passed and one was withheld on a viewport timeout. The 24.58 second median missed 20 seconds. The [separate matched comparison](docs/V6-PERFORMANCE.md#driver-capacity-follow-up-from-a2d6a79) met the absolute limits and missed relative lookup at +25.49 percent against V4. The host-level reader experiment was excluded. No 60 percent equivalent-session saving or direct speech verified. Existing approvals remain scoped. No new visual acceptance was recorded.
+
 ## V6A shared list controls from 70d3168 · December 13, 2026
 
 The revised prompt and mandatory list addendum continue the existing V6 checkpoint. The two December 13 revised prompt copies have identical SHA-256 digests. No previous acceptance, repair permission, baseline or release decision changes.
