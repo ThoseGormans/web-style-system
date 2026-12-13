@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" data-wss-role="guest" data-wss-theme="light" data-wss-state="STATE" data-wss-fixture="training">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="wss-revision" content="REVISION">
+<title>PAGE · Folio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fa;color:#192435;font:1rem/1.4 "Segoe UI",sans-serif}
+header{background:white;border-bottom:1px solid #dce2e8;display:flex;align-items:center;gap:10px;padding:16px 20px;color:#165b64;font-weight:700}
+main{max-width:520px;padding:20px 16px;margin:auto}
+h1{font-size:1.65rem;letter-spacing:-.5px;margin:0}
+#notice{margin:4px 0 20px;color:#435064}
+article{background:white;border:1px solid #dce3ed;border-radius:12px;padding:16px;display:grid;gap:6px;margin-bottom:12px;overflow-wrap:anywhere}
+small{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:#536679;font-size:.8125rem}
+em{background:#e3f2ec;color:#135540;padding:3px 9px;border-radius:30px;font-style:normal;margin-left:auto}
+.location{color:#435064}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+button{background:#165b64;color:white;border:none;padding:10px 16px;border-radius:10px;min-height:46px;font-family:inherit;font-size:1rem}
+button:focus-visible{outline:3px solid #175fcc;outline-offset:3px}
+button:disabled{background:#dce3ed;color:#435064}
+[hidden]{display:none}
+</style>
+<link rel="stylesheet" href="./cards.css">
+<link rel="stylesheet" href="./labels.css">
+<link rel="stylesheet" href="./buttons.css">
+<header><svg width="25" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 6Q2 4 4 4H9L12 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18Z"/><path d="M2 10H22"/></svg>Folio</header>
+<main>
+<h1>PAGE</h1>
+<p role="status" id="notice"></p>
+<section aria-label="Documents"></section>
+<nav><button id="next" class="action"></button><button id="reopen" class="action">Reopen list</button></nav>
+</main>
+<script>
+const entries = [
+  ['Desk lamp','Studio','Care guide'],
+  ['Desk lamp','Studio','Warranty'],
+  ['Desk lamp','Studio','Receipt']
+];
+const list = document.querySelector('section');
+const advance = document.getElementById('next');
+const progression = {
+  loading:['Loading…','Load list','existing'],
+  existing:['3 documents','Save receipt','saved'],
+  saved:['Receipt saved locally','Queue sync','pending'],
+  pending:['Waiting to sync','Finish sync','synced'],
+  synced:['All changes synced','Save receipt','saved']
+};
+function draw(state){
+  document.documentElement.dataset.wssState=state;
+  list.replaceChildren();
+  const [message, label, nextState]=progression[state];
+  document.getElementById('notice').textContent=message;
+  advance.textContent=label;
+  advance.onclick=()=>draw(nextState);
+  if(state==='loading') return;
+  entries.forEach(([product, location, kind], i)=>{
+    const item=document.createElement('article');
+    const meta=document.createElement('small');
+    meta.textContent=kind+' · PDF';
+    const tag=document.createElement('em');
+    tag.textContent=i===2 ? ({saved:'Local',pending:'Pending'}[state]||'Synced') : 'Synced';
+    meta.append(tag);
+    item.append(meta);
+    for(const [role,text] of [['product',product],['location',location]]){
+      if(!text) continue;
+      const field=document.createElement('div');
+      field.id=role+(i+1);
+      field.className=role+' '+(i===2?'third-field':'base-field');
+      field.textContent=text;
+      item.append(field);
+    }
+    list.append(item);
+  });
+}
+document.getElementById('reopen').onclick=()=>draw('loading');
+draw('STATE');
+</script></html>

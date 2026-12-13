@@ -76,6 +76,7 @@ const root = document.documentElement;
 const privatePage = document.querySelector('input,textarea,select,[contenteditable=true],iframe,video,canvas');
 const settled = document.readyState==='complete' && document.fonts.status==='loaded'
   && !document.querySelector('[aria-busy=true]') && [...document.images].every(i=>i.complete && i.naturalWidth>0);
+const proofs=[];
 const findings=rules.map(rule=>{
   let nodes;
   try{nodes=document.querySelectorAll(rule.selector)}catch{return null}
@@ -88,14 +89,31 @@ const findings=rules.map(rule=>{
   if(rule.governed){
     // Report only a single literal selector. Never return stylesheet text.
     info.declarations={};
+    if(rule.correction)info.sheetHashes={};
     try {
       const sheetRules=[...document.styleSheets].flatMap(sheet=>[...sheet.cssRules]);
+      if(rule.correction && (document.adoptedStyleSheets.length ||
+          sheetRules.some(r=>r.styleSheet || r.cssRules?.length)))throw new Error("Unsupported source mapping");
       for(const k of rule.names){
         const matches=sheetRules.filter(r=>r.style?.getPropertyValue(k)&&r.selectorText&&n.matches(r.selectorText));
         if(matches.length===1 && !n.style.getPropertyValue(k) &&
-           matches[0].style.getPropertyValue(k)===info.values[k] &&
+           (matches[0].style.getPropertyValue(k)===info.values[k] ||
+            (rule.tokens?.[k] && matches[0].style.getPropertyValue(k)==='var('+rule.tokens[k]+')')) &&
            /^[.#]?[A-Za-z][a-zA-Z0-9_-]*$/.test(matches[0].selectorText))
+        {
           info.declarations[k]=matches[0].selectorText;
+          if(rule.correction){
+            const sheet=matches[0].parentStyleSheet;
+            const owner=sheet.ownerNode;
+            if(owner?.tagName==='STYLE' && !sheet.disabled && !sheet.media.length &&
+               !matches[0].style.getPropertyPriority(k) && owner.textContent.length<=262144){
+              const bytes=new TextEncoder().encode(owner.textContent);
+              proofs.push(crypto.subtle.digest('SHA-256',bytes).then(buffer=>{
+                info.sheetHashes[k]=[...new Uint8Array(buffer)].map(n=>n.toString(16).padStart(2,'0')).join('');
+              }));
+            }
+          }
+        }
       }
     }catch{info.declarations={}}
   }
@@ -115,12 +133,13 @@ const findings=rules.map(rule=>{
   }
   return info;
 });
-return {ready:settled,safe:!privatePage, extent:root.scrollHeight,width:innerWidth,height:innerHeight,
+const measurement={ready:settled,safe:!privatePage, extent:root.scrollHeight,width:innerWidth,height:innerHeight,
   x:scrollX,y:scrollY,dpr:devicePixelRatio,zoom:visualViewport?.scale||1,findings,
   revision:document.querySelector('meta[name=wss-revision]')?.content,
   state:root.dataset.wssState, role:root.dataset.wssRole, theme:root.dataset.wssTheme,
   fixture:root.dataset.wssFixture, nested:[...document.querySelectorAll('body *')].some(
     n=>n.scrollHeight>n.clientHeight+1 && /auto|scroll/.test(getComputedStyle(n).overflowY))};
+return proofs.length ? Promise.all(proofs).then(()=>measurement) : measurement;
 """
 
 
@@ -227,6 +246,9 @@ def capture(settings, ctx, revision, rules):
             arg={"selector":r["rule"]["selector"],"names":list(r["expected"])}
             if settings.get("governance"):
                 arg["governed"]=True
+                if settings.get("correction"):
+                    arg["correction"]=True
+                    arg["tokens"]=r["rule"].get("correctionTokens",{})
             policy=r["rule"].get("actionGroup")
             if verify_layout.valid(policy):
                 arg["group"]={k:policy[k] for k in ("members","clearance")}
@@ -385,6 +407,8 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None):
         item["observed"]={k:actual[k] for k in rule["expected"]}
         if settings.get("governance"):
             item["declarations"]=facts.get("declarations",{})
+            if settings.get("correction"):
+                item["sheetHashes"]=facts.get("sheetHashes",{})
         different=[k for k,v in rule["expected"].items() if not matches(actual[k],v,rule.get("tolerance",{}).get(k))]
         refs=[ref for ref in model["references"].get(rule["id"],[]) if comparable(ref,ctx) and not ref.get("unavailable")
               and ref.get("engineVersion",result["engineVersion"])==result["engineVersion"]]

@@ -27,6 +27,8 @@ const demo=data.example==='demo';
 const byId=new Map(data.rows.map(r=>[r.id,r]));
 const state={page:'Overview',window:'10',from:'',to:'',trigger:'',filters:false,index:0};
 const pages=['Overview','Pages','Issues','Trends','Performance','Findings'];
+const corrections=data.corrections;
+if(corrections)pages.splice(3,0,'Corrections');
 const typeOf=s=>({Match:'pass',Verified:'pass',Adjust:'adjust','Needs adjustment':'adjust',
   Unverified:'offline',Incomplete:'offline',Pending:'clock',Missing:'missing',Invalid:'missing'})[s]||'blank';
 const color={pass:'good',adjust:'warn',offline:'warn',blank:'muted',clock:'muted',missing:'bad'};
@@ -129,7 +131,14 @@ function nav(){
   const menu=div('tray wrap row');
   menu.hidden=true;
   const active=state.page==='Edit'?state.back:state.page;
-  const entries=(governance?pages:pages.slice(0,5)).map(name=>span(name===active?'selected':'',button('',()=>go(name),name)));
+  const entries=(governance||corrections?pages:pages.slice(0,5)).map(name=>span(name===active?'selected':'',button('',()=>go(name),name)));
+  if(corrections){
+    const mobile=disclosure(active+' · Browse sections',div('row',pages.map(name=>button('',()=>go(name),name))));
+    document.getElementById('header').replaceChildren(div('top correctionNav',
+      h('nav','wrap row spread',button('logo',()=>go('Overview'),'Web Style System'),
+        div('menu',entries),span('eyebrow','V6 LOCAL')),mobile));
+    return;
+  }
   const toggle=button('mobile',()=>{menu.hidden=!menu.hidden;toggle.setAttribute('aria-expanded',String(!menu.hidden))},icon('menu',22));
   toggle.setAttribute('aria-label','Navigation');
   toggle.setAttribute('aria-expanded','false');
@@ -608,6 +617,8 @@ function paint(focus){
     intro.firstChild.firstChild.prepend(link(state.back||'Overview',()=>go(state.back||'Overview'),'left','desk'),span('sep desk'));
     intro.firstChild.append(...[strip(current,state.id)].flat(Infinity).filter(Boolean));
     view.replaceChildren(intro,editView(byId.get(state.id),current));
+  }else if(active==='Corrections'){
+    view.replaceChildren(...correctionView(corrections));
   }else if(active==='Overview'){
     const note=m.eligible+' eligible edits · Manual baseline excluded';
     body.append(toolbar('Edit history',note));
@@ -646,3 +657,119 @@ function paint(focus){
   if(focus) [...view.querySelectorAll('[aria-label],[data-focus]')].find(el=>el.getAttribute('aria-label')===focus||el.dataset.focus===focus)?.focus();
 }
 paint();
+
+function correctionFigure(label,url,note,caution=false){
+  let tile='Image unavailable';
+  if(/^runs\/[a-f0-9]{32}\/[\w-]+\.(?:png|jpe?g|webp)$/i.test(url)){
+    const img=h('img','');
+    img.src=url;
+    img.alt=label+' · '+note;
+    img.loading='lazy';
+    tile=h('a','',img);
+    tile.href=url;
+  }
+  return h('figure','',h('figcaption','',label),div('corrTile',tile),h('em',caution?'warn':'',note));
+}
+
+function correctionProof(v,event){
+  const ctx=v.context||{};
+  const info=[v.rule,title(ctx.state||'unknown'),ctx.viewport&&ctx.viewport.width+' × '+ctx.viewport.height,
+    ctx.scroll&&'Scroll '+ctx.scroll.y,ctx.theme&&title(ctx.theme)+' theme'].filter(Boolean);
+  const different=Object.keys(v.expected||{}).filter(k=>v.observed?.[k]!==v.expected[k]);
+  const describe=values=>different.length===1?valueOf({value:values?.[different[0]]}):valueOf(values);
+  const px=/^\d+(?:\.\d+)?px$/;
+  const key=different[0],from=v.observed?.[key],to=v.expected?.[key];
+  const delta=key==='font-size'&&px.test(from)&&px.test(to)?parseFloat(to)-parseFloat(from):0;
+  const change=delta?' · '+Number(Math.abs(delta).toFixed(3))+' px too '+(delta>0?'small':'large'):'';
+  const exact=v.matched&&Object.keys(v.expected||{}).every(k=>v.expected[k]===v.actual?.[k]);
+  const label=event.status==='verified'&&!event.evidenceGap?'Corrected render':event.attempted?'Attempted render':'Recheck';
+  const original=correctionFigure('01　Original defect',v.original,describe(v.observed)+' · '+(v.status||'Unknown')+change,true);
+  if(v.highlight&&/^runs\/[a-f0-9]{32}\/[\w-]+\.png$/i.test(v.highlight)){
+    const preview=h('img','');
+    preview.src=v.highlight;
+    preview.alt='';
+    preview.loading='lazy';
+    const highlight=h('a','link',preview,'Highlighted differences',icon('external',16));
+    highlight.href=v.highlight;
+    original.append(highlight);
+  }
+  return [p(span('muted',info.join(' · '))),
+    div('corrProof',
+      original,
+      correctionFigure('02　Approved reference',v.reference,describe(v.expected)+' · Approved for this state'),
+      correctionFigure('03　'+label,v.corrected,describe(v.actual)+' · '+(v.result||'No recheck')+(exact?' · No difference':''),!v.matched))];
+}
+
+function correctionRecord(event){
+  const links=[];
+  for(const [key,label] of [['original','Original'],['corrected','Recheck'],['restored','Restored']]){
+    const id=event[key];
+    if(/^[a-f0-9]{32}$/.test(id)&&event.evidence?.includes(id))
+      links.push(fileLink(label+' ledger','runs/'+id+'/page-verification.json'));
+  }
+  return [p(event.at,' · ',event.rule,' · ',event.file||'Unmapped source',' · ',event.status),
+    p(event.affected.join(', '),' · ',event.reason),
+    event.changes.map(c=>h('pre','',c.property+'\n− '+c.from+'\n+ '+c.to)),
+    p('Detection ',seconds(event.detectionMs),' · Patch ',seconds(event.patchMs),' · Recheck ',seconds(event.recheckMs)),
+    div('row',links)];
+}
+
+function correctionView(c){
+  const m=c.metrics, e=c.latest, v=e?.views[0];
+  const known=c.schema==='corrections/6'&&c.status==='Current'&&m;
+  const mode=({verify:'Verify only',preview:'Preview',automatic:'Automatic'})[c.mode]||'Unknown';
+  const row=byId.get(data.current);
+  const current=known&&row&&row.id===e?.edit&&row.run===e.corrected&&row.source===data.revision&&
+    data.freshness==='Current at refresh'&&governance?.status==='Current'&&governance.revision===data.revision;
+  const verified=current&&e?.credited;
+  const historical=e?.credited&&!current;
+  const label=e?.evidenceGap?'Evidence incomplete':historical?'Historical correction':verified?'Verified in scope':e?.status||'No correction recorded';
+  const pageNames=e?.affected.length>3?countLabel(e.affected.length,'affected view'):e?list(e.affected):'';
+  const shared=verified&&e.affected.length>1;
+  const change=e?.changes[0];
+  const component=v?.component?.startsWith('#')?v.rule:v?.component;
+  const headline=verified?component+(change?' '+change.property.replaceAll('-',' ')+' restored to '+valueOf({to:change.to}):' restored'):known?label:'Corrections unknown';
+  const gaps=[...(governance?.gaps||[]),...(data.gaps||[])];
+  const hero=div('corrHead',div('wrap',span('eyebrow',data.fictional?'Fictional data':'Local evidence','　/　',mode),
+    h('h1','',headline),[shared&&'One shared edit',pageNames,gaps[0],c.nextAction].filter(Boolean).join(' · ')));
+  if(!known)return [hero,div('wrap notice','Unknown · Check the policy, source and journal before relying on this snapshot.')];
+  const stat=(name,value)=>div('',name,h('strong','',value));
+  const latest=e?.views||[];
+  const stats=div('corrStats',
+    stat('Verified corrections',m.eligible?m.verified+' of '+m.eligible+' · '+pct(m.rate):'Unknown'),
+    stat(historical?'Historical recheck':'Latest recheck',latest.some(w=>w.result)?latest.filter(w=>w.matched).length+' of '+latest.length+' match':'Unknown'),
+    stat('Rollbacks',m.attempted?m.rollbacks+' of '+m.attempted:num(m.rollbacks)),
+    stat('Owner decisions',countLabel(governance?.metrics?.pending,'pending','pending')));
+  const proof=e&&h('article','',
+    div('row spread',heading('Latest correction · '+(component||e.rule)),span('eyebrow',label)),
+    v&&correctionProof(v,e),
+    div('corrNote',b(shared?'One shared edit':e.rule),' · ',historical?'Earlier evidence only. Check the latest source and governance before relying on this result.':e.reason),
+    disclosure('Inspect patch, measurements and recovery',correctionRecord(e),
+      p('Recovery requires a matching source hash. Preserve intervening edits.'),
+      latest.map((w,i)=>disclosure(w.page+' · '+w.rule,
+        i>0&&correctionProof(w,e),h('pre','',JSON.stringify({expected:w.expected,original:w.observed,recheck:w.actual},null,2))))));
+  const scope=div('corrLower',
+    h('article','',span('eyebrow','Write permission　 /　 ',data.fictional?'Fictional project':'Local project'),
+      h('h3','',c.mode==='automatic'?[...c.files,...c.rules].join(' · '):'No source writes'),
+      p('The dashboard cannot change source files. Owner acceptance is separate.'),
+      e&&disclosure('Affected views',p(e.affected.join(' · ')))),
+    h('article','',span('eyebrow warn','Next action　 /　 Developer'),
+      h('h3','',gaps[0]||e?.evidenceGap&&'Rebuild missing evidence'||c.nextAction||'Review the evidence'),
+      p(gaps.slice(1).join(' · ')||'Keep uncovered states unverified.')));
+  const t=m.typography;
+  const history=h('article','',span('eyebrow','Branch history　 /　 ',countLabel(c.events.length,'cause')),
+    c.excluded>0&&p(c.excluded+' from other branches excluded.'),
+    h('h3','',num(m.eligible)+' eligible · '+num(m.attempted)+' attempted · '+num(m.verified)+' verified · '+num(m.failed)+' failed'),
+    Object.entries(m.skipped).map(([reason,n])=>p(n+' skipped · '+reason)),
+    p('Rejected patches ',num(m.rejected),' · Duplicate repairs ',num(m.duplicateRepairs),' · Interruptions ',num(m.interruptions),' · Evidence gaps ',num(m.evidenceGaps)),
+    disclosure('Typography by field and state',p(ratio(t.match,t.required,'match'),' · Recurrences ',num(t.recurrences)),
+      (t.fields||[]).map(f=>p([f.page,f.component,f.rule,f.property,f.state,f.match?'Match':'Not confirmed'].join(' · ')))),
+    disclosure('Evidence limits and metric definitions',
+      p('The correction journal counts one cause per edit. Verified corrections require compatible measurements in every affected view. Divide these by all eligible automatic causes, including rejected attempts. Target 90%.'),
+      p('A rollback counts against attempts. Previews cannot earn repair credit. Typography counts each equivalent rule, property, state and view once per edit in this history. A recurrence follows an earlier confirmed repair.'),
+      p('Unauthorized writes ',num(m.unauthorizedWrites),' · False passes ',num(m.falsePasses),' · New regressions ',num(m.newRegressions),' · Owner requests avoided ',num(m.ownerRequestsAvoided)),
+      p('Agents ',num(m.agents),' · Lookup ',seconds(m.lookupMs),' · End to end ',seconds(m.endToEndMs)),
+      link('Receipt delivery and misses',()=>go('Trends')),link('Timings, token usage and cost',()=>go('Performance'))),
+    disclosure('Correction history',c.events.slice().reverse().map(item=>div('corrRecord',correctionRecord(item)))));
+  return [hero,div('wrap corrBody',stats,proof,scope,history)];
+}

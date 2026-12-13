@@ -400,3 +400,28 @@ List only inspected page numbers, starting at 1. Include the local test record i
 The test block and PDF inspection can be recorded independently.
 Regenerate the dashboard. A checksum mismatch invalidates the affected observation.
 Inspection and tests cannot change the verification outcome or grant acceptance.
+## Controlled corrections
+
+The installation has no write grant. Run commands from the disposable project root. Substitute the installed scripts directory for S below. Keep the existing project opt-out in force. Never trust a parent folder or grant access from a dashboard.
+
+1. Complete discovery and review the mapped consumers, variants, inaccessible states, shared files and coverage gaps. Obtain separate approvals for the exact design conditions. Configure Verify, explicitly enable governance and take a full baseline. Consult applicable guidance before each page edit.
+2. Inspect current permission and choose a mode only with explicit owner authorization. Example for the fictional table exercise only:
+
+```
+python -B S/governance_decisions.py guide --page orders
+python -B S/correct.py status
+python -B S/correct.py preview --rule TABLE-01 --file site/header.css
+```
+
+Preview records a private unified diff for the next eligible edit. Inspect it with `correct.py history`. Check every affected view, risk of changing a shared style and the original bytes before considering automatic mode. Repeat each flag for additional exact rules and relative CSS files. Each grant replaces the old list. Scope covers the supported declarations in those rules. Never use globs.
+
+```
+python -B S/correct.py automatic --rule TABLE-01 --file site/header.css
+python -B S/correct.py run
+python -B S/local-result.py
+python -B S/correct.py verify
+```
+
+The explicit run is the manual correction path. A trusted Codex Stop may act on a matching pending PostToolUse observation. Verify runs, dashboard refreshes, lookup, installation and the watcher cannot apply patches. Use a fresh edit for each experiment. Changing permission does not replay earlier findings. The last command revokes future writes immediately without waiting for capture. A write already in flight may require recovery. Recheck status and history. Disable correction before disabling governance or upgrading. Reconfigure the project and review scope again after installation, plan, branch, reference, decision or consumer changes.
+
+If interrupted, stop concurrent editing and inspect history. Use `python -B S/correct.py recover` under the same valid grant for a pending transaction. It tries to restore only the recorded source and remeasure it. A restored defect can still need correction. If permission was withdrawn, bytes changed or evidence is missing, preserve current work, compare the private original, patch and current file manually, reconcile only the intended declaration, then run read-only verification. Never reset the project. A conflict blocks that grant. Obtain fresh authorization before resuming.

@@ -1,0 +1,266 @@
+# V6 performance protocol and interim results
+
+### Follow-up diagnostics
+
+A separate navigation experiment alternated ten ordinary and ten experimental rounds with three Chromium sessions per round and the same 90 ms loopback delay. The experimental copy issued one Page.navigate through the driver with a 12 s deadline and required a loader and frame without a navigation error or download. All URL and measurement checks remained in place. The 60 screenshots had one common digest. Ordinary median 2.33 s (1.89–2.76), experiment 2.29 s (2.03–2.78). Neither failed, so this did not demonstrate a reliability gain. Discarded the experimental copy's change.
+
+An alternate-port experiment stopped before the V4 reference because the training fixture requires its original loopback origin. It produced no timing credit.
+
+On the retained two-session V6 history, an in-memory experiment rotated four reader schedules over eight rounds. The first profiling invocation lacked the original environment and produced no usable lookup. With matching settings, all 32 responses agreed except for generation time. Median lookup within the process was 729.33 ms (512.88–981.49) with the current stride, 824.32 (461.20–1073.18) with a four-reader queue, 689.58 (488.31–1169.44) with six and 691.01 (584.47–1165.45) with eight. Concurrent scans affected these timings. No change adopted or acceptance credit claimed.
+
+An unbuffered 64 KiB SHA-256 read loop reduced median in-process lookup from 387.02 to 365.35 ms in ten alternating pairs. In 12 rotating fresh-process rounds with identical instrumentation, V4 measured 502.32 ms (450.09–528.70), V6 625.37 (610.88–685.93), and the experiment 618.30 (578.97–714.83). The experiment was still 23.09% above V4. The 742 private files retained identical hashes and modification times. Version-specific responses agreed except for generation time, and counts, outcomes and scope matched across versions. Discovery and native work overlapped. Discarded this experiment. These diagnostic runs do not replace the matched benchmark.
+
+### Environment
+
+Windows 11 build 26300, AMD64 family 25 model 80, 12 logical CPUs, 16 GiB, Python 3.12.14, Node 26.14.0, ChromeDriver and Chromium 151.0.7922.34. Manual processes with watcher off. No hooks in the benchmark, no model calls by deterministic commands. Account tokens and cost unknown. The equivalent-session 60% target remains unverified.
+
+## Reproduction
+
+1. Use the same eight application files in four separate copies of the V2 fictional exercise from 1f3801c. Install the archived V4 skill, 5b28327 V5, V6 and a second V6 with an explicit TABLE-01 grant for site/header.css. Use manual loopback setup, pinned training references, governance on all but V4 and one fresh driver session per captured page. Verify all source and reference hashes, 390 × 844 guest/default/light conditions and browser version across arms.
+2. Run five cycles, reversing arm order each cycle. Set WSS_CHROMIUM_SESSIONS to 1, 2 or 3 for separate series. Include first-use process startup and preserve histories within each arm. No OS cache flush. Time each command in a fresh process using a monotonic clock. Record source hashes before and after, counts, new receipts, driver starts and closes, errors and reuse.
+3. Each ordinary cycle runs full review (3 Match and About Unverified), Orders guidance where available, a one-page Maple/Acorn edit, a shared change from 16px to 14px, the unchanged failure again, restoration to 16px, unchanged passing reuse and offline lookup. End with 25 reviews and five reuses. Verify full review exits 2, adjustments exit 1 and matching checks exit 0. Compare all outcomes and context sets. For automatic mode take one full baseline, then guidance, the same copy edit, the same shared defect with explicit correct.py run and final lookup each cycle. End with 11 primary reviews. Require 1 original and 1 fresh measured ledger per repair, 3 final matches, one primary per edit, original CSS restored and no duplicate. Reconcile governance and correction metrics with lookup on every cycle.
+4. Browser time spans first session request through last successful close. Patch and recheck come from the journal. Detection uses the complete original run's internal elapsed time. End-to-end runs from the edit write through command exit. Intervals overlap and must not be added. Hook delay unavailable for these manual runs. No inference about other projects.
+
+## Sequential trial before final journal hardening
+
+The first series stopped in cycle four, with 2 Adjust and 1 Unverified in the shared V6 review (31.74 s). The final Quit command had no response. Driver termination also exceeded a 10 s coordinator wait. A separate PDF task experienced a stall in the same period. Cause unresolved. Across the driver trace including reference generation, 167 sessions started and 166 closes were acknowledged. No extra retry or changed timeout. Keep this failure in reliability results.
+
+The next independent series followed a change to validate correction ledgers in bounded batches. All 140 recorded setup and measurement commands succeeded, with 233 measured sessions started and closed, excluding reference creation. This run predates additional revocation, restart and source checks. Timings in milliseconds show median, range, first sample and later median. The initial process sample does not imply cold OS caches.
+
+| Workload | Median [min–max] | First | Later median |
+| --- | ---: | ---: | ---: |
+| V4 full | 4915.7 [4874.3–5422.2] | 5422.2 | 4907.7 |
+| V5 full | 5258.6 [4954.7–10263.2] | 10263.2 | 5223.3 |
+| V6 full | 5139.1 [5105.1–5415.0] | 5128.1 | 5200.6 |
+| V5 guide | 190.9 [159.2–227.1] | 159.2 | 191.6 |
+| V6 guide | 166.0 [158.8–183.4] | 158.8 | 167.5 |
+| V6 automatic guide | 155.2 [147.6–189.2] | 155.2 | 155.6 |
+| V4 copy | 2217.8 [2144.0–2432.3] | 2217.8 | 2236.5 |
+| V5 copy | 2442.2 [2285.2–3086.8] | 3086.8 | 2413.3 |
+| V6 copy | 2342.4 [2130.1–2452.3] | 2161.7 | 2357.1 |
+| V6 automatic copy | 2434.5 [2259.1–2959.8] | 2818.3 | 2357.5 |
+| V4 shared | 5063.7 [4790.9–5307.7] | 5307.7 | 5059.1 |
+| V5 shared | 5146.9 [4963.7–6058.8] | 6058.8 | 5074.1 |
+| V6 shared | 5107.7 [4860.5–5768.4] | 4989.6 | 5176.2 |
+| V4 repeat14 | 5121.3 [4650.8–5386.7] | 5386.7 | 5053.2 |
+| V5 repeat14 | 5198.9 [5055.2–5457.0] | 5457.0 | 5142.9 |
+| V6 repeat14 | 5202.1 [4951.4–5519.7] | 4991.0 | 5280.9 |
+| V4 restore | 5449.4 [4799.4–7458.7] | 7458.7 | 5253.1 |
+| V5 restore | 5128.6 [5084.1–6529.5] | 6529.5 | 5117.3 |
+| V6 restore | 5040.4 [4994.5–5545.9] | 5067.9 | 5036.8 |
+| V4 repeat16 | 627.3 [468.9–884.8] | 884.8 | 590.7 |
+| V5 repeat16 | 568.4 [394.3–651.7] | 435.6 | 589.6 |
+| V6 repeat16 | 547.0 [501.5–672.6] | 501.5 | 571.1 |
+| V4 lookup | 284.2 [267.3–341.7] | 284.2 | 309.3 |
+| V5 lookup | 408.2 [264.6–461.9] | 292.1 | 427.3 |
+| V6 lookup | 393.6 [254.6–455.5] | 254.6 | 398.5 |
+| V6 automatic repair | 9932.7 [9571.7–12336.4] | 12336.4 | 9845.9 |
+| V6 automatic detectionInternal | 4657.0 [4484.0–5641.0] | 5218.0 | 4602.0 |
+| V6 automatic patch | 190.6 [170.8–388.3] | 388.3 | 187.8 |
+| V6 automatic recheck | 4476.6 [4319.7–5960.1] | 5960.1 | 4440.1 |
+| V6 automatic browserWindow | 9036.0 [8734.0–10962.0] | 10962.0 | 8944.0 |
+| V6 automatic editToExit | 9932.7 [9571.8–12336.4] | 12336.4 | 9845.9 |
+| V6 automatic autoLookup | 360.6 [312.8–451.8] | 312.8 | 404.7 |
+
+V6 relative to V4 for full +4.55%, copy +5.62%, shared +0.87%, repeat14 +1.58%, restore -7.51%, repeat16 -12.80%, lookup +38.47%.
+V6 relative to V5 for full -2.27%, copy -4.09%, shared -0.76%, repeat14 +0.06%, restore -1.72%, repeat16 -3.77%, lookup -3.58%.
+
+Individual target overruns in ms
+
+- V6 automatic detectionInternal cycle 1 (5218.0), cycle 2 (5641.0), cycle 3 (4547.0), cycle 4 (4657.0), cycle 5 (4484.0)
+## Two sessions after journal hardening
+
+| Workload | Median [min–max] | First | Later median |
+| --- | ---: | ---: | ---: |
+| V4 full | 3647.2 [3417.7–3892.8] | 3417.7 | 3658.3 |
+| V5 full | 3631.0 [3505.8–3876.5] | 3505.8 | 3724.1 |
+| V6 full | 3703.5 [3579.9–4030.0] | 3639.5 | 3793.7 |
+| V5 guide | 161.5 [155.5–169.1] | 155.5 | 163.4 |
+| V6 guide | 155.4 [133.1–179.1] | 155.4 | 153.8 |
+| V6 automatic guide | 160.1 [133.6–181.9] | 181.9 | 147.0 |
+| V4 copy | 2144.2 [2052.2–2430.9] | 2052.2 | 2191.4 |
+| V5 copy | 2197.9 [1807.8–2304.8] | 1807.8 | 2245.1 |
+| V6 copy | 2153.8 [1999.7–2436.9] | 1999.7 | 2169.4 |
+| V6 automatic copy | 2257.8 [2028.3–2408.4] | 2028.3 | 2332.4 |
+| V4 shared | 3650.1 [3567.6–3917.1] | 3606.5 | 3691.3 |
+| V5 shared | 3694.3 [3599.1–4024.4] | 3683.1 | 3759.5 |
+| V6 shared | 3731.6 [3485.0–4224.2] | 3485.0 | 3875.9 |
+| V4 repeat14 | 3833.7 [3668.3–4179.1] | 3668.3 | 3897.2 |
+| V5 repeat14 | 3674.4 [3565.2–3969.1] | 3565.2 | 3756.8 |
+| V6 repeat14 | 3819.1 [3542.1–3981.1] | 3754.2 | 3865.8 |
+| V4 restore | 3748.9 [3604.6–3898.9] | 3604.6 | 3823.3 |
+| V5 restore | 3940.6 [3747.8–4067.6] | 3747.8 | 3956.7 |
+| V6 restore | 3853.5 [3588.4–3994.6] | 3588.4 | 3898.0 |
+| V4 repeat16 | 546.6 [429.3–603.6] | 429.3 | 560.2 |
+| V5 repeat16 | 524.9 [392.2–766.6] | 407.5 | 585.4 |
+| V6 repeat16 | 508.9 [454.6–604.0] | 508.9 | 511.9 |
+| V4 lookup | 273.8 [224.2–283.2] | 224.2 | 276.8 |
+| V5 lookup | 342.5 [256.3–546.8] | 256.3 | 420.3 |
+| V6 lookup | 331.1 [261.0–420.6] | 314.3 | 348.1 |
+| V6 automatic repair | 7625.4 [6866.1–7807.9] | 6908.7 | 7673.7 |
+| V6 automatic detectionInternal | 3500.0 [3250.0–3625.0] | 3250.0 | 3523.5 |
+| V6 automatic patch | 171.4 [159.8–197.7] | 166.9 | 182.4 |
+| V6 automatic recheck | 3270.2 [2844.2–3385.5] | 2971.3 | 3275.4 |
+| V6 automatic browserWindow | 6631.0 [6051.0–6798.0] | 6104.0 | 6690.0 |
+| V6 automatic editToExit | 7625.4 [6866.1–7807.9] | 6908.7 | 7673.7 |
+| V6 automatic autoLookup | 435.8 [282.2–481.0] | 282.2 | 452.9 |
+
+V6 relative to V4 for full +1.54%, copy +0.45%, shared +2.23%, repeat14 -0.38%, restore +2.79%, repeat16 -6.89%, lookup +20.95%.
+V6 relative to V5 for full +2.00%, copy -2.01%, shared +1.01%, repeat14 +3.94%, restore -2.21%, repeat16 -3.05%, lookup -3.32%.
+
+Individual target overruns in ms
+
+- V5 lookup cycle 4 (546.8)
+- V6 automatic detectionInternal cycle 1 (3250.0), cycle 2 (3313.0), cycle 3 (3500.0), cycle 4 (3547.0), cycle 5 (3625.0)
+
+
+The two-session sample completed 140 commands and 233 measured starts, screenshots and closes with no failed command. The manual workflow stayed sequential by default. The optional setting changes browser concurrency, not evidence coverage.
+
+## Three-session failure
+
+The first three-session series stopped on restoration in cycle two. Driver logs including reference creation recorded 81 starts and screenshots but only 79 acknowledged closes. Orders and Shipments retained no images and returned Unverified after cleanup timeouts. Returns retained one matching capture. The overall result was Incomplete after 32.11 s. Driver termination also exceeded the coordinator's 10 s wait. No parallel PDF renderer was active for this failure. It cannot be attributed solely to that workload. Neither failed series establishes a comparison median. The failed commands count against reliability independently of any later complete series.
+
+## Lookup experiment
+
+During diagnosis, six alternating pairs read exactly the same four-repair history with and without bounded parallel validation of the correction sidecars. Both paths checked the journal, contexts, complete artifacts and owning primary receipts. Responses agreed after removing only the governance generation timestamp. Median in-process lookup fell from 381.41 to 304.11 ms. This did not include interpreter startup and cannot establish the 15% limit. The complete-process comparisons above remain authoritative for those builds.
+## Navigation and isolated-tab experiment
+
+A separate three-session series on the staged package stopped in cycle one. ChromeDriver acknowledged navigation to Shipments but reported its blank startup URL immediately afterward. The trace recorded 58 starts, 57 screenshots and 58 closes including reference creation. The original approval remained 16 px and the unchanged 14 px source had two Adjust and one Unverified without a Shipments image. The event was skipped with no attempt. A subsequent comparison stopped during V4 reference setup, before the candidate executed. Only one of two V4 Quit commands completed. Both failures are retained.
+
+A focused comparison ran 20 alternating three-session rounds on fictional 390 × 844 pages with 90 ms loopback delay. Before emulation the experimental copy opened a separate tab and verified the selected handle. Each arm captured 30/30 pages. All 60 screenshot hashes agreed. Ordinary median round time was 2.32 s (2.03–2.82), versus 2.625 s (2.29–3.29) with the extra tab. The experiment demonstrated no reliability gain and increased median time, so the extra tab was discarded. These captures do not complete the missing matched three-session review series.
+
+## Final export limitation
+
+The staged sequential run stopped on the automatic fixture baseline in cycle one after 30.05 s. Two Match, one Shipments cleanup timeout with no retained image, and the independent About gap gave two Unverified. The trace recorded 54 sessions, 54 screenshots and 53 acknowledged closes including reference creation. No automatic repair was attempted in that series. This is a failed final timing trial. Earlier complete comparison medians cannot establish performance acceptance for this export.
+
+A first-use check before the visual work took 1.141 s for 44 Node tests. The additional audit input, stage-one and guided journey suites ran in 0.138 s, 7.338 s and 16.369 s respectively. These are component timings, not five matched end-to-end discovery or regression samples. No paid telemetry, native timing, token or cost estimate was used.
+
+## Five matched discovery and dialog samples
+
+On the unchanged exported skill, alternated discovery first and regression first over five cycles. Each used new processes and disposable projects. No OS cache flush. The first sample is first use, not proof of a cold OS cache. Native work overlapped and the first cycle overlapped the end of other validation. Times include process startup.
+
+| Workload in seconds | First | Later samples | Later median | Overall median |
+| --- | ---: | --- | ---: | ---: |
+| Discovery | 48.877 | 28.519, 33.401, 26.583, 28.659 | 28.589 | 28.659 |
+| Dialog regression | 33.437 | 36.671, 30.525, 29.092, 30.258 | 30.392 | 30.525 |
+
+Discovery ran the audit_inputs, stage1 and guided_journey unittest modules in that order (5, 24 and 2 tests per cycle, no skips). The representative regression used the verify-v6 dialog exercise, from creation and install through setup, fictional reference generation, governance, full baseline, guidance, scoped automatic mode, one row-to-column fault, repair, lookup and revocation. One browser session at a time. Each cycle produced 9 baseline Match, 9 original Adjust and 9 fresh Match across three viewports. Each had one verified repair, no duplicates and byte-identical restored CSS. Rechecked ledger artifact hashes and Verify mode. All ten samples finished within 600 s. This is a fixture regression, separate from timing the repository-wide suites.
+
+In cycle order the original review took 6969, 8735, 6719, 6282 and 6094 ms. Patching took 207.767, 236.022, 206.459, 179.762 and 166.536 ms. Rechecks took 6549.888, 7773.359, 6264.421, 6064.464 and 6153.939 ms. No hook or model was invoked by these manual commands.
+
+## Native table timings
+
+One actual client turn per case, in execution order. Times are ms. Stop durations include verification. PostToolUse durations sum all observed calls, including calls unrelated to the changed file. Edit time starts at the first observed edit, including in C where the CSS changed twice. Turn duration includes the editor. Durations overlap. The failure column counts failed client tool events, not failed repairs. Token totals are cumulative per ephemeral thread and already include cached input. Billing and equivalent-task savings are unknown.
+
+| Case | PostToolUse total (calls) | Stop | Internal | Edit to receipt | Turn | Failed tools | Tokens (cached input) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | 26973 (29) | 7551, 636 | 6422.0 | 90985.128 | 244021.85 | 4 | 1109926 (1053184) |
+| B | 20427 (29) | 6352, 640 | 5000.0 | 55684.1 | 212022.13 | 11 | 993886 (942720) |
+| C | 2683 (2) | 16252 | 14359.0 | 21490.746 | 45066.93 | 1 | 105735 (90368) |
+| F | 4805 (7) | 7728, 601 | 6672.0 | 11738.982 | 92851.07 | 1 | 337263 (308864) |
+| E | 1574 (2) | 5620 | 4625.0 | 9436.899 | 31381.64 | 1 | 113804 (94336) |
+| G | 1559 (2) | — | — | — | 28679.26 | 2 | 109680 (90240) |
+| R | 1766 (2) | 5588 | 4609.0 | 8793.388 | 34305.15 | 1 | 105981 (90624) |
+
+A and B used short ordinary requests. From C onward the requests specified the file and exact change and asked the editor to stop after that edit. No request instructed the editor to run verification. Comparisons across these prompts cannot measure equivalent-task savings. A, B and F had a blocking first Stop and a subsequent stop without a duplicate receipt. G was interrupted and has no Stop or receipt duration. R is a separate valid edit after G.
+
+C took 1193.733 ms to patch and 4988.484 ms to recheck. At 21490.746 ms from edit to receipt it exceeded 20 seconds even though the internal total was lower. This is one live sample, separate from the five-cycle manual benchmark.
+
+### Native cards and usage
+
+D used a separate card project. Two PostToolUse calls totaled 2805 ms. Stop took 39945 ms, internal verification 37563 ms, patching 453.757 ms and the fresh review 17420.471 ms. Edit to receipt was 43676.49 ms and the turn took 67950.28 ms. This eight-view sample exceeded 30 s. One failed tool event. Thread total 105461 tokens with 90240 cached input.
+
+The eight editor threads including interruption and recovery reported 2970448 input (2760576 cached) and 11288 output, totaling 2981736 tokens. Across threads there were 75 PostToolUse calls and 22 failed tool events. These counters exclude orchestration and manual tests. No extrapolation to cost, another application or the 60% goal. The lead used up to three active subagents at once for implementation, independent review and validation. The local deterministic path invoked no model.
+
+## Final export with two sessions
+
+The same frozen package completed five cycles on the original training ports. All four setup records and 136 subsequent commands passed the expected outcome and integrity checks. Excluding reference setup, 233 measured sessions opened, captured and closed. Matched byte inputs, approvals and contexts agreed. The first cycle overlapped the card editor trial. The median edit-to-exit repair met 20 s. Every detection exceeded 3 s. Ordinary lookup met 500 ms but exceeded the V4-relative limit. The automatic project was returned to Verify after recording results. Times in ms.
+
+| Workload | Median [min–max] | First | Later median |
+| --- | ---: | ---: | ---: |
+| V4 full | 3734.0 [3627.2–3990.5] | 3990.5 | 3729.1 |
+| V5 full | 3826.5 [3691.4–4813.4] | 4813.4 | 3820.3 |
+| V6 full | 3725.1 [3631.7–4679.6] | 4093.2 | 3713.5 |
+| V5 guide | 162.9 [160.1–288.0] | 288.0 | 161.9 |
+| V6 guide | 167.4 [151.9–184.7] | 184.7 | 162.2 |
+| V6 automatic guide | 160.2 [150.3–201.5] | 160.2 | 157.2 |
+| V4 copy | 2262.1 [2104.6–2367.1] | 2262.1 | 2260.7 |
+| V5 copy | 2314.2 [2155.9–2694.4] | 2694.4 | 2304.9 |
+| V6 copy | 2277.7 [2217.7–2846.9] | 2273.5 | 2323.9 |
+| V6 automatic copy | 2220.2 [2196.6–2551.7] | 2196.6 | 2254.3 |
+| V4 shared | 3723.9 [3560.8–4487.8] | 4487.8 | 3671.8 |
+| V5 shared | 3828.3 [3732.4–4130.1] | 4130.1 | 3784.5 |
+| V6 shared | 3951.3 [3719.9–4608.1] | 4129.7 | 3836.6 |
+| V4 repeat14 | 3839.8 [3604.9–4632.5] | 4632.5 | 3774.6 |
+| V5 repeat14 | 3902.6 [3522.5–4682.9] | 4682.9 | 3726.2 |
+| V6 repeat14 | 3853.9 [3754.2–4387.2] | 3853.9 | 3851.7 |
+| V4 restore | 3933.3 [3714.0–5211.2] | 5211.2 | 3859.9 |
+| V5 restore | 3874.4 [3663.5–4485.4] | 4485.4 | 3874.3 |
+| V6 restore | 4016.9 [3935.2–4210.6] | 4025.5 | 4014.4 |
+| V4 repeat16 | 615.8 [535.7–740.5] | 615.8 | 605.5 |
+| V5 repeat16 | 557.9 [453.0–680.7] | 680.7 | 557.3 |
+| V6 repeat16 | 552.2 [472.8–634.2] | 486.7 | 560.5 |
+| V4 lookup | 283.2 [277.4–473.3] | 473.3 | 283.2 |
+| V5 lookup | 379.3 [291.4–404.7] | 379.3 | 368.7 |
+| V6 lookup | 369.6 [299.3–418.0] | 299.3 | 374.0 |
+| V6 automatic repair | 7287.7 [7007.2–8552.4] | 8538.9 | 7263.2 |
+| V6 automatic detectionInternal | 3532.0 [3266.0–4047.0] | 3938.0 | 3461.5 |
+| V6 automatic patch | 185.1 [163.5–226.6] | 209.6 | 178.2 |
+| V6 automatic recheck | 3089.0 [2967.0–3760.2] | 3760.2 | 3041.8 |
+| V6 automatic browserWindow | 6413.0 [6091.0–7563.0] | 7563.0 | 6391.0 |
+| V6 automatic editToExit | 7287.7 [7007.2–8552.4] | 8538.9 | 7263.2 |
+| V6 automatic autoLookup | 383.6 [358.4–467.2] | 383.6 | 387.0 |
+
+V6 relative to V4 for full -0.24%, copy +0.69%, shared +6.11%, repeat14 +0.37%, restore +2.13%, repeat16 -10.34%, lookup +30.49%.
+V6 relative to V5 for full -2.65%, copy -1.58%, shared +3.21%, repeat14 -1.25%, restore +3.68%, repeat16 -1.02%, lookup -2.57%.
+
+Individual target overruns in ms
+
+- V6 automatic detectionInternal cycle 1 (3938.0), cycle 2 (4047.0), cycle 3 (3391.0), cycle 4 (3532.0), cycle 5 (3266.0)
+
+
+## Final export with three sessions
+
+No concurrent native work or external scans. Identical sources, approvals, references and contexts, same five-cycle protocol. All 140 records met outcome and integrity checks. Excluding references, 233 sessions started, captured and closed. The project returned to Verify after the run. Times in ms. No absolute timing overruns in this series. The relative lookup ceiling was 311.72 ms and the median was 339.98 ms, 25.43% above V4. Detection met 3 s only with this concurrency in the final matched comparisons. Sequential remains the default. These results cannot clear prior failures.
+
+| Workload | Median [min–max] | First | Later median |
+| --- | ---: | ---: | ---: |
+| V4 full | 2631.0 [2593.6–2991.7] | 2616.9 | 2757.8 |
+| V5 full | 2963.3 [2607.1–3021.4] | 2870.0 | 2984.3 |
+| V6 full | 2796.6 [2666.5–3076.9] | 2666.5 | 2811.1 |
+| V5 guide | 155.9 [152.9–168.7] | 152.9 | 158.2 |
+| V6 guide | 161.0 [156.1–165.3] | 156.8 | 162.6 |
+| V6 automatic guide | 154.9 [153.8–160.8] | 154.5 | 155.7 |
+| V4 copy | 2129.0 [2091.3–2407.7] | 2091.3 | 2137.2 |
+| V5 copy | 2202.0 [2091.5–2264.2] | 2091.5 | 2230.1 |
+| V6 copy | 2288.8 [2173.8–2304.9] | 2195.3 | 2293.6 |
+| V6 automatic copy | 2210.0 [2097.9–2262.2] | 2097.9 | 2210.7 |
+| V4 shared | 2878.2 [2666.6–2906.9] | 2851.3 | 2889.0 |
+| V5 shared | 2875.9 [2778.9–3007.3] | 2778.9 | 2913.6 |
+| V6 shared | 2994.5 [2891.9–3087.9] | 2933.4 | 3038.2 |
+| V4 repeat14 | 2893.0 [2709.7–2999.7] | 2893.0 | 2827.9 |
+| V5 repeat14 | 2998.0 [2702.7–3062.9] | 2702.7 | 3019.9 |
+| V6 repeat14 | 3049.0 [2854.5–3092.6] | 2854.5 | 3060.8 |
+| V4 restore | 2908.2 [2697.1–2984.3] | 2697.1 | 2910.7 |
+| V5 restore | 2957.2 [2807.0–3072.5] | 2807.0 | 3011.4 |
+| V6 restore | 2871.5 [2818.0–3170.6] | 2934.9 | 2858.1 |
+| V4 repeat16 | 559.5 [432.3–649.3] | 432.3 | 580.4 |
+| V5 repeat16 | 495.1 [397.1–661.1] | 397.1 | 517.2 |
+| V6 repeat16 | 483.0 [439.5–610.1] | 439.5 | 527.5 |
+| V4 lookup | 271.1 [264.1–292.7] | 264.1 | 275.7 |
+| V5 lookup | 326.0 [262.3–443.7] | 262.3 | 361.5 |
+| V6 lookup | 340.0 [291.3–420.4] | 291.3 | 371.7 |
+| V6 automatic repair | 5387.7 [5296.2–5462.5] | 5387.7 | 5351.6 |
+| V6 automatic detectionInternal | 2437.0 [2359.0–2500.0] | 2453.0 | 2421.5 |
+| V6 automatic patch | 173.0 [167.4–190.0] | 167.4 | 175.3 |
+| V6 automatic recheck | 2211.2 [2086.4–2253.2] | 2253.2 | 2209.3 |
+| V6 automatic browserWindow | 4519.0 [4321.0–4598.0] | 4598.0 | 4477.0 |
+| V6 automatic editToExit | 5387.7 [5296.2–5462.5] | 5387.7 | 5351.6 |
+| V6 automatic autoLookup | 369.5 [307.6–430.5] | 307.6 | 382.7 |
+
+V6 relative to V4 for full +6.29%, copy +7.51%, shared +4.04%, repeat14 +5.39%, restore -1.26%, repeat16 -13.69%, lookup +25.43%.
+V6 relative to V5 for full -5.63%, copy +3.94%, shared +4.12%, repeat14 +1.70%, restore -2.90%, repeat16 -2.45%, lookup +4.29%.
+
+Individual absolute target overruns in ms
+
+- None

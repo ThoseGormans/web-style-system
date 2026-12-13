@@ -98,7 +98,13 @@ def findings(rows):
 def render(home, data=None, attempt=None):
     from verify_reports import FILTER
     started=perf_counter()
-    data=collect(home) if data is None else data
+    if data is None:
+        data=collect(home)
+        import correction_metrics
+        from verify_state import load
+        if correction_metrics.configured(home):
+            data['corrections']=correction_metrics.project(
+                home,load(local(home,'config.json')),data['rows'],load(local(home,'state.json')),data.get('governance'))
     def resource(name):
         return (HERE/name).read_text(encoding='utf8')
     css=resource('verify_dashboard.css')

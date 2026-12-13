@@ -9,6 +9,7 @@ import subprocess
 import verify
 import verify_metrics as metrics
 import verify_state as state
+from correction_metrics import configured
 
 
 def current_result(root, home):
@@ -27,8 +28,9 @@ def current_result(root, home):
     # Verify journal order and current evidence using the dashboard validators.
     # Repeats and historic report contents cannot establish freshness.
     warnings = set()
-    # Include comparable history for governance, without dashboard annotations.
-    current_only = not config.get('governance')
+    # Retained repairs still need their primary receipts after governance is disabled.
+    has_corrections = configured(home)
+    current_only = not (config.get('governance') or has_corrections)
     rows = metrics.records(home, plan, saved, warnings, current_only, False)
     latest = next((row for row in reversed(rows) if not row.get('reused')),None)
     # Excluded branches and optional timing samples do not affect this scope.
@@ -38,9 +40,14 @@ def current_result(root, home):
             or latest['observer'] not in metrics.ORIGINS):
         return None
 
+    governance=None
     if config.get('governance'):
         import verify_governance
         governance=verify_governance.project(root,home,config,plan,saved,rows,warnings,snapshot)
+    corrections=None
+    if has_corrections:
+        import correction_metrics
+        corrections=correction_metrics.project(home,config,rows,saved,governance)
     # Never contend for the hook writer lock. Revalidate the source, evidence
     # and checkpoint in case a writer or editor changed them during the scan.
     _, final, _, problem = verify.snapshot(root, config)
@@ -65,6 +72,8 @@ def current_result(root, home):
                              counts={k:counts[k] for k in ('Match','Adjust','Unverified')}))
     if config.get('governance'):
         result['governance']=governance
+    if corrections:
+        result['corrections']=corrections
     return result
 
 
@@ -85,6 +94,8 @@ def main():
         try:
             if home and state.load(state.local(home,'config.json')).get('governance'):
                 unavailable['governance']=dict(schema='governance/5',status='Unknown')
+            if home and configured(home):
+                unavailable['corrections']=dict(schema='corrections/6',status='Unknown')
         except metrics.INVALID+(RuntimeError,):
             pass
         print(json.dumps(unavailable))

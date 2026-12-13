@@ -1,5 +1,72 @@
 # Package validation
 
+## V6 candidate from 5b28327
+
+Windows, pinned Python environment, dedicated Chromium 151 and matching driver. Fictional projects only. No background watcher. These interim checks apply to the indicated stages, not to a later release.
+
+1. Before visual work, 44 Node discovery and verification checks plus 5 audit input, 24 stage-one and 2 guided journey tests passed. A trial upgrade from the archived checkpoint retained history and required setup again.
+2. Manual table trial with sequential capture and a full baseline showed 3 Match and About Unverified. Verify only at 14 px and Preview at 15 px each retained 3 Adjust without changing the CSS. Automatic restored 16 px with 3 fresh Match in 13.04 s including history inspection. Repeat produced no second repair. Offline service yielded 3 Unverified without a write. A subsequent connected change repaired in 12.10 s. These are spot observations, not native or benchmark evidence.
+3. Chromium card trials at approved fictional 14 and 16 px restored 64 matching checks per direction. The separate nine-cause sequence retained 9 verified repairs, 0 failed and 0 duplicate. Each ended with 64 fresh matches. Counting only differing properties corrected 688 reported recurrences to 16, independently counted from the original measurements. The 832 historical typography observations are not unique fields. Nested CSS retained Adjust without source writes. An earlier concurrent cleanup timeout remains a failed attempt.
+4. The initial Windows candidate ran `node --test` (125 passed) and `python -B -m unittest discover -s tests -p "*_test.py" -v` (429 run in 291.817 s, 427 passed, one file-link privilege error, one skip). A focused test run detected package changes during capture and withheld results. A frozen copy passed 65 correction tests including interrupted observation, publication restart and failed restoration checks. Later dashboard checks passed 8 Python and 9 Node cases. At 1280, 390 and 320 CSS pixels, Chromium decoded 64 images and resolved all 84 correction links per width. Keyboard disclosure worked without horizontal overflow.
+
+5. The two-direction exercises used saved, pending, synced, refreshed and reopened states with isolated session storage. The second consumer displayed the synchronized receipt. Enlarged and localized records retained readable text. The 320 × 710 dialog measured 118 × 46 px buttons side by side at x=36 and x=166, y=398. In the constrained state both were 160 × 46 at x=36, y=398 and 456. The 390 and 1280 exercises checked their own references. Focus, labels, contrast, fit, cancellation and stacking were checked separately from speech.
+6. Reconciled 27 PDF files against 1,241 ledger checks across the table and nine-repair card exercises. Rendered all 1,545 pages with the pinned PDF renderer. Automated checks compared 2,558 embedded images, 2,731 PNG hashes, 2,731 Markdown links and 1,938 unique dashboard paths. Visually sampled 11 pages. Retained the original recurrence discrepancy separately from the corrected projection.
+7. Synthetic regression cases used an actual fictional decision entry against a measured failure and a controlled UTC clock. Repair was withheld one second before expiry and allowed exactly at and one second after expiry. An adopted 14 px variant without a new reference remained Unverified. A separate simulation supplied a corresponding reference and returned 1 Match and 2 Adjust without changing shared CSS.
+8. Publication restart tests reproduced lost primary credit and a second attempt after rollback. Recovery now retains the matching measured run. Replaying an old grant, replacing one journal, repeating Stop without a prior observation and supplying a computed value from another sheet all failed the new tests before their corrections. The five focused restart tests and 27 transaction tests passed. Matching a property in Preview requires measured evidence and a reference even when a different property failed. Eleven accounting unit tests passed.
+9. [Performance measurements](docs/V6-PERFORMANCE.md) use matched archived inputs with the watcher off. No results from manual work or simulated events count toward native A–G proof.
+
+### Staged V6 package checks
+
+A 407-file export of the Git index (tree 0d24570c8de8f8a4d4337a10298d64fb57a71101, before final documentation updates) was copied to a disposable Windows folder. The skill fingerprint was 8cfd1f3d53263b1383a4472c51ce1447b8f9756cccb9a96559b720b47ccdde92. Tests used Node 26.14.0 and Python 3.12.14.
+
+| Check | Observed result |
+| --- | --- |
+| `node --test` | 127/127 passed, 8.996 s |
+| `python -B -m unittest discover -s tests -p "*_test.py" -v` | 448 run, 446 passed, 1 error, 1 skip in 412.360 s |
+| Windows file symlinks | verify_state_test.InventoryTest.test_invalid_input_and_links stopped at WinError 1314. style_standard_pdf_test.StandardPDFTests.test_symlink_image_escape_is_rejected_if_supported skipped. No privilege change or test modification. The same two tests passed on Linux below. |
+| Installation and upgrade | Two fresh fictional Codex project installs had the identical current fingerprint, three exact project commands each and watcher inactive. No native trust, editor session or live result claimed. An archived V5 manual project upgrade withheld the stale lookup and kept original artifacts and decisions byte-for-byte. |
+| Manual Chromium | Two sessions, separate clean cards14, cards16 and dialog fixtures. Original and fresh evidence IDs differed. Each edit had exactly one primary result. Corrected revisions changed only the granted CSS relative to the injected defect. Every final source hash matched its clean fixture. Final checks were 64 Match, 64 Match and 9 Match respectively. Each exercise recorded one eligible, one attempted and one verified cause with no duplicate or evidence gap. All three grants were revoked. |
+| Dashboard | Actual single-repair snapshot from the new cards16 exercise. Chromium decoded 64 images and found 68 of 68 correction links per viewport. Enter opened the disclosure at 1280, 390 and 320 px. Document width equalled viewport width. The complete images take more vertical space than the synthetic proposal. Snapshot counts differ from the nine-cause replay. |
+| Local review | Independent correctness, security and simplicity passes. The local redacted pattern check found no matches in the 36 staged paths. Its additional history pass flagged seven previous test blobs in pack, release-assets and page-audit rejection tests. Manual triage traced those hits to intentionally invalid inputs. This limited check does not replace the requested security scanners. |
+
+The final multi-edit cards16 campaign used two concurrent Chromium sessions per review with the watcher off. The first three typography causes verified. The 1.5 px letter-spacing defect was skipped when Documents saved returned the blank startup URL (35 Match, 21 Adjust, 8 Unverified, no image for that view). Kept the failed evidence. Revoked the grant, manually removed only the injected fault, then verified a clean baseline. Alignment, color, shared button weight and the two 14 px introductions all verified. A distinct 1 px letter-spacing edit then verified under a new grant. All nine prior records remained unchanged.
+
+Independent reconstruction checked all ten cause records, the full baseline and manual restoration, primary receipt ownership, original and corrected ledgers, report hashes, exact changed file and final application hashes. Nine eligible, nine attempted, nine verified, one skipped for incomplete evidence, zero duplicate repairs, zero measured regressions, 16 recurring font-size differences. The scoped 100% rate is not a ten-out-of-ten claim. The earlier skipped view was still Unverified. The final grant was revoked. These manual trials cannot prove native delivery or independently establish total unauthorized writes or false passes outside the observed exercises.
+
+At the initial checkpoint no deployment, native account turns or trust changes had taken place. Retain both startup and shutdown issues in the [timing record](docs/V6-PERFORMANCE.md).
+
+### Resumed validation
+
+**Scoped security review.** On staged tree bdc9b30c957891c1cf46b9e8380eff1ff8c2302d, Gitleaks 8.30.1 reported no matches in the 407-file export or 76 reachable commits. ClamAV 1.5.5 with refreshed signatures reported 0/407 infected. Strict pip-audit 2.10.1 reported no known vulnerabilities for ten documentation pins and four direct optional audio pins. This does not assess unlisted dependencies.
+
+CodeQL 2.27.6 security-extended covered 83/83 Python and 40/40 JS/TS files, with two Actions files reported. After correcting the local diagnostics directory and interpreter selection, Python had no alerts. Five inherited JS alerts were reviewed. The dashboard link and image assignments at verify_dashboard.mjs lines 46, 387 and 426 receive constrained run prefixes, fixed artifact names or validated picture names. The catalog-preview test lines 59 and 99 assert rejection. No reachable issue confirmed in these paths. Managed scanning was unchanged.
+
+David accepted the V6 dashboard visuals and usability after the desktop and mobile comparisons. On December 13 he authorized scoped native trials, disposable scanners and Linux validation. This decision is separate from automatic project write permission and from technical test results.
+
+**Linux file links.** On Alpine 3.23, kernel 6.18.67-0-virt, Python 3.12.16, an offline QEMU guest ran as UID 65534 with zero capabilities. Both original Windows-blocked cases passed unchanged against real symlinks. Nine additional inventory tests and nine policy/preview tests passed (20 distinct tests total, no skips). Inputs matched the indexed source. This is focused cross-platform coverage, not a full Linux suite.
+
+An additional synthetic transaction refused a stylesheet link outside the project and left its target unchanged. The first test harness incorrectly expected another attempt under the rejected edit ID. Retained the failure. The corrected harness required that replay to stay rejected and verified a fresh edit with a regular file. Neither control used a live browser. Guest images and downloads were removed.
+
+**Matched fixture evidence.** The five new dialog projects produced 15 reports. Rendered all 195 PDF pages and reconciled 285 embedded images, 330 PNGs, 420 Markdown links and 270 dashboard paths. All five dashboards agreed with their ledgers and with the single credited cause in each project. These were automated checks. See the [fixture timings](docs/V6-PERFORMANCE.md#five-matched-discovery-and-dialog-samples).
+
+**Native protocol.** Two fictional projects used the staged skill, with the watcher inactive. The first listing exposed eight unrelated plugin hooks. Scoped exclusions were applied in disposable project settings before accepting only the three reviewed project commands. The card project also had a hook-list timeout before a successful preflight. Both client preflights passed. A separate observer recorded source, journal, ledger and receipt transitions outside the projects. Sampling at 40 ms can miss intermediate writes. Client events, file hashes, times and independent receipt checks supplement the samples. Manual baseline and preflight work receives no native delivery credit.
+
+| Table turn | Reconciled outcome |
+| --- | --- |
+| A, Verify | 14 px remained, three Adjust and one primary receipt. |
+| B, Preview | 15 px remained, exact 15 to 16 px proposal, three Adjust and one receipt. |
+| C, Automatic | 14 px, three original Adjust. One shared correction to 16 px, three fresh Match and a single primary receipt. |
+| F, unavailable driver | Three routes still responded. Three Unverified, no correction, 15 px remained. |
+| E, driver restored | Valid 16 px edit retained, three Match without correction. |
+| G, interrupted | Interrupted after the edit was observed. No receipt, lookup Unavailable, interruption retained. |
+| R, separate recovery edit | 16 px, three Match and one fresh receipt. The missing G receipt remains visible. |
+
+Six completed turns produced six primary receipts. The denominator including G is seven, with one missed and zero duplicates. Across the table project, including its manual baseline with the About gap and the internal original, 8 PDFs, 48 pages, 54 embedded images, 75 PNGs, 75 Markdown links and 95 dashboard paths reconciled. Lookup, original and corrected ledgers and source revisions were checked independently. [Native timing and usage](docs/V6-PERFORMANCE.md#native-table-timings).
+
+**Native D.** In the second project an ordinary edit changed product and location text in the third card to 14 px. Eight views produced 48 Match and 16 Adjust. One shared correction restored 16 px and 64 fresh checks matched. The ledger, lookup and dashboard agreed on one verified cause with no duplicate. There were 19 additional exercise results. Reconciled 3 PDFs, 233 rendered pages, 392 embedded images, 416 PNGs, 416 Markdown links and 318 dashboard paths including baseline and original evidence.
+
+Across both projects all seven completed turns produced one primary each. The interruption remains a separate missed delivery. The trial operators disabled writing and removed the two project trust entries and six hook entries. A private removal check initially omitted the expected policy head update. The revised check verified the two revocation checksums and the exact changed file set. No approval transferred to other projects.
+
 ## V5 driver cleanup and history investigation from 082a1d0
 
 ### Driver deadline

@@ -1,5 +1,27 @@
 # Web Style System development status
 
+## V6 candidate from 5b28327 · December 13, 2026
+
+**Verified functional checkpoint with open performance limits.** [Measured evidence and outstanding checks](VALIDATION.md#v6-candidate-from-5b28327). No production write authorization. Existing V1–V5 decisions remain scoped as recorded.
+
+- Discovery and upgrade checks preceded the fictional trials. The verifier retains the About gap.
+- The portable scripts add explicit permission, measured CSS provenance, a recoverable transaction and a fresh review for each proposed correction. The default remains Verify only.
+- Real Chromium manual trials covered both card sizes, saved and synchronized records, shared typography, buttons and the three dialog widths. Local lookup and the dashboard expose correction history separately from owner acceptance.
+- David accepted the V6 dashboard visuals and usability on December 13. This does not grant automatic write permission to a project or extend any prior page approval.
+- Both isolated Codex preflights passed. Live table turns A–C each produced one receipt with the watcher off. Verify retained the fault, Preview retained it with an exact diff, and Automatic restored 16 px with three new matches. The automatic edit took 21.491 s to receipt, including editor time.
+- The four local scanners ran on the initial staged export. The five matched discovery and full dialog regression samples all passed the 10-minute fixture limits. Inherited Chromium reliability, V4-relative lookup, speech and equivalent-session token targets remain open.
+
+### Validation checkpoint
+
+- [Operating guide](docs/V6-CORRECTIONS.md), [fixture instructions](examples/verify-v6/README.md), [accounting](docs/V6-METRICS.md) and [timing evidence](docs/V6-PERFORMANCE.md).
+- The V6 CLI, policy, source mapper, engine, checks, transaction and metrics scripts separate permission, repair and accounting. Verify, capture and hooks link measured declarations, edit ownership and receipts. The dashboard and local result expose read-only evidence. The skill and runtime guide explain the opt-in boundary. The fictional demo, exercise and correction tests cover cards, dialogs, denied writes, recovery and reporting.
+- Both fictional workspaces passed live trials A–G and a separate recovery edit. Seven completed turns produced seven primary receipts. The deliberate interruption produced no receipt and stayed in the denominator. Card correction restored 64 matches across eight views. Both adapters, temporary project trust and hook grants were removed. No trial correction write grant remains after cleanup.
+- A staged upgrade withheld stale clearance, required fresh setup, retained the old decision history and artifacts and produced the expected new Incomplete result. Report inspection and original approvals remain separate from V6 owner acceptance.
+
+### Remaining gates
+
+The exported package passed 127 Node and 446 Windows Python checks. The two Windows file-link gaps passed unchanged in a 20-test Linux subset. In the final nine-eligible-cause exercise, all nine verified with a separate skipped observation retained. No automatic project write grants remain active in the completed exercises. The staged sequential timing series stopped on a cleanup failure. The final two- and three-session series each completed 140 records and closed all 233 measured sessions. Three sessions met the 3 s detection target (2.437 s) and repair took 5.388 s. Two sessions missed detection (3.532 s). Lookup exceeded V4 by 30.49% and 25.43% respectively, above the approved 15%. Browser cleanup and blank startup URL failures recurred. No actual speech or equivalent-session savings proof was added. See [validation](VALIDATION.md#staged-v6-package-checks).
+
 ## V5 Chromium cleanup from 082a1d0 · December 13, 2026
 
 **Tested with limits.** [Driver, history and matched performance evidence](VALIDATION.md#v5-driver-cleanup-and-history-investigation-from-082a1d0). A 26-second driver deadline allowed cleanup during a prolonged startup stall without extending the client waits. The verifier still refused the stalled capture. An actual stall recurred, so browser reliability remains open.

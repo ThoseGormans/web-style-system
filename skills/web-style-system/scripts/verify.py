@@ -60,15 +60,44 @@ def read_state(home):
         return {}
 
 
+
+def _ledger(home,entry):
+    key=entry["runId"]
+    require(re.fullmatch("[a-f0-9]{32}",key),"Invalid run identity.")
+    folder=local(home,"runs/"+key,must_exist=True)
+    ledger=local(folder,"page-verification.json",must_exist=True)
+    raw=ledger.read_bytes()
+    require(sha256(raw).hexdigest()==entry["sha256"],"Report digest mismatch.")
+    data=parse_json(raw)
+    require(data["runId"]==key,"Wrong evidence run.")
+    return folder,data
+
+
+def _artifacts(folder,data):
+    for path,sha in data["artifacts"].items():
+        require(file_hash(local(folder,path,must_exist=True))==sha,"Report artifact changed.")
+    for page in data["pages"]:
+        for img in page["images"]+([page["before"]] if page.get("before") else [])+[p["reference"] for p in page["comparisons"] if p.get("reference")]:
+            require(file_hash(local(folder,img["path"],must_exist=True))==img["sha256"],"Report image changed.")
+
+
+def correction_evidence(home,run_id):
+    try:
+        require(re.fullmatch("[a-f0-9]{32}",run_id),"Invalid correction run.")
+        entry=load(local(home,"correction-evidence/"+run_id+".json",must_exist=True))
+        require(entry["runId"]==run_id,"Wrong correction ledger.")
+        folder,data=_ledger(home,entry)
+        _artifacts(folder,data)
+        return data
+    except (OSError,ValueError,KeyError,TypeError,AttributeError):
+        return None
+
+
 def receipt(home,entry):
     if not entry:
         return None
     try:
-        folder=local(home,"runs/"+entry["runId"],must_exist=True)
-        ledger=local(folder,"page-verification.json",must_exist=True)
-        raw=ledger.read_bytes()
-        require(sha256(raw).hexdigest()==entry["sha256"],"Report digest mismatch.")
-        data=parse_json(raw)
+        folder,data=_ledger(home,entry)
         # load resolves the complete path. Only allow a single journal basename.
         require(re.fullmatch("[a-f0-9]{32}",data["editId"]),"Invalid receipt owner.")
         name=data["editId"]+".json"
@@ -76,23 +105,55 @@ def receipt(home,entry):
                 "Missing verification receipt.")
         journal=load(home/"edits"/name)
         require(journal==data["impact"] and journal["source"]==data["candidate"]["revision"],"Missing edit entry.")
-        for path,sha in data["artifacts"].items():
-            require(file_hash(local(folder,path,must_exist=True))==sha,"Report artifact changed.")
-        for page in data["pages"]:
-            for img in page["images"]+([page["before"]] if page.get("before") else [])+[p["reference"] for p in page["comparisons"] if p.get("reference")]:
-                require(file_hash(local(folder,img["path"],must_exist=True))==img["sha256"],"Report image changed.")
+        _artifacts(folder,data)
         return data
     except (OSError,ValueError,KeyError,TypeError):
         return None
 
 
-def inventory(root,home,config,trigger,full=False,observe=False,turn=None):
+def inventory(root,home,config,trigger,full=False,observe=False,turn=None,recovering=False):
+    events=[]
+    if (home/"corrections.v6.json").exists() or (home/"corrections-head.v6.json").exists():
+        import correction_transaction as transaction
+        events=transaction.history(home)
+        require(recovering or not any(e["status"] in transaction.ACTIVE for e in events),
+                "Interrupted correction. Run correct.py recover before reviewing.")
     plan,current,model,problem=snapshot(root,config)
     saved=read_state(home)
     previous=saved.get("source",current)
     delta=state.impact(previous,current)
     last=receipt(home,saved.get("last"))
     pending=saved.get("pending")
+    # A crash can leave an already verified repair awaiting publication.
+    # Rejoin only the exact revision, edit and measured ledger. During rollback
+    # keep the pending identity but always remeasure the restored bytes.
+    if pending and events and not local(home,"results/"+pending["id"]+".json").exists():
+        for event in reversed(events):
+            if event["edit"]!=pending["id"] or not event["attempted"]:
+                continue
+            if event["status"]=="verified":
+                rid=event["corrected"]
+            elif event["status"]=="rolledBack" and event.get("restorationVerified") is True:
+                rid=event["restored"]
+            elif recovering and event["status"] in transaction.ACTIVE:
+                continue
+            else:
+                break
+            fresh=correction_evidence(home,rid)
+            require(fresh and fresh["editId"]==pending["id"],"Review interrupted repair evidence.")
+            if fresh["impact"]["source"]==fresh["candidate"]["revision"]==digest(current):
+                pending=fresh["impact"]
+                save(local(home,"edits/"+pending["id"]+".json"),pending)
+                saved.update(pending=pending,source=current)
+                save(home/"state.json",saved)
+                if not recovering and saved.get("interrupted")!=pending["id"]:
+                    record=load(local(home,"correction-evidence/"+rid+".json"))
+                    require(_ledger(home,record)[1]==fresh and snapshot(root,config)[1]==current,
+                            "Changed recovery evidence.")
+                    save(local(home,"results/"+pending["id"]+".json"),record)
+                    previous=current
+                    delta=state.impact(previous,current)
+            break
     if pending and local(home,"results/"+pending["id"]+".json").exists():
         # Publication can finish before the atomic state checkpoint does.
         record=load(local(home,"results/"+pending["id"]+".json"))
@@ -182,6 +243,8 @@ def inventory(root,home,config,trigger,full=False,observe=False,turn=None):
     turns=saved.get("pendingTurns",[]) if pending else []
     if turn and turn not in turns:
         turns.append(turn)
+    if trigger=="PostToolUse" and observe and turn and config.get("governance"):
+        saved["correctionObservation"]=[turn,edit["id"],edit["source"]]
     saved.update(source=current,pending=edit,pendingTurns=turns)
     save(home/"state.json",saved)
     return plan,current,model,problem,saved,edit,last
@@ -218,9 +281,12 @@ def source_hint(root,plan,page,check,edit):
         check["sourceHint"]="; ".join(hints)
 
 
-def run(root,home,config,trigger,full=False,observe=False,turn=None,continuation=False):
+def run(root,home,config,trigger,full=False,observe=False,turn=None,continuation=False,allow_correction=False,recovering=False):
     start=time.monotonic()
-    plan,current,model,problem,saved,edit,last=inventory(root,home,config,trigger,full,observe,turn)
+    observed=None
+    if config.get("governance") and trigger=="Stop" and turn and not continuation:
+        observed=read_state(home).get("correctionObservation")
+    plan,current,model,problem,saved,edit,last=inventory(root,home,config,trigger,full,observe,turn,recovering)
     if observe:
         return {"pending":bool(edit)}
     if not edit:
@@ -244,15 +310,56 @@ def run(root,home,config,trigger,full=False,observe=False,turn=None,continuation
                 save(home/"state.json",saved)
             return result
         return dict(outcome=GAP,nextAction="No edit or current verification. Run a full review.",affected={})
+    correction=False
+    owned=observed==[turn,edit["id"],edit["source"]]
+    if (owned or allow_correction) and config.get("governance") and edit.get("eligible"):
+        import correction_policy as policy
+        try:
+            correction=policy.current(root,home)["mode"] in ("automatic","preview")
+        except (ValueError,KeyError,TypeError,OSError):
+            # Invalid permissions cannot authorize writes or suppress ordinary verification.
+            correction=False
+    data,record=measure(root,home,config,trigger,full,start,plan,current,model,problem,edit,last,
+                        correction or recovering)
+    if correction:
+        from correction_engine import process
+        data,record,current=process(root,home,config,plan,current,model,data,record,start)
+        edit=data["impact"]
+        require(snapshot(root,config)[1]==current,"Source changed during correction. Review the pending edit.")
+        if saved["pending"]!=edit:
+            save(local(home,"edits/"+edit["id"]+".json"),edit)
+            saved.update(pending=edit,source=current)
+            save(home/"state.json",saved)
+    run_id=record["runId"]
+    outcome=data["summary"]["outcome"]
+    revision=data["candidate"]["revision"]
+    save(local(home,"results/"+edit["id"]+".json"),record)
+    owners=saved.pop("pendingTurns",[])
+    saved.pop("correctionObservation",None)
+    if not owners and last and last["candidate"]["revision"]==revision:
+        owners=saved.get("reviewTurns",[])
+    saved.update(last=record,pending=None,source=current,turn=turn,reviewTurns=owners)
+    if outcome==PASS:
+        saved["lastSuccess"]=record
+    save(home/"state.json",saved)
+    from verify_reports import dashboard
+    dashboard(home,attempt=edit["id"])
+    return brief(data)
+
+
+def measure(root,home,config,trigger,full,start,plan,current,model,problem,edit,last,correction=False):
+    """Write immutable evidence only. The caller publishes one final receipt."""
     run_id=uuid.uuid4().hex
     folder=local(home,"runs/"+run_id)
     folder.mkdir(mode=0o700)
     pages=[]
+    sources={}
     stamp=hooks.now()
     revision=digest(current)
     affected=[p for p in plan["pages"] if p["id"] in edit["affected"]]
     registry=(model or {}).get("governance")
-    for row in browser.inspect_pages(root,folder,plan,affected,model,revision,config):
+    settings=dict(config,correction=True) if correction else config
+    for row in browser.inspect_pages(root,folder,plan,affected,model,revision,settings):
         key=row["page"]
         row["beforeReason"]="No matching capture of the immediately preceding source."
         if (last and last["candidate"]["revision"]==edit.get("previous")
@@ -267,6 +374,8 @@ def run(root,home,config,trigger,full=False,observe=False,turn=None,continuation
         for check in row["checks"]:
             if registry:
                 from verify_governance import bind
+                if correction and check.get("declarations"):
+                    sources[check["id"]]=check["declarations"]
                 bind(root,current,registry,key,check)
             source_hint(root,plan,key,check,edit)
             check.update(context=row["context"],evidence=row["images"],approval="applicable" if check["expected"] else "unresolved")
@@ -310,12 +419,14 @@ def run(root,home,config,trigger,full=False,observe=False,turn=None,continuation
               standard=model["style"] if model else None,scope=[p["context"] for p in pages],
               pages=pages,checks=checks,comparison=pairs,impact=edit,summary=status,fixes=[])
     # The independent edit entry survives a failure anywhere in rendering or delivery.
-    from verify_reports import reports,dashboard
+    from verify_reports import reports
     if registry:
         from verify_governance import receipt_summary
         data["governance"]=receipt_summary(data,registry)
         if counts["Adjust"] and data["governance"]["actions"]:
             status["nextAction"]=data["governance"]["actions"][0]
+    if correction:
+        data["correctionSources"]=sources
     reports(folder,data)
     data["artifacts"]={p.name:file_hash(p) for p in folder.iterdir()
                        if p.suffix in {".md",".pdf"} or (('-v4-' in p.name or '-v5-' in p.name) and p.suffix=='.png')}
@@ -325,16 +436,10 @@ def run(root,home,config,trigger,full=False,observe=False,turn=None,continuation
     ledger=folder/"page-verification.json"
     atomic(ledger,json.dumps(data,indent=2,ensure_ascii=False).encode())
     record=dict(runId=run_id,sha256=file_hash(ledger))
-    save(local(home,"results/"+edit["id"]+".json"),record)
-    owners=saved.pop("pendingTurns",[])
-    if not owners and last and last["candidate"]["revision"]==revision:
-        owners=saved.get("reviewTurns",[])
-    saved.update(last=record,pending=None,source=current,turn=turn,reviewTurns=owners)
-    if outcome==PASS:
-        saved["lastSuccess"]=record
-    save(home/"state.json",saved)
-    dashboard(home,attempt=edit["id"])
-    return brief(data)
+    if correction:
+        local(home,"correction-evidence").mkdir(mode=0o700,exist_ok=True)
+        save(local(home,"correction-evidence/"+run_id+".json"),record)
+    return data,record
 
 
 def status(root,home,config):
