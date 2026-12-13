@@ -1,5 +1,11 @@
 # Web Style System development status
 
+## V5 startup follow-up from 689a1fb · December 12, 2026
+
+**Tested with limits.** [Startup investigation and measurements](VALIDATION.md#v5-startup-investigation-from-689a1fb). Reproduced a three-session configuration stall before the local application received a request. Added a failure and cleanup regression in tests/verify_capture_test.py. Retained the original runtime, settings, approvals and verification requirements.
+
+Delaying admission increased review time without proving a reliability gain. Alternative Python launch modes missed the lookup budget. The measured two-call token floor exceeds the target. Three-session reliability, lookup overhead, equivalent-session savings and speech remain open. No new native delivery or visual acceptance claim.
+
 ## V5 navigation follow-up from 741646b · December 12, 2026
 
 **Tested with limits.** [Navigation evidence](VALIDATION.md#v5-navigation-from-741646b). Five consecutive three-session cycles completed with the existing driver configuration and five with a temporary pipe comparison. Neither reproduced the intermittent blank URL. Kept the original runtime and added regression coverage for rejecting unexpected routes before and during capture. Reliability, lookup overhead, equivalent-session token savings and screen reader speech remain open. All approvals stand.

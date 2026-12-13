@@ -1,5 +1,59 @@
 # Package validation
 
+## V5 startup investigation from 689a1fb
+
+### Three-session startup
+
+A dedicated verbose ChromeDriver trace reproduced a failure before the local application received a request. With three simultaneous Chromium 151.0.7922.34 sessions per round, 390 × 844, a fictional loopback page and a 90 ms server delay, nine rounds completed. Round ten had two successes and a browser configuration timeout followed by a cleanup failure. The trace showed initial navigation to the browser startup URL, an empty document and continued polling for pending navigation. Of 30 launches there were 29 screenshots, 87 URL responses and 29 Quit responses. Stopped the leftover test browser. This isolates one startup stall but does not explain every earlier unexpected URL or renderer failure.
+
+With the same checks and launch offsets of 0, 200 and 400 ms, 15/15 rounds completed with 45 screenshots, 135 URL responses and 45 closes. Median round time was 2.13 seconds (2.05–2.36). These are focused capture trials with no style rules, separate from full verification.
+
+The candidate spaces admissions to page inspection by 200 ms only when the effective pool size is three. The gate is per review and released before inspection. It does not guarantee the same interval between driver requests, which depend on page preparation. One- and two-worker paths do not wait. No retry, longer timeout, URL exception, or substitution of prior evidence. This candidate was discarded.
+
+### Lookup and token constraints
+
+Measured 12 rotating and reversed rounds of six fresh-process commands on two retained V4 and V5 projects with identical candidate hashes and outcomes over 25 reviews and five reuses, at their recorded two-session setting. All 72 responses agreed within each version except for the generation timestamp. V5 matched its dashboard and all 1184 file hashes and modification times stayed intact.
+
+| Python 3.12.14 launch | V4 median ms (range) | V5 median ms (range) |
+| --- | ---: | ---: |
+| Virtual environment, -B | 296.495 (289.11–350.17) | 458.235 (427.49–618.23) |
+| Virtual environment, -BES | 300.56 (282.66–372.03) | 444.025 (425.19–524.12) |
+| Base interpreter, -BES | 286.85 (276.95–306.51) | 439.13 (416.18–489.46) |
+
+Ignoring Python environment settings and skipping site initialization did not bring any matched pair of medians within 15%. Kept the documented command. This comparison of completed histories differs from measurements while history grows.
+
+Reconciled the historical V5 account pair by call. The repeat's first input (25817) plus the cached subset of its second input (25728) account for 51545 of 51963 tokens, without counting any input twice. Holding those two components fixed and eliminating all 418 other tokens would save only 0.751% against the 51935 fresh total. The 60% limit of 20774 would require reducing those components by at least 30771. Any new paired configuration must measure its own baseline. No additional account starts or new speech evidence.
+
+### Regression checks
+
+The clean export cb235cc6c4b04d227e0700ab049edf445c11665a passed 123/123 Node tests. Windows Python ran 361 tests in 307.672 seconds, with 359 passes including all 42 governance tests. The inventory file-link test returned WinError 1314 and the PDF image-link test skipped. Prior Linux evidence is historical. The candidate runtime stayed unchanged for its subsequent tests before being discarded. Replaced a wall-clock test of total delay with a controlled clock checking each admission delay. A barrier requires all three inspections to overlap. All seven session tests passed again on b7e12265c4ec48e5dc42a50f1dc6cbe11661026e.
+
+The upgrade withheld stale evidence and preserved history and artifacts, then produced a new Incomplete review. Local CodeQL security-extended checked 66 Python files with zero alerts, 38 JS files and reported two Actions files. Managed setup excludes fork pull requests. Five existing JS alerts concerned constrained local URLs at verify_dashboard.mjs 44, 378 and 417 and negative test assertions at catalog-preview.test.mjs 59 and 99. Rejected 12 image names, six run IDs and 15 tile URLs, omitted four unknown artifacts and retained four valid names. No confirmed reachable finding. pip-audit reported no known vulnerabilities for the ten pinned packages.
+
+### Matched three-session browser trial
+
+Five alternating pairs used Chromium 151.0.7922.34 at 390 × 844 with the same input hashes, manual setup and watcher disabled. All cycles completed. No native delivery credit. V4 was 1f3801c and V5 was the paced candidate.
+
+| Process ms | V4 median (range) | Paced V5 median (range) | Change |
+| --- | ---: | ---: | ---: |
+| Full | 2738.15 (2451.36–3992.71) | 3311.38 (2723.49–3962.68) | +20.93% |
+| One edit | 2139.60 (1865.63–3189.23) | 2143.64 (1919.12–3135.02) | +0.19% |
+| Shared failure | 2910.63 (2649.38–4065.46) | 3142.47 (2774.07–4232.96) | +7.97% |
+| Repeat failure | 2745.77 (2607.13–4192.15) | 2990.37 (2829.96–4002.68) | +8.91% |
+| Restoration | 3341.71 (2679.24–4177.82) | 3088.89 (2790.85–3771.80) | −7.57% |
+| Passing reuse | 645.60 (393.96–939.59) | 551.34 (392.19–728.65) | −14.60% |
+| Local lookup | 316.25 (264.52–464.02) | 417.12 (275.01–718.53) | +31.90% |
+
+Full review and lookup missed their 10% and 15% budgets. Reuse met its 15% budget. The dashboard's internal paired full-review overhead was 23.10%. Lookup agreed with dashboard metrics including 15 eligible edits, 15 fresh, five reuses, zero missed and zero duplicate receipts. About remained Unverified, with three of four required checks matching.
+
+### Direct V5 comparison and decision
+
+Ran a second five-pair alternating block using 689a1fb and the candidate with identical three-session settings. Confirmed equal source hashes, outcome counts and reuse per case. Process medians in ms (original to candidate) were full 2797.36 to 2885.72, edit 2064.37 to 2129.74, shared failure 2949.77 to 2996.75, repeat failure 2885.75 to 2995.14, restoration 2947.01 to 3210.00, reuse 513.63 to 503.57 and lookup 367.02 to 334.30. The lookup path does not launch browsers, so its variation cannot be attributed to pacing.
+
+Both builds completed every cycle. The direct comparison showed no demonstrated reduction in failures and added 3.16% median full-review time and 8.92% restoration time. Discarded the pacing change and its scheduling test. Across both blocks, checked 100 receipts, 260 measured comparisons, 108 identical PNG pairs, 520 PDF page hashes, 1032 dashboard targets and 585 V5 images.
+
+Retained only a simulated regression for the reproduced configuration and cleanup timeouts. It requires Unverified, both failure reasons, no session identifier disclosure, no returned or saved image, three connection close calls and the exact startup, configuration and cleanup request sequence with no navigation or replay. On the unchanged 689a1fb runtime, 22 capture and six session tests passed. The full suite above was for the experimental build.
+
 ## V5 navigation from 741646b
 
 Used fresh fictional manual installations, watcher inactive, Chromium 151.0.7922.34 at 390 × 844 with three concurrent sessions. Ran five cycles first on the original build and then five on a disposable copy using ChromeDriver's remote debugging pipe. Verbose local driver logs confirmed the pipe flag on all 68 comparison launches and none in the baseline. Both traces recorded 204 URL responses and 68 Quit responses each.

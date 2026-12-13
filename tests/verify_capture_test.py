@@ -83,6 +83,25 @@ class CaptureTests(Fixture):
         self.assertNotIn('private',str(row))
         self.assertFalse(row['images'])
 
+    def test_configuration_stall_and_cleanup_timeout_never_reach_application(self):
+        settings=dict(driver='http://127.0.0.1:9515',origin='http://127.0.0.1:8124')
+        with patch.dict(os.environ,WSS_CHROMIUM_BINARY=sys.executable),patch.object(vc,'HTTPConnection') as client:
+            conn=client.return_value
+            response=conn.getresponse.return_value
+            response.status=200
+            response.read.return_value=b'{"value":{"sessionId":"private","capabilities":{"browserName":"chrome","browserVersion":"151"}}}'
+            conn.getresponse.side_effect=[response,TimeoutError('private'),TimeoutError('private')]
+            row=vc.inspect(self.root,self.folder,self.plan,self.page,self.model,'hash',settings)
+        self.assertEqual([call.args[:2] for call in conn.request.call_args_list],[
+            ('POST','/session'),('POST','/session/private/goog/cdp/execute'),('DELETE','/session/private')])
+        self.assertEqual(conn.close.call_count,3)
+        self.assertEqual(row['checks'][0]['outcome'],'Unverified')
+        self.assertIn('browser configuration timed out',row['checks'][0]['reason'])
+        self.assertIn('cleanup also failed',row['checks'][0]['reason'])
+        self.assertNotIn('private',str(row))
+        self.assertFalse(row['images'])
+        self.assertFalse(list(self.folder.iterdir()))
+
     def test_failed_cleanup_cannot_replace_the_original_capture_failure(self):
         def driver(_,method,path,data=None):
             if path=='/session':
