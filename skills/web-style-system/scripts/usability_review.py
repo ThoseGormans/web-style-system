@@ -25,7 +25,7 @@ def comparison(view):
 
 
 def build(required, views, revision, timestamp, *, fixture, analyze, previous=None, decisions=(),
-          assessments=(), gaps=(), evaluation=None, safety=None, prevention=(), trials=(), repeats=None):
+          assessments=(), gaps=(), evaluation=None, safety=None, prevention=(), trials=(), repeats=None, run=None):
     """Only a fully remeasured scope can close a prior cause."""
     manifest = {r['id']:r for r in required}
     require(len(manifest)==len(required), 'Duplicate view ID.')
@@ -93,7 +93,8 @@ def build(required, views, revision, timestamp, *, fixture, analyze, previous=No
                 state='Expired'
             valid = state not in ('Withdrawn','Expired')
             f.update(decision=state,ownerResponse=decision['response'],expiry=expiry,
-                     reused=valid and decision['revision']!=revision,
+                     reused=valid and (decision['revision']!=revision or
+                                       bool(decision.get('run') and run and decision['run']!=run)),
                      nextAction=('Review the changed decision.' if not valid else
                                  'Separate implementation permission required.' if state=='Approved' else
                                  'Revise the proposal.' if state=='Revise' else 'Preserve the owner decision.'))

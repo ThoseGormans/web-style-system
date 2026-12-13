@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V7 guidance and history checks · December 13, 2026
+
+After af89f11, local-result.py and usability.py move optional evidence validation before the final source and receipt checks and remove a redundant path resolution for strictly validated digest filenames. usability_metrics.py and usability_review.py count only active questions and distinguish repeated receipts at identical revisions. tests/v7_review_test.py verifies the boundaries. Five manual Chromium edits confirmed pre-edit guidance and repeated decision behavior. README.md and docs/V7-USABILITY.md describe the supported review. docs/V7-PERFORMANCE.md records the first comparison. Keep all three inherited targets open pending direct evidence.
+
 ## V7 dashboard accepted · December 13, 2026
 
 David explicitly accepted V7 dashboard visuals and usability after receiving the 1280, 390 and 320 px comparisons and interactive fictional example. This applies to the reviewed design only. verify_dashboard.mjs and CSS add optional review details and filters. usability_fixture.py creates isolated fictional reports. examples/verify-v7 contains the independent browser probes and adjudication protocol. tests/v7_dashboard*, tests/v7_fixture_test.py cover the rendering and evidence boundaries. Outstanding technical trials and publication remain separate.

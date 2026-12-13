@@ -62,7 +62,8 @@ def metrics(report, evaluation=None, safety=None, trials=(), prevention=(), repe
         ' · seeded edits '+str(sum(x['seeded'] for x in prevention)))
     states = ('Reused','Pending','Approved','Deferred','Kept','Expired','Withdrawn','Revise')
     add('K07','Repeated questions',repeats,'questions','Scoped decisions',
-        ' · '.join(s+' '+str(sum(f['reused'] if s=='Reused' else f['decision']==s for f in current)) for s in states))
+        ' · '.join(s+' '+str(sum(f['reused'] if s=='Reused' else f['decision']==s
+                                 for f in current if not f.get('historical'))) for s in states))
     steps = [v.get('comparison') if not f.get('historical') and f['revision']==report['revision'] else None
              for f in current if f['kind']=='steps' for v in f['views']]
     add('K08','Task effort',count(sum(map(bool,steps)),len(steps)),

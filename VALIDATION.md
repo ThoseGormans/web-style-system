@@ -1,5 +1,11 @@
 # Package validation
 
+## V7 guidance and profile after af89f11
+
+The first five manual guided edits found two reporting defects. Identical source revisions with different receipts failed to count reused decisions, and historical findings inflated pending questions. Failing regression cases added before fixes. The final v7_review_test.py run passed 21/21 in 6.253 s including a source edit during projection and an invalid historical path. Five additional isolated manual Chromium copy edits alternating two labels used synthetic Defer decisions, unchanged source hashes through read-only operations, 5/5 guidance, 5/5 first-pass style compliance, no seeded style faults, zero duplicate questions and one valid reuse in each of edits 3–5. The first two different rendered images required separate decisions. Guidance times 328.961, 321.320, 348.264, 277.578 and 337.713 ms. Median 328.961 ms. These are local subprocess measurements only.
+
+The first completed five-arm trial used 176 workloads, five setups and no failed workload. A previous control run had one configuration timeout. See docs/V7-PERFORMANCE.md. cProfile on the retained 25-entry V7 project attributed 301 ms to records, 152 ms to three snapshots and 84 ms to usability projection (69 ms of that to history). These instrumented times overlap. Verified the 558 retained files did not change. Consolidated the extra source scan into the existing end-of-read check, retaining all primary and historical receipt validation. No history samples discarded.
+
 ## V7 offline presentation after 3787e67
 
 Chromium 151, Windows. The reference is a reconstruction of the approved text proposal. Compared matching viewport and top scroll in the 1280 × 900, 390 × 844 and 320 × 710 pairs. The build retains V6 navigation, larger targets, priority IDs and measured fictional data. David accepted visuals and usability on December 13. No project decisions, QA or production authorization follow.

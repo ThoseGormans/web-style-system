@@ -77,6 +77,28 @@ class Review(Command):
         self.assertEqual(u.repetitions(journal),0)
         self.assertIsNone(u.repetitions({}))
 
+    def test_invalid_review_index(self):
+        home=vs.storage(self.root)
+        folder=home/'usability'
+        folder.mkdir()
+        vs.save(folder/'history.json',{'reviews':['../../elsewhere']})
+        with self.assertRaises(ValueError):
+            u.history(home)
+
+    def test_concurrent_edit_during_projection(self):
+        import runpy
+        from unittest.mock import patch
+        self.setup()
+        self.edit()
+        self.call('run',code=2)
+        fn=runpy.run_path(str(vs.HERE/'local-result.py'))['current_result']
+        def replace(*args):
+            self.restore_header()
+            return None
+        with patch.object(u,'projection',side_effect=replace) as observed:
+            self.assertIsNone(fn(self.root,self.home))
+            observed.assert_called_once()
+
     def test_untrusted_reply_has_no_powers(self):
         a=self.review()
         f=a['findings'][0]
@@ -89,6 +111,22 @@ class Review(Command):
         self.assertEqual(b['findings'][0]['ownerResponse'],args.response)
         self.assertEqual(b['findings'][0]['style'],'Match')
         self.assertNotIn('corrections',b)
+
+    def test_same_revision_different_receipt_reuses_decision(self):
+        a=self.review()
+        a['run']='original'
+        f=a['findings'][0]
+        event=dict(id=f['id'],scope=f['scope'],revision='a',run='original',
+                   response='Defer',choice='Defer')
+        views=[dict(self.tasks[0],metrics=dict(titles=0),style='Match',evidence='example.png')]
+        for run,reuse in [('original',False),('new-run',True)]:
+            result=u.build(self.tasks,views,'a',u.now(),fixture=True,analyze=u.analyze,
+                           previous=a,decisions=[event],run=run)
+            self.assertEqual(result['findings'][0]['reused'],reuse)
+
+    def test_no_historical_pending_decision(self):
+        partial=self.review('b',self.review(),None)
+        self.assertIn('Pending 0',partial['metrics']['K07']['detail'])
 
     def test_automatic_missing_and_disable(self):
         self.setup()

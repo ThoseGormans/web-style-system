@@ -48,6 +48,9 @@ def current_result(root, home):
     if has_corrections:
         import correction_metrics
         corrections=correction_metrics.project(home,config,rows,saved,governance)
+    if plan.get('usability'):
+        from usability import projection
+        view=projection(home,latest['source'],latest['run'])
     # Never contend for the hook writer lock. Revalidate the source, evidence
     # and checkpoint in case a writer or editor changed them during the scan.
     _, final, _, problem = verify.snapshot(root, config)
@@ -75,11 +78,7 @@ def current_result(root, home):
     if corrections:
         result['corrections']=corrections
     if plan.get('usability'):
-        from usability import projection
-        view=projection(home,result['revision'],result['runId'])
         result['usability']=({k:view[k] for k in ('schema','period','required','gaps')} if view else None)
-        if verify.snapshot(root,config)[1]!=current or state.load(state_path)!=saved:
-            return None
     return result
 
 

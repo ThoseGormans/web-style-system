@@ -83,7 +83,10 @@ def history(home):
         return dict(decisions=[],assessments=[],reviews=[],prevention=[],guidance=[])
     journal = load(path)
     for entry in journal['reviews']:
-        record = load(local(home,'usability/'+entry+'.json'))
+        # load resolves the entire path and rejects linked components. Only a
+        # fixed-format content hash may supply the single filename here.
+        require(re.fullmatch('[0-9a-f]{64}',entry),'Invalid review index.')
+        record = load(path.parent/(entry+'.json'))
         require(digest(record)==entry,'Damaged review history.')
         journal['previous']=record
     return journal
@@ -117,7 +120,7 @@ def publish(home, plan, source, data, journal):
     report = build(tasks,observations(home,data,tasks),digest(source),now(),fixture=data['fictional'],
                    analyze=analyze,previous=journal.pop('previous',None),decisions=journal['decisions'],
                    assessments=journal['assessments'],prevention=journal['prevention'],
-                   gaps=data['summary']['coverageGaps'],repeats=repetitions(journal))
+                   gaps=data['summary']['coverageGaps'],repeats=repetitions(journal),run=data['runId'])
     report['run']=data['runId']
     export(home,report)
     key = digest(report)
@@ -180,7 +183,7 @@ def record(journal,report,args):
     f=next((f for f in report['findings'] if f['id']==args.id and f['outcome']!='Resolved'),None)
     require(f and not f.get('historical') and f['scope']==args.scope and f['revision']==args.revision==report['revision'],
             'Review the current finding before responding.')
-    event=dict(id=f['id'],scope=f['scope'],revision=f['revision'],time=now())
+    event=dict(id=f['id'],scope=f['scope'],revision=f['revision'],time=now(),run=report.get('run'))
     if args.action=='assess':
         require(args.choice in ('Recommend','Retain') and f['assessment']=='Unverified',
                 'One assessment per finding and revision.')
