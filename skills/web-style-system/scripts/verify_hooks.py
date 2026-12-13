@@ -97,7 +97,7 @@ def rollback(change):
 
 def fingerprint():
     files=[*HERE.glob("verify*"),*HERE.glob("list_*.py"),*HERE.glob("governance*.py"),
-           *HERE.glob("correction*.py"),*HERE.glob("correct.py"),
+           *HERE.glob("correction*.py"),*HERE.glob("correct.py"),*HERE.glob("usability*.py"),
            *HERE.glob("worksheet_io.py"),*HERE.glob("local-result.py"),*HERE.glob("required_*.py")]
     return digest({p.name:file_hash(p) for p in files
                    if p.suffix in {".py",".mjs",".css"}})
@@ -336,4 +336,3 @@ def codex_probe(root,config,*,check_session=False):
                 deadline.cancel()
     except (OSError,ValueError,KeyError,TypeError,AttributeError,subprocess.SubprocessError):
         return {"status":"unavailable"}
-

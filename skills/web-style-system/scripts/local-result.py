@@ -74,6 +74,12 @@ def current_result(root, home):
         result['governance']=governance
     if corrections:
         result['corrections']=corrections
+    if plan.get('usability'):
+        from usability import projection
+        view=projection(home,result['revision'],result['runId'])
+        result['usability']=({k:view[k] for k in ('schema','period','required','gaps')} if view else None)
+        if verify.snapshot(root,config)[1]!=current or state.load(state_path)!=saved:
+            return None
     return result
 
 

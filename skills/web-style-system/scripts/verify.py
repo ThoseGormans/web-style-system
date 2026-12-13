@@ -321,6 +321,7 @@ def run(root,home,config,trigger,full=False,observe=False,turn=None,continuation
             correction=False
     data,record=measure(root,home,config,trigger,full,start,plan,current,model,problem,edit,last,
                         correction or recovering)
+    first_pass=data["summary"]["outcome"]==PASS
     if correction:
         from correction_engine import process
         data,record,current=process(root,home,config,plan,current,model,data,record,start)
@@ -342,6 +343,13 @@ def run(root,home,config,trigger,full=False,observe=False,turn=None,continuation
     if outcome==PASS:
         saved["lastSuccess"]=record
     save(home/"state.json",saved)
+    if plan.get("usability"):
+        try:
+            import usability
+            usability.automatic(home,plan,current,data,first_pass)
+        except Exception:
+            # The optional projection fails closed by run ID. Preserve the primary receipt.
+            pass
     from verify_reports import dashboard
     dashboard(home,attempt=edit["id"])
     return brief(data)
@@ -639,4 +647,3 @@ def watch(root,home,args):
 
 if __name__=="__main__":
     sys.exit(main())
-

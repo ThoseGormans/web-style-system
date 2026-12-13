@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V7 local review and guidance · December 13, 2026
+
+The portable usability.py, usability_review.py, usability_reports.py and usability_metrics.py project scoped recommendations beside the original verification result. verify.py, verify_hooks.py, verify_metrics.py and local-result.py connect receipt publication, runtime fingerprinting, dashboard collection and lookup. tests/v7_review_test.py exercises scope, history and opt-out behavior. See SKILL.md and references/usability.md for owner questions and reversible setup. Existing style outcomes remain authoritative.
+
 ## V7 measured tasks · December 13, 2026
 
 The portable usability_measure*.py modules and verify_capture.py add opt-in mapped observations alongside ordinary style checks. The portable verify-v7 exercises and development, boundary and disclosed holdout manifests support local Chromium replay. tests/v7_measure_test.py checks the measurement safety rules. This stage covers deterministic detection. Independent adjudication, decision history, reporting, performance and final acceptance remain separate.

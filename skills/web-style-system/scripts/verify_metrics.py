@@ -526,4 +526,7 @@ def collect(home):
     if config.get('governance'):
         import verify_governance
         result['governance']=verify_governance.project(root,home,config,plan,state,rows,warnings)
+    if plan.get("usability"):
+        from usability import projection
+        result['usability']=projection(home,digest(source),last['run']) if freshness=='Current at refresh' else None
     return result

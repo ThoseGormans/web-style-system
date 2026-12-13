@@ -1,5 +1,13 @@
 # Package validation
 
+## V7 review after fbd049b
+
+Windows. python -B -m unittest discover -s tests -p v7_review_test.py -v passed 17/17 in 5.485 s with the existing Python environment and Node preference helper. The first setup used an unsuitable temporary path, then sandboxed Node was unavailable. Repeated in the ordinary test temp directory with the existing helper. Fixed a test-only filename assumption to dashboard-summary.v3.json. Concurrent fixture pin edits invalidated one intermediate run. The final stable rerun passed.
+
+Failing regressions drove fixes for untrusted comparison fields, decisions reused after image changes, unrelated guidance, duplicate or ineligible edit counts, historical evidence counted as live on same and different revisions, action comparisons counted per cause instead of per path and the unrelated About gap suppressing recurrence. Tests also cover exact response retention, expiry, withdrawals, one question per unchanged scope, corrupted journals and exports, synthetic versus ordinary guidance, false assistant claims, opt-out and a partial shared cause.
+
+A disposable Chromium pilot using examples/verify-v2 with no governance ran the V6 baseline, mapped three synthetic missing headings, changed 16 px to 14 px, restored 16 px and disabled the extension. Five lookups agreed with the review. Three Adjust results returned to Match. V7 coverage was 3/4 including unmapped About. Original and rollback dashboards omitted usability. No application pilot or native client trial implied.
+
 ## V7 final measurement replay
 
 Two proposal preservation checks failed in checks06. D05 replaced Export with Cancel and H07 lost the Pending status. Only the proposed examples were repaired and their two specimen hashes updated. No oracle changes. Chromium 151.0.7922.34 checks07 recorded zero violations. Replayed examples/verify-v7/adjudicate.py on run05/views and run05/unseen-views (--unseen) against checks07/checks.json. Development 40 reviewed, 20/20 detected and confirmed. Exposed repeat 12 reviewed, 6/6 detected and confirmed. Both zero missed blockers, missing cases, false positives, pending judgments or disagreements. The separate boundary batch was captured again. See examples/verify-v7/README.md for protocol.
