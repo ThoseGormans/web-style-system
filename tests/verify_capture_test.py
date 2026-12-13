@@ -21,6 +21,29 @@ def mock_capture(conditions, revision, size="14px"):
 
 
 class CaptureTests(Fixture):
+    def test_ledger_reader_and_lookup_invalidate_runtime_identity(self):
+        import verify_hooks
+        with patch.object(verify_hooks,'HERE',self.root):
+            for name in ('worksheet_io.py','local-result.py'):
+                with self.subTest(name=name):
+                    helper=self.root/name
+                    helper.write_text('# first')
+                    before=verify_hooks.fingerprint()
+                    helper.write_text('# changed')
+                    self.assertNotEqual(before,verify_hooks.fingerprint())
+
+    def test_driver_limits_slow_phases_without_replaying_commands(self):
+        for method,path,limit in [('DELETE','/session/id',24),('POST','/session/id/goog/cdp/execute',24),
+                                  ('POST','/session/id/window/rect',24),('GET','/session/id/screenshot',12),
+                                  ('POST','/session',12),('POST','/session/id/url',12)]:
+            with self.subTest(path=path),patch.object(vc,'HTTPConnection') as client:
+                client.return_value.getresponse.side_effect=TimeoutError()
+                with self.assertRaisesRegex(ValueError,'timed out'):
+                    vc.request('http://127.0.0.1:9515',method,path)
+                self.assertEqual(client.call_args.kwargs['timeout'],limit)
+                client.return_value.request.assert_called_once()
+                client.return_value.close.assert_called_once()
+
     def test_driver_diagnostics_keep_the_stage_without_private_data(self):
         from http.client import RemoteDisconnected
         for method,path,error,expected in [

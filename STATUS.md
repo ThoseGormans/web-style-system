@@ -1,5 +1,15 @@
 # Web Style System development status
 
+## V5 verification follow-up from `852687a` · December 12, 2026
+
+**Tested with limits.** See [validation](VALIDATION.md#v5-follow-up-from-852687a). The staged build passed 123 Node tests and 343 Python tests on Windows. Two Windows file-link cases were verified separately on Linux. In five matched cycles restoration was within budget (+4.60%) and lookup remained over budget (+41.30%). No driver timeouts in those cycles. Real Chromium with simulated hook events reproduced the intended outcomes, including interruption and recovery. A new live client run and repeat disposable scanner checks are pending. No trust settings, workflow or deployment changes.
+
+The remote checkpoint and clean local develop agreed before editing. Prior V4 and V5 visual decisions, original fixtures and approved thresholds remain in force. Speech stays Unverified and the 60% equivalent-session token target remains open.
+
+- Evidence integrity. `verify.py` and `worksheet_io.py` now parse the same bytes used for the ledger digest. `verify_hooks.py` includes the JSON reader and lookup entry point in the runtime identity. Re-run the existing project setup and fresh verification after upgrading.
+- Performance. `local-result.py` and `verify_metrics.py` omit optional dashboard notes and host observations during lookup while retaining historical artifact checks. `verify_governance.py` reuses the revision digest. `verify_capture.py` allows more time for slow window configuration and driver cleanup without replaying commands or ignoring failures.
+- Regression coverage. `tests/governance_lookup_test.py` exercises replacement between reads and historical corruption. `tests/verify_capture_test.py` covers runtime identity and timeout boundaries. The unchanged file-link tests and both controls passed on a fresh offline Linux guest. This supplies independent platform evidence only.
+
 ## V5 continuous design governance · 2026-12-12
 
 **Tested with limitations. Dashboard visuals and usability accepted.** See [operation and rollback](docs/V5-GOVERNANCE.md) and the [V5 trial record](VALIDATION.md#v5-continuous-governance--controlled-windows-trials). No deployment. README and REQUIREMENTS point to the V5 contract. The skill and runtime guide explain opt-in, the disposable example reproduces the decisions, and VALIDATION records failures separately.

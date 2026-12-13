@@ -12,6 +12,34 @@ import verify_governance as governance
 
 
 class Lookup(Command):
+    def test_receipt_parses_only_the_bytes_it_hashed(self):
+        from pathlib import Path
+        entry=vs.load(self.home/'state.json')['last']
+        ledger=self.home/'runs'/entry['runId']/'page-verification.json'
+        initial=vs.read_json(ledger)
+        original=Path.open
+        reads=[]
+        def changing(path,*args,**kwargs):
+            if path==ledger:
+                if reads:
+                    with original(path,'w') as stream:
+                        json.dump(dict(initial,trigger='changed'),stream)
+                reads.append(path)
+            return original(path,*args,**kwargs)
+        with patch.object(Path,'open',changing):
+            run=verify.receipt(self.home,entry)
+        self.assertEqual(run,initial)
+        self.assertEqual(reads,[ledger])
+
+    def test_lookup_skips_optional_report_notes_but_rechecks_historic_artifacts(self):
+        first=vs.load(self.home/'state.json')['last']
+        self.review()
+        with patch('verify_reports.review_notes',side_effect=AssertionError('dashboard only')):
+            self.assertEqual(self.lookup(self.root,self.home)['governance']['metrics']['reviewCount'],2)
+        old=self.home/'runs'/first['runId']/'PAGE-VERIFICATION.pdf'
+        old.write_bytes(b'corrupt')
+        self.assertEqual(self.lookup(self.root,self.home)['governance']['status'],'Unknown')
+
     def decide(self,*args):
         p=subprocess.run([sys.executable,'-B',SCRIPTS/'governance_decisions.py',*args],
                          cwd=self.root,capture_output=True,text=True)

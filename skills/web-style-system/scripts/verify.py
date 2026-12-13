@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Local verification after page edits. Never performs application edits or deployment."""
 import argparse
+from hashlib import sha256
 from collections import Counter
 import json
 from pathlib import Path
@@ -13,7 +14,8 @@ import uuid
 import verify_capture as browser
 import verify_hooks as hooks
 import verify_state as state
-from verify_state import atomic, digest, file_hash, load, local, read_json, require, save
+from verify_state import atomic, digest, file_hash, load, local, require, save
+from worksheet_io import parse_json
 
 PASS="Verified for the recorded scope"
 ADJUST="Needs adjustment"
@@ -65,11 +67,15 @@ def receipt(home,entry):
     try:
         folder=local(home,"runs/"+entry["runId"])
         ledger=local(folder,"page-verification.json")
-        require(file_hash(ledger)==entry["sha256"],"Report digest mismatch.")
-        data=read_json(ledger)
-        require(data["runId"]==entry["runId"] and load(local(home,"results/"+data["editId"]+".json"))==entry,
+        raw=ledger.read_bytes()
+        require(sha256(raw).hexdigest()==entry["sha256"],"Report digest mismatch.")
+        data=parse_json(raw)
+        # load resolves the complete path. Only allow a single journal basename.
+        require(re.fullmatch("[a-f0-9]{32}",data["editId"]),"Invalid receipt owner.")
+        name=data["editId"]+".json"
+        require(data["runId"]==entry["runId"] and load(home/"results"/name)==entry,
                 "Missing verification receipt.")
-        journal=load(local(home,"edits/"+data["editId"]+".json"))
+        journal=load(home/"edits"/name)
         require(journal==data["impact"] and journal["source"]==data["candidate"]["revision"],"Missing edit entry.")
         for path,sha in data["artifacts"].items():
             require(file_hash(local(folder,path))==sha,"Report artifact changed.")

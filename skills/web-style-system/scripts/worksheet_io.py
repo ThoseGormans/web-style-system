@@ -42,6 +42,10 @@ def file_hash(path):
 
 
 def read_json(path):
+    return parse_json(path.read_bytes())
+
+
+def parse_json(data):
     def unique(pairs):
         result = {}
         for key, value in pairs:
@@ -50,7 +54,7 @@ def read_json(path):
             result[key] = value
         return result
 
-    return json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
+    return json.loads(data.decode("utf-8-sig"), object_pairs_hook=unique)
 
 
 def write_json(path, value):

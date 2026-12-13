@@ -187,8 +187,7 @@ def check_rows(run, prefix):
     return checks
 
 
-def evidence(home, edit, run):
-    from verify_reports import review_notes
+def evidence(home, edit, run, *, dashboard=True):
     rid=run['runId']
     require(re.fullmatch('[0-9a-f]{32}',rid) and run['editId']==edit['id'] and run['impact']==edit,
             'Invalid receipt owner.')
@@ -222,16 +221,17 @@ def evidence(home, edit, run):
         # Require the scroll capture set plus an approved reference for each required comparison.
         artifacts+=max(1,len(page['images']))+len(page['checks'])
         valid+=len(page['images'])+sum(bool(p['reference']) for p in page['comparisons'])
-    notes=review_notes(home,run)
     result=dict(run=rid,links=links,origin=run['trigger'] if run['trigger'] in ORIGINS else 'unknown',
                 checks=checks,outcome=outcome,action=summary['nextAction'],full=run['full'],
                 version=style.get('version'),approvalScope=style.get('approval',{}).get('scope'),
                 exceptions=style.get('exceptions',[]),deferrals=style.get('deferrals',[]),
-                owner=summary.get('ownerAcceptance','Unknown'),notes=notes,engine=engine,
+                owner=summary.get('ownerAcceptance','Unknown'),engine=engine,
                 internal=summary['elapsedMs'],validArtifacts=valid,requiredArtifacts=artifacts,
-                conditions=digest([p['context'] for p in run['pages']])[:10],
-                **observation(folder,folder/'page-verification.json'))
-    if 'receipt' not in result and run['trigger'] in ('Stop','PostToolUse','watch'):
+                conditions=digest([p['context'] for p in run['pages']])[:10])
+    if dashboard:
+        from verify_reports import review_notes
+        result.update(notes=review_notes(home,run),**observation(folder,folder/'page-verification.json'))
+    if dashboard and 'receipt' not in result and run['trigger'] in ('Stop','PostToolUse','watch'):
         # Timestamp of first observation through the original receipt write is only an estimate.
         when=(home/'results'/(edit['id']+'.json')).stat().st_mtime
         delay=when-datetime.fromisoformat(edit['time']).timestamp()
@@ -254,7 +254,7 @@ def gap(row, edit, plan, outcome):
                action='Check the trigger and review the current source. Preserve the earlier gap.')
 
 
-def records(home, plan, state, warnings, current_only=False):
+def records(home, plan, state, warnings, current_only=False, dashboard=True):
     from verify import receipt
     source=state.get('source',{})
     pending=state.get('pending') or {}
@@ -303,7 +303,7 @@ def records(home, plan, state, warnings, current_only=False):
                     if run['candidate']['branch']!=source.get('branch'):
                         warnings.add('Another branch excluded.')
                         continue
-                    row.update(evidence(home,edit,run))
+                    row.update(evidence(home,edit,run,dashboard=dashboard))
                     row['scopeUnknown']=bool(row['gaps'])
                 except INVALID:
                     warnings.add('Invalid receipt or altered evidence. Review the affected source again.')

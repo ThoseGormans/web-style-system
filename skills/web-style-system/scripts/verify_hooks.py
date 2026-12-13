@@ -96,7 +96,9 @@ def rollback(change):
 
 
 def fingerprint():
-    return digest({p.name:file_hash(p) for p in [*HERE.glob("verify*"),*HERE.glob("governance*.py")]
+    files=[*HERE.glob("verify*"),*HERE.glob("governance*.py"),
+           *HERE.glob("worksheet_io.py"),*HERE.glob("local-result.py")]
+    return digest({p.name:file_hash(p) for p in files
                    if p.suffix in {".py",".mjs",".css"}})
 
 

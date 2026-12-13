@@ -1,5 +1,72 @@
 # Package validation
 
+## V5 follow-up from 852687a
+
+### Integrity and latency controls
+
+A deterministic regression replaced page-verification.json on its second open. The original code returned the changed trigger despite checking the previous digest. The verifier now hashes one buffer and parses that buffer with the existing duplicate-key rejection. Receipt owners must be canonical 32-character lowercase hex IDs before use as filenames. State loading still resolves the entire path and verifies the checksum. Independent review found that changing only worksheet_io.py or local-result.py left the previous runtime fingerprint intact. Both mutations now invalidate it.
+
+The lookup test initially reached dashboard-only notes. It now skips those and optional host annotations, rechecks historical reports and reports Unknown on damage. The final source, state and receipt checks remain after governance evaluation. The first full run caught a keyword-call incompatibility in two existing concurrency tests. Restored positional calling and reran the original writer and tamper tests without edits. All three focused lookup checks passed.
+
+A simulated loopback driver delayed three simultaneous responses by 13 seconds. One device configuration and one cleanup request each completed at 13.02 seconds. The screenshot failed closed at 12.02 seconds. Tests check 24-second socket timeouts for device metrics, window rectangle and cleanup and 12 seconds for startup, navigation and screenshot. These are per-operation waits, not an overall deadline. Every command ran once. Failed cleanup still invalidates capture. This exercise establishes timeout behavior only.
+
+### Full regression
+
+Ran `node --test` and `python -B -m unittest discover -s tests -p "*_test.py" -v` in clean staged copies using the pinned environment. The first run had 123 Node passes and 341 Python passes, two errors, one failure and one skip. The two concurrency regressions above accounted for one error and one failure. The corrected runtime and tests (tree `afff8c5fceaca653b0ff1e4832e4399b53436f54` before documentation) had 123/123 Node and 343/345 Python passes including 31 governance tests in the Python suite. Windows took 224.233 seconds for Python and ended with one error in verify_state_test.InventoryTest.test_invalid_input_and_links (WinError 1314) and one skip in style_standard_pdf_test.StandardPDFTests.test_symlink_image_escape_is_rejected_if_supported. The Windows suite remains non-green. See the separate guest results below.
+
+### Installed regression and simulated delivery
+
+Tested an upgrade in a separate fictional manual project from the Git archive at 852687a. Preserved the earlier installed directory and installed the new package in its place. Before setup, doctor showed the installation was stale and lookup returned Unavailable. Repeated setup and obtained a different Incomplete run ID, retaining the old report hashes and byte-identical decision history. This check intentionally had no browser.
+
+In another disposable project, installed the staged package, configured the Codex adapter without client trust, generated the approved training references and enabled governance. A manual Chromium baseline had three Match and the About gap. Sent two **simulated** PostToolUse events per change, then a simulated Stop or Interrupt. The watcher remained inactive. No account or editing agent was involved. These are integration checks, never native delivery evidence.
+
+| Change | Observed result | Cumulative eligible / fresh | Resolved |
+| --- | --- | --- | --- |
+| 14 px | Three Adjust, one shared cause | 1 / 1 | 0 |
+| 16 px | Three fresh Match | 2 / 2 | 1 |
+| 15 px, driver stopped | Three Unverified | 3 / 3 | 1 |
+| 14 px, interrupted | No receipt, Unavailable | 4 / 3 | — |
+| 16 px, service restored | Three fresh Match | 5 / 4 | 1 |
+
+Lookup and dashboard metrics agreed after each completed edit. No duplicate receipts. The interruption stayed visible as one missed edit. Every lookup left all project file hashes and modification times unchanged. Checked five report sets, rendered 30 PDF pages, reviewed 26 distinct pages on a contact sheet and opened 58 dashboard targets in Chromium without errors. Adapter removed and services stopped.
+
+### Matched performance recheck
+
+Repeated the seven-case procedure below with Chromium 151.0.7922.34, three optional sessions, the training fixture at 390 × 844 and no watcher. Used V4 at 1f3801c and the corrected V5 staged scripts. The first V5 block completed but failed the input-hash comparison. Seven files in the Git index used LF while the V4 export used CRLF. Normalization confirmed only line endings differed. Discarded that block for comparison and repeated all five V5 cycles with byte-identical V4 fixture inputs. Both completed V5 blocks had zero driver timeouts. This limited run cannot establish reliability under all loads.
+
+| Case, n=5 each, process milliseconds | V4 median (range) | V5 median (range) | Change |
+| --- | ---: | ---: | ---: |
+| Full | 2731.37 (2374.65–2933.00) | 2669.38 (2566.58–2857.47) | −2.27% |
+| One edit | 1999.07 (1835.17–2096.24) | 1978.39 (1885.10–2237.42) | −1.03% |
+| Shared failure | 2713.17 (2637.52–2862.89) | 2912.30 (2718.37–3027.88) | +7.34% |
+| Repeat failure | 2879.55 (2713.42–3049.09) | 3013.49 (2711.40–3166.84) | +4.65% |
+| Restoration | 2903.51 (2829.88–3069.00) | 3037.06 (2657.91–3161.80) | +4.60% |
+| Passing reuse | 516.70 (374.82–679.33) | 559.33 (434.83–746.31) | +8.25% |
+| Local lookup | 278.88 (262.74–300.19) | 394.05 (319.85–541.50) | +41.30% |
+
+The review and reuse medians met their respective 10% and 15% budgets in this trial. Lookup exceeded 15%. An isolated comparison alternating reader order on the same 25 validated receipts and five reuse records checked IDs, sources, outcomes, checks, identities, timings and artifact counts. Six samples each gave 263.85 ms (262.67–296.95) with the prior V5 reader and 219.07 ms (211.87–221.02) after the change, a 16.97% reduction in history processing. These are not whole-command times. Do not substitute V4 latest-only validation for governance history.
+
+Matched V5 dashboard and lookup totals were 3/4 evaluated with the About gap, three Match, zero Adjust, one Unverified, one resolved cause, 15 eligible manual edits and 15 fresh receipts, five valid reuses, zero missing or duplicate receipts. Internal median over 25 fresh runs was 2266 ms. The five full internal medians compared at 0.00% overhead. Final lookup preserved the file inventory, hashes and modification times. None of the timings measure AI token savings.
+
+Checked the two matched blocks and the excluded LF block separately, covering 75 JSON and Markdown report sets and 385 rendered PDF pages. Reviewed 129 distinct pages on contact sheets and opened 768 dashboard targets without errors. Each matched block had 15 edits, 25 fresh receipts, 65 measured comparisons and 27 byte-identical PNG pairs. Reconciled issue and resolution links to their run, page and rule. Decoded 426 linked reference, actual and highlight paths across both V5 blocks and the synthetic integration project.
+
+### Security and native limits
+
+The prior temporary trust and disposable scanners were removed after the earlier V5 trial. No fresh client trust or account use in this follow-up. Do not transfer the earlier live results to this revision. Recheck using the [native trial procedure](examples/verify-v5/README.md) in a fresh authorized folder. Preserve inactive watcher status, independent edit observation and one receipt per completed ordinary edit.
+
+Local redacted pattern checks covered staged content and reachable Git history. Seven historical blobs matched, all existing negative validation inputs in tests/pack.test.mjs, tests/page_audit.test.mjs and tests/release_assets_test.py. Their assertions explicitly require refusal of private values or invalid URLs. No confirmed exposed credential in this review. Independent correctness, security and simplicity reviews covered the runtime changes. No new dependency, hosted integration or workflow. Fresh Gitleaks, CodeQL, pip-audit and ClamAV reports are unavailable pending separate disposable tool authorization. Earlier scans are not results for this revision. GitHub-managed CodeQL remains unchanged and excludes fork pull requests.
+
+### Platform check
+
+The host has no WSL installation. No Windows privilege or policy changes. Used a diskless, network-disabled QEMU 20261211 guest with Alpine 3.23, Linux 6.18.67, Python 3.12.16, ReportLab 5.1.2, pypdf 7.1.1 and Pillow 13.0.0. An unversioned extraction tool failed the expected hash and was never run. The publisher's versioned 7-Zip 26.06 release matched the prior checksums. Verified the signed Alpine index and package hashes. Guest UID 65534 had no effective capabilities. Guest code checked input hashes, created a real symlink and ran both existing tests unchanged.
+
+```sh
+python -B -m unittest discover -s tests -p "verify_state_test.py" -k test_invalid_input_and_links
+python -B -m unittest discover -s tests -p "style_standard_pdf_test.py" -k test_symlink_image_escape_is_rejected_if_supported
+```
+
+Both passed in the guest with zero skips in 20.621 seconds. Independent controls confirmed a linked source and escaped image were rejected, and ordinary files were accepted. No escaped PDF was created. Guest exit 0, powered down and temporary guest downloads removed. This is separate from the Windows results.
+
 ## V5 continuous governance · controlled Windows trials
 
 Starting develop and fetched origin/develop both resolved to `1f3801c74eb45e952a0bf6f1174b24f9f5bb2f1f`. David authorized the plan, designs, disposable client, three hooks, account, Chromium and scanners. The [fictional procedure](examples/verify-v5/README.md) uses no application data. No new dependencies or hosted integration. All times below are milliseconds. This work does not establish speech, equivalent-session savings, deployment or a production approval.

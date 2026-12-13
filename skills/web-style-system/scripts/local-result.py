@@ -27,7 +27,9 @@ def current_result(root, home):
     # Verify journal order and current evidence using the dashboard validators.
     # Repeats and historic report contents cannot establish freshness.
     warnings = set()
-    rows = metrics.records(home, plan, saved, warnings, not config.get('governance'))
+    # Include comparable history for governance, without dashboard annotations.
+    current_only = not config.get('governance')
+    rows = metrics.records(home, plan, saved, warnings, current_only, False)
     latest = next((row for row in reversed(rows) if not row.get('reused')),None)
     # Excluded branches and optional timing samples do not affect this scope.
     if (metrics.INVENTORY_GAP in warnings or not latest or latest['sequence'] != saved['sequence']

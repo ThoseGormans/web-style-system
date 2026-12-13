@@ -289,8 +289,9 @@ def project(root,home,config,plan,saved,rows,warnings,snapshot=None):
     if problem or not registry or saved['source']!=current or saved.get('pending'):
         return dict(schema='governance/5',status='Unknown',time=at,revision=digest(current),
                     gaps=['Recheck the current source, decisions and approval.'])
-    result=evaluate(plan,registry,rows,at,digest(current),[*warnings,*current['gaps']])
-    result['metrics'].update(timings(home,rows,registry['identity'],digest(current)))
+    revision=digest(current)
+    result=evaluate(plan,registry,rows,at,revision,[*warnings,*current['gaps']])
+    result['metrics'].update(timings(home,rows,registry['identity'],revision))
     if (load(local(home,'config.json'))!=config or load(local(home,'state.json'))!=saved
             or load(local(home,'decisions.v5.json'))['head']!=registry['head']):
         return dict(schema='governance/5',status='Unknown',time=at,gaps=['Concurrent update. Refresh.'])

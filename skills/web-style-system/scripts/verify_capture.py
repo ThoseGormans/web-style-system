@@ -38,7 +38,10 @@ def driver_stage(method,path):
 
 def request(driver, method, path, data=None):
     stage=driver_stage(method,path)
-    conn=HTTPConnection("127.0.0.1",urlsplit(endpoint(driver)).port,timeout=12)
+    # Configuration and teardown can stall under concurrent browser load.
+    # Allow one bounded wait, never replay a command or suppress a failed close.
+    timeout=24 if method=="DELETE" or path.endswith(("/goog/cdp/execute","/window/rect")) else 12
+    conn=HTTPConnection("127.0.0.1",urlsplit(endpoint(driver)).port,timeout=timeout)
     try:
         conn.request(method,path,json.dumps(data).encode() if data is not None else None,
                      {"Content-Type":"application/json"})
