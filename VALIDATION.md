@@ -1,5 +1,36 @@
 # Package validation
 
+## V7 independent confirmation and later safety review
+
+Fictional Wayline station, separate from the repair and museum exercises. After the H08 holdout exposure, an independent evaluator froze 16 new cases before their first Chromium 151.0.7922.34 run. Frozen answers SHA-256 a5a9e3ca291e50c9e1cdaeb93de3a353a3e2164f12cced0078ec89615527443c, manifest f1847d5ec776004229c9ea17a91e499b6e5f52ea8c1af0b21f92a992fc70af18 and markup ea3641a18118c216ea304588ed515e976546e71243a78e6568ee8a1cd37bdbab. First exposure reviewed 16/16, 8/8 seeded findings including the blocker, 8/8 confirmed and eight clear controls. No omissions, disagreements or network requests. Includes optional select and incorrectly marked optional textarea. Unchanged passive detector only. Local evidence in evidence/v7/blind/first/review.json. No proposal safety claim for that additional sample.
+
+The separately recorded K04 review (evidence/v7/safety/k04.json, SHA-256 6c51c3d38c693904f16c3f6a17689a1ab81bbc98bbb221ad03b4d1cc343420c8) checked 104 capture hashes, 26 proposals and 26 controls. Zero unsafe recommendations, false passes or omissions in those samples. No net changes to eleven monitored files. Other paths and transient writes remain unknown.
+
+The initial audited report harness supplied an unsupported safety argument to the fixture builder and stopped. The corrected local harness bound the audit, measurement, adjudication and original report hashes, matched finding IDs, recalculated K04 through the existing metric function and asserted the other nine measures were unchanged. Separate audited-development and audited-unseen outputs preserve the originally accepted snapshots. Both passed keyboard, focus return, image, filter, target and overflow checks at all three viewport sizes. HTML and JSON matched. Markdown and PDF contained all finding IDs and metric values. All 52 links checked. Rendered 13 and 5 PDF pages and visually inspected both updated metric pages. No change to the installed implementation after ea7e01e.
+
+## V7 performance and integrity reconciliation
+
+Final execution on the ea7e01e export, Windows, three Chromium sessions. The two completed matched runs each had 176 workload attempts plus five setups. All 70 workload rows in docs/V7-PERFORMANCE.md were recomputed from the private logs. Five samples in alternating order for each routine workload. First and later measurements, ranges and overruns retained. All 102 skill files agreed between the last two candidates after normalizing line endings. The final candidate was installed from the Git export.
+
+Across four attempts including setup, 513 records succeeded and two V4 observations failed. Two abort markers are bookkeeping. The first trial stopped on a browser configuration timeout during restore, the third on a blank startup URL during repeat14. They cannot establish paired medians. The final completed run logged 298 session starts, captures and quits, no driver timeouts and no model calls. Recovery does not erase the failures. No new permission, deployment or token claim.
+
+The final V7 lookup median of 422.391 ms exceeded 115% of 309.206 ms. Single-page median 2.587 s, shared 3.346 s, unchanged passing 635 ms with 82.51% reduction. Local automatic detection median 2.516 s, patch 196 ms, recheck 2.283 s, edit to exit 5.961 s. These are separate measurements. The native under-20-second and equivalent-session token goals remain open. The final enabled scope is advisory and the original approved comparisons still determine style.
+
+Independent post-run reconciliation confirmed both fictional dashboard JSON objects equaled their report snapshots, with 40 and 12 required views, ten measures each and all 52 finding image links matching their content digests. The original approved text and real Chromium pairs remain local. All application sources and client settings were outside the scope of these manual benchmarks.
+
+## V7 Windows regression · ea7e01e · December 13, 2026
+
+An isolated export of all 457 index files matched tree ec830279bb007ed0028d4486ad6d67e4432d2a1a. Ran at the disposable repository root using Python 3.12.14, Node v26.14.0, Chromium 151.0.7922.34 and one browser session. Repository test sources unchanged.
+
+| Command | Result |
+| --- | --- |
+| node --test | 133 passed, zero failures and skips in 6.252 s |
+| python -B -m unittest discover -s tests -p "*_test.py" -v | **Failed.** 537 run in 535.480 s. 535 passed, one error and one skip. Includes all 36 V7 Python tests passing. |
+
+Windows error 1314 occurred at tests/verify_state_test.py line 157 creating site/link.js in test_invalid_input_and_links. test_symlink_image_escape_is_rejected_if_supported skipped for the same unavailable file-link capability. The original Windows restriction remains. No privilege change, WSL installation or test suppression. Separate capable-host evidence is required. Raw outputs retained privately under evidence/v7Suite.
+
+Local redacted pattern scan of 94 reachable develop commits identified four historical file/revision pairs. Manual triage identified deliberate negative cases for URL redirects, privacy filters and credential rejection in release_assets_test.py, verify_metrics_test.py, pack.test.mjs and page_audit.test.mjs. No V7 match. This does not replace Gitleaks, dependency scanning, CodeQL or malware scanning. Those tools were unavailable locally and no hosted actions or fresh downloads were authorized. No external publication.
+
 ## V7 guidance and profile after af89f11
 
 The first five manual guided edits found two reporting defects. Identical source revisions with different receipts failed to count reused decisions, and historical findings inflated pending questions. Failing regression cases added before fixes. The final v7_review_test.py run passed 21/21 in 6.253 s including a source edit during projection and an invalid historical path. Five additional isolated manual Chromium copy edits alternating two labels used synthetic Defer decisions, unchanged source hashes through read-only operations, 5/5 guidance, 5/5 first-pass style compliance, no seeded style faults, zero duplicate questions and one valid reuse in each of edits 3–5. The first two different rendered images required separate decisions. Guidance times 328.961, 321.320, 348.264, 277.578 and 337.713 ms. Median 328.961 ms. These are local subprocess measurements only.

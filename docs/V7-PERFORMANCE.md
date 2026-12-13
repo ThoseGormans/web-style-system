@@ -56,3 +56,71 @@ One fresh process per observation. Five cycles alternate forward and reverse ord
 * Automatic repair editToExitMs median 6134.401 ms. Samples [6050.698, 6343.747, 6084.001, 6134.401, 6251.673].
 
 The completed set contains 176 workloads and five setups. Driver observations recorded 0 timeout responses. The first separate attempt stopped on the fifth V4 workload after 27,308.83 ms. Shipments browser configuration timed out and cleanup also reported a problem. Two checks matched, one was Unverified. This is a failure in reliability totals and cannot supply a paired estimate. A loopback connection reset was logged separately in the repeat. Keep native timing and the historical 60% token goal open.
+
+## Final export after profiling
+
+Commit ea7e01e, same host and three-session limit. Skill digest c8122a47dec04e5f5f7ac3b01e8de7c1261dcea001e13088c272cd706b4d54fe. The 102 package files of the preceding working copy agree after LF normalization. The indexed export uses Git blob bytes. The completed final trial recorded 298 session starts, 298 screenshots and 298 session quits excluding reference creation.
+
+One fresh process per observation. Five cycles alternate forward and reverse order. First sample includes the first workload after setup. No forced OS cache flush. Values are milliseconds in trial order. The last column lists 1-based cycles at or over the routine limit. A dash means no applicable limit. The automatic repair boundary is local and excludes native client time.
+
+| Arm | Workload | First | Later four | Median | Range | Overruns |
+| --- | --- | ---: | --- | ---: | --- | --- |
+| V4 | full | 2868.62 | 2703.941, 2843.014, 3409.597, 2886.972 | 2868.62 | 2703.941 to 3409.597 | none |
+| V4 | copy | 2086.995 | 2173.944, 2504.933, 2606.892, 2459.424 | 2459.424 | 2086.995 to 2606.892 | none |
+| V4 | shared | 2992.434 | 2911.877, 2924.504, 3035.081, 3371.608 | 2992.434 | 2911.877 to 3371.608 | none |
+| V4 | repeat14 | 3044.836 | 2860.896, 2946.634, 3103.996, 3315.368 | 3044.836 | 2860.896 to 3315.368 | none |
+| V4 | restore | 2975.08 | 2965.361, 2816.334, 3439.517, 3317.679 | 2975.08 | 2816.334 to 3439.517 | none |
+| V4 | repeat16 | 469.657 | 534.426, 640.208, 670.123, 768.034 | 640.208 | 469.657 to 768.034 | none |
+| V4 | lookup | 309.206 | 299.135, 328.445, 279.356, 326.819 | 309.206 | 279.356 to 328.445 | none |
+| V6 | full | 2998.295 | 2968.276, 3459.122, 3656.199, 3721.756 | 3459.122 | 2968.276 to 3721.756 | none |
+| V6 | guide | 202.322 | 161.021, 210.6, 227.984, 218.872 | 210.6 | 161.021 to 227.984 | none |
+| V6 | copy | 2185.534 | 2341.189, 2397.129, 2950.286, 3165.194 | 2397.129 | 2185.534 to 3165.194 | none |
+| V6 | shared | 2971.753 | 2828.202, 3039.575, 3567.112, 4113.818 | 3039.575 | 2828.202 to 4113.818 | none |
+| V6 | repeat14 | 2965.11 | 2960.65, 2994.06, 4163.677, 3981.418 | 2994.06 | 2960.65 to 4163.677 | none |
+| V6 | restore | 3099.88 | 3092.882, 2905.77, 4023.921, 4268.65 | 3099.88 | 2905.77 to 4268.65 | none |
+| V6 | repeat16 | 441.888 | 534.468, 529.097, 708.903, 1188.569 | 534.468 | 441.888 to 1188.569 | 5 |
+| V6 | lookup | 297.245 | 351.201, 320.835, 459.263, 818.521 | 351.201 | 297.245 to 818.521 | 5 |
+| V7off | full | 2633.111 | 2878.25, 2875.765, 3074.54, 5098.64 | 2878.25 | 2633.111 to 5098.64 | none |
+| V7off | guide | 174.308 | 160.233, 172.378, 188.334, 342.908 | 174.308 | 160.233 to 342.908 | none |
+| V7off | copy | 2121.349 | 2149.494, 2257.569, 2548.264, 4363.932 | 2257.569 | 2121.349 to 4363.932 | none |
+| V7off | shared | 2949.95 | 2989.412, 2870.64, 3645.49, 4859.69 | 2989.412 | 2870.64 to 4859.69 | none |
+| V7off | repeat14 | 2976.187 | 3034.599, 3159.702, 3767.191, 5525.982 | 3159.702 | 2976.187 to 5525.982 | none |
+| V7off | restore | 2940.572 | 2985.194, 3218.843, 4175.678, 4776.743 | 3218.843 | 2940.572 to 4776.743 | none |
+| V7off | repeat16 | 490.973 | 499.602, 582.093, 749.083, 772.271 | 582.093 | 490.973 to 772.271 | none |
+| V7off | lookup | 294.708 | 341.104, 333.484, 480.833, 509.626 | 341.104 | 294.708 to 509.626 | 5 |
+| V7on | full | 3124.89 | 3198.261, 3243.039, 3297.42, 3614.281 | 3243.039 | 3124.89 to 3614.281 | none |
+| V7on | guide | 170.273 | 166.244, 161.873, 179.371, 174.41 | 170.273 | 161.873 to 179.371 | none |
+| V7on | copy | 2349.453 | 2547.983, 2587.217, 2906.1, 2743.501 | 2587.217 | 2349.453 to 2906.1 | none |
+| V7on | shared | 3210.299 | 3276.93, 3345.706, 3526.936, 3369.471 | 3345.706 | 3210.299 to 3526.936 | none |
+| V7on | repeat14 | 3285.464 | 3169.402, 3368.191, 3319.993, 3641.98 | 3319.993 | 3169.402 to 3641.98 | none |
+| V7on | restore | 3268.036 | 3351.574, 3646.986, 3633.783, 3700.193 | 3633.783 | 3268.036 to 3700.193 | none |
+| V7on | repeat16 | 498.533 | 494.7, 635.428, 647.617, 700.344 | 635.428 | 494.7 to 700.344 | none |
+| V7on | lookup | 342.269 | 357.144, 422.391, 450.993, 539.109 | 422.391 | 342.269 to 539.109 | 5 |
+| A7 | guide | 178.818 | 180.423, 180.546, 173.907, 160.184 | 178.818 | 160.184 to 180.546 | none |
+| A7 | copy | 2479.794 | 2605.837, 2653.329, 2533.867, 2723.212 | 2605.837 | 2479.794 to 2723.212 | none |
+| A7 | repair | 5833.096 | 5961.046, 5950.811, 6275.018, 6005.233 | 5961.046 | 5833.096 to 6275.018 | - |
+| A7 | autoLookup | 397.857 | 401.005, 408.561, 476.677, 461.094 | 408.561 | 397.857 to 476.677 | none |
+
+* V4 lookup history sizes [5, 10, 15, 20, 25]. Relative to matched V4 +0.00%. Passing review reduction 78.48%.
+* V6 lookup history sizes [5, 10, 15, 20, 25]. Relative to matched V4 +13.58%. Passing review reduction 82.76%.
+* V7off lookup history sizes [5, 10, 15, 20, 25]. Relative to matched V4 +10.32%. Passing review reduction 81.92%.
+* V7on lookup history sizes [5, 10, 15, 20, 25]. Relative to matched V4 +36.61%. Passing review reduction 82.51%.
+
+* Automatic repair detectionInternalMs median 2516.0 ms. Samples [2516.0, 2485.0, 2640.0, 2672.0, 2500.0].
+* Automatic repair patchMs median 195.976 ms. Samples [202.337, 192.596, 191.489, 205.662, 195.976].
+* Automatic repair recheckMs median 2283.109 ms. Samples [2169.929, 2389.101, 2154.853, 2335.477, 2283.109].
+* Automatic repair browserWindowMs median 4648.0 ms. Samples [4544.0, 4669.0, 4648.0, 4887.0, 4636.0].
+* Automatic repair editToExitMs median 5961.047 ms. Samples [5833.096, 5961.047, 5950.811, 6275.019, 6005.234].
+
+
+All 176 workload observations and five setups succeeded. No driver timeout responses. The preceding optimized attempt stopped at V4 cycle four on the failing-style repeat. The driver returned its blank startup URL after navigation for Returns. Two checks were Adjust and one Unverified. The harness stopped after 142 successful records and one failed record, retaining the incomplete sample separately. This failure and the earlier configuration timeout preclude any universal Chromium reliability claim.
+
+The V7 lookup median was 422.391 ms versus 309.206 ms for V4. The 15% ceiling is 355.587 ms. The enabled lookup missed this relative target and the 350 ms aim. The fifth enabled lookup also missed 500 ms. The earlier enabled median was 440.057 ms. Different control timings and contention prevent attributing the entire difference to code.
+
+The historical 60% repeat-session target still requires direct account measurements. The smallest prior first input of 22,975 already exceeded the entire 18,506-token budget by 4,469. No new equivalent-session budget was spent. The local repair timings exclude the native editor. Neither zero model calls nor the unchanged-review speedup demonstrates token savings.
+
+Separate synthetic dashboard scale check, five generations per history size under concurrent load, in ms. These replicate retained V2 receipt shapes and do not replace fresh browser trials or measure enabled V7 lookup.
+
+* 10 edits. Median 296.19 ms. Samples [556.14, 223.02, 230.35, 296.19, 342.38]. Output 153188 bytes.
+* 100 edits. Median 1126.17 ms. Samples [3373.34, 1343.16, 1126.17, 1051.5, 1007.27]. Output 473242 bytes.
+* 1000 edits. Median 25561.29 ms. Samples [25561.29, 19077.18, 21362.54, 27319.13, 30981.25]. Output 3674623 bytes.

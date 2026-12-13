@@ -1,5 +1,14 @@
 # Web Style System development status
 
+## V7 local checkpoint · December 13, 2026
+
+Built locally on develop. David accepted the dashboard visuals and usability. Source checkpoint ea7e01e. Verified functionality and remaining limitations are recorded in VALIDATION.md, [the usability guide](docs/V7-USABILITY.md) and [the performance record](docs/V7-PERFORMANCE.md). No external publication, QA deployment, application pilot or production release.
+
+* Final fictional development set 40/40, exposed retest 12/12, fresh blind passive confirmation 16/16. Safety review found zero unsafe suggestions among 26 reviewed proposals. Write evidence covers only the monitored sample.
+* Node 133/133. Windows Python **failed** with 535 passes, one file-link privilege error and one skip. Capable-host testing outstanding.
+* The native client trial with changed verification paths is outstanding. Five guided manual edits are separate evidence. Preserve Verify only, existing opt-outs, original approvals and local lookup.
+* Relative lookup remains over budget. Native edit timing and equivalent-session 60% token savings remain open. Screen reader speech remains deferred and Unverified. No native trust, metered calls, new dependencies or publication authorized by dashboard acceptance.
+
 ## V7 guidance and history checks · December 13, 2026
 
 After af89f11, local-result.py and usability.py move optional evidence validation before the final source and receipt checks and remove a redundant path resolution for strictly validated digest filenames. usability_metrics.py and usability_review.py count only active questions and distinguish repeated receipts at identical revisions. tests/v7_review_test.py verifies the boundaries. Five manual Chromium edits confirmed pre-edit guidance and repeated decision behavior. README.md and docs/V7-USABILITY.md describe the supported review. docs/V7-PERFORMANCE.md records the first comparison. Keep all three inherited targets open pending direct evidence.
