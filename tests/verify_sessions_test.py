@@ -47,6 +47,8 @@ class Sessions(Command):
                     routes[path]=data['url']
                 return routes[path]
             if path.endswith('/execute/sync'):
+                if path.rsplit('/',2)[0]+'/url' not in routes:
+                    return data['args']==[390,844]
                 return dict(ready=True,safe=True,x=0,y=0,width=390,height=844,dpr=1,zoom=1,
                             extent=844,nested=False,revision=revision,role='guest',state='default',
                             fixture='training',theme='light',findings=[{'values':{'font-size':'16px'}}])

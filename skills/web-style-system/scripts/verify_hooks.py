@@ -96,11 +96,12 @@ def rollback(change):
 
 
 def fingerprint():
-    files=[*HERE.glob("verify*"),*HERE.glob("list_*.py"),*HERE.glob("governance*.py"),
-           *HERE.glob("correction*.py"),*HERE.glob("correct.py"),*HERE.glob("usability*.py"),
-           *HERE.glob("worksheet_io.py"),*HERE.glob("local-result.py"),*HERE.glob("required_*.py")]
-    return digest({p.name:file_hash(p) for p in files
-                   if p.suffix in {".py",".mjs",".css"}})
+    from fnmatch import fnmatch
+    patterns=("verify*","list_*.py","governance*.py","correction*.py","correct.py",
+              "usability*.py","worksheet_io.py","local-result.py","required_*.py")
+    return digest({p.name:file_hash(p) for p in HERE.iterdir()
+                   if p.suffix in {".py",".mjs",".css"}
+                   and any(fnmatch(p.name,pattern) for pattern in patterns)})
 
 
 def setup(root,home,args):

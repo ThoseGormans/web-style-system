@@ -256,6 +256,16 @@ def capture(settings, ctx, revision, rules):
             # Desktop Chrome may clamp the outer window above the required CSS width.
             request(driver,"POST",base+"/goog/cdp/execute",dict(cmd="Emulation.setDeviceMetricsOverride",
                     params=dict(width=w,height=h,deviceScaleFactor=ctx["scale"],mobile=False)))
+            # Wait for the initial renderer to present the viewport before the
+            # single navigation. Never retry or accept a blank destination.
+            ready=execute("""return new Promise(resolve => {
+                const frame = () => requestAnimationFrame(() => resolve(
+                    document.readyState === 'complete' &&
+                    innerWidth === arguments[0] && innerHeight === arguments[1]));
+                if (document.readyState === 'complete') frame();
+                else window.addEventListener('load', frame, {once:true});
+            })""",[w,h])
+            require(ready is True,"Chromium startup viewport unavailable.")
         else:
             dw,dh=execute("return [outerWidth-innerWidth,outerHeight-innerHeight]")
             request(driver,"POST",base+"/window/rect",{"width":w+dw,"height":h+dh})

@@ -64,6 +64,8 @@ class UsabilityMeasurement(unittest.TestCase):
             if path.endswith("/screenshot"):
                 return png
             if path.endswith("/execute/sync"):
+                if data["args"]==[390,844]:
+                    return True
                 self.assertIn("function usabilityMetrics", data["script"])
                 self.assertEqual(data["args"][0][0]["kinds"], ["title"])
                 finding=dict(visible=True, fit=True, values=rules[0]["expected"], usability=[next(samples)])

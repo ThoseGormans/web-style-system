@@ -212,6 +212,8 @@ class CaptureTests(Fixture):
             if path.endswith("/url"):
                 return "http://127.0.0.1:8124/orders.html"
             if path.endswith("/execute/sync"):
+                if data["args"]==[390,844]:
+                    return True
                 if data["script"]!=vc.MEASURE:
                     return [18,152]
                 return dict(ready=True,safe=True,x=0,y=0,width=504,height=844,dpr=1,zoom=1)
@@ -225,6 +227,22 @@ class CaptureTests(Fixture):
         self.assertIn(("/session/test/goog/cdp/execute",dict(cmd="Emulation.setDeviceMetricsOverride",
             params=dict(width=390,height=844,deviceScaleFactor=1,mobile=False))),calls)
         self.assertEqual(calls[-1],("/session/test",None))
+
+    def test_unready_chromium_never_navigates(self):
+        calls=[]
+        def driver(endpoint,method,path,data=None):
+            calls.append((method,path))
+            if path=="/session":
+                return dict(sessionId="test",capabilities=dict(browserName="chrome",browserVersion="151"))
+            if path.endswith("/execute/sync"):
+                self.assertEqual(data["args"],[390,844])
+                return False
+        settings=dict(driver="http://127.0.0.1:9515",origin="http://127.0.0.1:8124")
+        with patch.dict(os.environ,WSS_CHROMIUM_BINARY=sys.executable),patch.object(vc,"request",side_effect=driver):
+            with self.assertRaisesRegex(ValueError,"startup viewport"):
+                vc.capture(settings,self.ctx,"hash",[])
+        self.assertEqual(calls[-1],("DELETE","/session/test"))
+        self.assertFalse(any(path.endswith("/url") for _,path in calls))
 
     def test_approved_tolerance_and_scope(self):
         rule=self.model['style']['rules'][0]
@@ -250,8 +268,10 @@ class CaptureTests(Fixture):
         settings=dict(driver='http://127.0.0.1:9634',origin='http://127.0.0.1:8234')
         expected=settings['origin']+'/orders.html'
         private=settings['origin']+'/returns.html?private=fixture'
-        for initial,wrong in [(True,'data:,'),(True,private),(False,private)]:
-            with self.subTest(initial=initial,wrong=wrong):
+        for initial,wrong,binary in [(True,'data:,',None),(True,private,None),(False,private,None),
+                                     (True,'data:,',sys.executable),(True,private,sys.executable),
+                                     (False,private,sys.executable)]:
+            with self.subTest(initial=initial,wrong=wrong,binary=bool(binary)):
                 calls=[]
                 def browser(driver,method,path,data=None):
                     calls.append((method,path))
@@ -260,6 +280,8 @@ class CaptureTests(Fixture):
                     if path.endswith('/url') and method=='GET':
                         return wrong if initial or ('GET','/session/trial/screenshot') in calls else expected
                     if path.endswith('/execute/sync'):
+                        if data['args']==[390,844]:
+                            return True
                         if data['script']!=vc.MEASURE:
                             return [0,0]
                         return dict(ready=True,safe=True,x=0,y=0,width=390,height=844,dpr=1,zoom=1,
@@ -267,7 +289,7 @@ class CaptureTests(Fixture):
                                     fixture='training',nested=False,findings=self.capture['findings'])
                     if path.endswith('/screenshot'):
                         return base64.b64encode(image()).decode()
-                with patch.object(vc,'chromium_binary',return_value=None), patch.object(vc,'request',side_effect=browser):
+                with patch.object(vc,'chromium_binary',return_value=binary), patch.object(vc,'request',side_effect=browser):
                     result=vc.inspect(self.root,self.folder,self.plan,self.page,self.model,'hash',settings)
                 self.assertEqual(result['checks'][0]['outcome'],'Unverified')
                 self.assertIn('Unexpected navigation',result['checks'][0]['reason'])
@@ -288,6 +310,8 @@ class CaptureTests(Fixture):
             if url=='/session':
                 return dict(sessionId='synthetic',capabilities=dict(browserName='chrome',browserVersion='test'))
             if url.endswith('/execute/sync'):
+                if data['args']==[390,844]:
+                    return True
                 if data['script']!=MEASURE:
                     return [0,0]
                 return dict(ready=True,safe=private_free,x=0,y=data['args'][2],width=390,height=844,
@@ -336,6 +360,8 @@ class CaptureTests(Fixture):
             if path=="/session":
                 return dict(sessionId="synthetic",capabilities=dict(browserName="chrome",browserVersion="test"))
             if path.endswith("/execute/sync"):
+                if data["args"]==[390,844]:
+                    return True
                 if data["script"]!=MEASURE:
                     return [0,0]
                 size="14px" if samples else "16px"
