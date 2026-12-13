@@ -1,5 +1,14 @@
 # Web Style System development status
 
+## V5 filesystem follow-up from 6a36f79 · December 12, 2026
+
+**Tested with limits.** [Evidence and measurements](VALIDATION.md#v5-filesystem-validation-from-6a36f79). The source scanner now hashes and parses the same bytes, handles overlapping source roots once and uses fewer filesystem calls. Refresh installed copies, repeat setup and verify after upgrading. No changes to approvals, visuals, trust, hook delivery or Codex defaults.
+
+- Installed V5 lookup improved 24.57% against 6a36f79 on two matched 520-file projects. The eight-file project with 25 reviews showed no clear improvement. Lookup remained 43.40% over V4 against a 15% limit. Review and reuse met their budgets in this sample.
+- All five two-session Chromium pairs completed. Three-session reliability remains open. Native delivery evidence remains historical.
+- Node passed 123/123. Windows Python passed 357/359 including 42 governance tests. Both file-link cases passed unchanged on Linux.
+- New prompt options provided no improvement over the previous compact preview. Equivalent-session token savings and screen reader speech remain unverified.
+
 ## V5 investigation from 42a67f8 · December 12, 2026
 
 **Tested with limits.** [Measurements and failed attempts](VALIDATION.md#v5-follow-up-from-42a67f8). Retained additional history regression coverage and the prior runtime. No approval, visual, hook or installation changes.

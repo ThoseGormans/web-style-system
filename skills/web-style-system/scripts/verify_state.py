@@ -6,6 +6,7 @@ import os
 from pathlib import Path, PurePosixPath
 import posixpath
 import re
+import stat
 import subprocess
 import time
 import uuid
@@ -225,34 +226,49 @@ def dependency(name,raw,files,sources):
 def snapshot(root,plan):
     """Hash actual working bytes including untracked inputs. Do not read credentials or generated evidence."""
     files,edges,gaps={}, {},set()
+    references={}
+    def inspect_file(path):
+        name=path.relative_to(root).as_posix()
+        if name in files:  # Overlapping source folders describe the same input.
+            return
+        if path.suffix.lower() not in CODE:
+            files[name]=file_hash(path)
+            return
+        # Bind dependencies to exactly the bytes hashed, even during an edit.
+        raw=path.read_bytes()
+        files[name]=hashlib.sha256(raw).hexdigest()
+        src=raw.decode("utf-8",errors="replace").replace("\r\n","\n").replace("\r","\n")
+        links=(m[1] or m[2] for m in LINK.finditer(src))
+        references[name]=[link for link in links if not link.startswith(("http:","https:","data:"))]
+        if re.search(r"""(?:import|require)\s*\(\s*[^'"\s]""",src):
+            gaps.add(name)
+
     def scan(directory):
         for path in sorted(directory.iterdir()):
             if path.name in SKIP or path.name.startswith(".env") or path.suffix.lower() in {".pem",".key",".log"}:
                 continue
-            require(not path.is_symlink(),"Linked source. Declare the real folder explicitly.")
-            if path.is_dir():
+            info=path.lstat()
+            mode=info.st_mode
+            require(not stat.S_ISLNK(mode),"Linked source. Declare the real folder explicitly.")
+            if getattr(info,"st_file_attributes",0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+                require(path.resolve(strict=True)==path,"Linked source. Declare the real folder explicitly.")
+                mode=path.stat().st_mode
+            if stat.S_ISDIR(mode):
                 # A Windows junction can redirect the scan without being a symlink.
                 require(path.resolve(strict=True)==path,"Linked source. Declare the real folder explicitly.")
                 scan(path)
-            elif path.is_file():
-                files[path.relative_to(root).as_posix()]=file_hash(path)
+            elif stat.S_ISREG(mode):
+                inspect_file(path)
     for source in plan["source"]:
         scan(local(root,source))
     for name in files:
         edges[name]=[]
-        if PurePosixPath(name).suffix.lower() not in CODE:
-            continue
-        src=(root/name).read_text(encoding="utf-8",errors="replace")
-        for match in LINK.finditer(src):
-            raw=match[1] or match[2]
+        for raw in references.pop(name,()):
             target=dependency(name,raw,files,plan["source"])
             if target:
                 edges[name].append(target)
-            elif raw.startswith(("./","../")) or (not raw.startswith(("http:","https:","data:"))
-                    and PurePosixPath(raw).suffix.lower() in EXT and not raw.endswith(".html")):
+            elif raw.startswith(("./","../")) or (PurePosixPath(raw).suffix.lower() in EXT and not raw.endswith(".html")):
                 gaps.add(name)
-        if re.search(r"""(?:import|require)\s*\(\s*[^'"\s]""",src):
-            gaps.add(name)
     pages={}
     for p in plan["pages"]:
         queue=[[name] for name in [p["file"],*p.get("dependencies",[])]]

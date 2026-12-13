@@ -1,5 +1,73 @@
 # Package validation
 
+## V5 filesystem validation from 6a36f79
+
+### Source consistency
+
+A controlled replacement reproduced an inconsistent snapshot. The scanner first hashed Orders with a stylesheet link. A second open during dependency discovery saw a replacement without that link. The hash still described the original bytes but the graph no longer connected Orders to its stylesheet. This test demonstrates a mismatch within a snapshot. It does not demonstrate a false pass through the final freshness checks.
+
+Code inputs now supply the raw SHA-256 digest and dependency text from one read per distinct relative name in a snapshot. UTF-8 replacement and universal newline handling remain in place. Resolve the links after collecting all eligible filenames, so later folders still work. Non-code files retain streaming hashes. Metadata classification uses one non-following stat for ordinary entries. Reject symlinks and require strict resolution for directories and Windows reparse points. Git index and branch checks, source exclusions, both source snapshots, receipts, decisions and artifact digests remain in force.
+
+An early draft reread files for overlapping source roots and could keep an obsolete dynamic-import gap. Reproduced independently and fixed by deduplicating names within a scan. Discard already ignored HTTP, HTTPS and data links before retaining references. A protocol-relative missing script still produces a gap. Added regressions for replacement, duplicate scope, nested raw bytes including CRLF and invalid UTF-8, and external versus protocol-relative links. The replacement test failed before the fix. Independent review checked the overlap fix and matched the prior implementation across 135 synthetic snapshots.
+
+A separate Windows probe compared 12 rotating samples on 25 historical receipts. Median read time was 201.40 ms with the existing checks, 201.085 ms with a native file-type predicate and 198.87 ms with a Windows attribute shortcut as well. Kept the original history checks. These isolated results do not justify adding a platform API or changing link refusal.
+
+### Context and accessibility
+
+Local prompt-input previews on the same fictional task returned identical default text and tools before and after screening. Tool search kept 55166 text characters and increased serialized tool definitions from 29297 to 29981 characters. Skill catalog deltas alone added 16 text characters. Combining both with compressed skill paths yielded 52566 text characters and 29981 tool characters. The previously tested compressed paths alone used 52550 and 29297 respectively. No defaults changed or account turns submitted. Character counts cannot verify a 60% token reduction. The desktop was locked at preflight. No new speech evidence.
+
+### Regression and platform checks
+
+Tested staged tree 4c7d1d280554bef0e36ec6c3fce71cd8b24747cd before documentation. Node passed 123/123. Windows Python ran 359 tests in 299.926 seconds with 357 passes, including all 42 governance cases. The file-link inventory test errored with WinError 1314 and the PDF image link test skipped. Directory junction refusal passed. No Windows policy changes.
+
+Both blocked cases passed unchanged without skips in 29.861 seconds in a disposable offline Linux guest. Both controls passed. Nine selected inventory tests including all three new ones passed on Windows and Linux. The guest shut down and temporary downloads were removed. A disposable upgrade withheld the stale receipt, retained the original history and artifacts, and produced a fresh Incomplete result after setup.
+
+Local CodeQL security-extended covered 66/66 Python files with zero alerts, 38/38 JS files and 2/2 Actions files reported. Managed setup excludes fork pull requests. Five prior JavaScript alerts cover restricted local URLs in verify_dashboard.mjs at 44, 378 and 417 and negative assertions in tests/catalog-preview.test.mjs at 59 and 99. Rejected 12 invalid image names, six run IDs and 15 tile URLs. Four unknown artifacts were omitted and four valid names retained. No confirmed reachable issue. pip-audit reported no known vulnerabilities for the ten matched pins.
+
+### Windows measurements
+
+Ten alternating pairs per size on fictional trees compared the two snapshot implementations in memory. All paired results agreed and the new scan was faster in all 30 pairs.
+
+| Files | Prior median ms (range) | Updated median ms (range) | Reduction |
+| ---: | ---: | ---: | ---: |
+| 8 | 4.565 (4.22–5.35) | 3.21 (2.65–3.78) | 29.68% |
+| 136 | 61.14 (49.80–82.05) | 41.95 (34.54–55.75) | 31.39% |
+| 520 | 234.015 (217.66–245.44) | 159.95 (155.26–169.06) | 31.65% |
+
+For a separate 20-pair comparison each fresh Python process loaded one snapshot function into the same retained eight-file project with 25 reviews, five reuses and the original three-session setting. Complete lookup fell from 413.245 ms (360.89–434.72) to 412.995 ms (369.21–432.39), faster in 12/20 pairs. The 0.06% difference is within noise. Results agreed except for the timestamp, matched dashboard metrics and preserved timestamps and hashes across 637 files. The source consistency fix and measured source scan improvement do not establish faster long-history validation.
+
+### Matched browser comparison
+
+Alternated five pairs of manual cycles against V4 at 1f3801c on identical fixture inputs. Chromium 151.0.7922.34 used 390 × 844, two sessions for both versions and no watcher. Every cycle completed. The earlier three-session failures remain unresolved. No new native hook delivery claim.
+
+| Process ms | V4 median (range) | V5 median (range) | Change |
+| --- | ---: | ---: | ---: |
+| Full | 3782.02 (3284.48–3946.66) | 3773.12 (3376.90–3924.39) | −0.24% |
+| One edit | 2189.28 (1899.58–2527.55) | 2161.05 (2041.41–2475.62) | −1.29% |
+| Shared failure | 3818.91 (3395.92–3910.53) | 3712.86 (3645.02–4241.45) | −2.78% |
+| Repeat failure | 3667.90 (3580.17–3874.61) | 3804.16 (3658.38–4034.23) | +3.71% |
+| Restoration | 3700.38 (3619.75–3823.67) | 3665.49 (3595.79–4053.81) | −0.94% |
+| Passing reuse | 543.21 (403.19–650.01) | 501.24 (387.71–644.29) | −7.73% |
+| Local lookup | 256.33 (250.35–279.24) | 367.58 (264.38–445.99) | +43.40% |
+
+Review and reuse met their 10% and 15% budgets in this sample. Lookup exceeded 15%. The dashboard's paired internal full-review overhead was 1.93%. Lookup and dashboard agreed across all metrics, including 15 eligible edits, 15 fresh, five reuses, zero missed, zero duplicate receipts and one resolved cause. Of four required checks, three matched and About remained Unverified.
+
+### Larger installed project
+
+Compared two fresh manual installations of V5 at 6a36f79 and this update. Each ran a full review, one edit, a shared failure, the same failure again, restoration and unchanged reuse with two browser sessions. Added 384 script files and 128 binary inputs under 16 folders after generating the fictional reference. Verified all 520 source hashes, the same outcomes, reuse and artifact counts in both histories. The large workload has five reviews and one reuse, distinct from the long-history comparison above.
+
+The small-project checker initially expected the full review to be ineligible. The new files changed the baseline. A separate large-project check required exactly the 512 additions, exactly those 512 unmapped paths, all four pages affected, no exclusions, three matches and one Unverified. Both full reviews were Incomplete. The later copy, shared edit and restoration changed one file apiece. Both dashboards showed four eligible edits, four fresh, zero missed, one reuse and three of four required checks evaluated. All earlier small-project assertions remain in place.
+
+In 20 additional alternating pairs using the installed local-result.py commands, median lookup fell from 767.540 ms (622.88–806.93) to 578.955 ms (464.77–604.65), down 24.57%. Faster in all 20 pairs. Each response matched its dashboard metrics and three current matches. Hashes and timestamps of both complete projects were unchanged. This measures the effect of the update on a larger V5 source tree. The V4 overhead budget is a separate comparison.
+
+Across the matched browser and larger project trials checked 60 receipts, 156 measured comparisons and 64 identical PNG pairs. Rendered and hash-checked 352 PDF pages in 60 reports. Opened 620 dashboard targets without errors and decoded 273 V5 dashboard images.
+
+### Three-session diagnostics
+
+Two separate V5 runs with three optional Chromium sessions stopped at the first unexpected result. In the first run ChromeDriver acknowledged the requested local routes and then returned the startup URL (data:,) for Shipments and Returns during the repeated shared failure. Orders measured the expected defect. In the second run increased only the synthetic server listen queue to 32. Orders returned the startup URL on the first shared failure while the other two pages measured the defect. A larger queue did not eliminate the failure. The root cause remains unconfirmed.
+
+Kept every affected page Unverified. Retained the seven partial-run reports separately, rendered 29 pages, checked 63 dashboard targets and decoded 42 images. All test browser processes using these temporary profiles exited. No timeout, redirect acceptance, verification rule or default setting changed. Use two sessions for reproducing the successful comparison above. That sample does not establish three-session reliability.
+
 ## V5 follow-up from 42a67f8
 
 ### Reading larger histories

@@ -35,6 +35,49 @@ class Fixture(unittest.TestCase):
 
 
 class InventoryTest(Fixture):
+    def test_dependency_matches_hashed_bytes_during_replacement(self):
+        from hashlib import sha256
+        from unittest.mock import patch
+        page=self.root/'site/orders.html'
+        original=page.read_bytes()
+        self.plan['source'].append('site')
+        replacement=b'<p>Changed after opening</p>'
+        opened=Path.open
+        reads=[]
+        def change(path,*args,**kwargs):
+            if path==page:
+                if reads:
+                    with opened(page,'wb') as out:
+                        out.write(replacement)
+                reads.append(path)
+            return opened(path,*args,**kwargs)
+        with patch.object(Path,'open',change):
+            current=self.snapshot()
+        self.assertEqual(current['files']['site/orders.html'],sha256(original).hexdigest())
+        self.assertIn('site/table.css',current['pages']['orders'])
+        self.assertEqual(reads,[page])
+        page.write_bytes(replacement)
+        self.assertNotIn('site/table.css',self.snapshot()['pages']['orders'])
+
+    def test_untracked_nested_inputs_are_hashed_as_raw_bytes(self):
+        from hashlib import sha256
+        folder=self.root/'site/later'
+        folder.mkdir()
+        module=b"// invalid byte \xff\r\nimport './widget';\r\n"
+        (folder/'entry.js').write_bytes(module)
+        (folder/'widget.js').write_bytes(b'')
+        (self.root/'site/about.html').write_text('<script src="later/entry.js"></script>')
+        current=self.snapshot()
+        self.assertEqual(current['files']['site/later/entry.js'],sha256(module).hexdigest())
+        self.assertIn('site/later/widget.js',current['pages']['about'])
+
+    def test_external_links_and_protocol_relative_gaps(self):
+        page=self.root/'site/about.html'
+        page.write_text('<img src="data:image/png;base64,AAAA"><script src="https://example.invalid/a.js"></script>')
+        self.assertNotIn('site/about.html',self.snapshot()['gaps'])
+        page.write_text('<script src="//example.invalid/a.js"></script>')
+        self.assertIn('site/about.html',self.snapshot()['gaps'])
+
     def test_indirect_css_change_and_unrelated_document(self):
         before = self.snapshot()
         (self.root/'notes.md').write_text('report')
