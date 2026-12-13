@@ -128,6 +128,27 @@ runpy.run_path(sys.argv.pop(),run_name='__main__')
         compare()
         self.assertEqual(self.lookup(self.root,self.home)['governance']['status'],'Unknown')
 
+    def test_parallel_timings_preserve_binding_and_warnings(self):
+        import verify_metrics as metrics
+        for _ in range(8):
+            self.review()
+        saved=vs.load(self.home/'state.json')
+        files=sorted((self.home/'timings').glob('*.json'))
+        self.assertEqual(len(files),9)
+        for i,path in enumerate(files):
+            sample=vs.load(path)
+            sample['generation']=i
+            if i==2:
+                sample['run']=vs.load(files[0])['run']
+            vs.save(path,sample)
+        files[7].write_bytes(b'broken')
+        warnings=set()
+        rows=metrics.records(self.home,self.plan,saved,warnings,False,False)
+        expected={f.stem:i for i,f in enumerate(files) if i not in (2,7)}
+        self.assertEqual({r['id']:r['generation'] for r in rows if 'generation' in r},expected)
+        self.assertEqual(warnings,{'Invalid timing sample excluded.'})
+        self.assertEqual(self.lookup(self.root,self.home)['governance']['status'],'Unknown')
+
     def test_receipt_parses_only_the_bytes_it_hashed(self):
         from pathlib import Path
         entry=vs.load(self.home/'state.json')['last']

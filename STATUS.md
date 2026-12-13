@@ -1,5 +1,14 @@
 # Web Style System development status
 
+## V5 follow-up from 65d4871 · December 12, 2026
+
+**Tested with limits.** [Evidence and measurements](VALIDATION.md#v5-follow-up-from-65d4871). Timing files now use the bounded history reader. Invalid evidence still blocks a reliable result. Refresh the installed skill, repeat setup and verify after upgrading. No visual or approval changes.
+
+- Completed-history lookup improved 2.84% against 65d4871. Lookup remained 56.25% above V4 against a 15% limit. Review and reuse met their budgets in this sample.
+- One matched account pair used 51935 fresh and 51963 repeat tokens. The first repeat input alone exceeded the 60% reduction budget. Stopped after two starts. No general savings claim.
+- Portable NVDA reported only the locked desktop. Speech remains Unverified until an unlocked session can check focus, failure and retry announcements.
+- Node passed 123/123. Windows Python passed 352/354 including all 40 governance tests. Both file-link cases passed unchanged on Linux. Native hook evidence remains historical.
+
 ## V5 lookup follow-up from `e4bb59a` · December 12, 2026
 
 **Tested with limits.** [Results and measurements](VALIDATION.md#v5-lookup-and-accessibility-from-e4bb59a). Deferred unused CLI, browser and host imports and reduced the startup cost of timing summaries. No change to evidence validation or approval scope. Refresh the installed skill and repeat setup and verification after upgrading.

@@ -415,15 +415,21 @@ def records(home, plan, state, warnings, current_only=False, dashboard=True):
         except INVALID:
             warnings.add('Invalid repeat excluded.')
     times={f.stem:f for f in local(home,'timings').glob('*.json')}
-    for row in rows:
-        if row['id'] in times:
-            try:
-                sample=load(times[row['id']])
-                require(sample['schema']=='timing/3' and sample['id']==row['id'] and sample['run']==row['run']
-                        and valid_number(sample['generation']),'Unrelated sample.')
-                row['generation']=sample['generation']
-            except INVALID:
-                warnings.add('Invalid timing sample excluded.')
+    def timing(row):
+        try:
+            sample=load(times[row['id']])
+            require(sample['schema']=='timing/3' and sample['id']==row['id'] and sample['run']==row['run']
+                    and valid_number(sample['generation']),'Unrelated sample.')
+            return row,sample['generation']
+        except INVALID:
+            return row,None
+
+    measured=[row for row in rows if row['id'] in times]
+    for row,generation in read_history(timing,measured,True):
+        if generation is None:
+            warnings.add('Invalid timing sample excluded.')
+        else:
+            row['generation']=generation
     return sorted(rows,key=lambda r:(r['at'],r['sequence'],r['id']))
 
 

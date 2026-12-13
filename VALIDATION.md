@@ -1,5 +1,61 @@
 # Package validation
 
+## V5 follow-up from 65d4871
+
+### Account-backed comparison
+
+Used the installed 65d4871 verifier in a fictional manual project. No watcher or native hook credit. An unchanged preflight stopped before account use. Alternating the fixture line ending from the setup baseline produced a new source snapshot with unchanged 16 px styling. The repeat used exactly that snapshot. Kept the incomplete setup report (three matches and an unverified About page) separate from the pair. The two reports rendered to 13 pages. Chromium opened all 27 links and loaded 18 dashboard images.
+
+Two ephemeral sessions used the same task, model, effort, service tier and protocol. Each made two model calls around one verifier call. Both returned the same final text. Confirmed three fresh matches versus three reuses of the same run, no fresh checks on repeat. Independently reconciled the two starts, usage counters and retained evidence.
+
+| One pair | Fresh | Repeat |
+| --- | ---: | ---: |
+| First input | 25808 | 25817 |
+| Total input | 51889 | 51906 |
+| Cached subset | 25728 | 25728 |
+| Output | 46 | 57 |
+| Total tokens | 51935 | 51963 |
+| Verifier process ms | 5359 | 407 |
+| Whole turn ms | 12536.98 | 8240.79 |
+
+Reuse cut verifier time by 92.4% while token usage rose by 28 (0.054%). The 60% target requires at most 20774 tokens for this repeat. Its first input alone exceeded that by 5043. Stopped at two of ten authorized starts under the agreed early stop rule. One pair cannot establish a general reduction or a billing result. Further trials need a smaller initial context with equivalent instructions, tools and evidence. Local lookup continues to require no model call.
+
+### Screen reader trial
+
+Used a temporary portable copy of NVDA 2026.3.2 with a verified NV Access Limited signature, private configuration and speech logging. No audio endpoint was active. Chromium 151.0.7922.34 at 390 × 844 opened the fictional listening exercise. Cancel had focus, Escape returned to the opener, Enter reopened and Tab, Shift+Tab and Tab moved between the actions. Delete retained focus after failure and retry focused the status. The reader logged only two lock screen announcements and zero dialog announcements. The desktop was locked, so this is inconclusive for the dialog. NVDA exited. Verify initial focus, failure, retry and any missing or repeated announcements in an unlocked interactive session. Prior visual and usability decisions stand.
+
+### Timing evidence
+
+On the retained V5 history, ten alternating pairs for each sample size measured the timing reads alone. Serial versus concurrent medians in ms were 8.516 vs 5.091 for 12 records, 12.044 vs 7.546 for 18 and 20.056 vs 11.452 for 30. The existing bounded history reader now loads matching timing files. Only the caller merges results and warnings. Schema, record ID, run, numeric validation, evidence reads and current-only behavior are unchanged.
+
+Focused tests preserved serial parity, including tampered PDF handling. A nine-record regression retained a valid zero while rejecting a wrong run and broken JSON, warning and returning Unknown. A disposable upgrade from 65d4871 withheld stale results, retained history and artifacts and produced a new Incomplete result after setup.
+
+### Regression and security
+
+Node passed 123/123. Windows Python ran 354 in 275.427 seconds, with 352 passing including 40 governance tests. One file-link test skipped and one errored with WinError 1314. Both unchanged tests passed in 25.831 seconds with zero skips in an offline Alpine guest as UID 65534 with no effective capabilities. Verified the guest downloads, 19 inputs, exported sources and both positive and negative controls. The guest shut down and temporary guest tools were removed. No Windows privilege change.
+
+Local CodeQL security-extended covered 66/66 Python files with zero alerts and 38/38 JS files with five prior alerts. Both reported 2/2 Actions files. Managed setup excludes fork pull requests. The three dashboard assignments in verify_dashboard.mjs at 44, 378 and 417 receive restricted local names. Rechecked rejection of 12 image names, six run IDs and 15 tile URLs. Four unknown artifacts were omitted and four valid names retained. The two hits in tests/catalog-preview.test.mjs at 59 and 99 check negative assertions. No reachable issue confirmed. pip-audit found no known vulnerabilities in the ten pins.
+
+### Manual benchmark
+
+Alternated five cycles per version against V4 at 1f3801c on identical fixture bytes, Chromium 151.0.7922.34 at 390 × 844, three optional sessions, watcher off. Kept every sample. No new native delivery claim.
+
+| Process ms | V4 median (range) | V5 median (range) | Change |
+| --- | ---: | ---: | ---: |
+| Full | 2719.71 (2629.32–3345.91) | 2874.55 (2564.02–3599.31) | +5.69% |
+| One edit | 2150.75 (1846.05–2511.14) | 2211.84 (1892.50–2556.32) | +2.84% |
+| Shared failure | 2903.84 (2659.92–3545.22) | 2869.59 (2676.55–3615.24) | −1.18% |
+| Repeat failure | 3022.18 (2635.58–3435.28) | 2969.30 (2780.68–3421.30) | −1.75% |
+| Restoration | 3056.96 (2798.81–3651.20) | 3273.94 (2769.80–3741.70) | +7.10% |
+| Passing reuse | 568.88 (379.75–684.49) | 607.42 (386.99–940.06) | +6.77% |
+| Local lookup | 270.98 (254.85–342.61) | 423.40 (301.02–602.57) | +56.25% |
+
+Review and reuse met the 10% and 15% limits in this sample. Lookup missed 15%. V5 lookup times in order were 301.02, 602.57, 423.40, 397.30 and 427.09 ms. The dashboard's 3.40% paired overhead uses internal review time, distinct from process time. Dashboard and lookup agreed on all metrics, including 15 eligible edits, 15 fresh, five reuses, zero missed, zero duplicate receipts and one resolved cause. Three of four required checks matched and About stayed Unverified.
+
+Ten additional alternating pairs compared the completed history with 65d4871, matching candidate hashes, outcomes, reuse and artifact counts for all 30 rows. Median lookup fell from 425.00 ms (400.03–429.70) to 412.91 ms (398.57–428.43), down 2.84%. Ranges overlap. Every lookup matched its own dashboard and left file timestamps and hashes intact.
+
+Per version checked 25 receipts, 65 comparisons and 27 byte-identical image pairs. Verified all 250 PDF page hashes across 50 reports, reviewed 98 distinct renders on contact sheets, opened 504 dashboard targets without errors and decoded 195 V5 images.
+
 ## V5 lookup and accessibility from e4bb59a
 
 ### Fresh-process overhead
