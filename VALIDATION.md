@@ -1,5 +1,11 @@
 # Package validation
 
+## V7 offline presentation after 3787e67
+
+Chromium 151, Windows. The reference is a reconstruction of the approved text proposal. Compared matching viewport and top scroll in the 1280 × 900, 390 × 844 and 320 × 710 pairs. The build retains V6 navigation, larger targets, priority IDs and measured fictional data. David accepted visuals and usability on December 13. No project decisions, QA or production authorization follow.
+
+14 targeted Node dashboard checks, 5 Python report checks and 2 fixture tests passed. Corrected the narrow card word break, filter reset, historical question and stale PDF behavior. Independent checks covered 47 exercise groups including 104 sample states, 60 development detail/focus returns, 120 image decodes and six filters. All 12 legacy screenshot comparisons matched for four dashboard tabs at three widths. Reconciled finding IDs and ten measures across HTML, JSON, Markdown and PDF. Rendered 18 PDF pages and visually inspected development 1, 2 and 13 plus disclosed sample 1 and 5. Checked 52 relative links. Independent Chromium probe had an interim 320 px timeout. Final checks07 passed. The 320 × 710 ChromeDriver dialog matched the approved original SHA-256 1364b1af40f41d402a2c580711a237374b6d7612cacd751e7a6799438d591560. Playwright rasterization differed. K04 remains Unknown in the isolated dashboard. Two preservation failures were fixed, but target checks alone cannot certify every safety dimension.
+
 ## V7 review after fbd049b
 
 Windows. python -B -m unittest discover -s tests -p v7_review_test.py -v passed 17/17 in 5.485 s with the existing Python environment and Node preference helper. The first setup used an unsuitable temporary path, then sandboxed Node was unavailable. Repeated in the ordinary test temp directory with the existing helper. Fixed a test-only filename assumption to dashboard-summary.v3.json. Concurrent fixture pin edits invalidated one intermediate run. The final stable rerun passed.

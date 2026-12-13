@@ -30,6 +30,8 @@ const pages=['Overview','Pages','Issues','Trends','Performance','Findings'];
 const corrections=data.corrections;
 if(corrections)pages.splice(3,0,'Corrections');
 if(data.listControls)pages.splice(3,0,'List controls');
+const hasUsability=data.usability!==undefined;
+if(hasUsability)pages.splice(pages.indexOf('Trends'),0,'Usability');
 const typeOf=s=>({Match:'pass',Verified:'pass',Adjust:'adjust','Needs adjustment':'adjust',
   Unverified:'offline',Incomplete:'offline',Pending:'clock',Missing:'missing',Invalid:'missing'})[s]||'blank';
 const color={pass:'good',adjust:'warn',offline:'warn',blank:'muted',clock:'muted',missing:'bad'};
@@ -132,12 +134,12 @@ function nav(){
   const menu=div('tray wrap row');
   menu.hidden=true;
   const active=state.page==='Edit'?state.back:state.page;
-  const entries=(governance||corrections||data.listControls?pages:pages.slice(0,5)).map(name=>span(name===active?'selected':'',button('',()=>go(name),name)));
-  if(corrections||data.listControls){
+  const entries=(governance||corrections||data.listControls||hasUsability?pages:pages.slice(0,5)).map(name=>span(name===active?'selected':'',button('',()=>go(name),name)));
+  if(corrections||data.listControls||hasUsability){
     const mobile=disclosure(active+' · Browse sections',div('row',pages.map(name=>button('',()=>go(name),name))));
-    document.getElementById('header').replaceChildren(div(data.listControls?'top correctionNav listNav':'top correctionNav',
+    document.getElementById('header').replaceChildren(div(hasUsability?'top correctionNav listNav usNav':data.listControls?'top correctionNav listNav':'top correctionNav',
       h('nav','wrap row spread',button('logo',()=>go('Overview'),'Web Style System'),
-        div('menu',entries),span('eyebrow','V6 LOCAL')),mobile));
+        div('menu',entries),span('eyebrow',hasUsability?'V7 LOCAL':'V6 LOCAL')),mobile));
     return;
   }
   const toggle=button('mobile',()=>{menu.hidden=!menu.hidden;toggle.setAttribute('aria-expanded',String(!menu.hidden))},icon('menu',22));
@@ -634,6 +636,8 @@ function paint(focus){
     intro.firstChild.firstChild.prepend(link(state.back||'Overview',()=>go(state.back||'Overview'),'left','desk'),span('sep desk'));
     intro.firstChild.append(...[strip(current,state.id)].flat(Infinity).filter(Boolean));
     view.replaceChildren(intro,editView(byId.get(state.id),current));
+  }else if(active==='Usability'){
+    view.replaceChildren(usabilityView(data.usability));
   }else if(active==='List controls'){
     view.replaceChildren(...listView(data.listControls));
   }else if(active==='Corrections'){
@@ -864,4 +868,134 @@ function listView(snapshot){
       p('One view per control type, list rule, page and receipt. Optional absent roles are excluded. Checked views require both presentation and behavior results. Missing required roles may have both a mismatch and unknown behavior.'),
       p('Style mismatches and behavior failures count separately on the primary receipt. Verified fixes count affected views with a credited correction and matching final receipt. Recurring defects return after a prior mismatch cleared in the same role and context. Variants count views with a separate approved layout.')),
     sections)];
+}
+
+// These are read-only projections. Only the review engine may count, resolve or approve a finding.
+function usabilityView(report){
+  const root=div('wrap usReview');
+  if(report?.schema!=='usability/1'||!report.period||!report.metrics||!Array.isArray(report.findings)){
+    root.append(h('h1','','Usability review'),p('Unverified · Rebuild the local report before reviewing recommendations.'));
+    return root;
+  }
+  const {findings,metrics,period}=report;
+  const open=findings.filter(f=>f.outcome!=='Resolved');
+  const contexts=f=>f.views.length?f.views:[f];
+  const views=rows=>new Set(rows.flatMap(f=>f.views).map(v=>v.id)).size;
+  const pending=open.filter(f=>f.decision==='Pending'&&!f.historical&&f.revision===report.revision);
+  const revision=span('meta','Revision '+report.revision.slice(0,12));
+  revision.title=report.revision;
+  const card=(name,value,note)=>div('sheet',b(name),div('big',value??'Unknown'),meta(note));
+  const header=div('usHead',div('row spread',span('eyebrow',report.fixture?'Fictional project':'Project evidence'),meta(period.end)),
+    h('h1','','Usability review'),div('row',p(report.scope),revision));
+  const stats=div('usCards',
+    card('Review coverage',metrics.K01?.value,metrics.K01?.unit||'Unknown'),
+    card('Recommendations',open.length,countLabel(views(open),'affected view')),
+    card('Owner decisions',pending.length,'Awaiting you'),
+    card('Task blockers',open.filter(f=>f.priority==='blocker').length,'Open findings'));
+  const reports=div('row',b('Reports'),fileLink('JSON','usability/report.json'),fileLink('Markdown','usability/report.md'),
+    report.pdf===true&&fileLink('PDF','usability/report.pdf'));
+  const row=(name,value)=>div('row spread usFact',name,b(value??'Unknown'));
+  const quality=div('sheet pad',heading('Review quality'),['K02','K03','K04','K05'].map(key=>{
+    const m=metrics[key];
+    return row(m?.name||key,m?.value);
+  }));
+  const history=div('sheet pad',heading('Finding history'),['New','Recurring','Unresolved','Resolved'].map(status=>
+    row(status,findings.filter(f=>f.outcome===status).length)));
+  const gaps=report.gaps.length?div('usGaps',b('Unverified · ',countLabel(report.gaps.length,'evidence gap')),report.gaps.map(g=>p(g))):null;
+
+  const results=div('usResults');
+  const count=span('meta');
+  count.setAttribute('role','status');
+  const fields=['page','task','component','priority','outcome','decision'];
+  const controls={};
+  const filters=disclosure('Filter results',div('usFilters',fields.map(field=>{
+    const select=controls[field]=h('select','');
+    const options=new Set(findings.flatMap(f=>contexts(f).map(v=>v[field]??f[field])));
+    select.add(new Option('All',''));
+    for(const value of [...options].sort())select.add(new Option(value,value));
+    select.onchange=()=>render(true);
+    return h('label','',field==='decision'?'Decision status':title(field),select);
+  }),button('button',()=>{
+    for(const select of Object.values(controls))select.value='';
+    render(true);
+  },'Clear filters')));
+  const more=button('link',()=>{render(true);results.focus()},'View all '+findings.length,icon('arrow',16));
+  const summary=div('usSummary',stats,heading('Most useful improvements'),
+    div('usOptions',filters,more,count),results,gaps,
+    div('usPair',quality,history),usabilityMeasures(report),reports,
+    meta('Advisory only · Decisions do not grant implementation or release permission.'));
+  root.append(header,summary);
+  function render(all){
+    const filtered=findings.filter(f=>contexts(f).some(v=>fields.every(k=>!controls[k].value||controls[k].value===(v[k]??f[k]))));
+    const ranks=['blocker','high','medium','low'];
+    const rows=all?filtered:pending;
+    rows.sort((a,b)=>ranks.indexOf(a.priority)-ranks.indexOf(b.priority));
+    const shown=all?rows:rows.slice(0,3);
+    count.replaceChildren(shown.length+' of '+findings.length+' findings');
+    const cards=shown.map((f,i)=>{
+      const review=link('Review evidence',()=>{
+        const back=link('Back to results',()=>{root.replaceChildren(header,summary);review.focus()},'left');
+        root.replaceChildren(header,back,usabilityFinding(f,report));
+        window.scrollTo(0,0);
+        back.focus({preventScroll:true});
+      });
+      review.setAttribute('aria-label','Review evidence for '+f.id);
+      const priority=f.priority==='blocker'?'bad':f.priority==='high'?'warn':'good';
+      return h('article','usItem',div('usRank '+priority,pad(i+1)),div('',div('meta',b(title(f.priority)),' · ',f.id,' · ',f.decision,' · ',f.outcome),
+        h('h3','',f.recommendation),p(f.impact)),meta(countLabel(views([f]),'affected view')),review);
+    });
+    const empty=all?'No findings match these filters.':'No pending recommendations.';
+    more.hidden=all||findings.length<=shown.length;
+    results.tabIndex=-1;
+    results.replaceChildren(div('sheet',cards.length?cards:div('pad',empty)));
+  }
+  render(false);
+  return root;
+}
+
+function usabilityMeasures(report){
+  const period=p=>p?p.start+' – '+p.end+' · '+countLabel(p.samples,'sample'):'No comparable period';
+  const measure=m=>div('',b(m?.value??'Unknown'),m&&span('muted',' ',m.unit),m&&p(m.detail),m&&meta('Source · ',m.source));
+  return disclosure('Compare periods · All 10 measures',
+    p('Full review totals. Filters change only the list of findings.'),
+    div('usPair',...[report,report.prior].map((r,i)=>div('',b(i?'Prior':'Current'),p(period(r?.period))))),
+    Array.from({length:10},(_,i)=>{
+      const key='K'+pad(i+1);
+      return div('usMeasure',h('h3','',key,' · ',report.metrics[key]?.name??'Unknown'),
+        div('usPair',measure(report.metrics[key]),measure(report.prior?.metrics[key])));
+    }));
+}
+
+function usabilityFinding(f,report){
+  const figure=(label,path)=>{
+    if(typeof path!=='string'||!/^usability\/[a-f0-9]{64}\.png$/.test(path))return div('',b(label),meta('Unverified · Capture unavailable'));
+    const img=h('img','');
+    img.alt=label+' for '+f.id;
+    const box=div('',fileLink(label,path),img);
+    img.onerror=()=>box.replaceChildren(b(label),meta('Unverified · Capture could not load'));
+    img.src=path;
+    return box;
+  };
+  const historical=f.historical||f.revision!==report.revision;
+  const evidence=v=>div('usEvidence',p(v.page,' · ',v.task,' · ',v.component,' · ',v.role,' · ',v.state,' · ',v.viewport),
+    disclosure('Measurements',Object.entries(v.measurement||f.measurement).map(([k,value])=>div('row spread',k,b(JSON.stringify(value))))),
+    v.comparison&&p('Before → proposed · ',Object.entries(v.comparison).map(([k,values])=>k+' '+values.join(' → ')).join(' · ')),
+    div('usPair',figure('Approved reference',v.reference),figure(historical?'Historical render':'Current render',v.evidence)),
+    v.proposed?div('usProposed',figure('Proposed',v.proposed)):meta('Proposed · No preview captured'));
+  const fact=(name,value)=>div('usFact',b(name),p(value||'Unknown'));
+  return h('article','sheet pad',meta(f.id,' · ',title(f.priority),' · ',f.outcome,' · Style ',f.style),
+    heading(f.task),p(f.component,' · ',f.page,' · ',f.role,' · ',f.state,' · ',f.viewport),
+    historical&&div('usGaps','Historical evidence · Revision ',f.revision),
+    fact('Observation',f.observation),
+    fact('Comparison source',f.rule||'No applicable standard'),fact('User impact',f.impact),
+    f.views.length?f.views.map(evidence):p('Unverified · No affected views captured'),
+    fact('Proposal',f.recommendation),fact('Confidence',f.confidence),fact('Assessment',f.assessment),
+    fact('Preserve',f.protect.join(' · ')),fact('Tradeoff',f.tradeoff),fact('Verify',f.verify),
+    fact('Decision · '+f.decision,report.scope),f.scope&&disclosure('Decision scope ID',p(f.scope)),
+    f.ownerResponse&&fact('Owner response',f.ownerResponse),f.expiry&&fact('Expiry',f.expiry),
+    f.nextAction&&fact('Next allowed action',f.nextAction),
+    !historical&&f.decision==='Pending'&&f.outcome!=='Resolved'&&div('usDecision',b('David’s decision for ',f.id),
+      p('Reply in Codex with this ID and one choice.'),
+      p('Approve proposal · Revise · Keep current design · Defer'),
+      meta('Approval records a design decision only. Implementation needs separate permission.')));
 }

@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V7 dashboard accepted · December 13, 2026
+
+David explicitly accepted V7 dashboard visuals and usability after receiving the 1280, 390 and 320 px comparisons and interactive fictional example. This applies to the reviewed design only. verify_dashboard.mjs and CSS add optional review details and filters. usability_fixture.py creates isolated fictional reports. examples/verify-v7 contains the independent browser probes and adjudication protocol. tests/v7_dashboard*, tests/v7_fixture_test.py cover the rendering and evidence boundaries. Outstanding technical trials and publication remain separate.
+
 ## V7 local review and guidance · December 13, 2026
 
 The portable usability.py, usability_review.py, usability_reports.py and usability_metrics.py project scoped recommendations beside the original verification result. verify.py, verify_hooks.py, verify_metrics.py and local-result.py connect receipt publication, runtime fingerprinting, dashboard collection and lookup. tests/v7_review_test.py exercises scope, history and opt-out behavior. See SKILL.md and references/usability.md for owner questions and reversible setup. Existing style outcomes remain authoritative.
