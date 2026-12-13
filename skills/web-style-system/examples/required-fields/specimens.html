@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Required fields · Visual specimens</title>
+<style>
+  /* The supplied specimen card uses 16px. The interactive example uses a different body token. */
+  * { box-sizing: border-box }
+  body { margin: 0; font: 15px/1.35 Arial, sans-serif; color: #192d45; background: #eef3f5 }
+  main { max-width: 860px; margin: 16px auto; background: white; padding: 15mm 16mm }
+  header { color: #14645e; font: bold 12px Arial, sans-serif; letter-spacing: .6px; border-bottom: 1px solid #adcac8; padding-bottom: 11px }
+  header b { float: right }
+  h1 { font-size: 30px; letter-spacing: -.8px; margin: 19px 0 }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }
+  section { border: 1px solid #bfd0d7; border-radius: 12px; padding: 17px; font: 16px/1.35 Arial, sans-serif; overflow-wrap: anywhere }
+  strong { color: #12655c }
+  .label { font-weight: bold; margin-top: 16px }
+  .box { padding: 9px; border: 1px solid #65758a; border-radius: 6px; min-height: 42px; margin: 6px 0 }
+  .action { padding: 10px; margin-top: 15px; text-align: center; background: #185799; color: white; border-radius: 7px }
+  .off { background: #ddd; color: #555 }
+  .toast { background: #4d3842 }
+  em { font: 11px Arial; background: #fae7d4; padding: 4px }
+  .bad { color: #ac2020 }
+  .error { border: 2px solid #ac2020 }
+  .focus { outline: 2px solid #055ca8; outline-offset: 2px }
+  small { color: #455970; font-size: 14px }
+  a { color: #185799 }
+  @media (max-width: 740px) {
+    main { margin: 0 auto; padding: 22px 16px }
+    .pair { grid-template-columns: minmax(0, 1fr) }
+    header b { float: none; display: block; margin-top: 6px }
+    h1 { font-size: 26px }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>WEB STYLE SYSTEM &nbsp; / &nbsp; FORM STANDARDS <b>SPECIFICATION &nbsp; 01</b></header>
+  <h1>Visual examples</h1>
+  <p>Illustrative specimens only. These examples establish placement and wording. Each project supplies its own typography and colors.</p>
+  <div class="pair">
+    <section id="initial">
+      <strong>Correct &nbsp; / &nbsp; Initial</strong>
+      <div class="label">Task name (required)</div>
+      <div class="box"></div>
+      <small>Use a short description.</small>
+      <div class="label">Due date (required)</div>
+      <div class="box">Choose a date</div>
+      <div class="action">Save</div>
+    </section>
+    <section>
+      <strong class="bad">Incorrect &nbsp; / &nbsp; Initial</strong>
+      <div class="label">Task name <span class="bad">*</span></div>
+      <div class="box"></div>
+      <small>Use a short description.</small>
+      <div class="label">Due date <em>REQUIRED</em></div>
+      <div class="box">Choose a date</div>
+      <div class="action off">Save</div>
+    </section>
+  </div>
+  <p>The first card shows the selected labels and available Save action. The next uses unauthorized markers and disables Save for incomplete input.</p>
+  <div class="pair">
+    <section id="incomplete">
+      <strong>Correct &nbsp; / &nbsp; Incomplete Save</strong>
+      <div class="label bad">Task name (required)</div>
+      <div class="box error focus"></div>
+      <div class="bad">Enter a task name.</div>
+      <small>Use a short description.</small>
+      <div class="label bad">Due date (required)</div>
+      <div class="box error">Choose a date</div>
+      <div class="bad">Choose a due date.</div>
+    </section>
+    <section>
+      <strong class="bad">Incorrect &nbsp; / &nbsp; Incomplete Save</strong>
+      <div class="label">Task name (required)</div>
+      <div class="box error"></div>
+      <small>Use a short description.</small>
+      <div class="label">Due date (required)</div>
+      <div class="box error">Choose a date</div>
+      <div class="action toast">Something went wrong.</div>
+    </section>
+  </div>
+  <p>Focus alone keeps both labels unchanged. After Save, a missing field needs an instruction even when its border is red.</p>
+  <div class="pair">
+    <section id="focused">
+      <strong>Focused</strong>
+      <div class="label">Task name (required)</div>
+      <div class="box focus"></div>
+      <small>Use a short description.</small>
+      <div class="label">Due date (required)</div>
+      <div class="box">Choose a date</div>
+      <div class="action">Save</div>
+    </section>
+    <section id="partial">
+      <strong>Partial correction</strong>
+      <div class="label">Task name (required)</div>
+      <div class="box focus">Prepare invitation</div>
+      <small>Use a short description.</small>
+      <div class="label bad">Due date (required)</div>
+      <div class="box error">Choose a date</div>
+      <div class="bad">Choose a due date.</div>
+    </section>
+  </div>
+  <p>Only the corrected field returns to normal. An invalid date needs a different instruction from a missing one.</p>
+  <div class="pair">
+    <section id="invalid">
+      <strong>Invalid format</strong>
+      <div class="label">Task name (required)</div>
+      <div class="box">Prepare invitation</div>
+      <small>Use a short description.</small>
+      <div class="label bad">Due date (required)</div>
+      <div class="box error focus">2027-01-14</div>
+      <div class="bad">Enter a date as DD/MM/YYYY.</div>
+    </section>
+    <section id="corrected">
+      <strong>Corrected</strong>
+      <div class="label">Task name (required)</div>
+      <div class="box">Prepare invitation</div>
+      <small>Use a short description.</small>
+      <div class="label">Due date (required)</div>
+      <div class="box focus">14/01/2027</div>
+      <div class="action">Save</div>
+    </section>
+  </div>
+  <p>Try the <a href="index.html">interactive exercise</a> with a different body size. Use only fictional data.</p>
+  <ul>
+    <li><a href="index.html?scenario=condition">Conditional location</a></li>
+    <li><a href="index.html?scenario=group">Priority group and team picker</a></li>
+    <li><a href="index.html?scenario=long">Enlarged text for a narrow phone</a></li>
+  </ul>
+</main>
+</body>
+</html>

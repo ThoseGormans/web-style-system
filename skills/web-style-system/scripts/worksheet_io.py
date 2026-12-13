@@ -20,8 +20,14 @@ def scan_private(value):
     elif isinstance(value, list):
         for item in value:
             scan_private(item)
-    elif isinstance(value, str) and (SECRET_VALUE.search(value) or TOKEN_VALUE.search(value)):
-        raise ValueError("Possible credential or session material in worksheet records.")
+    elif isinstance(value, str):
+        # Every value pattern requires punctuation or whitespace. Fixed token
+        # prefixes are case sensitive. Keys above still need their own checks.
+        if type(value) is str and value.isalnum():
+            return
+        possible_token = type(value) is not str or "_" in value or "-----BEGIN " in value
+        if SECRET_VALUE.search(value) or (possible_token and TOKEN_VALUE.search(value)):
+            raise ValueError("Possible credential or session material in worksheet records.")
 
 
 def safe_local_path(root, value, suffixes=None):

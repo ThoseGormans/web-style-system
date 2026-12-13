@@ -44,6 +44,12 @@ Wait for settled data and late content before measuring. Distinguish unresolved 
 
 ## Read-only access and evidence
 
+Use the [required-field checklist](../references/required-fields.md#audit-checklist) without changing the audit denominator. Include conditional, optional, locked and grouped controls, custom pickers and unresolved states. Keep unverified rows with reasons. Use synthetic data and isolated substitutes for Save. Do not submit a live form.
+
+| Route, role, action, field | Condition and state | RF / AC IDs and source | Synthetic inputs | Matched reference and actual views | Viewport, zoom, theme and scroll | Computed tokens and help | Reading order, visible focus and phone wrapping | Finding, evidence or gap |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| … | … | … | … | … | … | … | … | … |
+
 Use the project's approved authentication process. If user sign-in is required, use the supported browser handoff and follow the project's stop/resume instructions. Do not include credentials, tokens, cookies, raw user identifiers, private text, storage exports or session material in prompts or artifacts.
 
 Use permitted navigation and nonmutating presentation inspection. Do not submit application forms, save/edit/create/delete records, send messages, invite people, generate paid/provider work, restore data, change access or settings, or manufacture failure/empty states through data changes. Avoid controls that save preferences or initiate work merely to reveal a state. Use an authorized local fixture when appropriate and label it; otherwise mark the state unverified or blocked. Inspect business-action controls without executing them.

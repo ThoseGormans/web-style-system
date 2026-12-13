@@ -6,6 +6,8 @@ Use the [site decision sheet](../templates/COMPONENT-DECISIONS.md) in the Phase 
 
 ## Establish the source of truth
 
+For forms show the [five states](required-fields.md#state-matrix) and [visual examples](../examples/required-fields/specimens.html). Compare normal, focused, missing, invalid and corrected views using actual project tokens. Show focus with an error, one resolved error beside an unresolved one, optional and conditional controls, a group and custom picker at desktop and narrow widths. Use the [fictional exercise](../examples/required-fields/index.html) for illustration. Keep the existing layout and record separate permissions for presentation, copy, semantics and validation.
+
 Use the supplied brand guide, approved package, or latest approved reference. Record which version governs. If none exists, propose a direction from the site's current logo, colors, and component language and label it **Proposed** until the designated owner approves it.
 
 Separate three views throughout the review:

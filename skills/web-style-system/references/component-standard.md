@@ -6,6 +6,8 @@ Use this guide in a Phase 1 owner review and when building or verifying a page. 
 
 ## What to approve in Phase 1
 
+For forms use the [required-field state matrix](required-fields.md#state-matrix), [visual specimens](../examples/required-fields/specimens.html) and [interactive fixture](../examples/required-fields/index.html). Record normal, focused, missing, invalid and corrected states with the project's actual tokens. Include focused failure, partial correction, optional and conditional examples, groups and a keyboard-operated picker. The inline “(required)” pattern is fixed. Obtain only unresolved scope permissions.
+
 Start with two actual pages that serve different data through the same kind of component. For a shared table, capture the whole frame through the paginator. Record the existing differences, propose the best-supported theme, and show how it would look on both pages. Include a narrow viewport and enough data to see a page change. If the app has just one consumer, use it and label any additional demonstration as a fixture. Give a distinct report or print variant its own name and reason.
 
 The owner should be able to approve the table's appearance, the pager's behavior and the value formats individually. For each, record the version, rule ID, decision, shared implementation, applicable consumers and exceptions. Include the reference view, synthetic input, expected output and the conditions that would change it. Keep the readable CSS with the style pack and put behavior and storage decisions alongside it. The [site decision template](../templates/COMPONENT-DECISIONS.md) fits inside an existing site standard. Fill it with the target project's values.

@@ -1,5 +1,21 @@
 # Web Style System development status
 
+## Required fields and list acceptance from 8fb567a
+
+David accepted the visual design and usability of the Required Fields Standard and V6A list controls on December 13, 2026. Keep the existing option 2 wording beside labels and legends. Preserve the original V6 dashboard approval, the four phases, previous decisions, opt-outs, correction scopes and release boundaries. This decision grants no application edit, rollout or deployment. Actual screen reader speech stays deferred and Unverified.
+
+The reusable [standard](skills/web-style-system/references/required-fields.md) covers RF-01 through RF-33 and AC-01 through AC-12. [Run the isolated fixture](skills/web-style-system/references/verify-runtime.md#required-fields) with the installed skill. It exercises fictional data only. Optional results appear separately on the Verify dashboard, outside application totals. The browser exercise never operates a project form. Application field rules, token names, localization, permissions, service outcomes and accessible behavior still need their own evidence.
+
+Refresh the whole skill and repeat setup in authorized projects before relying on the updated verifier. The installation fingerprint now covers the required-field Python modules. Preserve prior opt-outs and check the actual client hook trust after an upgrade.
+
+### Performance decisions
+
+- [Five-cycle comparison](docs/V6-PERFORMANCE.md#required-fields-and-privacy-filters-from-8fb567a) recorded 140 expected outcomes, 233 closed Chromium sessions and no driver timeouts. The [isolated privacy check](VALIDATION.md#privacy-filter-replay) improved, but the full lookup median was 367.5 ms against 307.7 ms for V4, +19.45 percent against a +15 percent limit. Cycle five also exceeded the 500 ms absolute target.
+- [Five native card edits](VALIDATION.md#native-cards-from-8fb567a) without a watcher produced five verified repairs. The median edit-to-receipt time was 23.28 seconds. All five missed 20 seconds. Earlier intermittent failures remain documented.
+- [Platform checks](VALIDATION.md#platform-regression) include 129 Node passes, 499 Windows Python passes plus two file-link limitations, and 39 isolated Linux passes. [Security review](VALIDATION.md#security-and-independent-review) covered the changes and their evidence boundaries.
+
+**V6 performance acceptance remains open.** Preserve the original V4 baseline and edit-to-receipt boundary. Further lookup work needs to address the cost of reading larger histories with all ownership and artifact checks. Native timing needs faster full-fidelity capture and client processing. The [60 percent token target](VALIDATION.md#equivalent-session-limit) requires a lower first-call cost under an equivalent client protocol. No target or test was relaxed.
+
 ## V6 bounded evidence reads from bc28733
 
 Changed only the shared SHA-256 read loop and added regression coverage. Refresh the installed skill and repeat setup to use the new fingerprint. Prior approvals including the original V6 dashboard remain scoped. No page or interface changes. No separate final visual decision inferred for the V6A list controls. Live speech stays deferred by David.

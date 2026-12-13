@@ -23,10 +23,14 @@ def time_string(value):
 
 def safe(value):
     scan_private(value)
-    text = json.dumps(value)
+    text = json.dumps(value, ensure_ascii=True)
+    # The serialized text is ASCII. Only scan for boundaries if a possible
+    # drive separator or home directory occurs anywhere, including in keys.
+    folded = text.lower()
+    possible_path = ':/' in text or ':\\' in text or '/users/' in folded or '/home/' in folded
     # This is a presence check. The final allowed character before @ proves
     # a nonempty local part without rescanning every suffix of a long label.
-    require(not re.search(r'(?i)\b[a-z]:[/\\]|/(users|home)/', text)
+    require(not (possible_path and re.search(r'(?i)\b[a-z]:[/\\]|/(users|home)/', text))
             and ('@' not in text or not re.search(r'[\w.+-]@[\w.-]+\.\w+', text)),
             'Private path or identifier.')
     return value

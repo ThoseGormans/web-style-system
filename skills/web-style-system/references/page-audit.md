@@ -26,6 +26,8 @@ Each page has 1 check per applicable role, state and viewport. List each width a
 
 ## Process and evidence
 
+For forms follow the [required-field audit checklist](required-fields.md#audit-checklist) alongside the existing coverage rules. For each applicable route, role, action, field, condition and state record the rule ID and source, synthetic inputs, matched reference and actual views, reading order, visible focus, help associations, token measurements, narrow-phone wrapping and any gaps. Keep each variant and consumer visible. Exercise Save only in authorized isolated synthetic tests with no external effects. Preserve blocked and untested cases in scope.
+
 Confirm the user's scope before inspection: page templates, object/state variants and record batches are distinct coverage units. Name the finite set and known unseen batches. Do not carry additional viewport or record requirements forward solely from an assistant-generated template; follow the user's request and accepted corrections.
 
 1. In a guided run, read the final Phase 1 approval and use its internal handoff. Hash the delivered stylesheet and compare it with both the frozen build and the approval record before auditing. A missing approval or digest disagreement blocks dependent checks. Initialize all current checks as uninspected, including consumers illustrated in Phase 1. Read the target instructions and selected Phase 1 version, rule IDs, CSS tokens, accepted exceptions and unresolved fit recommendations. “Selected for audit” is not approval of every proposal or a release authorization.

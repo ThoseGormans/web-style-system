@@ -1,5 +1,65 @@
 # Package validation
 
+## Required fields and V6 regression from 8fb567a
+
+Frozen source tree 53ae8f1653adc996896c1f20b031cd6b15916834 before validation notes. All 430 file identities checked against Git. No application, deployment, workflow or branch changes. David accepted required fields and V6A list visuals and usability separately from implementation permission. The earlier list and form evidence remains scoped to the matching synthetic projects.
+
+### Required fields
+
+Read [RF-01 through RF-33](skills/web-style-system/references/required-fields.md). Use the [isolated adapter](skills/web-style-system/references/verify-runtime.md#required-fields) and a new folder. The positive initial and incomplete Save cards in specimens.html matched six Chromium captures of the supplied specimen article at 320, 390 and 1280 CSS px. The reference article was rendered separately to align document origins. The interactive form instead uses an 18 px fixture body token, with a 36 px enlarged text case. Neither size prescribes a project default.
+
+Fresh full Chromium 151.0.7922.34 verification, synthetic revision cb9f3a6872aea8bff5402062590c6cf48876504bc7f53df30b3fd032a28936ca. The 19 presentation captures matched the approved run by hash. All 27 behavior assertions matched. The 12 cases have presentation and behavior evidence. AC-12 additionally needs heard speech, which remains Unverified by owner deferral. Therefore 11 of 12 are fully tested, the CLI exited 2 and no spoken-feedback pass is inferred from focus or description IDs.
+
+The 15 isolated runs counted 332 in-memory draft updates including typing events, five simulated requests, one simulated queue admission and four simulated navigations. Zero invalid submissions, invalid admissions or duplicate effects were observed. No live service, queue or application was exercised. At all three widths the optional dashboard panel matched the approved panel by hash. Chromium opened the report, expanded a result by keyboard and followed a capture link. Existing edit totals were unchanged.
+
+During preparation the exercise caught lost focus after uncertain submission and a false duplicate after a definite rejection. Focus now reaches the persistent service explanation without retry. An amended task after definitive rejection can use deliberate Save again. The adapter checks both. Changed fixtures, external destinations, mismatched counts, reserved fields, duplicate JSON keys, missing observations and unsafe artifact names are refused or shown as unverified. Positive partial event counts are lower bounds, missing counts stay unknown. Prior reports become stale after a fixture or reporter change. Local checksums cannot authenticate a malicious replacement of all evidence and its receipt.
+
+### Privacy checks
+
+Added inexpensive prerequisites before existing credential and path patterns. Every value pattern requires punctuation or whitespace. Every token pattern requires an underscore or the private-key prefix. Keys remain independently checked. The serialized path check uses ASCII JSON and preserves the original boundary expression when a drive separator or home prefix is possible. No skips of file reads, receipts, report validation, digest checks, journal order, opt-outs or token boundaries. No persistent cache or new dependency.
+
+A prototype rejected by the new test missed a fine-grained token prefix. The final filter matched 18,000 prior decisions on deterministic nested strings and keys including Unicode, path boundaries and synthetic credential examples. The earlier exploratory timings do not establish an end-to-end pass.
+
+### Security and independent review
+
+Gitleaks 8.30.1 found no leaks in 85 reachable commits or the frozen export. ClamAV 1.5.5 with freshly updated official signatures reported zero detections on 430 files. Strict pip-audit 2.10.1 found no known advisories on the 10 documentation pins and four direct optional audio pins. Unlisted audio transitives were outside scope. All tools were disposable. No source upload or hosted scan.
+
+CodeQL 2.27.6 security-extended analyzed 100 Python files with no alerts and 44 JavaScript/TypeScript files with six previously reviewed alerts. Both databases reported two Actions files. The three verify_dashboard.mjs assignments at 47, 388 and 427 receive paths constrained by the producer to hexadecimal IDs, fixed artifact keys or restricted image names. The three alerts in tests/list_metrics.test.mjs at 42 and tests/catalog-preview.test.mjs at 59 and 99 are negative assertions. The additional local pattern hits at tests/page_audit.test.mjs line 55 and tests/verify_metrics_test.py line 19 are fictional refusal cases. No scanner suppression was added.
+
+Reviewed the new fixed relative dashboard link, PNG filename and viewport restrictions, escaped output and regeneration check. Independent review found that unobserved behavior could be paired with synthetic zero counts and that ambiguous JSON keys were accepted. Fixed both and rejected detached results. All 12 required-field tests and the new Chromium run exercised the final source. No confirmed unresolved security findings in the reviewed scope.
+
+### Equivalent-session limit
+
+Rechecked the [previous five pairs](#equivalent-sessions-on-f92da77). The median fresh total of 46,265 tokens permits at most 18,506 tokens at the requested 60 percent reduction. The smallest first input alone was 22,975. The unchanged median was 46,286. The client does not yet know reuse at first input. No new equivalent-session starts were taken. Native editing turns and model-free local verification are distinct workloads. No equivalent-session savings credited.
+
+### Platform regression
+
+Windows on a disposable frozen export, one Chromium session. Node passed all 129 tests. Python discovery ran 501 in 433.920 seconds. 499 passed, verify_state_test.InventoryTest.test_invalid_input_and_links errored creating a file link with WinError 1314 and style_standard_pdf_test.StandardPDFTests.test_symlink_image_escape_is_rejected_if_supported skipped. The Windows Python command therefore failed. No Windows security or privilege changes.
+
+In an offline non-root Alpine guest, 76 inputs matched the export. Both real file-link tests passed. During concurrent work the long-label case timed out, leaving 24/25 passes before an outdated guest harness count check. Corrected the external count from 13 to 14 to include the new privacy test, required the 12 RF unit tests and kept every test and timeout unchanged. After competing work stopped, all 39 passed with zero skips (two links, nine inventory, 14 metrics and correction, two hashing and 12 required-field tests). Both link controls, four ordered sizes and all 22 injected error positions also passed. This does not prove performance under simultaneous host workloads.
+
+### Privacy filter replay
+
+The same 52 values from a 25-receipt retained V6 history (217,598 serialized characters) were replayed through the old and final filters in alternating order over 20 rounds. Median elapsed per set fell from 25.92 ms (18.10–34.46) to 14.43 ms (9.49–18.31). This isolates privacy screening. It does not measure process startup, filesystem work or full lookup performance.
+
+### Native cards from 8fb567a
+
+Five ordinary local Codex edits in a fresh fictional project with the three reviewed native hooks and no watcher. All 95 installation and fixture blobs, the ten original reference inputs and 121 pins were checked. Same 390 by 844 card views, full Chromium 151.0.7922.34, three sessions maximum. The initial baseline passed 64 checks. Each edit introduced the approved shared CSS defect and yielded one receipt after automatic correction. Every recheck passed 64 checks and the 48 clean PNGs including baseline matched the approved references. All 88 sessions captured and closed with no blank startup URLs.
+
+| Edit | CSS write to receipt ms | Stop ms | Internal ms | Recheck ms |
+| --- | ---: | ---: | ---: | ---: |
+| D1 | 21680.136 | 19024 | 17360 | 8321.205 |
+| D2 | 23945.469 | 20916 | 18844 | 8581.489 |
+| D3 | 24150.614 | 21402 | 19234 | 8667.283 |
+| D4 | 23277.141 | 20904 | 18594 | 8433.354 |
+| D5 | 21591.150 | 19720 | 17407 | 8417.509 |
+
+The median was 23.277 s, later four 23.611 s. All five missed the 20 s end-to-end requirement. Median Stop was 20.904 s, internal review 18.594 s and whole turn 43.819 s. No substitution of internal time for the requested interval. The original review and recheck medians were 9.781 s and 8.433 s, compared with a 462 ms patch median. The initial browser session command median was 859 ms and navigation median 400.5 ms. Do not remove fresh capture or recheck to reduce this cost.
+
+One failed command preceded each edit. D3 had a single PostToolUse event. The independent observer confirmed the change and receipt. Journal metadata captured all 15 publications, full-content observation missed D1 prepared but saw applied and verified on every turn. Across these editing turns usage totaled 535,416 tokens including 442,368 cached. This was not an equivalent-session experiment.
+
+Writing was disabled, all four temporary trust entries removed and zero active project hooks confirmed through a fresh client. Only the six expected cleanup changes appeared in a 1,742-file inventory. No driver, local service or trial profile remained.
+
 ## V6 evidence reading from bc28733
 
 In worksheet_io.py, file_hash opens each file once for unbuffered binary reads of at most 65,536 bytes. It consumes short reads and returns the SHA-256 digest only on explicit EOF. A stalled read or I/O error cannot return the digest of a prefix. The same validators still resolve paths, check ownership and digests, and reread source and state. No cache, skipped artifact, profile change or new dependency. Refresh installed skill copies and repeat setup because this helper is fingerprinted.

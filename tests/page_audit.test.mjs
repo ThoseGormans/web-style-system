@@ -294,3 +294,18 @@ test('a separate report directory has the referenced images and never overwrites
   assert.equal(await readFile(path.join(other,pair.reference),'utf8'),'earlier');
   await assert.rejects(readFile(path.join(other,'AFFECTED-PAGES.html')),/ENOENT/);
 });
+test('required-field handoff retains scoped evidence without treating claims as permissions',()=>{
+  const d=completed();
+  const rf={states:'Incomplete Save',owner:'Forms',approved:'border-color only',prohibited:'validation',
+    rules:['RF-19'],cases:['AC-02'],reproduction:'Save blank.\n<script>unsafe</script>'};
+  d.findings[0].requiredFields=rf;
+  assert.deepEqual(validatePageAudit(d),[]);
+  const handoff=renderPageAudit(d).handoff;
+  assert.match(handoff,/CSS approval excludes/);
+  assert.ok(!handoff.includes('<script>'));
+  assert.deepEqual(JSON.parse(handoff.match(/\x60{3}json\n([\s\S]*?)\n\x60{3}/)[1]).findings[0].requiredFields,rf);
+  for(const change of [{rules:['RF-34']},{cases:[['AC-02']]},{cases:['AC-13']},{owner:''},{input:'private'}]){
+    d.findings[0].requiredFields={...rf,...change};
+    assert.ok(validatePageAudit(d).some(message=>message.includes('required-field')));
+  }
+});

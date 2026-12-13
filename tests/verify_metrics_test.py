@@ -14,6 +14,18 @@ import verify_metrics
 
 
 class PrivateLabels(unittest.TestCase):
+    def test_privacy_prefilters_preserve_path_and_credential_boundaries(self):
+        for value in ('/uSeRs/fiction', '/hOmE/test', r'Z:\folder', 'a:/task', 'Bearer\t' + 'a'*8,
+                      'auth0|example', 'PASSword = x', 'https://a:b@' + 'example.invalid',
+                      'gh' + 'p_' + 'a'*20, 'github_' + 'pat_' + 'a'*20,
+                      '-----BEGIN ' + 'RSA PRIVATE KEY-----'):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                verify_metrics.safe([{'label': value}])
+        with self.assertRaises(ValueError):
+            verify_metrics.safe({'password': 'plain'})
+        for label in ('abc123', 'référence', 'word:/path', 'go/homepage/', 'gh', 'https://example.invalid'):
+            self.assertEqual(verify_metrics.safe(label), label)
+
     def test_unbroken_label_and_incomplete_address_finish_promptly(self):
         # Bound the probe in a child so a quadratic regression cannot hang discovery.
         probe = """

@@ -245,6 +245,8 @@ A scoped result cannot establish whole-site accessibility, PDF inspection, owner
 
 ## Read the local results
 
+For a separate synthetic check see [Required fields](#required-fields). Keep fixture evidence separate from application receipts.
+
 Open `.local/web-style-system/v2/dashboard.html` locally.
 Each run has a private `runs/<id>/` folder with the ledger, Markdown, available PDF and applicable correction prompt.
 The optional PDF and image tools are unchanged. A missing PDF needs separate recovery. Inspect every page before delivery.
@@ -425,3 +427,21 @@ python -B S/correct.py verify
 The explicit run is the manual correction path. A trusted Codex Stop may act on a matching pending PostToolUse observation. Verify runs, dashboard refreshes, lookup, installation and the watcher cannot apply patches. Use a fresh edit for each experiment. Changing permission does not replay earlier findings. The last command revokes future writes immediately without waiting for capture. A write already in flight may require recovery. Recheck status and history. Disable correction before disabling governance or upgrading. Reconfigure the project and review scope again after installation, plan, branch, reference, decision or consumer changes.
 
 If interrupted, stop concurrent editing and inspect history. Use `python -B S/correct.py recover` under the same valid grant for a pending transaction. It tries to restore only the recorded source and remeasure it. A restored defect can still need correction. If permission was withdrawn, bytes changed or evidence is missing, preserve current work, compare the private original, patch and current file manually, reconcile only the intended declaration, then run read-only verification. Never reset the project. A conflict blocks that grant. Obtain fresh authorization before resuming.
+
+## Required fields
+
+Use a project-relative `--output` path with forward slashes, including on Windows. The destination must not already exist. With partial event telemetry, a positive count is a lower bound shown as “At least N”. A zero observed under incomplete coverage remains Unknown.
+
+Run the bundled [synthetic cases](required-fields.md#acceptance-cases) explicitly in an authorized disposable project. Use the existing dedicated loopback ChromeDriver and matching trusted Chromium described above. Set `WSS_CHROMIUM_BINARY` to the absolute path of the approved executable for this process. Use the approved Python environment with Pillow for PNG checks. From the project root, with the full skill installed and a **new** output directory, run
+
+```sh
+python -B .agents/skills/web-style-system/scripts/required_fields.py --driver http://127.0.0.1:9515 --output .local/web-style-system/v2/required-fields
+```
+
+Inspect `required-fields.json` (schema `required-fields/1`), `receipt.json`, the PNG captures and `dashboard.html` together inside the new directory. Retain the complete folder privately with its revision. Before another run archive that folder intact under a unique name, keeping relative links together. Never replace a page ledger or infer that an application form was exercised. Preserve project opt-outs, hook trust settings and correction permissions.
+
+The [assertion row](required-fields.md#verify-evidence) associates each RF and AC ID with revision, fixture, condition, viewport, evidence type, expected and observed result, Match / Adjust / Unverified, artifact, reason and next action. Check initial, incomplete Save, partial and complete correction, deliberate resubmission, server rejection and service failure. Inspect computed tokens, active element, description IDs and retained synthetic values. Audit draft writes separately from final requests, queue admissions and navigation. Browser observations cannot prove speech. Record direct listening separately.
+
+Exit 0 requires all Match. Exit 1 reports observed adjustments. Exit 2 signals unverified coverage or an invalid run. Inspect the report and diagnostics before interpreting any result. Speech is Unverified in an automated run.
+
+For an existing enabled Verify project, `python -B .agents/skills/web-style-system/scripts/verify.py dashboard` rebuilds the local dashboard. It reads the optional synthetic report in the specified default folder separately from edit totals. In the RF-32 summary compare tested and applicable cases, Adjust and Unverified by evidence type, invalid submissions, invalid queue admissions and duplicates. All three safety targets are zero. Treat missing measurements as Unknown, keep untested applicable cases in the denominator and document genuine exclusions separately.

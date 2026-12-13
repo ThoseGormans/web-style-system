@@ -1,5 +1,21 @@
 # One choice for the owner
 
+For forms, skip the pattern choice and use this record to identify a remaining scope question. With no open question, carry the recorded decision forward.
+
+Use one [form record](../references/required-fields.md#rule-sources) per condition. Option 2 is selected. Ask only about unresolved permissions. Keep each category tied to its own scope, approval ID and decision history.
+
+| Record section | Values to enter |
+| --- | --- |
+| Identity | Decision ID and version … · component … · route … · role … · form state … · rule source … |
+| Applicability | Required condition … · optional behavior … · group minimum … · picker focus target … |
+| Pattern | Inline “(required)” beside label or legend, selected · approved token sources … · computed values by breakpoint … |
+| Associations | Label … · marker … · control … · help IDs … · error ID … · border … · focus indicator … |
+| Feedback | Missing instruction … · format instruction … · server rejection … · service failure … |
+| Permissions | Presentation … · copy … · markup and accessibility … · behavior, including focus, validation, server and queue … |
+| Limits and acceptance | Authorized files and properties … · exclusions … · prior approval ID … · owner acceptance status … |
+
+## Decision card
+
 Link the full report first. Use the saved ID, terms and scope. Show the current phase, version and gaps.
 
 **<Stable ID> · <What the person will see or do>**

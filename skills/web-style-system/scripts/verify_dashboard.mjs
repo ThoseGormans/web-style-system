@@ -605,6 +605,22 @@ function governanceView(g){
       governanceMetrics(g)))];
 }
 
+function requiredFieldsView(summary){
+  const panel=div('sheet pad stack',heading('Required fields'),meta('Isolated synthetic cases · Excluded from application edit totals'));
+  if(!summary){
+    panel.append(p('Unverified · Evidence missing, changed or out of date. Recheck the fixture.'));
+    return panel;
+  }
+  const counts=summary.events;
+  panel.append(b(summary.tested+' of '+summary.applicable+' cases fully tested'),
+    table(['Evidence','Tested / applicable','Adjust','Unverified'],
+      Object.entries(summary.byType).map(([kind,v])=>[title(kind),v.tested+' / '+v.applicable,String(v.adjust),String(v.unverified)])),
+    p('Target zero · Invalid submissions '+(counts.invalidSubmissions??'Unknown')+
+      ' · Invalid queue admissions '+(counts.invalidQueue??'Unknown')+' · Duplicates '+(counts.duplicates??'Unknown')),
+    fileLink('Review synthetic evidence','required-fields/dashboard.html'));
+  return panel;
+}
+
 function paint(focus){
   nav();
   const {current,previous}=selectPeriod(data.rows,state);
@@ -627,6 +643,7 @@ function paint(focus){
     body.append(toolbar('Edit history',note));
     body.append(...scope().filter(Boolean),...notices,stats(m),...[strip(current,data.latest)].flat(Infinity).filter(Boolean),
       div('low',inventory(),attention()),div('meta statusbar row','Source · Edit journal, validated receipts and browser evidence',link('Metric definitions',()=>go('Trends')),link('Browse findings',()=>go('Findings'))));
+    if(data.requiredFields!==undefined)body.append(requiredFieldsView(data.requiredFields));
     if(governance){
       body.append(disclosure('Latest verification details',...hero()));
       view.replaceChildren(...governanceView(governance),body);

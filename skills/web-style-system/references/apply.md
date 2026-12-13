@@ -2,6 +2,12 @@
 
 For a read-only check of one edited page after Phase 1 approval, use [Verify mode](verify.md). It does not require a full page audit or authorize source changes. This document governs implementation and any expressly authorized corrections requested with `verify and fix`. That focused mode uses the implementation/check requirements below but retains Verify's report outputs; it does not automatically produce the full Phase 3 package or release prompt.
 
+## Required field handoff
+
+For each form finding carry the [required-field record](../templates/COMPONENT-DECISIONS.md#required-field-record) into the implementation plan and `AI-HANDOFF.md`. Include the finding and RF IDs, affected consumers, states and conditions, approved changes with exact files and CSS properties, prohibited changes, prior decisions, owner of each behavior gap and reproducible [acceptance cases](required-fields.md#acceptance-cases). Record pending and denied permissions explicitly.
+
+Keep copy, markup, semantics, focus, event handlers, validation, server and queue behavior outside CSS-only repairs. Preserve draft handling, selections, attachment state, native semantics, validation and server enforcement. Flag blocked or impossible rules for the application owner. Do not automatically retry uncertain submissions.
+
 ## Preconditions
 
 Read the target project's instructions, approved style pack, actual components, and page recipe. Check the recorded decisions with `validate-pack.mjs --for-apply`; inspect the approval evidence yourself. Schema validity is not a substitute for approval or repository authorization.

@@ -110,6 +110,10 @@ def render(home, data=None, attempt=None):
         projected=list_metrics.project(data)
         if projected:
             data['listControls']=projected
+    data.pop('requiredFields', None)
+    if (home / 'required-fields').exists() or (home / 'required-fields').is_symlink():
+        from required_fields import snapshot
+        data['requiredFields'] = snapshot(home)
     def resource(name):
         return (HERE/name).read_text(encoding='utf8')
     css=resource('verify_dashboard.css')

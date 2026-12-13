@@ -83,6 +83,10 @@ Phase 4 produces `RELEASE-HANDOFF.pdf` with observed source/deployment identity,
 
 ## Establish the site pack
 
+Before proposing form changes read the [required-field standard](references/required-fields.md). Derive requiredness from existing application and server rules. David selected option 2, inline “(required)” beside each applicable label or group legend. Do not repeat the choice. Use the project's approved body family and size for labels, markers and errors. Never prescribe a global pixel value.
+
+Check specific inline instructions after an unsuccessful Save. Preserve state, focus order, accessibility associations and submission safeguards. In every decision and handoff separate presentation, copy, markup and validation behavior. CSS approval cannot authorize text, semantics, event handlers, server or queue changes. Report observed presentation, exercised behavior and speech separately. Mark missing evidence Unverified.
+
 Use the [component and formatting standard](references/component-standard.md) in Phase 1 and each subsequent check. Record how a shared table and its paginator look and behave, how typed values render in the effective locale and zone, and which tests establish the expected outcomes. Bind the decisions and exceptions to the site's versioned pack. A storage or business-behavior finding needs its own repair scope.
 
 Identify scope, allowed origins/paths, page limit, roles, intended viewports, brand source, and approved reference. Use available project context before asking for missing information. Ask only for information that affects the current operation.

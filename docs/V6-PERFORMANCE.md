@@ -1,5 +1,56 @@
 # V6 performance protocol and interim results
 
+### Required fields and privacy filters from 8fb567a
+
+Frozen tree 53ae8f1653adc996896c1f20b031cd6b15916834 before documentation. Same host, browser, versions and four-arm protocol as the prior series. Five alternating cycles on byte-matched inputs. Eight source files, four views, maximum three browser sessions, new process per command, no cache flush, hooks, watcher or model calls. V4 1f3801c and V5 5b28327 remain controls. Standard histories grew from five to 25 receipts. Full review preserves intentional gaps. Repeat16 measures unchanged passing review. Milliseconds.
+
+All 140 records returned the expected outcomes. The measured commands recorded 233 sessions started, 233 closed, 233 screenshots and no driver timeouts. Five automatic repairs passed. The temporary repair scope reverted to verify only. See [native card results](../VALIDATION.md#native-cards-from-8fb567a) for independent end-to-end timing.
+
+The V4 lookup median sets a 353.80 ms ceiling. V6 exceeded that ceiling by 13.70 ms. Two of five individual pairs were within 15 percent. V5 and V6 both exceeded 500 ms on cycle five. Privacy filtering was faster in [isolated replay](../VALIDATION.md#privacy-filter-replay) but that saving did not establish a full lookup pass. V6 was 2.90 percent faster than V5 in this series. That comparison does not replace V4.
+
+| Workload | Median [min–max] | First | Later median |
+| --- | ---: | ---: | ---: |
+| V4 full | 2663.7 [2600.0–2953.5] | 2600.0 | 2735.8 |
+| V5 full | 2898.6 [2789.0–3056.6] | 2890.7 | 2934.1 |
+| V6 full | 2912.1 [2791.8–3947.7] | 3045.7 | 2905.9 |
+| V5 guide | 173.1 [168.9–200.0] | 171.1 | 183.6 |
+| V6 guide | 187.4 [175.0–253.3] | 191.8 | 185.9 |
+| V6 automatic guide | 186.2 [166.1–225.2] | 186.2 | 181.6 |
+| V4 copy | 2166.5 [1949.4–2306.3] | 1949.4 | 2223.5 |
+| V5 copy | 2323.7 [1949.7–2481.7] | 1949.7 | 2344.8 |
+| V6 copy | 2241.0 [2134.6–2738.7] | 2134.6 | 2312.4 |
+| V6 automatic copy | 2261.6 [2133.5–2778.1] | 2261.6 | 2229.1 |
+| V4 shared | 3013.7 [2704.8–3059.5] | 2704.8 | 3015.6 |
+| V5 shared | 2941.9 [2854.8–3720.7] | 2896.2 | 2951.6 |
+| V6 shared | 3169.3 [2970.3–3793.1] | 2970.3 | 3198.4 |
+| V4 repeat14 | 2983.1 [2532.8–3157.6] | 2532.8 | 2990.4 |
+| V5 repeat14 | 2976.2 [2837.6–3340.8] | 2837.6 | 3043.4 |
+| V6 repeat14 | 3094.2 [2810.8–3687.7] | 2810.8 | 3127.8 |
+| V4 restore | 2990.3 [2617.9–3299.7] | 2617.9 | 3089.1 |
+| V5 restore | 3052.2 [2847.9–3786.0] | 2847.9 | 3119.6 |
+| V6 restore | 3102.8 [2845.1–4057.3] | 2845.1 | 3265.2 |
+| V4 repeat16 | 588.4 [452.2–705.7] | 452.2 | 615.9 |
+| V5 repeat16 | 573.5 [443.6–860.9] | 443.6 | 586.2 |
+| V6 repeat16 | 525.7 [436.5–732.8] | 436.5 | 566.4 |
+| V4 lookup | 307.7 [297.7–334.5] | 304.5 | 309.2 |
+| V5 lookup | 378.5 [289.7–558.2] | 289.7 | 406.4 |
+| V6 lookup | 367.5 [285.5–525.6] | 285.5 | 372.6 |
+| V6 automatic repair | 5599.9 [5391.0–7002.5] | 5784.3 | 5531.4 |
+| V6 automatic detectionInternal | 2516.0 [2453.0–2937.0] | 2516.0 | 2523.5 |
+| V6 automatic patch | 204.8 [181.0–239.1] | 217.4 | 199.0 |
+| V6 automatic recheck | 2239.5 [2071.1–2943.0] | 2398.2 | 2179.5 |
+| V6 automatic browserWindow | 4575.0 [4390.0–5604.0] | 4713.0 | 4540.5 |
+| V6 automatic editToExit | 5599.9 [5391.0–7002.5] | 5784.3 | 5531.4 |
+| V6 automatic autoLookup | 381.8 [340.9–492.1] | 372.6 | 400.3 |
+
+V6 relative to V4 for full +9.33%, copy +3.44%, shared +5.16%, repeat14 +3.73%, restore +3.76%, repeat16 -10.66%, lookup +19.45%.
+V6 relative to V5 for full +0.47%, copy -3.56%, shared +7.73%, repeat14 +3.97%, restore +1.66%, repeat16 -8.34%, lookup -2.90%.
+
+Individual target overruns in ms
+
+- V5 lookup cycle 5 (558.2)
+- V6 lookup cycle 5 (525.6)
+
 ### Evidence reads from bc28733
 
 Same host, versions, byte-matched workloads, four arms and five alternating cycles as the driver capacity series below. Source tree 2e52f7c528dbec172f8a45374fe1e56a95623b45 before documentation. Fresh processes, three sessions maximum, no watcher, native hooks or model turns. Milliseconds. The 140 records met expected outcomes including the deliberate incomplete review. Measured commands recorded 233 starts, 233 quits, 233 screenshots and zero driver timeouts. All five automatic repairs passed.
