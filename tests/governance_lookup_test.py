@@ -12,6 +12,22 @@ import verify_governance as governance
 
 
 class Lookup(Command):
+    def test_lookup_preserves_help_and_rejects_unexpected_arguments(self):
+        for arg,code in [('--help',0),('--run',2)]:
+            with self.subTest(arg=arg):
+                p=subprocess.run([sys.executable,'-B',SCRIPTS/'local-result.py',arg],
+                                 cwd=self.root,capture_output=True,text=True)
+                self.assertEqual(p.returncode,code)
+                self.assertIn('usage:',p.stderr if code else p.stdout)
+                if code:
+                    self.assertFalse(p.stdout)
+
+    def test_timing_medians_match_standard_library(self):
+        from statistics import median
+        for samples in ([0], [3,1], [1.5,2,0,2], [5,2,3,2,1], [2**53-1,2**53-2]):
+            with self.subTest(samples=samples):
+                self.assertEqual(governance.median(samples),median(samples))
+
     def test_partial_startup_joins_started_workers(self):
         from threading import Thread
         from verify_metrics import read_history
@@ -76,8 +92,8 @@ import runpy, sys
 from pathlib import Path
 sys.path.insert(0,str(Path(sys.argv[1]).parent))
 def offline(event, args):
-    if event == 'import' and args[0] == 'http.client':
-        raise RuntimeError('unexpected driver transport')
+    if event == 'import' and args[0] in {'http.client','verify_visual','statistics','argparse','shutil'}:
+        raise RuntimeError('unexpected lookup import: '+args[0])
 sys.addaudithook(offline)
 runpy.run_path(sys.argv.pop(),run_name='__main__')
 """

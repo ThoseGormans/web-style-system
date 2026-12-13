@@ -1,5 +1,4 @@
 """Read-only, opt-in capture from a dedicated local WebDriver and an authorized local build."""
-import base64
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
@@ -12,7 +11,6 @@ from urllib.parse import urlsplit
 from verify_state import context, local, require, file_hash, atomic
 import verify_layout
 import verify_access
-import verify_visual
 
 
 def endpoint(value):
@@ -185,6 +183,7 @@ def capture_reason(error):
 
 
 def capture(settings, ctx, revision, rules):
+    import base64
     require(settings.get("driver") and settings.get("origin"),
             "No local browser configured. Connect the approved build and driver, then rerun.")
     driver, origin=endpoint(settings["driver"]),endpoint(settings["origin"])
@@ -301,6 +300,7 @@ def comparable(ref,ctx):
 
 
 def inspect(root,folder,plan,page,model,revision,settings,stem=None):
+    import verify_visual
     ctx=context(plan,page)
     key=page["id"]
     stem=stem or key

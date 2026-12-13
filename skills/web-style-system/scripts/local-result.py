@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Read the latest scoped V3 result without running a review or invoking a client."""
-import argparse
+import sys
 from collections import Counter
 import json
 from pathlib import Path
@@ -69,7 +69,9 @@ def current_result(root, home):
 
 
 def main():
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    if sys.argv[1:]:
+        import argparse
+        argparse.ArgumentParser(description=__doc__).parse_args()
     home = None
     try:
         root = Path.cwd().resolve(strict=True)

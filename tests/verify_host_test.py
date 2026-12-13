@@ -179,7 +179,7 @@ class CompletionTests(Command):
         proc.__enter__.return_value=proc
         proc.stdout=BytesIO(b"".join((json.dumps(obj)+"\n").encode() for obj in [
             dict(id=1,result={}),dict(id=2,result=listing),dict(id=3,**reply)]))
-        with patch.object(hooks.shutil,"which",return_value=str(Path(sys.executable))), \
+        with patch("shutil.which",return_value=str(Path(sys.executable))), \
              patch.object(hooks.subprocess,"Popen",return_value=proc):
             options={"check_session":True} if check_session else {}
             info=hooks.codex_probe(self.root,self.config,**options)

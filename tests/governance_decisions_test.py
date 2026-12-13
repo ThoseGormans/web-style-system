@@ -1,4 +1,5 @@
 """Isolated decision history. Fictional selections never authorize an application."""
+import argparse
 import json
 import subprocess
 import sys
@@ -194,7 +195,7 @@ class Decisions(Fixture):
             with self.assertRaises(ValueError):
                 gd.preview(self.root, self.home, self.cfg, self.plan, self.model, base, p,
                            gd.utc('2099-12-12T14:00:00Z'))
-            args = gd.argparse.Namespace(action='record', proposal='proposal.json', owner='Fictional owner',
+            args = argparse.Namespace(action='record', proposal='proposal.json', owner='Fictional owner',
                                          reviewed=vs.digest(view), fictional_consent=True, reject=False)
             self.file.write_text(json.dumps(p))
             gd.execute(self.root, self.home, args)
@@ -218,7 +219,7 @@ class Decisions(Fixture):
     def test_torn_decision_write_leaves_no_readable_clearance(self):
         self.cli('enable')
         review = self.preview()
-        args = gd.argparse.Namespace(action='record', proposal='proposal.json', owner='Fictional owner',
+        args = argparse.Namespace(action='record', proposal='proposal.json', owner='Fictional owner',
                                      reviewed=review['reviewed'], fictional_consent=True, reject=False)
         def save_until_config(path, value):
             if path.name == 'config.json':
@@ -255,7 +256,7 @@ class Decisions(Fixture):
         self.cli('enable')
         with patch.object(gd, 'snapshot', side_effect=AssertionError('unexpected source scan')), \
              patch.object(gd, 'bindings', wraps=gd.bindings) as indexed:
-            args = gd.argparse.Namespace(action='guide', page='orders')
+            args = argparse.Namespace(action='guide', page='orders')
             result = gd.execute(self.root, self.home, args)
         self.assertEqual(list(result['rules']), ['TABLE-01'])
         self.assertEqual([p['id'] for p in indexed.call_args.args[0]['pages']], ['orders'])

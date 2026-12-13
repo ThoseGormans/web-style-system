@@ -4,7 +4,6 @@ import os
 from pathlib import Path
 import shlex
 import subprocess
-import shutil
 import threading
 import sys
 from datetime import datetime, timezone
@@ -254,6 +253,7 @@ def host_status(root,config,result):
 
 def codex_probe(root,config,*,check_session=False):
     """Explicit local self-test only. Never start a turn, ask for login or change trust."""
+    import shutil
     try:
         program=shutil.which("codex")
         require(program and not Path(program).resolve().is_relative_to(root),"Use an installed Codex CLI.")

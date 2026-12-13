@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Local verification after page edits. Never performs application edits or deployment."""
-import argparse
 from hashlib import sha256
 from collections import Counter
 import json
@@ -457,6 +456,7 @@ def perform(root,home,args,payload):
 
 
 def main():
+    import argparse
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action",choices=["setup","doctor","self-test","remove","hook","run","watch","dashboard"])
     parser.add_argument("--project",type=Path,default=Path.cwd())

@@ -1,5 +1,14 @@
 # Web Style System development status
 
+## V5 lookup follow-up from `e4bb59a` · December 12, 2026
+
+**Tested with limits.** [Results and measurements](VALIDATION.md#v5-lookup-and-accessibility-from-e4bb59a). Deferred unused CLI, browser and host imports and reduced the startup cost of timing summaries. No change to evidence validation or approval scope. Refresh the installed skill and repeat setup and verification after upgrading.
+
+- Ten alternating pairs on completed V5 histories showed a 4.36% median lookup improvement. Lookup was still 24.31% above V4 against a 15% budget. Review and reuse met their budgets in the five-cycle comparison.
+- Two keyboard runs checked Windows events and Chromium accessibility data. Failure triggered one live-region event. Retry focused the status without a separate live-region event. Actual speech remains Unverified. No visual changes or new acceptance.
+- Five paired prompt previews reduced text length by 10.37% with experimental formatting but lost visible skill paths and tool names. Defaults unchanged. The 60% equivalent-session token target remains open.
+- Node passed 123/123. Windows Python passed 351/353 including all 39 governance tests. Both blocked file-link cases passed on Linux. The previous native trial remains historical.
+
 ## V5 performance follow-up from `c2fb5f3` · December 12, 2026
 
 **Tested with limits.** [Validation and performance results](VALIDATION.md#v5-performance-from-c2fb5f3). Matched completed histories showed an 8.47% lookup improvement over the previous V5 build. Five alternating Chromium pairs met the review and reuse budgets. Lookup was still 34.88% slower than V4 against a 15% budget. One earlier V4 baseline timed out. Reliability under load remains open.

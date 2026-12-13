@@ -1,5 +1,61 @@
 # Package validation
 
+## V5 lookup and accessibility from e4bb59a
+
+### Fresh-process overhead
+
+A cold import trace on the installed Windows fixture attributed about 23.5 ms cumulatively to statistics, 9.2 ms to shutil, 2.8 ms to base64 and 2.4 ms to verify_visual. These are individual trace observations. Use the end-to-end measurements below for comparisons. The ordinary no-argument lookup now skips parser construction, browser comparison code and the optional CLI discovery import. Timing medians use the middle value or mean of the two middle values of the already validated nonempty samples. Empty history still has no median. No changes to evidence reads, decision expiry, final snapshot and receipt checks, hook policy or browser concurrency.
+
+The new import check initially failed on verify_visual. After correction the lookup returned the expected Adjust result in a fresh process with the browser transport, visual comparison module, statistics, argument parser and shutil imports blocked. Help still exits 0 and an unexpected option exits 2 without returning a result. Compared timing values against the standard library on single, even, odd, tied, fractional and large samples. A separate upgrade from e4bb59a withheld the old result until renewed setup and verification, preserving original evidence and the decision log.
+
+### Speech evidence boundary
+
+Exported a fresh offline copy through the installed V4 exercise. Its SHA-256 matched the prior listening copy. Two local Chromium 151.0.7922.34 runs at 390 × 844 observed keyboard behavior, Chromium accessibility data and Windows events scoped to that browser process. Windows showed no active audio render endpoint at preflight.
+
+- Opening exposed the dialog title, item and Trash consequence with Cancel focused. Escape restored focus to the opener. Enter reopened the dialog and Tab and Shift+Tab moved between both actions.
+- First activation kept focus on Delete. The dialog stayed open with an assertive alert and one Windows live-region event. Retry closed it and moved focus to the polite status. In each 950 ms retry observation window there was one Windows focus event and no separate live-region event.
+- The second run also checked accessible text occurrences. The failure appeared once. After retry the success appeared once and the previous alert was absent from the exposed tree. The hidden dialog still contained its error string. Event counts and tree text cannot prove spoken output, timing or repetition.
+
+### Token efficiency
+
+Rechecked the five archived paired usage logs against their counters and result summaries. Median fresh usage was 51788 tokens. Repeat was 51809. With a 60% reduction target the repeat limit was 20715. The historical first input alone was 25752, exceeding that limit by 5037. This bound applies only to the measured configuration.
+
+In a new fictional manual install with governance tooling, compared five alternating pairs of Codex debug input previews using the same task text and two process-only plugin exclusions as the earlier preview. No turn was submitted for these previews. Default text was 55166 characters versus 49443 with compress_skill_paths and omit_tool_namespace_descriptions, down 10.37%. The 1898-character project instruction appeared once in each. Structured tool definitions compared equal, but the two visible skill paths disappeared and the list retained 28 of 36 named tool entries. No saved settings changed. Character counts exclude other request overhead and cannot establish token savings.
+
+### Suites and review
+
+Ran `node --test` and `python -B -m unittest discover -s tests -p "*_test.py" -v` on clean exports with the prior test-only Git environment. Node passed 123/123 on both runs. The first Windows Python run ended in 309.826 s with four errors and one skip. Three fixtures accessed argparse through governance_decisions after parser loading moved to the CLI. Reproduced the AttributeError independently and changed those fixtures to import argparse directly. The host probe mock targets the same shutil.which callable directly. No assertion removed.
+
+The corrected tree before documentation was `26cec787818c2323e5e08166cea0c4b6c3940bef`. Windows Python passed 351/353 in 362.754 s including 39 governance tests. The Windows suite remains non-green. File symlink creation in verify_state_test.InventoryTest.test_invalid_input_and_links returned WinError 1314. style_standard_pdf_test.StandardPDFTests.test_symlink_image_escape_is_rejected_if_supported skipped for the same limitation.
+
+Independent reviews covered the median inputs, empty sets and paired samples, capture and hook imports, CLI behavior and mocks. The strict pip-audit recheck found no known vulnerabilities in the ten pinned packages. Local CodeQL security-extended covered 66/66 Python files with zero alerts, including a second analysis after correcting the fixtures. JavaScript covered 38/38 files with five existing alerts. Both languages reported 2/2 Actions files. No uploads or workflow changes. Managed setup still excludes fork pull requests.
+
+The three URL assignments at verify_dashboard.mjs lines 44, 378 and 417 receive checked local report names or raster paths. Rejected 12 invalid image names, six invalid run IDs and 15 invalid tile URLs. Four unrecognized artifacts were omitted and four valid names retained. The two tag-filter alerts at tests/catalog-preview.test.mjs lines 59 and 99 are negative assertions. No reachable security issue confirmed in this scope.
+
+Both original link tests passed unchanged in 36.719 s without skips in a fresh offline Alpine 3.23 guest. Verified the same pinned versions as the previous Linux run, kernel and download hashes, 19 inputs and a real symlink. The guest had UID 65534 with zero effective capabilities, no network, disks or host shares. The matched controls accepted regular files and rejected redirected source and an external image. The guest shut down and disposable tools were removed. Windows permissions were unchanged.
+
+### Alternating manual benchmark
+
+Compared V4 at 1f3801c and staged V5 using identical fixture bytes, Chromium 151.0.7922.34, 390 × 844 and three optional sessions. The watcher was inactive. Reversed the order on alternate pairs. No dropped cycles. These are local manual measurements. No fresh native delivery credit or AI usage estimate follows from them.
+
+| Case, n=5 per version, process ms | V4 median (range) | V5 median (range) | Change |
+| --- | ---: | ---: | ---: |
+| Full | 3424.26 (2921.16–4233.26) | 3055.72 (2607.61–4008.36) | −10.76% |
+| One edit | 2863.79 (2105.22–3227.24) | 2351.62 (1955.42–2508.08) | −17.88% |
+| Shared failure | 3549.29 (2891.95–6640.37) | 3137.37 (2815.54–3514.97) | −11.61% |
+| Repeat failure | 3769.12 (2697.19–4350.03) | 3208.50 (2746.34–3377.72) | −14.87% |
+| Restoration | 3697.62 (2697.76–4921.73) | 3276.06 (3063.12–3701.62) | −11.40% |
+| Passing reuse | 707.25 (428.10–799.03) | 568.55 (427.12–633.30) | −19.61% |
+| Local lookup | 329.98 (303.89–417.61) | 410.19 (289.83–472.35) | +24.31% |
+
+The 10% review and 15% reuse budgets held in this sample. Lookup missed its 15% limit. The V5 lookup times in order as history grew were 289.83, 375.84, 410.19, 472.35 and 456.51 ms. Variation in the V4 timings also affects the ratio. Do not compare absolute times from separate sessions as a controlled pair.
+
+Compared the completed project with the retained e4bb59a build in ten additional alternating lookup pairs. Matched artifact counts, outcomes, reuse and candidate hashes across 25 reviews and five reuses per project. The median fell from 477.49 ms (462.95–513.50) to 456.69 ms (422.24–477.74), down 4.36%. Every result agreed with its own dashboard and both inventories remained unchanged including timestamps and hashes.
+
+In every V5 cycle the 595-character fresh restoration response grew to 648 characters on reuse. Verified that only the reuse indicator and two check counts were added. Direct local commands avoided AI calls on both sides. Keeping these fields makes reused evidence distinguishable. Neither the speedup nor the character counts prove a token reduction.
+
+Verified the dashboard against independent measurements and receipts. The 25 fresh internal reviews had median 2609 ms. Five full internal pairs gave −7.51%. The 15 eligible edits had 15 fresh receipts with no missed or duplicate results. Five passing reuses were counted separately. Final governance had three Match, About Unverified and one resolved cause. Across both blocks checked 50 report sets, rendered 250 PDF pages, inspected 98 distinct renders on contact sheets and opened 504 dashboard targets without errors. Each block had 65 measured comparisons and 27 byte-identical PNG pairs. Reconciled V5 highlights and decoded 195 linked images.
+
 ## V5 performance from c2fb5f3
 
 ### History and evidence paths

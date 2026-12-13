@@ -1,5 +1,4 @@
 """Explicit local governance choices. Preview is read-only. No command changes the application."""
-import argparse
 from contextlib import nullcontext
 from datetime import datetime, timezone
 import json
@@ -323,6 +322,7 @@ def execute(root, home, args):
 
 
 def main():
+    import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['enable', 'disable', 'inspect', 'guide', 'preview', 'record'])
     parser.add_argument('--project', type=Path, default=Path.cwd())

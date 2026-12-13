@@ -2,9 +2,17 @@
 from collections import Counter
 from datetime import datetime, timedelta
 import re
-from statistics import median
 
 from verify_state import context, digest, local
+
+
+def median(samples):
+    """Median of validated, nonempty timing samples without loading statistics on every lookup."""
+    ordered=sorted(samples)
+    middle=len(ordered)//2
+    if len(ordered)%2:
+        return ordered[middle]
+    return (ordered[middle-1]+ordered[middle])/2
 
 
 def literal_source(root, paths, check):
