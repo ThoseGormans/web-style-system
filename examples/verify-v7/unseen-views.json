@@ -1,0 +1,14 @@
+[
+  {"id":"H01","page":"Exhibits","task":"Read collection","role":"Curator","state":"Review","viewport":"320x710","component":"Card","kind":"fit"},
+  {"id":"H02","page":"Exhibits","task":"Enter exhibit code","role":"Curator","state":"Review","viewport":"320x710","component":"Form","kind":"entry"},
+  {"id":"H03","page":"Exhibits","task":"Archive exhibit","role":"Curator","state":"Review","viewport":"320x710","component":"Workflow","kind":"steps"},
+  {"id":"H04","page":"Exhibits","task":"Read code","role":"Curator","state":"Review","viewport":"320x710","component":"Location","kind":"repeat"},
+  {"id":"H05","page":"Exhibits","task":"Compare media","role":"Curator","state":"Review","viewport":"320x710","component":"Card","kind":"type"},
+  {"id":"H06","page":"Exhibits","task":"Read status","role":"Curator","state":"Review","viewport":"320x710","component":"Update","kind":"contrast"},
+  {"id":"H07","page":"Exhibits","task":"Confirm exhibit","role":"Curator","state":"Review","viewport":"320x710","component":"Button","kind":"obstruction"},
+  {"id":"H08","page":"Exhibits","task":"Identify requirements","role":"Curator","state":"Review","viewport":"320x710","component":"Form","kind":"required"},
+  {"id":"H09","page":"Exhibits","task":"Identify page","role":"Curator","state":"Review","viewport":"320x710","component":"Heading","kind":"title"},
+  {"id":"H10","page":"Exhibits","task":"Find keyboard focus","role":"Curator","state":"Review","viewport":"320x710","component":"Button","kind":"focus"},
+  {"id":"H11","page":"Exhibits","task":"Read collection","role":"Curator","state":"Review","viewport":"320x710","component":"Table","kind":"align"},
+  {"id":"H12","page":"Exhibits","task":"Choose exhibit action","role":"Curator","state":"Review","viewport":"1280x900","component":"Dialog","kind":"stack"}
+]

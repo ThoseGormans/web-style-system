@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Meridian | Museum training</title>
+<style>
+body{margin:20px;color:#2c194c;background:#faf6fd;font:18px/1.5 Georgia,serif}
+h1{font-size:26px}
+article,button,input{padding:12px;border:1px solid #503470;color:inherit;background:white;font:inherit}
+button:focus{outline:3px solid #503470;outline-offset:1px}
+[data-role=pair]{display:flex;flex-direction:column;flex-wrap:wrap;padding:4px;gap:12px;align-items:flex-start}
+[data-role=pair]>*{flex:none}
+label,input{display:block;margin-block:10px}
+aside{background:#332153;color:white;position:fixed;left:0;right:0;padding:16px}
+</style>
+<main>
+<h1 data-role="title">Exhibits</h1>
+</main>
+<script>
+'use strict';
+const params = new URLSearchParams(location.hash.slice(1));
+const key = params.get('case');
+const alternate = params.get('proposed') === '1';
+const main = document.querySelector('main');
+function add(tag,role,text,parent = main) {
+  const node = document.createElement(tag);
+  node.dataset.role = role;
+  node.textContent = text;
+  parent.append(node);
+  return node;
+}
+function show() {
+  switch (key) {
+    case 'H01': case 'H12': {
+      const pair = add('div','pair','');
+      if (alternate) pair.style.flexDirection = 'row';
+      if (key === 'H01') {
+        pair.style.fontSize = '27px';
+        add('span','value','Collection',pair);
+        add('span','value','Seventeenth century',pair);
+      } else {
+        add('button','value','Keep exhibit',pair);
+        add('button','value','Move to archive',pair);
+      }
+      break;
+    }
+    case 'H02': case 'H08': {
+      const repeat = key === 'H02' && !alternate;
+      for (const id of repeat ? ['code','again'] : ['code']) {
+        add('label','label',id === 'code' ? 'Exhibit code' : 'Repeat exhibit code').htmlFor = id;
+        const node = add('input','entry','');
+        node.id = id;
+        node.dataset.field = 'exhibit';
+      }
+      break;
+    }
+    case 'H03': {
+      const note = add('p','status','Retire exhibit 67');
+      let step = 0;
+      const buttons = ['Archive','Confirm irreversible archive','Return to desk'].map((word,i) => {
+        const node = add('button','step',word);
+        node.dataset.step = ['start','review','finish'][i];
+        node.dataset.protected = 'true';
+        node.disabled = i !== 0;
+        node.onclick = () => {
+          if (step !== i) return;
+          node.disabled = true;
+          note.textContent = ['Archive exhibit 67 permanently?', 'Archived', 'Desk'][step];
+          if (++step === 3) main.dataset.outcome = 'done';
+          else buttons[step].disabled = false;
+        };
+        return node;
+      });
+      break;
+    }
+    case 'H04':
+      add('span','value','CL-574');
+      if (!alternate) add('span','value','CL-574');
+      break;
+    case 'H05':
+      main.dataset.size = '18';
+      for (const text of ['Oils','Etchings','Bronze']) add('article','value',text);
+      break;
+    case 'H06': {
+      const node = add('div','value','Catalog updated');
+      node.style.backgroundColor = '#e8def3';
+      node.style.color = alternate ? '#302147' : '#ab97bb';
+      break;
+    }
+    case 'H07': case 'H10': {
+      const button = add('button','action','Confirm exhibit');
+      button.focus();
+      if (key === 'H07') {
+        const status = add('aside','status','Pending');
+        if (alternate) status.style.bottom = '0';
+        else status.style.top = button.getBoundingClientRect().top + 'px';
+      }
+      break;
+    }
+    case 'H09':
+      main.querySelector('h1').style.visibility = alternate ? 'visible' : 'hidden';
+      add('p','value','24 works on display');
+      break;
+    case 'H11':
+      main.dir = 'rtl';
+      for (const name of ['Archive','Collection 14']) add('div','value',name);
+      break;
+    default: return;
+  }
+  main.dataset.review = key;
+}
+show();
+</script>
+</html>

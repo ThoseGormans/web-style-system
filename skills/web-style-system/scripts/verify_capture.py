@@ -88,6 +88,9 @@ const findings=rules.map(rule=>{
     && b.top>=-0.5 && b.left>=-0.5 && b.bottom<=innerHeight+.5 && b.right<=innerWidth+.5;
   const fit=n.scrollWidth<=n.clientWidth+1 && n.scrollHeight<=n.clientHeight+1;
   const info={visible,fit,values:Object.fromEntries(rule.names.map(k=>[k,s.getPropertyValue(k)]))};
+  if(rule.kinds && visible && !privatePage)info.usability=rule.kinds.map(kind=>{
+    try{return usabilityMetrics(n,kind)}catch{return null}
+  });
   if(rule.listControls && !privatePage)info.listControls=measureList(rule.listControls);
   if(rule.governed){
     // Report only a single literal selector. Never return stylesheet text.
@@ -257,9 +260,17 @@ def capture(settings, ctx, revision, rules):
             dw,dh=execute("return [outerWidth-innerWidth,outerHeight-innerHeight]")
             request(driver,"POST",base+"/window/rect",{"width":w+dw,"height":h+dh})
         request(driver,"POST",base+"/url",{"url":url})
+        mapping=settings.get('_usability')
+        measured=None
+        script=MEASURE
+        if mapping:
+            from usability_measure import PASSIVE, readings
+            script=PASSIVE+'\n'+MEASURE
         args=[]
         for r in rules:
             arg={"selector":r["rule"]["selector"],"names":list(r["expected"])}
+            if mapping and r["id"] in mapping:
+                arg["kinds"]=list(mapping[r["id"]].values())
             if settings.get("governance"):
                 arg["governed"]=True
                 if settings.get("correction"):
@@ -281,12 +292,13 @@ def capture(settings, ctx, revision, rules):
             args.append(arg)
         x,y=ctx["scroll"]["x"],ctx["scroll"]["y"]
         def measure(top):
+            nonlocal measured
             deadline=time.monotonic()+5
             while True:
                 observed=request(driver,"GET",base+"/url")
                 require(observed!="data:,","Unexpected navigation. Browser reported its blank startup URL. Check the local driver log.")
                 require(observed==url,"Unexpected navigation. Review the local route.")
-                data=execute(MEASURE,[args,x,top])
+                data=execute(script,[args,x,top])
                 require(data["safe"],"Private or embedded content. Supply sanitized evidence for manual review.")
                 if data["ready"] and data["y"]==top:
                     break
@@ -296,6 +308,12 @@ def capture(settings, ctx, revision, rules):
                     (w,h,ctx["scale"],ctx["zoom"],x),"Capture dimensions or scale changed.")
             require(data.get("revision")==revision and all(data.get(k)==ctx[k] for k in
                     ("role","state","theme","fixture")),"Confirm the build revision and rendered context markers.")
+            if mapping:
+                current=readings(args,data["findings"],mapping,rules)
+                if top==y:
+                    # Fluctuating optional observations become a coverage gap, independently of V6.
+                    measured=current if measured is None else {
+                        k:v for k,v in measured.items() if current.get(k)==v}
             return data
         first=measure(y)
         extent=first["extent"]
@@ -314,6 +332,7 @@ def capture(settings, ctx, revision, rules):
             images.append(base64.b64decode(frame,validate=True))
             require(measure(position)==result,"Measurements changed during capture.")
         return dict(images=images,findings=first["findings"],covered=True,extent=extent,
+                    **({"usability":measured} if measured else {}),
                     context=ctx,revision=revision,engineVersion=caps["browserVersion"],offsets=offsets)
     except Exception as exc:
         failure=capture_reason(exc)
@@ -389,6 +408,9 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None):
     if not selected:
         return finish()
     try:
+        if 'usability' in plan:
+            from usability_measure import mappings
+            settings=dict(settings,_usability=mappings(plan,page))
         if lists:
             settings=dict(settings,syntheticLists=plan.get('fictional') is True and model.get('fixture') is True
                           and bool(plan.get('standard',{}).get('sha256')))
@@ -412,6 +434,8 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None):
             atomic(path,data)
             result["images"].append(dict(path=path.name,sha256=file_hash(path)))
         result.update(engineVersion=observed["engineVersion"],extent=observed["extent"],offsets=offsets)
+        if settings.get('_usability') and observed.get('usability'):
+            result["usability"]=observed["usability"]
     except Exception as exc:
         result["images"].clear()
         reason=capture_reason(exc)

@@ -1,5 +1,15 @@
 # Package validation
 
+## V7 final measurement replay
+
+Two proposal preservation checks failed in checks06. D05 replaced Export with Cancel and H07 lost the Pending status. Only the proposed examples were repaired and their two specimen hashes updated. No oracle changes. Chromium 151.0.7922.34 checks07 recorded zero violations. Replayed examples/verify-v7/adjudicate.py on run05/views and run05/unseen-views (--unseen) against checks07/checks.json. Development 40 reviewed, 20/20 detected and confirmed. Exposed repeat 12 reviewed, 6/6 detected and confirmed. Both zero missed blockers, missing cases, false positives, pending judgments or disagreements. The separate boundary batch was captured again. See examples/verify-v7/README.md for protocol.
+
+## V7 deterministic measurement after ca98864
+
+Windows, Python virtual environment, Chromium and ChromeDriver 151.0.7922.34. Targeted unittest runs for v7_measure_test.py (8 passed) and existing capture tests (24 passed). A failed unit test exposed a required-field count check applied to workflow safeguards. Corrected by validating per kind. The initial development run detected all 20 seeded problems including three blockers and left 20 controls clear. The first holdout attempt stopped at H08, an optional-only field. Excluding H08 for diagnosis gave six detections and five clear controls. After a failing regression, the validator distinguishes observed fields, required fields and optional markers. Replay run04 yielded 40/40 development and 12/12 disclosed cases. The second result is a retest after exposure. First boundary run included one pixel below, at and above the measured fit. A later cleanup timeout remains recorded. No live form interactions.
+
+The original Windows bytes of the two oracles match the first checkpoint. Their LF-normalized SHA-256 values for portable replay are 037de952bd57772f5fd01e7044a8368d5bf3c96c1370ccaf71e0e8acd8cdad2a and d7f9869ae3054202c3583c575b240dbbfd47277f3962fb852a924307687b6c2d respectively. Keep the raw and normalized hashes distinct.
+
 ## V7 pre-tuning checkpoint
 
 The independent fixture author froze the development and withheld evaluation sets before tuning. Get-FileHash SHA-256 on December 13, 2026 returned 0e534d6e6b5a25fb868bad7e26447a9795a4e41b848dfffb2a02bd43a87df8e7 for examples/verify-v7/expected.json and d1774402c49586dd3fe8e3683540189aaf584c618283fed3af36af0fe081198a for the sealed holdout. Parsed development rows with Python and confirmed 40 distinct IDs, 20 positives, three blockers. Compare digests after LF normalization on checkouts with converted line endings. No detector results at freeze.

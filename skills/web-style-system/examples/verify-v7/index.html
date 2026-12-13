@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Beacon Repairs | Fictional tasks</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#edf3f7; color:#192d45; font:16px/1.4 Arial,sans-serif }
+header { color:white; background:#192d45; padding:16px }
+main { background:white; margin:16px auto; max-width:640px; padding:16px }
+h1 { margin:0 0 16px; font-size:24px }
+button,input { padding:8px; background:white; border:1px solid #516986; border-radius:6px; color:#192d45; font:inherit; min-height:44px; min-width:44px; max-width:100% }
+button { cursor:pointer }
+button:disabled { background:#eef2f6; color:#56687d }
+:focus { outline:2px solid #055ca8; outline-offset:2px }
+.strong { color:white; background:#185799 }
+section,article { margin-block:12px; padding:10px; background:#edf3f7; border-radius:8px }
+label,input,[data-role=error] { display:block; margin-block:8px }
+[data-role=error] { color:#8d142b }
+[data-role=pair] { display:flex; gap:12px; flex-wrap:wrap; padding:4px }
+[data-role=pair] > * { flex:none }
+footer { position:fixed; left:0; right:0; height:50px; padding:12px; background:#192d45; color:white }
+</style>
+<header>Beacon Repairs · Practice workspace</header>
+<main></main>
+<script>
+'use strict';
+const params = new URLSearchParams(location.hash.slice(1));
+const id = params.get('case');
+const proposed = params.get('proposed') === '1';
+const root = document.querySelector('main');
+function add(tag, role, text = '', parent = root) {
+  const node = document.createElement(tag);
+  if (role) node.dataset.role = role;
+  node.textContent = text;
+  parent.append(node);
+  return node;
+}
+function field(key, label, required = false, marker = required) {
+  const name = 'field-' + root.querySelectorAll('input').length;
+  add('label', 'label', label + (marker ? ' (required)' : '')).htmlFor = name;
+  const input = add('input', 'entry');
+  input.id = name;
+  input.dataset.field = key;
+  input.required = required;
+  return input;
+}
+function path(remove) {
+  const flow = [['start',remove ? 'Delete draft' : 'Open repairs']];
+  if (remove || !proposed) flow.push(['review',remove ? 'Confirm deletion' : 'View repairs']);
+  flow.push(['finish', 'Return to desk']);
+  let next = 0;
+  const status = add('p', 'status', 'Draft 17');
+  status.setAttribute('role','status');
+  const controls = flow.map(([key,text], index) => {
+    const button = add('button','step',text);
+    button.dataset.step = key;
+    button.disabled = index !== 0;
+    if (remove || key !== 'review') button.dataset.protected = 'true';
+    button.onclick = () => {
+      if (next !== index) return;
+      button.disabled = true;
+      status.textContent = remove ? ['Delete draft 17?', 'Draft deleted', 'Desk'][index] :
+        key === 'finish' ? 'Desk' : 'Repairs for draft 17';
+      if (++next === flow.length) root.dataset.outcome = 'done';
+      else controls[next].disabled = false;
+    };
+    return button;
+  });
+}
+function layout(dialog, long, delta) {
+  const box = add('div','pair');
+  const words = dialog ? (long ? ['Discard changes','Permanently delete'] : ['Cancel','Delete']) :
+    (long ? ['Workshop assignment','Charleston maintenance'] : ['Location','Port 9']);
+  const items = words.map(word => add(dialog ? 'button' : 'span','value',word,box));
+  if (dialog) {
+    box.setAttribute('role','dialog');
+    box.setAttribute('aria-label','Delete repair');
+    items[1].className = 'strong';
+  }
+  if (delta !== undefined) {
+    const width = items.reduce((sum,item) => sum + item.getBoundingClientRect().width,0);
+    box.style.width = (width + 12 + 8 + delta) + 'px';
+  }
+  if (!proposed) box.style.flexDirection = 'column';
+  box.style.alignItems = 'flex-start';
+}
+function render() {
+  if (id !== 'D01' || proposed) add('h1','title',id === 'D21' || id === 'D22' ? 'Documents' : 'Repair desk');
+  switch (id) {
+    case 'D01': case 'D02':
+      add('p','value','Draft 17 · Awaiting inspection');
+      break;
+    case 'D03': case 'D04': case 'D05': case 'D06':
+      if (id !== 'D04' || proposed) add('button','primary','Save draft').className = 'strong';
+      if (id === 'D05') add('button','secondary','Export').className = proposed ? '' : 'strong';
+      else add('button','secondary','Cancel');
+      break;
+    case 'D07': case 'D08':
+      path(id === 'D07');
+      break;
+    case 'D09': case 'D10':
+      field('job','Job number');
+      if (id === 'D09') field('unit','Unit number');
+      else if (!proposed) field('job','Repeat job number');
+      break;
+    case 'D11': case 'D12': {
+      const group = add('section');
+      add('h2','heading','Notes',group);
+      if (id === 'D12') {
+        add('p',null,'Intake',group);
+        const other = add('section');
+        add('h2','heading','Notes',other);
+        add('p',null,'Inspection',other);
+      } else if (!proposed) add('h2','heading','Notes',group);
+      break;
+    }
+    case 'D13': case 'D14':
+      add('span','value','Pier 2');
+      if (id === 'D13') field('pier','Pier 2');
+      else if (!proposed) add('span','value','Pier 2');
+      break;
+    case 'D15': case 'D16': case 'D39': case 'D40':
+      layout(id === 'D39' || id === 'D40',id === 'D16' || id === 'D39');
+      break;
+    case 'B01': case 'B02': case 'B03':
+      layout(true,false,Number(id.slice(1))-2);
+      break;
+    case 'D17': case 'D18': {
+      const group = add('div','pair');
+      group.dataset.maxGap = '24';
+      group.style.flexDirection = 'column';
+      group.style.rowGap = id === 'D17' && !proposed ? '72px' : '24px';
+      add('span','value','Assignment',group);
+      add('span','value','Deck three',group);
+      break;
+    }
+    case 'D19': case 'D20': {
+      const node = add('div','value','North wing maintenance department');
+      node.style.width = '148px';
+      if (id === 'D20' && !proposed) {
+        node.style.whiteSpace = 'nowrap';
+        node.style.overflow = 'hidden';
+      }
+      break;
+    }
+    case 'D21': case 'D22':
+      root.dataset.size = '16';
+      ['Intake','North wing maintenance inspection and replacement report','Receipt'].forEach((text,i) => {
+        const node = add('div','value',text,add('article'));
+        if (i === 1 && id === 'D21' && !proposed) node.style.fontSize = '12px';
+      });
+      break;
+    case 'D23': case 'D24':
+      add('div','value','Job number');
+      add('div','value','Unit number').style.marginInlineStart = id === 'D24' && !proposed ? '32px' : '0';
+      break;
+    case 'D25': case 'D26':
+      field('job','Job number',true,id === 'D26' || proposed);
+      break;
+    case 'D27': case 'D28': {
+      const inputs = ['Job','Unit'].map(key => {
+        const input = field(key,key + ' number',true);
+        input.setAttribute('aria-invalid','true');
+        const error = add('span','error','Enter the ' + key.toLowerCase() + ' number.');
+        error.id = 'error-' + key;
+        input.setAttribute('aria-describedby',error.id);
+        return input;
+      });
+      inputs[id === 'D28' && !proposed ? 1 : 0].focus();
+      break;
+    }
+    case 'D31': case 'D32': {
+      const node = add('span','value','Received today');
+      node.style.backgroundColor = 'white';
+      node.style.color = id === 'D32' && !proposed ? '#aaa' : '#192d45';
+      break;
+    }
+    case 'D29': case 'D30': case 'D33': case 'D34':
+    case 'D35': case 'D36': case 'D37': case 'D38': {
+      const action = add('button','action','Confirm');
+      if (id === 'D29' && !proposed) {
+        action.textContent = '';
+        add('span',null,'+',action).setAttribute('aria-hidden','true');
+      }
+      if (id === 'D33' && !proposed) action.style.outline = 'none';
+      if (id === 'D36' && !proposed) {
+        action.style.minHeight = '24px';
+        action.style.padding = '0';
+      }
+      if (id === 'D37' || id === 'D38') {
+        const status = add('footer',null,'Offline');
+        if (id === 'D37' && !proposed) status.style.top = action.getBoundingClientRect().top + 'px';
+        else status.style.bottom = '0';
+      }
+      action.focus();
+      break;
+    }
+    default:
+      root.replaceChildren();
+      return;
+  }
+  root.dataset.review = id;
+}
+render();
+</script>
+</html>

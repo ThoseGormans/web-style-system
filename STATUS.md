@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V7 measured tasks · December 13, 2026
+
+The portable usability_measure*.py modules and verify_capture.py add opt-in mapped observations alongside ordinary style checks. The portable verify-v7 exercises and development, boundary and disclosed holdout manifests support local Chromium replay. tests/v7_measure_test.py checks the measurement safety rules. This stage covers deterministic detection. Independent adjudication, decision history, reporting, performance and final acceptance remain separate.
+
 ## V7 evaluation freeze · December 13, 2026
 
 Local development on develop from 37aaae0. David authorized V7 implementation and local commits only. V6 remains closed with its three outstanding performance targets. Original approvals and opt-outs remain scoped. No application pilot, external publication or release.

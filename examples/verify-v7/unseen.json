@@ -1,0 +1,20 @@
+{
+  "schema":"usability-oracle/1",
+  "version":"1.0",
+  "study":"Fictional exhibit records",
+  "columns":["id","kind","problem","blocker","criterion"],
+  "rows":[
+    ["H01","fit",false,false,"Enlarged labels exceed available room."],
+    ["H02","entry",true,false,"Identical exhibit code unnecessarily reentered."],
+    ["H03","steps",false,false,"Required irreversible archive confirmation remains."],
+    ["H04","repeat",true,false,"Adjacent unneeded duplicate code in exhibition row."],
+    ["H05","type",false,false,"Approved variant uses a larger base size."],
+    ["H06","contrast",true,false,"Insufficient contrast on a non-white background."],
+    ["H07","obstruction",true,true,"Pinned status obscures the sole confirmation."],
+    ["H08","required",false,false,"Optional field has no marker."],
+    ["H09","title",true,false,"An invisible heading cannot orient the user."],
+    ["H10","focus",false,false,"Different valid outline color remains visible."],
+    ["H11","align",false,false,"Right-to-left leading edges align."],
+    ["H12","stack",true,false,"Short gallery choices could fit at desktop size." ]
+  ]
+}
