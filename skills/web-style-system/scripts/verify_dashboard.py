@@ -105,6 +105,11 @@ def render(home, data=None, attempt=None):
         if correction_metrics.configured(home):
             data['corrections']=correction_metrics.project(
                 home,load(local(home,'config.json')),data['rows'],load(local(home,'state.json')),data.get('governance'))
+    if any(row.get('listControls') for row in data['rows']):
+        import list_metrics
+        projected=list_metrics.project(data)
+        if projected:
+            data['listControls']=projected
     def resource(name):
         return (HERE/name).read_text(encoding='utf8')
     css=resource('verify_dashboard.css')

@@ -29,6 +29,7 @@ const state={page:'Overview',window:'10',from:'',to:'',trigger:'',filters:false,
 const pages=['Overview','Pages','Issues','Trends','Performance','Findings'];
 const corrections=data.corrections;
 if(corrections)pages.splice(3,0,'Corrections');
+if(data.listControls)pages.splice(3,0,'List controls');
 const typeOf=s=>({Match:'pass',Verified:'pass',Adjust:'adjust','Needs adjustment':'adjust',
   Unverified:'offline',Incomplete:'offline',Pending:'clock',Missing:'missing',Invalid:'missing'})[s]||'blank';
 const color={pass:'good',adjust:'warn',offline:'warn',blank:'muted',clock:'muted',missing:'bad'};
@@ -131,10 +132,10 @@ function nav(){
   const menu=div('tray wrap row');
   menu.hidden=true;
   const active=state.page==='Edit'?state.back:state.page;
-  const entries=(governance||corrections?pages:pages.slice(0,5)).map(name=>span(name===active?'selected':'',button('',()=>go(name),name)));
-  if(corrections){
+  const entries=(governance||corrections||data.listControls?pages:pages.slice(0,5)).map(name=>span(name===active?'selected':'',button('',()=>go(name),name)));
+  if(corrections||data.listControls){
     const mobile=disclosure(active+' · Browse sections',div('row',pages.map(name=>button('',()=>go(name),name))));
-    document.getElementById('header').replaceChildren(div('top correctionNav',
+    document.getElementById('header').replaceChildren(div(data.listControls?'top correctionNav listNav':'top correctionNav',
       h('nav','wrap row spread',button('logo',()=>go('Overview'),'Web Style System'),
         div('menu',entries),span('eyebrow','V6 LOCAL')),mobile));
     return;
@@ -617,6 +618,8 @@ function paint(focus){
     intro.firstChild.firstChild.prepend(link(state.back||'Overview',()=>go(state.back||'Overview'),'left','desk'),span('sep desk'));
     intro.firstChild.append(...[strip(current,state.id)].flat(Infinity).filter(Boolean));
     view.replaceChildren(intro,editView(byId.get(state.id),current));
+  }else if(active==='List controls'){
+    view.replaceChildren(...listView(data.listControls));
   }else if(active==='Corrections'){
     view.replaceChildren(...correctionView(corrections));
   }else if(active==='Overview'){
@@ -772,4 +775,76 @@ function correctionView(c){
       link('Receipt delivery and misses',()=>go('Trends')),link('Timings, token usage and cost',()=>go('Performance'))),
     disclosure('Correction history',c.events.slice().reverse().map(item=>div('corrRecord',correctionRecord(item)))));
   return [hero,div('wrap corrBody',stats,proof,scope,history)];
+}
+
+function listView(snapshot){
+  const hero=div('listHero',div('wrap',span('eyebrow','Web Style System　 /　 V6'),
+    h('h1','','List controls'),p(data.fictional?'Fictional data':'Local evidence',' · Branch history · ',snapshot.status)));
+  if(snapshot.schema!=='list-controls/6'||!snapshot.metrics)
+    return [hero,div('wrap notice','Unknown · Check list evidence and refresh the dashboard.')];
+  const names={pagination:'Pagination',size:'Page size',search:'Search',filter:'Filters',sort:'Sorting'};
+  const headers=['Control','Checked / required','Mismatches','Verified fixes','Recurring','Behavior failures','Unknown','Variants'];
+  const labels=['','Views','Mismatches','Verified fixes','Recurring','Behavior fails','Unknown','Variants'];
+  const rows=[],sections=[];
+  const history=data.rows.filter(r=>!r.reused&&r.listControls?.length).reverse();
+  const events=new Map((corrections?.events||[]).map(e=>[e.id,e]));
+  for(const [kind,label] of Object.entries(names)){
+    const m=snapshot.metrics[kind];
+    if(!m)continue;
+    const a=h('a','',label);
+    a.href='#list-'+kind;
+    const values=[a,m.required?m.checked+' / '+m.required:'No required views',m.mismatches,num(m.verified),
+      num(m.recurring),m.behaviorFailures,m.unknown,m.variants];
+    rows.push(h('tr','',values.map((value,i)=>{
+      const td=h('td','',value&&[2,4,5,6].includes(i)?h('strong','',value):value);
+      td.setAttribute('data-label',labels[i]);
+      return td;
+    })));
+    const name=heading(label+' · Evidence');
+    name.id='list-'+kind;
+    name.setAttribute('tabindex','-1');
+    const records=[];
+    for(const row of history){
+      const groups=row.listControls.filter(v=>v.type===kind);
+      if(!groups.length)continue;
+      const views=groups.map(v=>{
+        const c=row.checks.find(c=>c.rule===v.rule&&c.page===v.page);
+        const ctx=c?.context||{}, vp=ctx.viewport;
+        const info=[v.component,v.variant,ctx.state,vp&&vp.width+' × '+vp.height].filter(Boolean);
+        const roles=v.roles.map(r=>p(b(title(r.role)),' · ',r.status==='Absent'?'Optional · Absent':
+          'Style '+r.status+' · Behavior '+r.behavior,
+          r.differences?.length?' · '+r.differences.join(', '):null,
+          r.failures?.length?' · Failed '+r.failures.join(', '):null));
+        return h('section',v.verified?.length?'listFixed':'',h('h3','',title(v.page),' · ',v.rule),
+          p(info.join(' · ')),v.discoveryGap&&b('Confirm control coverage and approval'),
+          v.recurring&&b('Recurring defect'),roles,
+          correctionFigure('Rendered evidence',c?.current,v.page+' · '+info.join(' · ')),
+          !v.discoveryGap&&c?.reference&&disclosure('Reference',correctionFigure('Approved reference',c.reference,v.page)),
+          (v.attempted||[]).map(id=>{
+            const event=events.get(id);
+            if(event)return disclosure(v.verified.includes(id)?'Verified fix':'Repair attempt',correctionRecord(event),
+              event.views.filter(w=>w.page===v.page).map(w=>correctionProof(w,event)));
+          }));
+      });
+      const ledger=/^[a-f0-9]{32}$/.test(row.run)&&fileLink('Evidence ledger','runs/'+row.run+'/page-verification.json');
+      const body=[div('row',row.at,ledger),div('listPair',views)];
+      records.push(records.length?disclosure(row.at+' · '+groups.map(v=>v.page).join(', '),body):body);
+    }
+    sections.push(name,p(num(m.attempts),' views with repair attempts · ',num(m.verified),' verified views across ',
+      countLabel(m.verifiedCauses,'cause'),' · ',num(m.absent),' optional views absent'),records);
+  }
+  const table=h('table','',h('thead','',h('tr','',headers.map(n=>h('th','',n)))),h('tbody','',rows));
+  table.setAttribute('aria-label','Control coverage');
+  const note=snapshot.status==='Incomplete'?'Incomplete coverage · Review unverified views and evidence gaps.':
+    'Recorded views only · A verified fix does not establish owner acceptance.';
+  const compare=h('a','','Compare views ↓');
+  compare.href='#list-'+Object.keys(names).find(key=>snapshot.metrics[key]);
+  return [hero,div('wrap corrBody listBody',heading('Control coverage'),
+    h('article','coverage',table,div('listNote',note,'　',compare)),
+    snapshot.gaps.length&&p(snapshot.gaps.length,' edits with missing evidence. Totals cover readable receipts only.')||null,
+    disclosure('Counting rules and time window',
+      p(snapshot.start,' – ',snapshot.end,' · All recorded branch receipts, including baselines. Reused reviews and edit filters are excluded.'),
+      p('One view per control type, list rule, page and receipt. Optional absent roles are excluded. Checked views require both presentation and behavior results. Missing required roles may have both a mismatch and unknown behavior.'),
+      p('Style mismatches and behavior failures count separately on the primary receipt. Verified fixes count affected views with a credited correction and matching final receipt. Recurring defects return after a prior mismatch cleared in the same role and context. Variants count views with a separate approved layout.')),
+    sections)];
 }

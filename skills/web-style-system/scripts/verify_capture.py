@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 from verify_state import context, local, require, file_hash, atomic
 import verify_layout
 import verify_access
+import list_controls
 
 
 def endpoint(value):
@@ -69,11 +70,12 @@ def request(driver, method, path, data=None):
 
 
 # Arguments are data. Never evaluate source, markup, commands or scripts from a project record.
-MEASURE = verify_layout.MEASURE_PAIR + verify_access.MEASURE_ACCESS + """
+MEASURE = verify_layout.MEASURE_PAIR + verify_access.MEASURE_ACCESS + list_controls.MEASURE + """
 const [rules, x, y] = arguments;
 window.scrollTo({top:y,left:x,behavior:'instant'});
 const root = document.documentElement;
-const privatePage = document.querySelector('input,textarea,select,[contenteditable=true],iframe,video,canvas');
+const privatePage = document.querySelector('input,textarea,select,[contenteditable],iframe,video,canvas') &&
+  !safeListFields(rules);
 const settled = document.readyState==='complete' && document.fonts.status==='loaded'
   && !document.querySelector('[aria-busy=true]') && [...document.images].every(i=>i.complete && i.naturalWidth>0);
 const proofs=[];
@@ -86,6 +88,7 @@ const findings=rules.map(rule=>{
     && b.top>=-0.5 && b.left>=-0.5 && b.bottom<=innerHeight+.5 && b.right<=innerWidth+.5;
   const fit=n.scrollWidth<=n.clientWidth+1 && n.scrollHeight<=n.clientHeight+1;
   const info={visible,fit,values:Object.fromEntries(rule.names.map(k=>[k,s.getPropertyValue(k)]))};
+  if(rule.listControls && !privatePage)info.listControls=measureList(rule.listControls);
   if(rule.governed){
     // Report only a single literal selector. Never return stylesheet text.
     info.declarations={};
@@ -253,6 +256,8 @@ def capture(settings, ctx, revision, rules):
             if verify_layout.valid(policy):
                 arg["group"]={k:policy[k] for k in ("members","clearance")}
             spec=r['rule']
+            if list_controls.valid(spec.get('listControls')):
+                arg.update(listControls=spec['listControls'],syntheticLists=settings.get('syntheticLists') is True)
             if 'visual' in spec:
                 arg['visual']=True
                 if isinstance(spec['visual'],dict) and isinstance(spec['visual'].get('ignore'),list):
@@ -338,11 +343,20 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None):
         model=for_page(model,model["governance"],key)
     rules={row["id"]:row for row in model["style"]["rules"]} if model else {}
     selected=[]
+    lists=[]
+    def finish():
+        if lists:
+            result['listControls']=[row for item,spec in lists for row in
+                list_controls.grade(item['id'],spec,item['listObserved'],item['listExpected'])]
+        return result
     for rid in page["rules"] or [None]:
         rule=rules.get(rid)
         item=dict(id=key+":"+str(rid),ruleId=rid,expected=None,observed=None,outcome="Unverified",
                   reason="Resolve the applicable Phase 1 approval and page scope.")
         result["checks"].append(item)
+        if rule and 'listControls' in rule.get('rule',{}):
+            lists.append((item,rule['rule']['listControls']))
+            item.update(listObserved=None,listExpected=None)
         if not rule or not rule.get("expected") or not rule.get("rule",{}).get("selector"):
             continue
         if rule.get("pages") and page["route"] not in rule["pages"]:
@@ -358,8 +372,11 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None):
             item['access']=verify_access.grade(rule['rule']['accessibility'],{})
         selected.append((rule,item))
     if not selected:
-        return result
+        return finish()
     try:
+        if lists:
+            settings=dict(settings,syntheticLists=plan.get('fictional') is True and model.get('fixture') is True
+                          and bool(plan.get('standard',{}).get('sha256')))
         observed=capture(settings,ctx,revision,[rule for rule,_ in selected])
         offsets=scroll_offsets(ctx,observed["extent"])
         require(observed["context"]==ctx and observed["revision"]==revision and observed["covered"] is True
@@ -385,7 +402,7 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None):
         reason=capture_reason(exc)
         for _,item in selected:
             item["reason"]=reason
-        return result
+        return finish()
     for number,((rule,item),facts) in enumerate(zip(selected,observed["findings"])):
         item["reason"]="Resolve the selector in the recorded viewport and measure each approved property."
         spec=rule['rule']
@@ -436,6 +453,10 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None):
             tile=verify_visual.compare_tile(folder,f'{stem}-v5-{number}.png',pair['reference'],
                                              pair['current'],{'pixels':0},[],[])
             item['highlight']=tile['diff']
+        if 'listControls' in spec:
+            item['listObserved']=facts.get('listControls')
+            if pair['reference'] and refs[0].get('engineVersion')==result['engineVersion']:
+                item['listExpected']=refs[0].get('listControls')
         if different:
             item.update(outcome="Adjust",differences=different,
                         reason="Review the measured difference in "+", ".join(different)+".")
@@ -451,5 +472,5 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None):
         if 'accessibility' in spec:
             item['access']=verify_access.grade(spec['accessibility'],facts.get('access'))
         verify_visual.combine(item)
-    return result
+    return finish()
 

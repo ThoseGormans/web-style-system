@@ -36,6 +36,9 @@ def complete(data):
                 or checks != [c for p in data['pages'] for c in p['checks']]
                 or len({c['id'] for c in checks}) != len(checks)):
             return False
+        import verify_lists
+        if verify_lists.gaps(data['pages'], data['standard']):
+            return False
         for page in data['pages']:
             pairs = page['comparisons']
             offsets = page['offsets']

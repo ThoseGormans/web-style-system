@@ -1,5 +1,17 @@
 # Web Style System development status
 
+## V6A shared list controls from 70d3168 · December 13, 2026
+
+The revised prompt and mandatory list addendum continue the existing V6 checkpoint. The two December 13 revised prompt copies have identical SHA-256 digests. No previous acceptance, repair permission, baseline or release decision changes.
+
+- [Fictional lists](examples/verify-v6-lists/README.md) reproduce two pager styles and a separate Gallery variant. The proposal is approved. David retains final visual and usability acceptance of the rendered addition.
+- Discovery uses collect-dom.js and list_controls.py. After an edit verify.py inventories affected HTML, verify_capture.py checks approved roles and verify_lists.py reconciles those observations with the pinned model. verify_state.py handles extended references and verify_hooks.py fingerprints the added helpers.
+- correction_checks.py requires complete list evidence before applying or crediting an existing presentation repair. Repeated shared CSS corrections restored both consuming pages. A deliberately incorrect ID sequence during the recheck triggered a verified restoration.
+- list_metrics.py, verify_metrics.py, verify_reports.py and the verify_dashboard files show coverage and separate behavior results. The tests/list files exercise capture, fixture safety, unknown coverage, history attribution and rollback. See [validation](VALIDATION.md#v6a-shared-list-controls-from-70d3168).
+
+
+**V6 remains open.** An ordinary native pager edit produced a verified receipt in 9.055 seconds without the watcher. Writing and trust were removed. The [five-cycle comparison](docs/V6-PERFORMANCE.md#v6a-matched-series-from-70d3168) met the absolute targets but missed relative lookup at +31.50% versus V4. Earlier native card timing and Chromium reliability limits remain. No equivalent-session savings or screen reader speech credit. The list addition preserves previous approvals and requires separate rendered acceptance.
+
 ## V6 three-session follow-up from 52258cb · December 13, 2026
 
 **V6 remains open.** The [live card trial](VALIDATION.md#v6-three-session-native-regression-from-52258cb) produced five receipts. Three repairs passed with exact reference images. One timed out during viewport configuration and rolled back with fresh evidence. One was skipped after driver cleanup timeouts. The median across all edits was 23.44 seconds. The successful median was 22.21 seconds. Neither met 20 seconds.

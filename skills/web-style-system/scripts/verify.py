@@ -359,8 +359,11 @@ def measure(root,home,config,trigger,full,start,plan,current,model,problem,edit,
     affected=[p for p in plan["pages"] if p["id"] in edit["affected"]]
     registry=(model or {}).get("governance")
     settings=dict(config,correction=True) if correction else config
+    import verify_lists
+    files = {p["id"]: p["file"] for p in affected}
     for row in browser.inspect_pages(root,folder,plan,affected,model,revision,settings):
         key=row["page"]
+        verify_lists.inventory(root, files[key], row)
         row["beforeReason"]="No matching capture of the immediately preceding source."
         if (last and last["candidate"]["revision"]==edit.get("previous")
                 and edit["previous"]!=revision and not edit["invalidate"]):
@@ -387,6 +390,7 @@ def measure(root,home,config,trigger,full,start,plan,current,model,problem,edit,
     checks=[c for p in pages for c in p["checks"]]
     pairs=[pair for p in pages for pair in p["comparisons"]]
     gaps=list(edit["gaps"])
+    gaps.extend(verify_lists.gaps(pages, model["style"] if model else None, capture=True))
     if problem:
         gaps.insert(0,problem)
     if any(not pair["reference"] for pair in pairs):

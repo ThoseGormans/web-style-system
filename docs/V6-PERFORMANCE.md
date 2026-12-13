@@ -1,5 +1,57 @@
 # V6 performance protocol and interim results
 
+### V6A matched series from 70d3168
+
+Windows 11 build 26300, AMD64 family 25 model 80, 12 logical CPUs, 16 GiB, Python 3.12.14, Node 26.14.0 and Chromium and ChromeDriver 151.0.7922.34. Same manual protocol below, V4 1f3801c, V5 5b28327 and V6 source tree 5829e85. Eight source files and four planned views, three-session cap, five alternating cycles, independent subprocesses and no OS cache flush. First sample separated from four subsequent samples. No watcher, model calls or native hook delay in this benchmark. Unchanged passing review is repeat16. Repeat14 retains the failing result. The full workload retains an intentionally unavailable comparison. Lookup histories were 5, 10, 15, 20 and 25 receipts for each comparison version, and 3, 5, 7, 9 and 11 in the separate automatic arm.
+
+All 140 records met expected outcomes, with 233 measured driver starts and quits, 233 screenshots and zero driver timeout responses. Five of five automatic repairs passed. The [native pager edit](../VALIDATION.md#ordinary-native-pager-edit) is separate and cannot close the five-edit card reliability gap. Durations in milliseconds.
+
+| Workload | Median [min–max] | First | Later median |
+| --- | ---: | ---: | ---: |
+| V4 full | 2733.6 [2579.6–2868.9] | 2579.6 | 2792.4 |
+| V5 full | 2738.3 [2542.2–2898.8] | 2542.2 | 2809.3 |
+| V6 full | 2844.8 [2695.4–2931.5] | 2844.8 | 2806.2 |
+| V5 guide | 161.2 [155.8–165.7] | 155.8 | 162.1 |
+| V6 guide | 163.7 [157.2–173.1] | 161.7 | 166.7 |
+| V6 automatic guide | 159.7 [154.6–170.1] | 159.7 | 159.1 |
+| V4 copy | 2158.9 [1975.0–2333.7] | 1975.0 | 2222.3 |
+| V5 copy | 2187.0 [2049.7–2277.1] | 2049.7 | 2221.6 |
+| V6 copy | 2181.0 [2101.6–2283.4] | 2101.6 | 2209.4 |
+| V6 automatic copy | 2181.0 [2122.8–2216.1] | 2122.8 | 2183.8 |
+| V4 shared | 2819.4 [2707.6–3002.3] | 2707.6 | 2879.0 |
+| V5 shared | 2922.7 [2807.8–3008.1] | 2925.0 | 2871.2 |
+| V6 shared | 2911.3 [2808.6–2973.5] | 2808.6 | 2928.6 |
+| V4 repeat14 | 2980.8 [2597.5–3197.0] | 2597.5 | 3035.9 |
+| V5 repeat14 | 2828.7 [2640.1–3129.0] | 2821.6 | 2847.6 |
+| V6 repeat14 | 3058.1 [2885.1–3261.1] | 2885.1 | 3129.4 |
+| V4 restore | 2972.3 [2755.1–3186.4] | 2802.7 | 3021.9 |
+| V5 restore | 2868.2 [2758.2–3135.6] | 2826.9 | 2932.1 |
+| V6 restore | 2955.5 [2822.5–3162.9] | 2934.0 | 2987.4 |
+| V4 repeat16 | 542.1 [425.7–682.2] | 425.7 | 555.2 |
+| V5 repeat16 | 512.1 [469.3–590.8] | 469.3 | 527.3 |
+| V6 repeat16 | 525.5 [413.3–601.9] | 413.3 | 529.5 |
+| V4 lookup | 275.0 [261.6–304.9] | 261.6 | 287.2 |
+| V5 lookup | 331.8 [294.6–436.6] | 294.6 | 352.5 |
+| V6 lookup | 361.6 [261.7–441.7] | 261.7 | 383.4 |
+| V6 automatic repair | 5382.4 [5268.5–5564.7] | 5268.5 | 5429.2 |
+| V6 automatic detectionInternal | 2516.0 [2312.0–2562.0] | 2547.0 | 2477.0 |
+| V6 automatic patch | 178.6 [168.0–190.6] | 176.8 | 179.4 |
+| V6 automatic recheck | 2182.8 [2000.3–2275.1] | 2000.3 | 2227.7 |
+| V6 automatic browserWindow | 4459.0 [4415.0–4685.0] | 4415.0 | 4518.5 |
+| V6 automatic editToExit | 5382.4 [5268.5–5564.7] | 5268.5 | 5429.2 |
+| V6 automatic autoLookup | 340.7 [332.7–422.6] | 332.7 | 364.4 |
+
+V6 relative to V4 for full +4.06%, copy +1.02%, shared +3.26%, repeat14 +2.59%, restore -0.57%, repeat16 -3.07%, lookup +31.50%.
+V6 relative to V5 for full +3.89%, copy -0.28%, shared -0.39%, repeat14 +8.11%, restore +3.05%, repeat16 +2.61%, lookup +8.98%.
+
+Individual absolute target overruns in ms
+
+- None
+
+**Relative lookup missed.** Four of five pairs exceeded 15 percent. The 361.6 ms median remained under the absolute 500 ms limit but exceeded the 316.25 ms relative ceiling. In a separate five-read warm profile of the 25-receipt V6 workload, median in-process time was 306.46 ms. Records took 219.34 ms, both source snapshots together 59.71 ms and governance 7.57 ms. List coverage validation nested within records took 0.10 ms on this non-list workload.
+
+An offline diagnostic varied only history workers in memory for five alternating rounds. The original equality probe caught the changing governance observation timestamp. Every other field matched throughout the subsequent comparison. Median in-process times for 1, 2, 4, 6 and 8 workers were 480.31, 373.51, 294.49, 292.94 and 289.24 ms. The small gain above four workers cannot explain or close the measured 86.6 ms median gap. Kept four workers and all evidence checks. These diagnostics exclude process startup and cannot replace the matched measurements.
+
 ### Three-session live cards and rendering diagnostics from 52258cb
 
 The [five native edits](../VALIDATION.md#v6-three-session-native-regression-from-52258cb) used three simultaneous full Chromium sessions versus two in the preceding trial. The all-edit median fell from 31.098 to 23.441 seconds and the successful median from 30.790 to 22.207 seconds. Both series had three successes in five starts. The two builds and host conditions differ. These observations cannot isolate a concurrency effect. Retain the five-cycle matched results below separately.

@@ -4,6 +4,9 @@ from html import escape
 from verify_state import atomic, local, read_json, file_hash, require
 
 
+import verify_lists
+
+
 def values(obj):
     return ", ".join(f"{p} {v}" for p,v in obj.items()) if obj else "Unknown"
 
@@ -65,6 +68,7 @@ def markdown(folder,data):
             lines.append(f'![Before this edit]({page["before"]["path"]})')
         lines.extend(f'[Scroll capture {i+1}]({img["path"]})' for i,img in enumerate(page["images"]))
         lines.extend(page["concerns"])
+        lines.extend(verify_lists.notes(page))
     lines.extend(["## Review", "PDF: "+summary["pdf"],"Accessibility: "+summary["accessibility"],
                   "Owner acceptance pending. No release permission."])
     if fixes:
@@ -147,6 +151,8 @@ def pdf(folder,data):
                 parts.append(p(f"{a['criterion']} {a['severity']} / {a['check']} / {a['status']} / {a['observed']} / {a['action']}",9))
             for t in c.get('visual',{}).get('tiles',[]):
                 parts.append(p(f"Scroll {t['offset']} / {t['changed']} changed pixels / {t['ignored']} ignored / {t['diff']['path']}",9))
+        for note in verify_lists.notes(page):
+            parts.append(p(note,9))
         for issue in page["concerns"]:
             parts.append(p(issue,10,amber))
     parts.append(KeepTogether([Spacer(1,8),p("Review record",13,dark,True),

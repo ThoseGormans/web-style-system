@@ -356,3 +356,53 @@ article{content-visibility:auto;contain-intrinsic-size:auto 300px}
 .corrBody em{margin-top:4px}
 .corrBody figcaption{margin-bottom:5px}
 }
+
+/* List controls share the V6 journal navigation and evidence tiles. */
+.listNav div.menu{gap:20px}
+.listHero{background:var(--ink);color:white;padding:24px 0 28px}
+.listHero .wrap,.listBody.wrap{width:min(1120px,92%);margin:auto}
+.listHero h1{margin:6px 0;font-size:32px;letter-spacing:-1px}
+.listHero p{color:#d5e4e8}
+.listBody{padding-top:0}
+.listBody p,.listHero p{margin:4px 0}
+.listBody p{color:var(--muted)}
+.listBody h2{margin:22px 0 10px;font-size:21px}
+.listBody article.coverage,.listPair section{background:white;border:1px solid var(--line);border-radius:12px;padding:0;overflow:hidden;margin:0}
+.coverage table{border:0}
+.coverage th,.coverage td{height:auto;text-align:right;padding:12px 15px;border:0;border-bottom:1px solid #dbe5e6}
+.coverage th:first-child,.coverage td:first-child{text-align:left;font-weight:650}
+.coverage th{background:var(--mint);color:var(--teal);font-size:14px;font-weight:700}
+.coverage a{color:var(--teal);text-underline-offset:3px;padding:10px 0}
+.coverage strong{color:var(--amber)}
+.listNote{padding:12px 16px;background:#fff6e8;color:#743607}
+.listPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.listPair section{padding:18px;overflow:visible}
+.listPair section.listFixed{border-left:5px solid #007363}
+.listPair .corrProof{display:block}
+.listPair figure{margin-top:14px}
+.listPair .corrTile img{max-height:360px;object-fit:contain}
+@media(max-width:1100px){
+.listNav div.menu{gap:12px;font-size:14px}
+}
+@media(max-width:965px){
+.listNav div.menu{display:none}
+.listNav details{display:block}
+.listNav summary{color:var(--pale);padding:12px 0;border-bottom:1px solid #385460}
+.listNav details button{min-height:44px}
+}
+@media(max-width:850px){
+.listPair{grid-template-columns:1fr}
+.coverage thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.coverage table,.coverage tbody{display:block}
+.coverage tr{display:grid;grid-template-columns:1fr 1fr;padding:11px 14px;border-bottom:1px solid var(--line);gap:5px 14px}
+.coverage td{display:flex;justify-content:space-between;border:0;padding:0;font-size:14px;gap:5px}
+.coverage td:before{content:attr(data-label);color:var(--muted)}
+.coverage td:first-child{grid-column:1/-1;display:block;font-size:17px}
+.coverage td:first-child:before{display:none}
+.coverage td:last-child{grid-column:1/-1}
+.listHero h1{font-size:26px}
+.listPair section{padding:13px}
+}
+@media(max-width:365px){
+.coverage tr{grid-template-columns:1fr}
+}

@@ -6,7 +6,20 @@
  */
 (() => {
   const properties = ['color', 'background-color', 'font-family', 'font-size', 'font-weight', 'line-height', 'letter-spacing', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'border-radius', 'border-width', 'border-style', 'border-color', 'box-shadow', 'display', 'gap', 'max-width', 'width', 'height', 'object-fit', 'aspect-ratio'];
-  const selection = 'h1,h2,h3,h4,h5,h6,p,a,button,input,select,textarea,label,table,th,td,nav,header,footer,main,section,article,aside,img,figure,[role="button"],[role="dialog"],[role="alert"],[role="tab"],[role="status"],[role="switch"],[role="checkbox"]';
+  const selection = 'h1,h2,h3,h4,h5,h6,p,a,button,input,select,textarea,label,table,th,td,nav,header,footer,main,section,article,aside,img,figure,[role="button"],[role="dialog"],[role="alert"],[role="tab"],[role="status"],[role="switch"],[role="checkbox"],[aria-sort],[data-list-control],#range,#current';
+  // Discovery hints only. Never copy field contents, IDs or labels into the report.
+  const listCandidate = (element, tag) => {
+    const words = ['id','role','aria-label','rel','type','data-list-control']
+      .map(key => element.getAttribute(key)).join(' ').toLowerCase().split(/[^a-z]+/);
+    let role = ['clear','size','sort','results','filter','search','previous','next','range','current','page']
+      .find(key => words.includes(key));
+    if (words.includes('prev')) role = 'previous';
+    if ((words.includes('per') && words.includes('page')) || words.includes('pagesize')) role = 'size';
+    if (element.hasAttribute('aria-sort')) role = 'sort';
+    if (!role) return null;
+    const type = ['size','sort','filter','search'].includes(role) ? role : ['clear','results'].includes(role) ? 'filter' : 'pagination';
+    return {type, role, tag};
+  };
   const counters = {};
   const components = [];
   let scanned = 0;
@@ -20,6 +33,7 @@
     eligible += 1;
     if (components.length >= maxSamples) continue;
     const tag = element.tagName.toLowerCase();
+    const listControl = listCandidate(element, tag);
     counters[tag] = (counters[tag] || 0) + 1;
     const selector = (node) => {
       const parts = [];
@@ -37,6 +51,7 @@
     components.push({
       id: `${tag}-${counters[tag]}`,
       tag,
+      ...(listControl ? { listControl } : {}),
       role: allowedRole,
       selector: selector(element),
       ...(inputType ? { inputType } : {}),

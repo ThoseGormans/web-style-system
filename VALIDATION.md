@@ -1,5 +1,53 @@
 # Package validation
 
+## V6A shared list controls from 70d3168
+
+### Reproduction and boundaries
+
+Use the [fictional fixture](examples/verify-v6-lists/README.md) on a disposable project. No consumer application or private design package is needed. Run the following from the checkout with the existing pinned tools, a dedicated local ChromeDriver and WSS_CHROMIUM_BINARY set. Use a new destination every time.
+
+```
+python -B -m unittest discover -s tests -p "list*_test.py"
+node --test tests/list_metrics.test.mjs tests/correction_dashboard.test.mjs
+python -B tests/list_controls_browser.py http://127.0.0.1:9515
+python -B tests/list_repair_browser.py ../fresh-list-repair http://127.0.0.1:9515
+```
+
+Use the existing pagination guide and component decisions for comparison. On each list, bind the required roles, component, variant, record selector, expected page, IDs, counts, labels and supported options in the listControls rule. Pin the standalone synthetic approval and the exact Chromium reference for that context. Compare controls only under the same page state, viewport, browser and scroll. A field name in markup is a discovery hint. Static hints can miss dynamically generated controls. Review unmatched scopes side by side, ask the owner once about the shared presentation and affected pages, and keep other pages independent. An absent optional control adds no required view. An unmeasured required role prevents clearance.
+
+Default verification does not write application source. Preview shows the proposed declaration. Automatic mode needs explicit rule and file scope and an attributable existing CSS source. No automatic behavior edits, added selectors, sorting, changed queries or modified data. Synthetic form capture is limited to approved fictional fixtures with declared fields. Ordinary sensitive forms remain outside this exercise. Review coverage gaps for missing approvals, unsupported presentation differences and behavior failures. Use the correction journal and original, recheck and restored ledgers to diagnose a rollback. Revoke the grant with correct.py verify. Resolve conflicts before recovery and preserve concurrent edits.
+
+### Windows Chromium 151.0.7922.34
+
+- Manual reference run 5e2ed97383524b92a98da77e1df8c86b measured seven matches. The 14 px shared fault at 96c2cd82d2874be9b5064fc7d456fcfa affected four buttons on two lists. Recheck 8bcbb6df4a8f45ff96f0df1a3e2ca5bb restored six matches. Gallery did not consume that declaration.
+- The pre/post exercise recorded 97 assertions and 23 screenshot hashes per pass. Both measurements files had SHA-256 8eb007213dbe00daf4dff0963e4764da9fe2056651f22eaf25b8bca31d9e677a. This covers keyboard, focus, paging boundaries, counts including empty records, ID order and ties, filtering, search, optional sizes, refresh, history, pinch zoom and reflow. It does not establish actual screen reader output.
+- With the watcher inactive the separate rollback exercise previewed without writing, repaired twice, then served duplicate IDs on Orders only during recheck. Original 84c62dcdc8b14df79195c89d90256806, failed recheck 752ca872aa8a40818366dea0b2984442 and verified restoration c0ae647232584b5ab71bcc4c43810ef5. The deliberately faulty CSS returned exactly to its pre-attempt bytes.
+- Count primary receipts separately from intermediate repair attempts. The rollback series measured pagination 14/14, page size 6/6, search and filters each 14/14, sorting 12/12. Four mismatched primary pagination views, six recurring views, four verified views across two successful repair events and six attempted views. The failed intermediate behavior check belongs to the Recheck ledger under Corrections. No primary receipt had that ID failure. The dashboard was checked at 320, 390, 851, 966, 1101 and 1280 px. Actual counts, navigation and evidence links replace the proposal examples.
+- Independent review caught synthetic select label disclosure, disabled controls, incorrect recurrence and unknown counts, duplicate role discovery, and an inventory Match despite failed behavior. Regression tests cover these fixes. Chromium rejected 23 negative cases. An initial test harness incorrectly unwrapped the journal twice. The corrected test reads the validated record once. A Windows metrics run failed 25 setup checks on unsuitable temporary paths. All 45 passed with the standard short test directory.
+
+### Ordinary native pager edit
+
+The 421-file staged export was 5829e85f7e207b59f1cb8cf49e94ab7cae4def20 before the validation notes. The trial checked all 90 installed skill and fixture blobs. Three project hooks, inactive watcher, three-session limit, 390 × 844 first page and full local Chromium. A fresh baseline d707e0ca89d649499122a3ee64c33dae matched 7/7. One ordinary request changed only the shared pager declaration. No manual verification commands during the turn. One client tool failure and two completed PostToolUse events. One automatic receipt 26e3cd6df83d44ed8b4e96b704ce050a covered Orders and Documents, 2 Match and 4 Adjust to 6 Match. Both images returned to the approved bytes. Gallery remained unchanged.
+
+An independent observer saw 14 px then 16 px and three journal publications. It directly read applied and verified, not the intermediate prepared state. Edit to receipt 9054.652 ms, request 27481.37 ms, internal 5000 ms, original 2625 ms, patch 206.649 ms, recheck 2147.219 ms, Stop 6100 ms. This single result cannot replace the five-edit reliability series or the equivalent-session protocol. Across baseline and final receipt there were 21 checked of 21 required control groups and four optional absences. Two verified pagination views came from one correction. The independent post-repair exercise passed 97 checks, including 76 keyboard entries, with 23 verified screenshot hashes. Eleven driver starts and quits. Writing disabled, project trust removed and zero active hooks confirmed by a fresh client.
+
+### Security and report review
+
+The staged 421-file export retained every blob identity before and after scanning. Gitleaks 8.30.1 reported no matches in staged files or 81 commits. ClamAV 1.5.5 with refreshed signatures found zero infections in 421 files. Strict pip-audit 2.10.1 reported no known vulnerabilities on ten documentation pins and four direct audio pins. Audio transitives were outside this check. Local CodeQL 2.27.6 security-extended covered 94 Python files, 42 JavaScript/TypeScript files and two Actions files. No Python or Actions alerts. Six JavaScript alerts reviewed and dismissed. Three dashboard sinks depend on generated, escaped data and restricted image paths and run IDs. Two catalog test assertions and the new list_metrics.test.mjs assertion check synthetic unsafe URLs rather than filtering user input. Nine relevant tests passed. No suppressions.
+
+Independent inspection rendered 120 pages in 13 PDFs for the native and rollback series. All 284 non-absent control labels reconciled with Markdown and observed behavior. The intermediate duplicate records correctly failed both Orders range and result checks although six CSS checks matched. The restored ledger retained the original presentation fault.
+
+### Platform validation
+
+Run node --test and python -B -m unittest discover -s tests -p "*_test.py" -v from the exported root. Windows ran 128 Node tests successfully. Python ran 480 in 419.862 seconds with 478 passes, WinError 1314 in verify_state_test.InventoryTest.test_invalid_input_and_links and a skip in style_standard_pdf_test.StandardPDFTests.test_symlink_image_escape_is_rejected_if_supported. No Windows policy changes.
+
+The offline non-root Alpine guest verified the same source bytes, created a real symlink and ran both unchanged tests successfully, including matching regular-file controls. Nine further inventory tests passed. During concurrent host work the first run timed out in the 10-second long-label subprocess probe. The second run used the identical guest image and timeout after scanning finished. All 13 metrics and correction tests passed, including that probe, plus ordered history and all 22 injected failure positions. Guest exit 0. The timeout remains recorded.
+
+The Windows input desktop reported Default, but the foreground belonged to a lock process. The guarded portable NVDA 2026.3.2 trial stopped before reader startup or speech logging. Temporary reader resources removed. Direct speech remains unverified. No equivalent-session counter trial was repeated. Existing measurements do not demonstrate 60 percent savings.
+
+
+The [matched performance table](docs/V6-PERFORMANCE.md#v6a-matched-series-from-70d3168) reports all timing samples by workload. Independent checks also reconciled 174 embedded images, 203 PNGs, 203 Markdown links, 193 dashboard paths and 81 ledger checks. Seven rendered PDF pages were manually sampled. The remaining pages had automated inspection only.
+
 ## V6 three-session native regression from 52258cb
 
 December 13, 2026. Verified 87 source blobs and the installed payload. A fresh fictional cards16 project used the same fixture bytes and ten frozen reference files as the two-session trial, including eight full Chromium PNGs. Three trusted project hooks, no watcher, three concurrent Chromium 151.0.7922.34 sessions, 390 × 844 guest views in light mode at scale and zoom 1. Every ordinary edit changed the shared declaration from 16 px to 14 px. Five starts, five primary receipts, no replacement turns. The three clean manual baselines include two resets. They do not count as automatic repairs.

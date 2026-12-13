@@ -243,6 +243,14 @@ def evidence(home, edit, run, *, dashboard=True):
             result.update(receipt=round(delay*1000,2),estimated=True)
     if run.get('governance'):
         result['governanceId']=run['governance']['identity']
+    import verify_lists
+    problems = verify_lists.gaps(run['pages'], style)
+    require(all(p in summary['coverageGaps'] for p in problems), 'Missing list coverage gap.')
+    if dashboard and any(p.get('listControls') or p.get('listCandidates') for p in run['pages']):
+        import list_metrics
+        views = list_metrics.views(run, prefix, checks)
+        if views:
+            result['listControls'] = views
     return safe(result)
 
 
@@ -445,6 +453,11 @@ def inventory(plan, source, rows):
         reviews=[r for r in rows if not r.get('reused') and key in r['affected']]
         latest=reviews[-1] if reviews else {}
         checks=[c for c in latest.get('checks',[]) if c['page']==key]
+        states = [(c.get('rule'), c['status']) for c in checks]
+        for view in latest.get('listControls', []):
+            if view['page'] == key:
+                states.extend((view['rule'], role[field]) for role in view['roles']
+                              for field in ('status', 'behavior') if role[field] != 'Absent')
         historical=next((r for r in reversed(reviews) if any(c['measured'] and c['page']==key
                          and c['context']==ctx for c in r['checks'])),None)
         deleted=p['file'] not in source.get('files',{})
@@ -454,14 +467,14 @@ def inventory(plan, source, rows):
             if any(c.get('context',ctx)!=ctx for c in checks) or deleted:
                 status='Stale'
             elif latest['origin']:
-                status=next((v for v in ('Adjust','Unverified') if any(c['status']==v for c in checks)),'Match')
+                status=next((v for v in ('Adjust','Unverified') if any(value == v for _,value in states)),'Match')
         excluded=bool(rows and key in rows[-1]['excluded'])
         pages.append(dict(id=key,route=p['route'],context=ctx,contextId=digest([key,ctx]),
                           deleted=deleted,hasRules=bool(p['rules']),renamed=latest.get('renamed',{}).get(p['file']),
                           status='Excluded' if excluded else status,result=status,latest=latest.get('id'),
                           evidence=historical['id'] if historical else None,
                           measured=sum(c['measured'] for c in checks),required=len(p['rules'] or [None]),
-                          unresolved=sum(c['status']!='Match' for c in checks),
+                          unresolved=len({rule for rule,value in states if value != 'Match'}),
                           dependencies=list(source.get('pages',{}).get(key,{}))))
     return safe(pages)
 

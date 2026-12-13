@@ -171,7 +171,7 @@ def standard(root,plan):
     require(file_hash(local(root,style["path"]))==style["cssSha256"],"Approved CSS digest changed.")
     require(len({r["id"] for r in style["rules"]})==len(style["rules"]), "Duplicate approved rule ID.")
     extended={r['id'] for r in style['rules'] if
-              {'visual','accessibility','actionGroup'}.intersection(r.get('rule',{}))}
+              {'visual','accessibility','actionGroup','listControls'}.intersection(r.get('rule',{}))}
     for rule_id,items in model["references"].items():
         for item in items:
             img=item["image"]
