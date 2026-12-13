@@ -1,5 +1,11 @@
 # Web Style System development status
 
+## V6 short histories and native regression from ce545b1 · December 13, 2026
+
+**V6 remains open.** Parallel history validation now starts at four entries, retaining the same worker limit and all evidence checks. In the [five-cycle matched benchmark](docs/V6-PERFORMANCE.md#short-history-candidate-from-ce545b1), lookup was 333.2 ms versus V4 at 314.8 ms. The 5.84% median overhead met the 15% budget in this series. The previous series and one current pair exceeded the margin. The larger manual card history improved by 13.4% in paired diagnostics but still exceeded 500 ms.
+
+The [native regression](VALIDATION.md#v6-native-regression-from-ce545b1) tested ce545b1 before the batch change. Three of five edits repaired automatically, with no observed rollback. A blank page and cleanup timeout correctly prevented the other two. Native timing, Chromium reliability, the 60% equivalent-session target and direct screen reader speech remain open. Temporary native permissions were removed. Existing approvals retain their original scope.
+
 ## V6 journal follow-up from 755a0ce · December 13, 2026
 
 **V6 remains open.** Brief Windows reader contention reproduced a rollback. A bounded publication retry now rechecks the checkpoint and staged evidence. [Five controlled manual Chromium repairs](VALIDATION.md#manual-chromium-contention-test) recovered from real sharing errors. All had 64 fresh matches. All exceeded 20 seconds during concurrent regression. Previous native failures remain in the record pending a fresh native trial.

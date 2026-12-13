@@ -1,5 +1,65 @@
 # V6 performance protocol and interim results
 
+### Short-history candidate from ce545b1
+
+Five matched alternating cycles with three sessions and no watcher. Fresh processes without an OS cache flush. All 140 records succeeded with matched byte inputs. The driver recorded 245 starts, navigations, screenshot responses and quits including setup. No driver error responses. Correction permission returned to verify only. These are manual timings in ms. Evidence under evidence/ceMatched and evidence/ceSuite.
+
+The lookup median was within the approved 15% relative budget for this series. The fourth pair alone exceeded that margin (394.44 versus 318.24 ms). The previous series was over budget. Load varied and V4 also slowed across cycles. This result does not prove a sustained improvement or attribute the entire change to the threshold. All absolute limits below refer to the matched workloads only. See the separate native and longer card results.
+
+| Workload | Median [min–max] | First | Later median |
+| --- | ---: | ---: | ---: |
+| V4 full | 2740.3 [2531.2–3114.4] | 2531.2 | 2817.7 |
+| V5 full | 2815.8 [2608.6–3583.5] | 2608.6 | 2815.9 |
+| V6 full | 2788.9 [2654.8–2859.7] | 2746.0 | 2811.3 |
+| V5 guide | 158.8 [156.0–226.1] | 158.8 | 163.4 |
+| V6 guide | 156.6 [152.7–177.2] | 152.7 | 160.9 |
+| V6 automatic guide | 154.8 [153.8–187.2] | 154.8 | 156.9 |
+| V4 copy | 2149.8 [2004.8–2442.9] | 2004.8 | 2182.6 |
+| V5 copy | 2164.7 [2073.8–2549.9] | 2073.8 | 2196.8 |
+| V6 copy | 2234.6 [2106.6–2255.2] | 2231.2 | 2240.5 |
+| V6 automatic copy | 2172.0 [2119.2–2293.7] | 2119.2 | 2190.8 |
+| V4 shared | 2856.4 [2648.5–4186.0] | 2856.4 | 2874.5 |
+| V5 shared | 2909.5 [2665.0–3048.7] | 2665.0 | 2957.3 |
+| V6 shared | 2790.2 [2665.4–3005.9] | 2665.4 | 2862.7 |
+| V4 repeat14 | 3006.1 [2609.0–3912.3] | 2609.0 | 3135.1 |
+| V5 repeat14 | 3077.0 [2712.8–3161.0] | 2712.8 | 3089.6 |
+| V6 repeat14 | 2904.8 [2709.8–3112.3] | 2709.8 | 2912.5 |
+| V4 restore | 3058.1 [2636.3–4257.1] | 2636.3 | 3168.1 |
+| V5 restore | 3043.0 [2792.6–3218.0] | 3117.3 | 3034.7 |
+| V6 restore | 2939.4 [2737.3–2953.8] | 2737.3 | 2946.3 |
+| V4 repeat16 | 578.4 [415.0–918.9] | 415.0 | 626.5 |
+| V5 repeat16 | 522.7 [427.9–582.7] | 427.9 | 537.6 |
+| V6 repeat16 | 494.9 [400.2–608.8] | 400.2 | 537.2 |
+| V4 lookup | 314.8 [266.9–407.3] | 266.9 | 316.5 |
+| V5 lookup | 379.6 [291.0–416.8] | 291.0 | 392.1 |
+| V6 lookup | 333.2 [262.1–437.2] | 262.1 | 363.8 |
+| V6 automatic repair | 5273.0 [5061.0–5322.9] | 5081.5 | 5286.0 |
+| V6 automatic detectionInternal | 2375.0 [2329.0–2438.0] | 2375.0 | 2382.5 |
+| V6 automatic patch | 169.6 [161.9–176.2] | 161.9 | 170.9 |
+| V6 automatic recheck | 2046.5 [1991.2–2194.8] | 1991.6 | 2109.1 |
+| V6 automatic browserWindow | 4331.0 [4205.0–4388.0] | 4205.0 | 4354.0 |
+| V6 automatic editToExit | 5273.0 [5061.0–5322.9] | 5081.5 | 5286.0 |
+| V6 automatic autoLookup | 346.3 [304.7–398.1] | 316.4 | 366.9 |
+
+V6 relative to V4 for full +1.77%, copy +3.94%, shared -2.32%, repeat14 -3.37%, restore -3.88%, repeat16 -14.43%, lookup +5.84%.
+V6 relative to V5 for full -0.96%, copy +3.23%, shared -4.10%, repeat14 -5.60%, restore -3.41%, repeat16 -5.32%, lookup -12.22%.
+
+Individual absolute target overruns in ms
+
+- None
+
+### Diagnostics from ce545b1
+
+**Journal and driver.** The [five native edits](../VALIDATION.md#v6-native-regression-from-ce545b1) included two safe skips and no journal rollback. Median session lifetime including setup and manual resets measured 2,231 ms across 96 sessions versus 1,536 ms in the earlier 120-session card log. Median startup took 885 versus 677 ms and Quit 305 versus 140 ms. Different host loads and workloads preclude attributing these differences to the journal patch.
+
+**Fresh tabs.** Three concurrent Chromium sessions, ordinary then new-tab then new-tab then ordinary. Each experimental session created and selected one fresh tab before viewport configuration, preserving the same target URL, checks and timeouts. Round 24 of 32 stopped at the first non-blank error, an ordinary session configuration timeout. Ordinary tabs captured 35/36, fresh tabs 36/36. All 72 sessions closed. One screenshot hash per view across both arms. Median round 2.356 versus 3.112 seconds. One failure and a slower alternative did not justify a change. See evidence/ceTab/trace.log.
+
+**Buffer experiment.** Twelve rotating fresh-process rounds on the earlier matched histories gave median lookup times of 396.485 ms V4 and 517.365 ms V6. Reusable 256 KiB buffers with buffered and raw reads measured 518.820 and 504.445 ms. Even the faster median was 27.23% over V4. All 742 files unchanged. No adoption or acceptance credit. See evidence/ceLookup.log.
+
+**Local operation.** An audit hook refused Python socket operations, child processes and file writes. Without the recorded session counts both initial reads returned Unavailable. Restoring the exact counts produced five correct reads each, median 477.6 ms for the retained three-session table history and 2018.5 ms for the two-session card history. Each result matched the recorded run and counts. No change to 501 and 1,731 files respectively. No inference was needed for these reads. They are outside the equivalent-session token comparison.
+
+**Short histories.** On the retained manual card history, alternate the order of two fresh processes in each of 12 pairs. In memory, change only the minimum batch size for the existing parallel reader from eight to four. Both arms retain the same four-worker limit, 32-entry batch bound, serial mode, ordering, path validation, artifact digests and failure checks. Median 2063.690 ms (2001.13–2197.73) versus 1787.655 ms (1738.01–1918.94), faster in all 12 pairs. Responses matched apart from generation time. All 1,731 files retained their hashes and timestamps. This improvement does not meet the 500 ms absolute goal on that history. Local samples in evidence/ceThreshold.log.
+
 ### Windows diagnostics from 755a0ce
 
 These concurrent-load experiments do not replace the matched benchmark below.

@@ -259,7 +259,7 @@ def gap(row, edit, plan, outcome):
 
 
 def read_history(read, edits, parallel):
-    if not parallel or len(edits)<8:
+    if not parallel or len(edits)<4:
         yield from map(read,edits)
         return
     from threading import Thread

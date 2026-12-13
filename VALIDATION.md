@@ -1,5 +1,35 @@
 # Package validation
 
+## V6 native regression from ce545b1
+
+These native trials used the original ce545b1 scripts before the short-history change. The [performance diagnostics](docs/V6-PERFORMANCE.md#diagnostics-from-ce545b1) distinguish native measurements, manual reads and experiments.
+
+One disposable cards16 project. All 87 source blobs matched Git after rejecting an initial export with altered line endings. Three reviewed project hooks, watcher inactive, two concurrent Chromium sessions. Five ordinary edits, five primary receipts, no replacement starts. Baseline and the two separate manual resets each returned 64 Match. Timings in ms from first edited bytes to primary receipt. A dash means no patch or recheck was attempted.
+
+| Edit | Review | Patch | Recheck | First Stop | Edit to receipt | Result |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 24234 | — | — | 29391 | 31098.124 | Blank startup URL, 42 Match, 14 Adjust, 8 Unverified |
+| 2 | 12375 | 536.415 | 12593.332 | 27960 | 30789.632 | 64 fresh Match |
+| 3 | 24766 | 617.313 | 15749.841 | 48580 | 49342.487 | 64 fresh Match |
+| 4 | 75297 | — | — | 82862 | 87991.109 | Cleanup timeout, 24 Match, 8 Adjust, 32 Unverified |
+| 5 | 11688 | 422.942 | 10233.022 | 25206 | 27475.616 | 64 fresh Match |
+
+Three successful repairs in five starts. No observed rollback. The two incomplete original reviews correctly prevented a write. The independent reader saw prepared, applied and verified for edits 2 and 3. On edit 5 it recorded three publications by metadata but sampled only applied and verified contents. The trial cannot establish universal reliability or prove the cause of earlier failures.
+
+Median 31098.124 ms across all five, 30789.632 ms among successful repairs. Every original review exceeded 3 s and every edit exceeded 20 s. Four exceeded 30 s. The driver logged 96 starts, 95 screenshots and 96 Quit responses including setup and manual work. The slowest Quit response took 59561 ms. A late response cannot clear a failed cleanup. The five turns used 1,102,777 tokens including 959,232 cached. These editing workloads are distinct from the equivalent-session comparison. Local evidence under evidence/wss-ce545b1-cards-turns and evidence/wss-ce545b1-stats.txt.
+
+Eight failed client tool events retained. Correction permission disabled, four project settings removed, temporary services stopped. An initial removal query timed out. A fresh listing confirmed zero active hooks. Six expected changes in a 1,662-file cleanup inventory. No additional starts.
+
+### Short-history candidate
+
+Windows host on the frozen source passed all 127 Node tests and 454 of 456 Python tests. Windows denied the inventory file link with error 1314 and skipped the PDF link case. Both unchanged cases passed on Linux. All 140 records passed in the [five-cycle manual comparison](docs/V6-PERFORMANCE.md#short-history-candidate-from-ce545b1).
+
+Run `python -B -m unittest governance_lookup_test.Lookup.test_small_parallel_history_withholds_rows_until_every_reader_succeeds` from tests. Initial sandbox setup failed before the test body. On the host the previous serial path yielded a row before the fourth reader failed at each size from four to seven. No incomplete dashboard was demonstrated. The existing parallel path checks the entire batch before yielding. The candidate uses it from four entries when parallel validation is requested. It retains the serial mode, four workers, full path and content checks and ordering.
+
+Independent review passed 72 boundary and failure probes. The test's synthetic error label says last receipt. It injects at index 3, which is the last index only at size four. Separate offline Linux probes tested every position. Alpine 3.23, Linux 6.18.67, Python 3.12.16, UID 65534 without capabilities. All 24 targeted link, inventory, privacy and correction tests passed plus four order checks and all 22 injected failure positions. Guest exit 0.
+
+Full scanner input tree `05813b3aa3a24a7c0536a4ad1d410a05bdab8d58`. Gitleaks 8.30.1 found no matches on 407 files or 79 reachable commits. ClamAV 1.5.5 reported no detections. Strict pip-audit 2.10.1 found no known vulnerabilities in ten documentation and four direct audio pins, excluding unlisted transitive packages. CodeQL 2.27.6 security-extended covered 83 Python and 40 JS/TS files and reported two Actions files in both runs. Zero Python alerts. Three existing dashboard URL assignments remain constrained by validated identifiers and artifact names. Two catalog test alerts remain negative assertions. No confirmed scanner finding. Local records under evidence/ceSuite and evidence/scanf92/1213110218.
+
 ## V6 journal follow-up from 755a0ce
 
 The new Windows reader test first returned rolledBack where verified was expected. An independent probe also reproduced the rollback while holding the head file. In correction_transaction.py, publication can now wait 10 ms and make **one** additional publication attempt after Windows error 5 or 32. Head writes require the error to identify that rename destination. Before retry, resolve the local paths again, check the expected head state and verify the staged document against its digest. Persistent denial or changed evidence still stops publication. No source edit, browser action or verification is retried. History reads still cannot publish a staged journal.
