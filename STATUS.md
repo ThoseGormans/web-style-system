@@ -1,5 +1,13 @@
 # Web Style System development status
 
+## V6 closed as functionally complete
+
+On December 13, 2026, David closed the functional scope of V6 at develop commit `8196107`. This includes automatic correction, list controls and the Required Fields Standard. All existing approvals, opt-outs, safeguards and evidence requirements retain their original scope. Earlier status entries describe their respective checkpoints.
+
+Three [performance targets](docs/V6-PERFORMANCE.md#open-targets-at-functional-closure) carry forward. Relative lookup and native edit-to-receipt timing missed their limits. The 60% equivalent-session token reduction remains unverified. Live screen reader speech remains separately deferred and unverified.
+
+See the [closure evidence](VALIDATION.md#v6-functional-closure). No release or deployment is authorized. V7 remains on hold until David supplies its specification.
+
 ## Required fields and list acceptance from 8fb567a
 
 David accepted the visual design and usability of the Required Fields Standard and V6A list controls on December 13, 2026. Keep the existing option 2 wording beside labels and legends. Preserve the original V6 dashboard approval, the four phases, previous decisions, opt-outs, correction scopes and release boundaries. This decision grants no application edit, rollout or deployment. Actual screen reader speech stays deferred and Unverified.

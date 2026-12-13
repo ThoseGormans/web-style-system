@@ -1,5 +1,11 @@
 # Package validation
 
+## V6 functional closure
+
+David closed V6 as functionally complete on December 13, 2026, using the evidence recorded at `8196107`. The [five native edits](#native-cards-from-8fb567a) each produced a verified repair without the watcher. The [required-field trials](#required-fields) matched 19 presentation and 27 behavior assertions. AC-12 speech remains unverified under the existing deferral.
+
+The [platform limitations](#platform-regression), [security review](#security-and-independent-review) and [three open performance targets](docs/V6-PERFORMANCE.md#open-targets-at-functional-closure) remain part of the record. Functional closure changes no test outcome, measurement baseline or approval.
+
 ## Required fields and V6 regression from 8fb567a
 
 Frozen source tree 53ae8f1653adc996896c1f20b031cd6b15916834 before validation notes. All 430 file identities checked against Git. No application, deployment, workflow or branch changes. David accepted required fields and V6A list visuals and usability separately from implementation permission. The earlier list and form evidence remains scoped to the matching synthetic projects.

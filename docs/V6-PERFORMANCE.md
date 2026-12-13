@@ -1,4 +1,14 @@
-# V6 performance protocol and interim results
+# V6 performance protocol and results
+
+## Open targets at functional closure
+
+All three targets remain open following the [V6 functional closure](../STATUS.md#v6-closed-as-functionally-complete) at `8196107`. Retain the original workloads, evidence checks and measurement boundaries for future comparisons.
+
+| Target | Recorded evidence | Status |
+| --- | --- | --- |
+| Lookup median at most 15% above V4 | [Five cycles](#required-fields-and-privacy-filters-from-8fb567a) measured 367.5 ms versus 307.7 ms, or +19.45%. Cycle five also exceeded 500 ms. | Open · missed |
+| Native edit to receipt under 20 seconds | [Five ordinary edits](../VALIDATION.md#native-cards-from-8fb567a) took a median 23.28 seconds. All five exceeded the limit. | Open · missed |
+| At least 60% fewer tokens for equivalent repeat sessions | [Five paired sessions](../VALIDATION.md#equivalent-session-limit) measured medians of 46,265 fresh and 46,286 unchanged. The repeat budget was 18,506. | Open · reduction unverified |
 
 ### Required fields and privacy filters from 8fb567a
 
