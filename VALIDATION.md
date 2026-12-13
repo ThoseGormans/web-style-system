@@ -1,5 +1,72 @@
 # Package validation
 
+## V5 follow-up from 42a67f8
+
+### Reading larger histories
+
+A profile of the completed fictional project with the original three-session setting attributed 272 of 449 ms to history reads. Tested six workers per batch of 12–32 items for receipt and timing reads. Smaller batches retained their previous limits. Discarded this candidate after measuring complete lookup. The runtime remains identical to 42a67f8.
+
+Ran 20 alternating pairs on one retained 25-review, five-reuse history with its original three-session setting. A fresh Python process loaded each reader function in memory with the same harness and ran local-result.py. Confirmed the worker change was the only source difference. Every lookup matched the dashboard metrics and returned identical data except the timestamp. File hashes and modification times stayed unchanged. Four workers took a median 419.725 ms (402.77–510.48), six took 419.65 ms (407.82–453.12). Six won 11/20 pairs. A 0.02% median difference does not justify increasing concurrency.
+
+A separate serial profile of 25 receipts spent 207 ms resolving final Windows paths, 95 ms checking file status and 77 ms opening files in a 609 ms trace. These are profiling observations. Keep strict resolution, link refusal, receipt ownership, digest checks and the final state recheck intact in future experiments.
+
+Compared six rotating samples per worker count on the same saved edits, ordered by sequence. Each returned the same evidence as serial validation. These are isolated receipt and evidence reads in ms, excluding process startup, repeat records and governance projection.
+
+| Receipts | Four workers | Six workers |
+| ---: | ---: | ---: |
+| 8 | 61.00 | 61.71 |
+| 12 | 90.675 | 81.965 |
+| 18 | 137.38 | 121.815 |
+| 25 | 201.365 | 181.815 |
+
+Six was quicker than four at each tested size from 12 upward. Seven was slightly quicker at 25 but slower at 12 and 18. A separate 25-record experiment with a shared work queue took a median 170.185 ms with six workers versus 187.47 ms for the original four-worker stride. Kept the existing stride to avoid changing work distribution and failure behavior. A different hashing buffer did not consistently improve results and was discarded.
+
+### Lower-context investigation
+
+Used local Codex debug prompt-input previews in the same fictional manual project with the same task and two process-only plugin exclusions as the earlier comparison. No account turns, changes to installed instructions, saved flags or new trust. Screening compact_filesystem_context and defer_image_generation individually left text and structured tools unchanged. Deferring the clock or environment changed structured tools. The latter also replaced the environment segment. Neither was adopted.
+
+Tested compress_skill_paths alone across five alternating pairs. The explicit Web Style System paths disappeared from the text as previously observed. The shortened catalog includes an expansion rule. For each compact entry, combined the indicated root, unprefixed skill name and SKILL.md. For explicit file entries used the listed path. Compared all eight root mappings and the full ordered list of 79 name/path pairs, including both Web Style System entries. They agreed in every pair. All other text segments compared equal, including the 1898-character project instruction block appearing once. Structured tool definitions also compared equal.
+
+Input text fell from 55166 to 52550 characters (4.74%) each time. The separately serialized tool definitions were 29297 characters in both previews. These counts do not measure total tokens. A mechanically reversible catalog does not prove that a live client selects the correct skill, follows every instruction or delivers hooks. Leave the experimental flag off by default. No new evidence establishes 60% equivalent-session savings.
+
+### Regression and security review
+
+The first Windows run had one assertion failure in the expanded fixture, one file-link error and one skip across 355 Python tests. The fixture produced 13 rows while the assertion still expected nine. Restored the nine-row case and added a separate 13-row test. Each compares serial and concurrent rows and warnings before and after damaging an older PDF, then checks for Unknown. A separate 45-item regression injects a late failure in the second batch and confirms that only the first 32 items are published. An independent probe covered 21 lengths and 203 injected read failures.
+
+Corrected export 4aa90e36f407c593b48d3f4af881319cfad41428 passed 123/123 Node tests and 354/356 Windows Python tests in the Python run of 440.405 seconds, including 42 governance passes. One Windows file-link error (1314) and one skip remain. Both original cases passed without skips in 48.570 seconds with both controls in the disposable offline Linux guest. The guest used UID 65534 and no effective capabilities. Guest tooling was removed. The upgrade check from 42a67f8 retained history and artifacts, withheld the stale result and produced a fresh Incomplete run.
+
+Local CodeQL security-extended covered 66/66 Python files with no alerts and 38/38 JS files with five existing alerts. Both reported 2/2 Actions files. Managed setup excludes fork pull requests. Rechecked the constrained local URLs in verify_dashboard.mjs at 44, 378 and 417 and the negative assertions at tests/catalog-preview.test.mjs at 59 and 99. Rejected 12 invalid image names, six invalid run IDs and 15 invalid tile URLs. Four unknown names were omitted and four valid names preserved. No confirmed reachable issue. pip-audit found no known vulnerabilities in the ten pinned packages.
+
+### Browser reliability
+
+Three attempts at the prior three-session comparison did not produce complete five-pair measurements. Preserved the failed attempts separately.
+
+- The first stopped on the initial V5 repeat of the shared failure. Returns reported unexpected navigation, leaving two Adjust and one Unverified. The project had fewer than eight reviews, so the new worker limit was inactive.
+- The next stopped during V5 reference creation when the original 16 px rendering could not be confirmed.
+- With a fresh temporary folder and driver logging, four pairs completed. A connection reset occurred before an HTTP request line was read. In the fifth V4 restoration the renderer timed out on screenshot capture, including the driver retry. Cleanup also failed. Two matches and one Unverified produced Incomplete. Stopped the leftover test browser and confirmed no process using that isolated profile remained.
+
+Kept the original URL, reference, capture, result and cleanup checks. No cause established for the intermittent browser failures. Do not combine partial results with separate configurations.
+
+### Two-session candidate comparison
+
+Five alternating pairs against V4 at 1f3801c with both versions set to two Chromium sessions, 151.0.7922.34 at 390 × 844. Identical fixture inputs, manual host, inactive watcher, no new native hook evidence. This table describes the discarded six-worker candidate only.
+
+| Process ms | V4 median (range) | V5 candidate median (range) | Change |
+| --- | ---: | ---: | ---: |
+| Full | 3434.05 (3250.24–3703.81) | 3401.04 (3295.55–3681.75) | −0.96% |
+| One edit | 2070.81 (1909.84–2309.83) | 2086.56 (1971.01–2187.81) | +0.76% |
+| Shared failure | 3767.50 (3480.39–3879.39) | 3628.42 (3458.06–3740.90) | −3.69% |
+| Repeat failure | 3364.53 (3327.60–3661.06) | 3563.57 (3549.23–3782.27) | +5.92% |
+| Restoration | 3487.48 (3382.84–3808.24) | 3587.50 (3465.13–3859.66) | +2.87% |
+| Passing reuse | 508.12 (399.08–640.95) | 475.56 (377.14–597.11) | −6.41% |
+| Local lookup | 263.33 (257.94–306.14) | 352.82 (285.73–448.66) | +33.98% |
+
+The candidate met the review and reuse budgets here but exceeded the 15% lookup limit. The dashboard's internal full-review overhead was 5.43%. Lookup and dashboard metrics agreed, with 15 eligible edits, 15 fresh, five reuses, zero missed, zero duplicate receipts and one resolved cause. Three required checks matched and About remained Unverified. Checked 25 receipts, 65 comparisons and 27 identical image pairs per version. Rendered and hash-checked 250 PDF pages from 50 reports, opened 504 dashboard targets without errors and decoded 195 V5 images.
+
+### Retained changes
+
+After restoring the exact 42a67f8 runtime, reran Node (123/123) and the complete governance subset (42/42 in 57.623 seconds), including the nine- and thirteen-record checks and second-batch failure. The full Python run, Linux guest and Chromium comparison above tested the candidate. No production script, default configuration, dashboard, fixture, approval or hook changed.
+
 ## V5 follow-up from 65d4871
 
 ### Account-backed comparison

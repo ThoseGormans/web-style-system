@@ -1,5 +1,14 @@
 # Web Style System development status
 
+## V5 investigation from 42a67f8 · December 12, 2026
+
+**Tested with limits.** [Measurements and failed attempts](VALIDATION.md#v5-follow-up-from-42a67f8). Retained additional history regression coverage and the prior runtime. No approval, visual, hook or installation changes.
+
+- Six workers improved isolated reads but changed median complete lookup by only 0.02% over 20 paired comparisons. Kept four workers. The 15% overhead target remains open.
+- Three three-session comparisons stopped early. A separate two-session comparison completed with the experimental reader but missed lookup budget. Browser reliability remains open.
+- Short skill aliases preserved all 79 expanded entries and structured tools in five preview pairs, saving 4.74% of input text. No saved settings changed or model turns submitted. Live skill discovery and 60% token savings remain unverified.
+- The retained version passed 123 Node tests and all 42 governance tests. Prior screen reader limitations and owner decisions remain unchanged.
+
 ## V5 follow-up from 65d4871 · December 12, 2026
 
 **Tested with limits.** [Evidence and measurements](VALIDATION.md#v5-follow-up-from-65d4871). Timing files now use the bounded history reader. Invalid evidence still blocks a reliable result. Refresh the installed skill, repeat setup and verify after upgrading. No visual or approval changes.

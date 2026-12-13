@@ -56,6 +56,17 @@ class Lookup(Command):
         with self.assertRaisesRegex(RuntimeError,'reader failed'):
             next(read_history(read,edits,True))
 
+    def test_late_failure_withholds_entire_next_history_batch(self):
+        from verify_metrics import read_history
+        def read(i):
+            if i==42:
+                raise OSError('unreadable history')
+            return i
+        rows=read_history(read,list(range(45)),True)
+        self.assertEqual([next(rows) for _ in range(32)],list(range(32)))
+        with self.assertRaisesRegex(OSError,'unreadable history'):
+            next(rows)
+
     def test_lookup_rejects_redirected_history_even_with_identical_bytes(self):
         from directory_link import directory_link
         first=vs.load(self.home/'state.json')['last']
@@ -104,9 +115,15 @@ runpy.run_path(sys.argv.pop(),run_name='__main__')
         self.assertEqual(json.loads(p.stdout)['counts']['Adjust'],3)
 
     def test_large_history_preserves_rows_and_detects_old_tampering(self):
+        self.check_history(9)
+
+    def test_longer_history_preserves_rows_and_detects_old_tampering(self):
+        self.check_history(13)
+
+    def check_history(self, count):
         import verify_metrics as metrics
         first=vs.load(self.home/'state.json')['last']
-        for _ in range(8):
+        for _ in range(count-1):
             self.review()
         saved=vs.load(self.home/'state.json')
         def compare():
@@ -118,7 +135,7 @@ runpy.run_path(sys.argv.pop(),run_name='__main__')
             self.assertEqual(expected,serial)
             lookup=metrics.records(self.home,self.plan,saved,actual,False,False)
             self.assertEqual(expected,actual)
-            self.assertEqual(len(report),9)
+            self.assertEqual(len(report),count)
             for row in report:
                 row.pop('notes',None)
             self.assertEqual(report,lookup)
