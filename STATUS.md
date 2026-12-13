@@ -1,5 +1,11 @@
 # Web Style System development status
 
+## V6 three-session follow-up from 52258cb · December 13, 2026
+
+**V6 remains open.** The [live card trial](VALIDATION.md#v6-three-session-native-regression-from-52258cb) produced five receipts. Three repairs passed with exact reference images. One timed out during viewport configuration and rolled back with fresh evidence. One was skipped after driver cleanup timeouts. The median across all edits was 23.44 seconds. The successful median was 22.21 seconds. Neither met 20 seconds.
+
+The [rendering diagnostics](docs/V6-PERFORMANCE.md#three-session-live-cards-and-rendering-diagnostics-from-52258cb) found faster configurations that changed pixels. No alternative was adopted. The previous matched lookup result stands within its measured scope. Native reliability, timing, the 60% equivalent-session target and direct speech verification remain open. Temporary trust and write permissions removed. No approval, executable code or baseline changed in this follow-up.
+
 ## V6 short histories and native regression from ce545b1 · December 13, 2026
 
 **V6 remains open.** Parallel history validation now starts at four entries, retaining the same worker limit and all evidence checks. In the [five-cycle matched benchmark](docs/V6-PERFORMANCE.md#short-history-candidate-from-ce545b1), lookup was 333.2 ms versus V4 at 314.8 ms. The 5.84% median overhead met the 15% budget in this series. The previous series and one current pair exceeded the margin. The larger manual card history improved by 13.4% in paired diagnostics but still exceeded 500 ms.

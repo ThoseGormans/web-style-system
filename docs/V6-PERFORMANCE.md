@@ -1,5 +1,21 @@
 # V6 performance protocol and interim results
 
+### Three-session live cards and rendering diagnostics from 52258cb
+
+The [five native edits](../VALIDATION.md#v6-three-session-native-regression-from-52258cb) used three simultaneous full Chromium sessions versus two in the preceding trial. The all-edit median fell from 31.098 to 23.441 seconds and the successful median from 30.790 to 22.207 seconds. Both series had three successes in five starts. The two builds and host conditions differ. These observations cannot isolate a concurrency effect. Retain the five-cycle matched results below separately.
+
+Private browser diagnostics used three simultaneous independent sessions on the first three document views. Each arm ran in pairs of alternating blocks. A non-blank error stopped the series. The ordinary arm used the same full Chromium configuration as the native trial. Measurements are seconds per three-view round. No model turns or native correction credit.
+
+| Comparison | Rounds completed | Ordinary captures | Alternate captures | Ordinary median and range | Alternate median and range |
+| --- | ---: | ---: | ---: | --- | --- |
+| Distinct Headless Shell engine | 32/32 | 48/48 | 48/48 | 2.270 [1.913–2.802] | 1.029 [0.928–1.713] |
+| Full Chromium without GPU acceleration | 32/32 | 48/48 | 48/48 | 2.065 [1.872–11.594] | 1.332 [1.209–1.483] |
+| Full Chromium without GPU shader disk cache | 14/32 | 20/21 | 21/21 | 2.058 [1.913–2.200] | 2.032 [1.894–2.149] |
+
+The initial unmodified harness rejected all three shell sessions because chrome-headless-shell differs from chrome, despite the same version number. The separate shell diagnostic explicitly requested and required its own engine identity in memory. No approval transferred. In a further eight-view comparison at 390 × 844, all eight shell PNGs differed from full Chromium after RGBA decoding, by 5,589–6,083 pixels per view. Disabling acceleration in full Chromium also changed all three tested hashes. The shader-cache experiment reversed the order. Successful screenshots retained the same hashes, but an ordinary browser disconnected during capture. The driver recorded 42 starts, 41 successful captures and 41 Quit responses. No trial processes remained. Neither the timing difference nor the sample size supports a reliability claim.
+
+No change to the installed browser contract, rendering options, timeouts or reference images. Local diagnostics under evidence/shell522, strict522, pixels522, sw522 and gs522. The native client counters include differing follow-up work after failures. They do not demonstrate equivalent-session token savings. Offline review found no verifier-initiated inference to remove.
+
 ### Short-history candidate from ce545b1
 
 Five matched alternating cycles with three sessions and no watcher. Fresh processes without an OS cache flush. All 140 records succeeded with matched byte inputs. The driver recorded 245 starts, navigations, screenshot responses and quits including setup. No driver error responses. Correction permission returned to verify only. These are manual timings in ms. Evidence under evidence/ceMatched and evidence/ceSuite.

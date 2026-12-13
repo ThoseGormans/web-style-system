@@ -1,5 +1,23 @@
 # Package validation
 
+## V6 three-session native regression from 52258cb
+
+December 13, 2026. Verified 87 source blobs and the installed payload. A fresh fictional cards16 project used the same fixture bytes and ten frozen reference files as the two-session trial, including eight full Chromium PNGs. Three trusted project hooks, no watcher, three concurrent Chromium 151.0.7922.34 sessions, 390 × 844 guest views in light mode at scale and zoom 1. Every ordinary edit changed the shared declaration from 16 px to 14 px. Five starts, five primary receipts, no replacement turns. The three clean manual baselines include two resets. They do not count as automatic repairs.
+
+| Edit | Review ms | Patch ms | Recheck ms | First Stop ms | Edit to receipt ms | Result |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 9016 | 443.982 | 8737.946 | 19810 | 23441.319 | Verified |
+| 2 | 10125 | 415.051 | 36321.059 | 48896 | 51424.946 | Rolled back |
+| 3 | 59625 | — | — | 64503 | 72570.611 | Skipped |
+| 4 | 8203 | 374.759 | 7750.469 | 18315 | 21339.771 | Verified |
+| 5 | 9344 | 399.524 | 8399.535 | 20605 | 22206.766 | Verified |
+
+Three of five edits completed automatic repair. Each successful correction took 48 Match and 16 Adjust to 64 fresh Match. All 48 PNGs across the clean manual runs and verified repairs matched the original references byte for byte. Edit 2 hit a configuration timeout on documents_pending during recheck, with 56 Match and 8 Unverified. The verifier restored the exact pre-patch file digest and modification time before the receipt. A fresh restoration review confirmed 48 Match and 16 Adjust. Edit 3 hit driver cleanup timeouts on documents_existing, documents_pending and documents_synced. Its 30 Match, 10 Adjust and 24 Unverified correctly prevented an attempt. The observer recorded all 14 journal states. Neither failure demonstrated a journal publication defect.
+
+Median edit to receipt 23,441.319 ms, range 21,339.771–72,570.611. First 23,441.319 and later median 36,815.856. Successful median 22,206.766 ms. All five exceeded 20 s. The original reviews all exceeded 3 s. Driver logs including setup and recovery recorded 104 starts and Quit responses, 103 screenshots, no blank URLs, a 26,005 ms configuration command and a 46,886 ms Quit. A retained browser log reported executable access denied during startup. No causal link to the shutdown delays established.
+
+Eight failed client tool events. 1,052,918 total tokens including 907,008 cached. These different editing turns provide no equivalent-session credit. The verifier itself required no model calls. Temporary write permission and four scoped trust settings removed. Zero active project hooks after cleanup. A 1,963-file inventory showed six expected cleanup changes. Services and observers stopped. Local evidence in evidence/wss-522-native-report.md, wss-522-stats.txt and wss-522-cards-turns.
+
 ## V6 native regression from ce545b1
 
 These native trials used the original ce545b1 scripts before the short-history change. The [performance diagnostics](docs/V6-PERFORMANCE.md#diagnostics-from-ce545b1) distinguish native measurements, manual reads and experiments.
