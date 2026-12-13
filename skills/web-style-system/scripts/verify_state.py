@@ -74,11 +74,13 @@ def save(path, data):
     atomic(path, json.dumps(dict(data=data,sha256=digest(data)),indent=2).encode())
 
 
-def load(path):
+def load(path, *, expected_digest=None):
     require(path.resolve(strict=True)==path and path.is_file(), "Missing or unsafe state. Run setup again.")
     record = read_json(path)
     require(isinstance(record,dict) and record.get("sha256")==digest(record.get("data")),
             "State integrity failure. Recover from the journal or rerun setup.")
+    if expected_digest is not None:
+        require(record["sha256"]==expected_digest, "State does not match the journal.")
     return record["data"]
 
 

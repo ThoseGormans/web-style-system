@@ -10,6 +10,7 @@ import verify
 import verify_state as state
 from verify_state import local, require, digest, save, load, file_hash, atomic
 from verify_metrics import safe, INVALID
+from worksheet_io import parse_json
 from usability_measure import analyze, KINDS
 from usability_review import build, CHOICES
 
@@ -82,12 +83,13 @@ def history(home):
     if not path.exists():
         return dict(decisions=[],assessments=[],reviews=[],prevention=[],guidance=[])
     journal = load(path)
+    require(isinstance(journal,dict) and isinstance(journal.get('reviews'),list)
+            and 'previous' not in journal,'Invalid review journal.')
     for entry in journal['reviews']:
         # load resolves the entire path and rejects linked components. Only a
         # fixed-format content hash may supply the single filename here.
         require(re.fullmatch('[0-9a-f]{64}',entry),'Invalid review index.')
-        record = load(path.parent/(entry+'.json'))
-        require(digest(record)==entry,'Damaged review history.')
+        record = load(path.parent/(entry+'.json'), expected_digest=entry)
         journal['previous']=record
     return journal
 
@@ -112,6 +114,10 @@ def repetitions(journal):
     return len(keys)-len(set(keys)) if keys else None
 
 
+def extensions(report):
+    return ('json','md','pdf') if report['pdf'] else ('json','md')
+
+
 def publish(home, plan, source, data, journal):
     from usability_reports import export
     tasks = inventory(plan,source)
@@ -127,8 +133,7 @@ def publish(home, plan, source, data, journal):
     save(local(folder,key+'.json'),report)
     if not journal['reviews'] or journal['reviews'][-1]!=key:
         journal['reviews'].append(key)
-    journal['files']={ext:file_hash(local(folder,'report.'+ext)) for ext in
-                      (['json','md','pdf'] if report['pdf'] else ['json','md'])}
+    journal['files']={ext:file_hash(local(folder,'report.'+ext)) for ext in extensions(report)}
     save(local(folder,'history.json'),journal)
     return report
 
@@ -138,8 +143,16 @@ def projection(home,revision,run):
         journal = history(home)
         report = journal['previous']
         require(report['revision']==revision and report['run']==run,'Stale report.')
+        require(isinstance(journal['files'],dict) and journal['files'].keys()==set(extensions(report)),
+                'Incomplete or unexpected usability exports.')
         for ext,checksum in journal['files'].items():
-            require(file_hash(local(home,'usability/report.'+ext))==checksum,'Stale export.')
+            path=local(home,'usability/report.'+ext)
+            if ext=='json':
+                raw=path.read_bytes()
+                require(sha256(raw).hexdigest()==checksum and digest(parse_json(raw))==journal['reviews'][-1],
+                        'Export does not match the selected review.')
+            else:
+                require(file_hash(path)==checksum,'Stale export.')
         for f in report['findings']:
             if (not f.get('historical') and f['outcome']!='Resolved' and f['revision']==revision and f.get('expiry')
                     and f['decision']!='Expired' and datetime.fromisoformat(f['expiry'])<=datetime.now(timezone.utc)):

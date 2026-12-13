@@ -85,6 +85,50 @@ class Review(Command):
         with self.assertRaises(ValueError):
             u.history(home)
 
+    def test_missing_export_manifest_cannot_validate(self):
+        home=vs.storage(self.root)
+        folder=home/'usability'
+        folder.mkdir()
+        report=dict(self.review(n=1),run='test',pdf=True)
+        key=vs.digest(report)
+        vs.save(folder/(key+'.json'),report)
+        vs.save(folder/'history.json',dict(reviews=[key],files={}))
+        self.assertIsNone(u.projection(home,'a','test'))
+
+    def test_replaced_historical_snapshot_rejected(self):
+        home=vs.storage(self.root)
+        folder=home/'usability'
+        folder.mkdir()
+        first,last=self.review(),self.review('b')
+        keys=list(map(vs.digest,(first,last)))
+        for k in keys:
+            vs.save(folder/(k+'.json'),last)
+        vs.save(folder/'history.json',dict(reviews=keys))
+        with self.assertRaises(ValueError):
+            u.history(home)
+
+    def test_journal_cannot_supply_previous(self):
+        home=vs.storage(self.root)
+        folder=home/'usability'
+        folder.mkdir()
+        vs.save(folder/'history.json',dict(reviews=[],previous=self.review()))
+        with self.assertRaises(ValueError):
+            u.history(home)
+
+    def test_mixed_exports_rejected(self):
+        home=vs.storage(self.root)
+        folder=home/'usability'
+        folder.mkdir()
+        report=dict(self.review(n=1),run='test',pdf=False)
+        key=vs.digest(report)
+        vs.save(folder/(key+'.json'),report)
+        (folder/'report.md').write_text('sample')
+        for run in ('test','unrelated'):
+            (folder/'report.json').write_text(json.dumps(dict(report,run=run)))
+            files={k:vs.file_hash(folder/('report.'+k)) for k in ('md','json')}
+            vs.save(folder/'history.json',dict(reviews=[key],files=files))
+            self.assertEqual(u.projection(home,'a','test') is not None,run=='test')
+
     def test_concurrent_edit_during_projection(self):
         import runpy
         from unittest.mock import patch
