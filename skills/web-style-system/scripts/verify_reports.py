@@ -200,7 +200,7 @@ def review_notes(home,run):
     folder=local(home,"runs/"+run["runId"])
     counts={"tests":"Unknown","inspection":"Unknown","source":""}
     try:
-        note=read_json(local(folder,"review.json"))
+        note=read_json(local(folder,"review.json",must_exist=True))
         require(note["runId"]==run["runId"] and note["ledgerSha256"]==file_hash(folder/"page-verification.json"),
                 "Wrong review revision.")
         from datetime import datetime

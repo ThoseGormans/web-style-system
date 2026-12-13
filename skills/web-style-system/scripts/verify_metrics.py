@@ -64,7 +64,7 @@ def exclusive_usage(usage):
 def observation(folder, ledger):
     """Optional host measurements. Never trust cumulative counters or assign a thread total."""
     try:
-        record=read_json(local(folder,'observation.v3.json'))
+        record=read_json(local(folder,'observation.v3.json',must_exist=True))
         require(record['ledgerSha256']==file_hash(ledger) and record['runId']==folder.name
                 and record['schema']=='observation/3' and record['scope']=='single-edit','Wrong observation.')
         result={k:record[k] for k in ('turn','receipt') if valid_number(record.get(k))}
@@ -258,11 +258,32 @@ def read_history(read, edits, parallel):
     if not parallel or len(edits)<8:
         yield from map(read,edits)
         return
-    from concurrent.futures import ThreadPoolExecutor
-    # Bound both file I/O and queued work. Consume in journal input order.
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        for start in range(0,len(edits),32):
-            yield from pool.map(read,edits[start:start+32])
+    from threading import Thread
+    # Each worker owns disjoint slots. Never publish a partially read batch.
+    for start in range(0,len(edits),32):
+        batch=edits[start:start+32]
+        workers=min(4,len(batch))
+        results=[None]*len(batch)
+        def worker(offset):
+            for i in range(offset,len(batch),workers):
+                try:
+                    results[i]=read(batch[i])
+                except BaseException as exc:
+                    results[i]=exc
+                    return
+        threads=[]
+        try:
+            for i in range(workers):
+                thread=Thread(target=worker,args=(i,))
+                thread.start()
+                threads.append(thread)
+        finally:
+            for thread in threads:
+                thread.join()
+        for result in results:
+            if isinstance(result,BaseException):
+                raise result
+        yield from results
 
 
 def records(home, plan, state, warnings, current_only=False, dashboard=True):
@@ -345,7 +366,7 @@ def records(home, plan, state, warnings, current_only=False, dashboard=True):
             notes.add(INVENTORY_GAP)
             return order,None,notes
 
-    for seq,row,notes in read_history(read,edits,not dashboard and not current_only):
+    for seq,row,notes in read_history(read,edits,not current_only):
         warnings.update(notes)
         if seq is not None:
             if not 0<seq<=last_sequence or seq in sequences:

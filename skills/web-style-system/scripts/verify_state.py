@@ -32,12 +32,12 @@ def digest(data):
     return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=True, allow_nan=False).encode()).hexdigest()
 
 
-def local(root, value):
+def local(root, value, *, must_exist=False):
     require(isinstance(value,str) and value and not re.search(r"[:\\?#\x00-\x1f]",value)
             and all(part not in {"", ".", "..", ".git"} and not part.startswith(".env")
                     for part in value.split("/")), "Use safe relative project paths.")
     path = root / value
-    require(path.resolve() == path and path.is_relative_to(root) and not path.is_symlink(),
+    require(path.resolve(strict=must_exist) == path and path.is_relative_to(root) and not path.is_symlink(),
             "Linked or external project path.")
     return path
 
@@ -74,7 +74,7 @@ def save(path, data):
 
 
 def load(path):
-    require(path.resolve()==path and path.is_file(), "Missing or unsafe state. Run setup again.")
+    require(path.resolve(strict=True)==path and path.is_file(), "Missing or unsafe state. Run setup again.")
     record = read_json(path)
     require(isinstance(record,dict) and record.get("sha256")==digest(record.get("data")),
             "State integrity failure. Recover from the journal or rerun setup.")

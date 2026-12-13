@@ -1,5 +1,13 @@
 # Web Style System development status
 
+## V5 performance follow-up from `c2fb5f3` · December 12, 2026
+
+**Tested with limits.** [Validation and performance results](VALIDATION.md#v5-performance-from-c2fb5f3). Matched completed histories showed an 8.47% lookup improvement over the previous V5 build. Five alternating Chromium pairs met the review and reuse budgets. Lookup was still 34.88% slower than V4 against a 15% budget. One earlier V4 baseline timed out. Reliability under load remains open.
+
+- `verify_state.py` and `verify.py` require strict resolution of existing state and receipt paths. `verify_metrics.py` and `verify_reports.py` avoid redundant work on optional files. Full dashboard and lookup histories now use up to four readers. `tests/governance_lookup_test.py` covers failure handling, redirection, ordering and serial parity. No weakening of checks, stored history or approvals. Refresh installed projects through setup and fresh verification after upgrading.
+- Native Codex with watcher off delivered one automatic receipt for each of four completed edits. The deliberate interruption withheld clearance and remained visible after recovery. All temporary trust and services removed. Node passed 123/123. Windows Python passed 349/351. Both blocked file-link cases passed unchanged on an offline Linux guest.
+- No visual changes. Previous owner acceptance stands. Screen reader speech and 60% equivalent-session token reduction remain unverified. Further performance work should preserve full evidence validation and isolate startup from historical checks.
+
 ## V5 lookup follow-up from `9039e2f` · December 12, 2026
 
 **Tested with limits.** [Validation and timing evidence](VALIDATION.md#v5-lookup-from-9039e2f). On completed 30-row histories, median lookup fell 16.51% against the previous V5 build over ten alternating pairs. The overhead target against V4 remains open. Keep validating the entire comparable history. No historical results were cached or skipped to improve timing.

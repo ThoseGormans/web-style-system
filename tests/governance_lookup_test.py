@@ -12,6 +12,64 @@ import verify_governance as governance
 
 
 class Lookup(Command):
+    def test_partial_startup_joins_started_workers(self):
+        from threading import Thread
+        from verify_metrics import read_history
+        started=[]
+        class LimitedThread(Thread):
+            def start(self):
+                if started:
+                    raise RuntimeError('no more threads')
+                super().start()
+                started.append(self)
+            def join(self):
+                super().join()
+                started.remove(self)
+        with patch('threading.Thread',LimitedThread), self.assertRaisesRegex(RuntimeError,'no more threads'):
+            list(read_history(str,list(range(12)),True))
+        self.assertEqual(started,[])
+
+    def test_history_keeps_order_and_propagates_worker_failure(self):
+        from verify_metrics import read_history
+        edits=list(range(35))
+        self.assertEqual(list(read_history(str,edits,True)),list(map(str,edits)))
+        def read(i):
+            if i==7:
+                raise RuntimeError('reader failed')
+            return i
+        with self.assertRaisesRegex(RuntimeError,'reader failed'):
+            next(read_history(read,edits,True))
+
+    def test_lookup_rejects_redirected_history_even_with_identical_bytes(self):
+        from directory_link import directory_link
+        first=vs.load(self.home/'state.json')['last']
+        self.review()
+        original=self.home/'runs'/first['runId']
+        moved=self.home/'relocated'
+        original.rename(moved)
+        try:
+            with directory_link(original,moved):
+                self.assertIsNone(verify.receipt(self.home,first))
+                self.assertEqual(self.lookup(self.root,self.home)['governance']['status'],'Unknown')
+        finally:
+            moved.rename(original)
+        self.assertEqual(self.lookup(self.root,self.home)['governance']['metrics']['reviewCount'],2)
+
+    def test_unresolved_artifact_never_counts_as_evidence(self):
+        from pathlib import Path
+        entry=vs.load(self.home/'state.json')['last']
+        pdf=self.home/'runs'/entry['runId']/'PAGE-VERIFICATION.pdf'
+        original=Path.resolve
+        def denied(path,strict=False):
+            if path==pdf:
+                # Non-strict realpath may return the input after an OS error.
+                if strict:
+                    raise PermissionError('Unable to resolve evidence')
+                return path
+            return original(path,strict=strict)
+        with patch.object(Path,'resolve',denied):
+            self.assertIsNone(verify.receipt(self.home,entry))
+
     def test_lookup_does_not_load_the_browser_transport(self):
         probe = """
 import runpy, sys
@@ -38,6 +96,10 @@ runpy.run_path(sys.argv.pop(),run_name='__main__')
         def compare():
             expected,actual=set(),set()
             report=metrics.records(self.home,self.plan,saved,expected)
+            serial=set()
+            with patch.object(metrics,'read_history',lambda read,edits,parallel: map(read,edits)):
+                self.assertEqual(report,metrics.records(self.home,self.plan,saved,serial))
+            self.assertEqual(expected,serial)
             lookup=metrics.records(self.home,self.plan,saved,actual,False,False)
             self.assertEqual(expected,actual)
             self.assertEqual(len(report),9)

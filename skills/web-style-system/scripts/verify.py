@@ -65,8 +65,8 @@ def receipt(home,entry):
     if not entry:
         return None
     try:
-        folder=local(home,"runs/"+entry["runId"])
-        ledger=local(folder,"page-verification.json")
+        folder=local(home,"runs/"+entry["runId"],must_exist=True)
+        ledger=local(folder,"page-verification.json",must_exist=True)
         raw=ledger.read_bytes()
         require(sha256(raw).hexdigest()==entry["sha256"],"Report digest mismatch.")
         data=parse_json(raw)
@@ -78,10 +78,10 @@ def receipt(home,entry):
         journal=load(home/"edits"/name)
         require(journal==data["impact"] and journal["source"]==data["candidate"]["revision"],"Missing edit entry.")
         for path,sha in data["artifacts"].items():
-            require(file_hash(local(folder,path))==sha,"Report artifact changed.")
+            require(file_hash(local(folder,path,must_exist=True))==sha,"Report artifact changed.")
         for page in data["pages"]:
             for img in page["images"]+([page["before"]] if page.get("before") else [])+[p["reference"] for p in page["comparisons"] if p.get("reference")]:
-                require(file_hash(local(folder,img["path"]))==img["sha256"],"Report image changed.")
+                require(file_hash(local(folder,img["path"],must_exist=True))==img["sha256"],"Report image changed.")
         return data
     except (OSError,ValueError,KeyError,TypeError):
         return None

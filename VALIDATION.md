@@ -1,5 +1,73 @@
 # Package validation
 
+## V5 performance from c2fb5f3
+
+### History and evidence paths
+
+Windows profiling showed repeated filesystem status calls and path resolution during receipt validation. On this Python runtime non-strict resolution performs an additional status check and can return the input path after a resolution error. The new fault-injection test first reproduced acceptance of a readable PDF when the resolver could not establish its path. This is a simulated error condition. No actual path escape was demonstrated. Existing receipt paths and state files now require successful strict resolution. Existing containment, symlink, ownership, digest and final consistency checks remain in force. New output paths still support creation.
+
+The focused test now refuses the same simulated error. Redirecting an older run directory to identical bytes through a real directory junction also invalidated its receipt and made governance Unknown. The original history returned after restoration. A separate manual installation upgrade from c2fb5f3 withheld stale results until renewed setup and review. The new Incomplete run had a different ID and left prior reports and decisions intact.
+
+Six alternating samples per version on identical histories isolated the strict-resolution change before changing thread scheduling. Median times to load and validate 5, 15 and 25 fresh receipts went from 38.92, 103.94 and 169.44 ms to 38.425, 97.985 and 160.15 ms. The returned evidence matched. This excludes startup, final checks and governance projection.
+
+A separate pilot using the revised path checks compared dashboard row preparation with and without parallel reads on the same 25 reviews and five reuses. Five alternating pairs gave medians of 625.42 ms serial and 326.21 ms parallel, including review notes. Rows and warnings agreed. This does not measure complete review latency.
+
+Full history reads now share the bounded reader across dashboard and lookup. The previous pool import took about 31 ms in a fresh lookup. The reader uses at most four threads and 32 slots per batch, joins started workers even if startup fails, and checks all worker errors before yielding any row from that batch. Journal order, sequence checks and warning aggregation remain with the caller. Latest-only reads and histories under eight edits stay serial. No persistent cache, changes to browser concurrency or new dependencies.
+
+### Independent checks
+
+Reviewed the path checks, branch and journal ordering, worker ownership and failure propagation. Used one worker count for the stride and number of threads and added cleanup for partial startup. Tests exercise 35 entries across a batch boundary, an injected worker failure, a refused second thread and comparison with serial rows and warnings before and after historical PDF damage.
+
+The strict pip-audit 2.10.1 check found no known vulnerabilities among all ten pinned dependencies. Local CodeQL 2.27.6 security-extended covered 66/66 Python files with zero alerts and 38/38 JavaScript/TypeScript files with the same five alerts. Both analyses included 2/2 Actions files. No uploads or changes to managed setup, which excludes fork pull requests.
+
+Reviewed the three dashboard URL assignments (verify_dashboard.mjs lines 44, 378 and 417). The generator restricts report names, run IDs and raster paths. The recheck refused 12 invalid image names, six invalid run IDs and 15 invalid tile URLs. Four unknown artifacts were omitted and four valid names retained. The other alerts (tests/catalog-preview.test.mjs lines 59 and 99) are negative assertions, outside the rendering path. No confirmed new security defect in the changed code.
+
+### Platform evidence
+
+The first Windows Python suite ran 351 cases in 275.877 s. Five disposable Git repositories failed initialization (the child reported a missing inherited GIT_CONFIG_VALUE_0). One file symlink creation failed with WinError 1314 and one image-link test skipped. No tests or host settings were changed.
+
+Rechecked both link cases independently in an offline diskless Linux guest with no shared folders, UID 65534 and no effective capabilities. QEMU 20261211, versioned 7-Zip 26.06 and kernel digests matched prior evidence. Verified the signed Alpine 3.23 index, package hashes and 19 staged input hashes. Used Linux 6.18.67, Python 3.12.16, ReportLab 5.1.2, pypdf 7.1.1 and Pillow 13.0.0. Both unchanged methods passed in 17.897 s with no skips. The paired controls rejected a linked source and an external image, produced no unsafe PDF and accepted regular files. The guest shut down and the disposable tools were removed. This covers actual symlinks on Linux only.
+
+The exact staged source tree before documentation was `9fdb8ca5cf53e42d4a4255b4463b6cb6a35746f5`. Node passed 123/123. Repeated the entire Python suite in a clean second export with inherited remote-only Git configuration excluded from the local test process (`GIT_CONFIG_COUNT=0`). All five Git cases passed. 349/351 passed in 330.207 s including all 37 governance tests. Windows is still non-green for verify_state_test.InventoryTest.test_invalid_input_and_links (WinError 1314) and style_standard_pdf_test.StandardPDFTests.test_symlink_image_escape_is_rejected_if_supported (skipped).
+
+### Native Codex recheck
+
+Installed in a new fictional project without a Git parent. All 76 package files matched the staged source after line-ending normalization. Trusted only the project and its exact PostToolUse, Stop and Interrupt commands through the client. The watcher stayed off. Excluded a manual baseline (three Match, About Unverified). An independent observer tracked source bytes, timestamps, hook events, edit IDs and receipts. Each ordinary changed turn produced one fresh automatic receipt without a manual verifier command.
+
+| Shared header | Affected result | PostToolUse count and range (ms) | Stop durations (ms) | Internal (ms) | Edit to receipt (ms) | Turn (ms) | Lookup (ms) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 14 px | 3 Adjust | 17, 584–682 | 5333, 851 | 4532 | 55993 | 180476 | 2390 |
+| 16 px | 3 Match | 4, 1437–2472 | 16812 | 15234 | 47002 | 76958 | 532 |
+| 15 px offline | 3 Unverified | 12, 529–1310 | 7704, 637 | 6531 | 27208 | 84546 | 437 |
+
+Subtracting internal review from first Stop gives residuals of 801, 1578 and 1173 ms. These include startup and other overhead. Internal review includes work beyond browser capture. The first two turns overlapped suite activity and are outside the controlled performance measurements. Stop blocked on drift and missing evidence. About remained Unverified. The first timestamp-only observer check flagged a hook prompt with the same millisecond stamp as the offline Stop. Kept that failed check. An additional event-order audit placed the empty-command feedback immediately after blocked Stop and 644 ms after the receipt. No edit or manual verification intervened.
+
+The separate interrupt (77191 ms) left the edit pending with no receipt and lookup Unavailable. Recovery to 16 px returned three fresh Match. Stop took 5258 ms, internal review 4609 ms, edit to receipt 44962 ms, whole turn 68067 ms and lookup 344 ms. Delivery was 3/3 ordinary turns, 4/4 completed including recovery and 4/5 counting the deliberate interrupt. The missed edit stayed visible. Zero duplicate, invalid or pending results after recovery. Recomputed all four completed dashboard snapshots against evidence. Verified 16 ledger checks, 12 highlights, 36 decoded images and 61 reachable targets without errors. Inspected the 26 distinct renders across 30 PDF pages and five report sets.
+
+Across both sessions 11 shell calls and one MCP call failed. The ordinary session reported 2247929 tokens including 2182016 cached. The interruption and recovery session reported 801579 including 750080 cached. The workloads differ and have no comparable control. No reduction inferred. Removed the adapter and all four temporary trust entries, stopped services and observer and confirmed the installed package remained unchanged.
+
+### Alternating performance comparison
+
+Used separate manual projects with identical fixture bytes, Chromium 151.0.7922.34, 390 × 844, three optional sessions, one dedicated driver and no watcher. The first V4 block stopped at the repeated 14 px failure. A browser configuration timeout and failed cleanup left two Adjust and one Unverified instead of three Adjust (25890 ms internal). Preserved the four V4 reports, stopped the orphan from that session and excluded the incomplete block from paired statistics. No V5 cycle had run. No thresholds changed.
+
+Repeated in fresh projects with V4 at 1f3801c and the staged V5 build. Each of five pairs ran one cycle per version, reversing order on alternate pairs. All 70 measurements completed. Compared source hashes and browser contexts and checked each V5 full pair against dashboard rows, run IDs, internal times and the independent measurement file.
+
+| Case, n=5 per version, process ms | V4 median (range) | V5 median (range) | Change |
+| --- | ---: | ---: | ---: |
+| Full | 2732.31 (2634.83–2830.97) | 2764.78 (2720.16–2866.37) | +1.19% |
+| One edit | 2129.67 (1943.64–2257.44) | 2085.01 (2023.62–2361.22) | −2.10% |
+| Shared failure | 2814.50 (2749.56–3205.28) | 2924.26 (2848.23–2957.52) | +3.90% |
+| Repeat failure | 2845.85 (2712.11–3022.29) | 2899.10 (2700.69–3119.44) | +1.87% |
+| Restoration | 2960.45 (2767.73–3103.37) | 2861.33 (2632.21–3017.49) | −3.35% |
+| Passing reuse | 551.35 (473.75–683.73) | 507.92 (429.55–571.95) | −7.88% |
+| Local lookup | 283.98 (256.86–304.47) | 383.02 (317.70–450.02) | +34.88% |
+
+Review and reuse medians met their respective 10% and 15% budgets here. Lookup remained over 15%. The completed comparison alone cannot establish reliability across loads. The dashboard showed 2328 ms median across 25 fresh internal reviews and +3.54% for five internal full pairs. Dashboard and lookup agreed on 3/4 evaluated, three Match, one Unverified, one resolved cause, 15 eligible edits with 15 fresh receipts, five reuses and no missing or duplicate receipts. Final lookup preserved file contents and modification times.
+
+Separately alternated ten pairs of whole-command lookups with 25 reviews and five reuses on each completed V5 project. Matched candidate hashes, outcomes, artifact counts and reuse. Median time fell from 494.415 ms (458.34–576.61) at c2fb5f3 to 452.545 ms (423.08–525.45), down 8.47%. All results agreed with their own dashboard metrics and the before/after inventories including hashes and modification times matched. The V4 reader checks the latest result while governance needs the historical evidence too. No historical validation was removed.
+
+The manual trials including the timeout produced 54 checked report sets and 265 rendered PDF pages. Reviewed 102 distinct rasters on contact sheets and opened 538 dashboard targets in Chromium with zero errors. The matched blocks each had 65 measured comparisons and 27 byte-identical PNG pairs. Reconciled V5 checks and highlights and decoded 195 linked images.
+
 ## V5 lookup from 9039e2f
 
 ### Read-only history
