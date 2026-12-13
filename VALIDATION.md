@@ -1,5 +1,15 @@
 # Package validation
 
+## V5 navigation from 741646b
+
+Used fresh fictional manual installations, watcher inactive, Chromium 151.0.7922.34 at 390 × 844 with three concurrent sessions. Ran five cycles first on the original build and then five on a disposable copy using ChromeDriver's remote debugging pipe. Verbose local driver logs confirmed the pipe flag on all 68 comparison launches and none in the baseline. Both traces recorded 204 URL responses and 68 Quit responses each.
+
+Both runs completed every cycle. Per installation, verified 25 receipts, 65 measured comparisons including 27 identical PNG pairs, 135 rendered PDF page hashes, 264 dashboard targets and 195 decoded images. Each dashboard reported 15 eligible edits, 15 fresh, five reuses, zero missed and zero duplicate receipts. The 25 reports included ten verified for scope, ten needing adjustment and five incomplete. The repeated shared failure produced fresh checks and restoration allowed reuse. These manual results give no new native hook credit.
+
+Median process times in ms across five cycles for the original and pipe builds respectively were 2619.71 and 2813.88 for full review, 471.98 and 474.01 for passing reuse, and 340.23 and 364.39 for lookup. Sequential blocks are diagnostic only. Neither reproduced the earlier startup URL failure, so there is no evidence that switching transport resolves it. Kept the original runtime, checks and timeouts. The V4 comparison and earlier three-session failures remain recorded below.
+
+All 21 capture tests passed. A new simulated driver regression returns the blank startup URL immediately or a different local route after the first screenshot. Both cases require Unverified, a navigation explanation without the unexpected URL or its query marker, no returned or saved images, and session cleanup. The test also checks that initial failure takes no screenshot and later failure discards the one taken. No change to production scripts, fixtures, approvals or defaults.
+
 ## V5 filesystem validation from 6a36f79
 
 ### Source consistency

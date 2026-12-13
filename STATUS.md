@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V5 navigation follow-up from 741646b · December 12, 2026
+
+**Tested with limits.** [Navigation evidence](VALIDATION.md#v5-navigation-from-741646b). Five consecutive three-session cycles completed with the existing driver configuration and five with a temporary pipe comparison. Neither reproduced the intermittent blank URL. Kept the original runtime and added regression coverage for rejecting unexpected routes before and during capture. Reliability, lookup overhead, equivalent-session token savings and screen reader speech remain open. All approvals stand.
+
 ## V5 filesystem follow-up from 6a36f79 · December 12, 2026
 
 **Tested with limits.** [Evidence and measurements](VALIDATION.md#v5-filesystem-validation-from-6a36f79). The source scanner now hashes and parses the same bytes, handles overlapping source roots once and uses fewer filesystem calls. Refresh installed copies, repeat setup and verify after upgrading. No changes to approvals, visuals, trust, hook delivery or Codex defaults.

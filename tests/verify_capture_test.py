@@ -202,6 +202,38 @@ class CaptureTests(Fixture):
         self.assertEqual(self.check()['checks'][0]['outcome'],'Unverified')
 
 
+    def test_unexpected_navigation_discards_capture_and_closes_session(self):
+        import base64
+        settings=dict(driver='http://127.0.0.1:9634',origin='http://127.0.0.1:8234')
+        expected=settings['origin']+'/orders.html'
+        for initial,wrong in [(True,'data:,'),(False,settings['origin']+'/returns.html?private=fixture')]:
+            with self.subTest(initial=initial):
+                calls=[]
+                def browser(driver,method,path,data=None):
+                    calls.append((method,path))
+                    if path=='/session':
+                        return dict(sessionId='trial',capabilities=dict(browserName='chrome',browserVersion='test'))
+                    if path.endswith('/url') and method=='GET':
+                        return wrong if initial or ('GET','/session/trial/screenshot') in calls else expected
+                    if path.endswith('/execute/sync'):
+                        if data['script']!=vc.MEASURE:
+                            return [0,0]
+                        return dict(ready=True,safe=True,x=0,y=0,width=390,height=844,dpr=1,zoom=1,
+                                    extent=844,revision='hash',role='guest',state='default',theme='light',
+                                    fixture='training',nested=False,findings=self.capture['findings'])
+                    if path.endswith('/screenshot'):
+                        return base64.b64encode(image()).decode()
+                with patch.object(vc,'chromium_binary',return_value=None), patch.object(vc,'request',side_effect=browser):
+                    result=vc.inspect(self.root,self.folder,self.plan,self.page,self.model,'hash',settings)
+                self.assertEqual(result['checks'][0]['outcome'],'Unverified')
+                self.assertIn('Unexpected navigation',result['checks'][0]['reason'])
+                self.assertNotIn(wrong,str(result))
+                self.assertNotIn('private=fixture',str(result))
+                self.assertFalse(list(self.folder.iterdir()))
+                self.assertFalse(result['images'])
+                self.assertEqual(calls.count(('GET','/session/trial/screenshot')),0 if initial else 1)
+                self.assertEqual(calls[-1],('DELETE','/session/trial'))
+
     def test_protocol_reads_full_scroll_and_refuses_private_content(self):
         import base64
         from verify_capture import MEASURE
