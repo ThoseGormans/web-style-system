@@ -1,5 +1,11 @@
 # Web Style System development status
 
+## V5 Chromium cleanup from 082a1d0 · December 13, 2026
+
+**Tested with limits.** [Driver, history and matched performance evidence](VALIDATION.md#v5-driver-cleanup-and-history-investigation-from-082a1d0). A 26-second driver deadline allowed cleanup during a prolonged startup stall without extending the client waits. The verifier still refused the stalled capture. An actual stall recurred, so browser reliability remains open.
+
+Five two-session pairs met the full-review and passing-reuse budgets. Lookup was 26.69% above V4, exceeding the 15% budget. The approved equivalent-session token target and screen reader speech remain unverified. Windows was locked. Existing approvals, evidence checks and native hook requirements stand.
+
 ## V5 locked-desktop trials from f1fa3a3 · December 13, 2026
 
 **Tested with limits.** [Scheduling, browser and token evidence](VALIDATION.md#v5-scheduling-and-context-trials-from-f1fa3a3). The fastest lookup experiment remained 27.94% above V4. Chromium stalled again with pipe transport. Two more Codex options left prompt size unchanged. Kept the existing runtime, approvals and evidence requirements. Screen reader speech deferred while locked. No new account turns or native hook claims.

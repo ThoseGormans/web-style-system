@@ -1,5 +1,60 @@
 # Package validation
 
+## V5 driver cleanup and history investigation from 082a1d0
+
+### Driver deadline
+
+Explicit headless Chromium now requests a 26000 ms WebDriver pageLoad timeout. ChromeDriver may wait for a pending page before applying viewport settings and serialize Quit behind that wait. The deadline exceeds the existing navigation (12 s) and configuration (24 s) HTTP timeouts. A pending command can now release the driver during the existing 24 s cleanup window. No additional client wait, retry, URL exception or acceptance of incomplete evidence. Other browser paths are unchanged.
+
+With Chromium 151.0.7922.34 a fictional loopback server held a partial startup document open for up to 53 seconds before viewport setup completed. The candidate used the actual amended verifier. The control explicitly restored the original 300000 ms driver setting. One trial per setting.
+
+| Setting | Configuration timeout | Cleanup | Total |
+| --- | ---: | --- | ---: |
+| Amended | 24.023 s | Succeeded in 2.149 s | 27.29 s |
+| Original | 24.031 s | Timed out after 24.018 s | 49.22 s |
+
+Neither session reached target navigation or produced an image. The control left a test browser. Verified the executable, temporary profile, headless flag and driver parent before stopping it. No trial browser remained. A separate 26 s simulation closed in 2.227 s. Shorter 10 s and 18 s prototypes could cut into a successful client window and were discarded.
+
+The three-session comparison used 16 alternating rounds of three fictional 390 × 844 captures with a 90 ms loopback response. Ordinary sessions returned 24/24 captures and the 26 s candidate returned 23/24. One actual startup stall still occurred. The driver trace showed its 26 s timeout and successful Quit. Across both variants there were 47 screenshots, 141 URL responses and 48 successful closes. Overlapping experiments preclude a speed comparison. The change addresses cleanup, not the cause of startup stalls or aborted navigation.
+
+### Read-only validation
+
+An in-memory experiment ran the initial snapshot alongside history validation on matched retained histories. It checked the plan and configuration, joined both operations, and left the final snapshot, receipt and checkpoint checks in place. Twelve rotating rounds per variant produced identical responses within version except for generation time. V5 matched the dashboard. All 1184 file hashes and modification times remained unchanged.
+
+| Instrumented process | Median ms | Range ms |
+| --- | ---: | ---: |
+| V4 | 416.20 | 372.57–535.17 |
+| V5 | 512.54 | 487.14–597.96 |
+| Overlapped V5 | 508.04 | 478.35–585.75 |
+
+Discarded the experiment. A 4.5 ms difference did not justify processing historical data before freshness is established. A separate six-run profile of 25 receipts measured 557.00 ms median serial elapsed and 259.31 ms with the existing concurrent reader. In the serial profile, 330 local path checks took 279.07 ms, 100 state loads took 116.92 ms and 280 file hashes took 87.79 ms. These are instrumented phase medians during other work, not acceptance measurements. Retained all path, ownership and integrity checks.
+
+### Equivalent session limits
+
+The local Codex 0.177.4 app-server schemas support a precomputed toolOutput. Both historical results survived a lossless JSON round trip (562 fresh and 609 repeat characters before wrapping). This did not submit a turn. Supplying a precomputed result in place of the one required verify_training call changes the measured task. Even with just 15 output tokens, the historical 20774-token budget would leave 20759 for all input, 5058 below the observed first repeat input alone. No new account usage or token savings claim. A different protocol needs a separately measured baseline and equivalent verification.
+
+### Matched two-session comparison
+
+Five alternating manual pairs used V4 1f3801c and the amended V5 export, watcher off, Chromium 151.0.7922.34, 390 × 844 and matching input hashes. Each project accumulated 25 reviews and five passing reuses. No new native hook delivery claim.
+
+| Process ms | V4 median (range) | V5 median (range) | Change |
+| --- | ---: | ---: | ---: |
+| Full | 3547.65 (3409.82–4072.71) | 3670.92 (3483.88–3857.01) | +3.47% |
+| One edit | 2217.35 (1964.55–2392.88) | 2242.48 (2085.35–2455.87) | +1.13% |
+| Shared failure | 3582.53 (3370.13–3987.05) | 3809.90 (3770.27–4710.17) | +6.35% |
+| Repeat failure | 3589.13 (3467.23–3971.73) | 4033.90 (3673.48–4849.70) | +12.39% |
+| Restoration | 3736.91 (3503.12–4047.46) | 3974.68 (3679.25–4176.31) | +6.36% |
+| Passing reuse | 513.39 (409.69–669.69) | 547.87 (383.99–585.40) | +6.72% |
+| Local lookup | 278.47 (252.36–306.13) | 352.78 (256.20–418.05) | +26.69% |
+
+Full review and passing reuse met the 10% and 15% budgets. Lookup exceeded its 320.24 ms ceiling. The dashboard’s paired internal full-review overhead was 2.93%. Dashboard and read-only lookup metrics matched, including 15 eligible edits, 15 fresh verifications, five reuses, zero missed or duplicate receipts and one resolved cause. Three checks matched and one remained Unverified. The final lookup preserved all inventory hashes and modification times.
+
+### Regression and security
+
+Staged export 123a46004ccd1463ce16d12fde787855703d76b6 passed 123/123 Node tests. Windows Python ran 362 tests in 283.523 s. 360 passed, the inventory file symlink test errored with WinError 1314 and the PDF link test skipped. No new Linux run. The 23 capture tests passed separately. Before the change the added simulation failed because the driver deadline was absent. The upgrade from 082a1d0 withheld the stale result, preserved historical artifacts and decisions and produced a new Incomplete receipt.
+
+Local CodeQL security-extended reported 66/66 Python files and zero Python alerts, 38/38 JS files and 2/2 Actions files. Managed setup excludes fork pull requests. The five existing JS alerts covered restricted local URLs at verify_dashboard.mjs 44, 378 and 417 and negative assertions at catalog-preview.test.mjs 59 and 99. Focused checks refused 12 image names, six run IDs and 15 tile URLs. Four unknown artifacts were omitted and four valid names retained. No confirmed reachable issue. pip-audit reported no known vulnerabilities in ten matched pins.
+
 ## V5 scheduling and context trials from f1fa3a3
 
 ### Chromium readiness and transport

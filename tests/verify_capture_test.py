@@ -2,6 +2,7 @@
 from copy import deepcopy
 from unittest.mock import patch
 from io import BytesIO
+import json
 import os
 import sys
 from verify_state_test import Fixture, vs
@@ -81,6 +82,29 @@ class CaptureTests(Fixture):
         self.assertEqual(row['checks'][0]['outcome'],'Unverified')
         self.assertIn('startup returned an invalid response',row['checks'][0]['reason'])
         self.assertNotIn('private',str(row))
+        self.assertFalse(row['images'])
+
+    def test_driver_deadline_allows_cleanup_without_shortening_client_windows(self):
+        settings=dict(driver='http://127.0.0.1:9515',origin='http://127.0.0.1:8124')
+        with patch.dict(os.environ,WSS_CHROMIUM_BINARY=sys.executable),patch.object(vc,'HTTPConnection') as client:
+            conn=client.return_value
+            response=conn.getresponse.return_value
+            response.status=200
+            response.read.side_effect=[
+                b'{"value":{"sessionId":"private","capabilities":{"browserName":"chrome","browserVersion":"151"}}}',
+                b'{"value":null}']
+            conn.getresponse.side_effect=[response,TimeoutError(),response]
+            row=vc.inspect(self.root,self.folder,self.plan,self.page,self.model,'hash',settings)
+        start,configure,close=conn.request.call_args_list
+        deadline=json.loads(start.args[2])['capabilities']['alwaysMatch']['timeouts']['pageLoad']/1000
+        self.assertEqual(configure.args[1],'/session/private/goog/cdp/execute')
+        self.assertEqual(close.args[:2],('DELETE','/session/private'))
+        _,config_limit,cleanup_limit=[c.kwargs['timeout'] for c in client.call_args_list]
+        self.assertGreater(deadline,config_limit)
+        self.assertLess(deadline,12+cleanup_limit)
+        self.assertEqual(row['checks'][0]['outcome'],'Unverified')
+        self.assertIn('browser configuration timed out',row['checks'][0]['reason'])
+        self.assertNotIn('cleanup',row['checks'][0]['reason'])
         self.assertFalse(row['images'])
 
     def test_configuration_stall_and_cleanup_timeout_never_reach_application(self):

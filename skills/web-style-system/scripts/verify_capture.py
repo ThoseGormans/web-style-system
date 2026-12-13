@@ -195,6 +195,10 @@ def capture(settings, ctx, revision, rules):
     if binary:
         require(Path(binary).is_absolute() and Path(binary).is_file(),"Check the local Chromium executable.")
         options["goog:chromeOptions"]=dict(binary=binary,args=["--headless","--disable-background-networking"])
+        # ChromeDriver waits for pending navigation before viewport setup.
+        # Keep its deadline beyond both client waits (12 s and 24 s), but
+        # inside the cleanup window so a queued DELETE can still complete.
+        options["timeouts"]={"pageLoad":26000}
     session=request(driver,"POST","/session",{"capabilities":{"alwaysMatch":options}})
     sid=session.get("sessionId") if isinstance(session,dict) else None
     require(isinstance(sid,str) and re.fullmatch("[A-Za-z0-9-]+",sid),"Local driver startup returned an invalid response.")
