@@ -1,5 +1,9 @@
 # Package validation
 
+## Screen reader speech deferred by owner
+
+After the 3b63b81 checkpoint on December 13, 2026, David moved the live spoken feedback exercise to future expansion. Its result remains unverified. Preserve the earlier lock-screen observations, keyboard and focus evidence and visual decisions. If resumed later, test initial focus, failure and retry announcements on an unlocked desktop with a real reader, including omissions or repeated speech. This changes only the scope of V6 acceptance. No test, result, approval or application behavior changed.
+
 ## V6 driver capacity and Stop guidance from a2d6a79
 
 ### Reproduction and findings

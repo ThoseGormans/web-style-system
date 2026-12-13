@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V6 scope decision after 3b63b81
+
+David deferred live screen reader speech testing to future expansion on December 13, 2026. Spoken feedback remains unverified and is no longer a V6 completion requirement. No desktop unlock is needed for V6. Keep keyboard navigation, focus, accessible names and all other accessibility checks and evidence requirements. The relative lookup, native reliability, timing and equivalent-session token targets remain open.
+
 ## V6 driver capacity and Stop guidance from a2d6a79
 
 The existing approvals, measurement baselines and scopes remain in force. No page styling changed.
