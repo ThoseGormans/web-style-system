@@ -239,7 +239,9 @@ def capture(settings, ctx, revision, rules):
         def measure(top):
             deadline=time.monotonic()+5
             while True:
-                require(request(driver,"GET",base+"/url")==url, "Unexpected navigation. Review the local route.")
+                observed=request(driver,"GET",base+"/url")
+                require(observed!="data:,","Unexpected navigation. Browser reported its blank startup URL. Check the local driver log.")
+                require(observed==url,"Unexpected navigation. Review the local route.")
                 data=execute(MEASURE,[args,x,top])
                 require(data["safe"],"Private or embedded content. Supply sanitized evidence for manual review.")
                 if data["ready"] and data["y"]==top:

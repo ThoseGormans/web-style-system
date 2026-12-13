@@ -1,5 +1,39 @@
 # Package validation
 
+## V5 blank navigation from d3d96c0
+
+ChromeDriver returned from Navigate even though the DevTools trace recorded net::ERR_ABORTED. The next URL read returned the blank startup document. The fictional server never received that route. The verifier refused the capture. The updated measurement check identifies this exact blank URL separately without printing any URL. The cause of the abort remains unknown.
+
+### Focused Chromium comparison
+
+Three Chromium 151.0.7922.34 sessions per round, fictional loopback routes, 90 ms responses, 390 × 844 and no style rules. One ordinary round succeeded, then disabling renderer backgrounding gave two captures and one blank URL. Discarded that flag. A separate comparison serialized only the navigation command in the candidate, alternating ordinary, serialized, serialized, ordinary. Successful images shared one SHA-256 digest.
+
+| Series | Ordinary captures | Serialized captures | Median seconds per round, ordinary / serialized |
+| --- | ---: | ---: | ---: |
+| 24 rounds | 35/36 | 36/36 | 1.95 / 2.07 |
+| 40 rounds | 60/60 | 60/60 | 1.965 / 2.06 |
+
+The first series also recorded a blank URL and aborted navigation. All 192 sessions closed. Serialization increased both medians and the second series showed no difference in failures. Kept ordinary scheduling. With the diagnostic in place, 15 additional rounds produced 45 screenshots and 45 Quit responses. These samples cannot establish reliability or replace full review, native hook or speech testing.
+
+### Prompt screening
+
+Local Codex prompt-input previews used the same fictional task, project instructions and two process-only plugin exclusions as before. Skill search alone left all 55166 text and 29297 serialized tool characters unchanged. Combining it with compressed skill paths produced 52550 and 29297, the same sizes previously measured with compression alone. Default previews matched before and after. No account turns or saved changes. The 60% token target still needs comparable measured counters. The Windows session was locked at preflight, so no speech result.
+
+### Lookup profile and regression checks
+
+Two series of ten alternating pairs on retained V4 and V5 histories used fresh processes and the original two-session setting. Timed iterator advances separately from work performed by the caller. Both histories matched on outcomes and candidate hashes. V5 matched its dashboard. All 1184 file hashes and modification times were unchanged. These instrumented profiles are diagnostic only.
+
+| Median ms | V4 process | V5 process | V5 history reads (25) | V5 timing reads (30) |
+| --- | ---: | ---: | ---: | ---: |
+| During regression | 516.05 | 654.29 | 254.58 | 13.85 |
+| After regression | 414.64 | 541.50 | 218.00 | 12.41 |
+
+Even the entire timing phase is smaller than the gap to the 15% budget. Retained all checks.
+
+Export 78239d12c67a3d1fd80ba0a18057e4743dd42804 passed 123 Node tests. Windows Python ran 361 tests with six errors and one skip. Git reported a missing inherited configuration value. With GIT_CONFIG_COUNT=0 for the retest process, the CLI, demo and inventory modules passed 21/21, 10/10 and 15/16 respectively. Across runs 359 passed. Windows denied file symlink creation (1314) and the PDF link test skipped. No new Linux run. All 22 capture tests passed separately, including rejection, redaction and cleanup for blank and private destinations.
+
+CodeQL security-extended covered 66 Python files with no alerts, 38 JS files and two reported Actions files. Five existing JS alerts involved constrained local paths at verify_dashboard.mjs 44, 378 and 417 and negative test assertions at catalog-preview.test.mjs 59 and 99. Local checks rejected 12 image names, six run IDs and 15 tile URLs, omitted four unknown artifacts and retained four valid names. No confirmed reachable finding. pip-audit found no known vulnerabilities in ten pins.
+
 ## V5 startup investigation from 689a1fb
 
 ### Three-session startup

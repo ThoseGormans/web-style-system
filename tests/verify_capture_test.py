@@ -225,8 +225,9 @@ class CaptureTests(Fixture):
         import base64
         settings=dict(driver='http://127.0.0.1:9634',origin='http://127.0.0.1:8234')
         expected=settings['origin']+'/orders.html'
-        for initial,wrong in [(True,'data:,'),(False,settings['origin']+'/returns.html?private=fixture')]:
-            with self.subTest(initial=initial):
+        private=settings['origin']+'/returns.html?private=fixture'
+        for initial,wrong in [(True,'data:,'),(True,private),(False,private)]:
+            with self.subTest(initial=initial,wrong=wrong):
                 calls=[]
                 def browser(driver,method,path,data=None):
                     calls.append((method,path))
@@ -246,6 +247,7 @@ class CaptureTests(Fixture):
                     result=vc.inspect(self.root,self.folder,self.plan,self.page,self.model,'hash',settings)
                 self.assertEqual(result['checks'][0]['outcome'],'Unverified')
                 self.assertIn('Unexpected navigation',result['checks'][0]['reason'])
+                self.assertEqual('blank startup URL' in result['checks'][0]['reason'],wrong=='data:,')
                 self.assertNotIn(wrong,str(result))
                 self.assertNotIn('private=fixture',str(result))
                 self.assertFalse(list(self.folder.iterdir()))

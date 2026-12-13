@@ -1,5 +1,11 @@
 # Web Style System development status
 
+## V5 blank navigation follow-up from d3d96c0 · December 12, 2026
+
+**Tested with limits.** [Navigation comparison and regression evidence](VALIDATION.md#v5-blank-navigation-from-d3d96c0). A blank startup URL during measurement now points to the driver log. Unexpected navigation still withholds evidence. No retries, browser scheduling changes, new dependencies or changes to existing approvals.
+
+The updated capture path passed 45 focused captures. Intermittent Chromium failures, small-project lookup overhead, equivalent-session token savings and screen reader speech remain open. No new native delivery or visual acceptance claim.
+
 ## V5 startup follow-up from 689a1fb · December 12, 2026
 
 **Tested with limits.** [Startup investigation and measurements](VALIDATION.md#v5-startup-investigation-from-689a1fb). Reproduced a three-session configuration stall before the local application received a request. Added a failure and cleanup regression in tests/verify_capture_test.py. Retained the original runtime, settings, approvals and verification requirements.
