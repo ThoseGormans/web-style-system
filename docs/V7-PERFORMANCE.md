@@ -1,5 +1,18 @@
 # V7 matched local performance
 
+## Post-hardening lookup diagnostic · 82c22c4
+
+The three full benchmark attempts in VALIDATION.md all stopped on blank Chromium navigation. No complete new series. The prior complete series below still describes its original export only.
+
+Five forward/reverse pairs used the unchanged local-result.py command in fresh Python processes against the original V4 and V7on roots from v7bound03 after one completed cycle for both. History was fixed at five records per arm. This is a diagnostic and cannot replace the growing-history benchmark. No browser or model starts during lookup. Each check required the prior run ID, verified outcome and counts. V7 governance metrics and usability projection matched the prior record. Hashes and modification times of all 391 files were unchanged.
+
+| Arm | Samples in order (ms) | Median | Range | At least 500 ms |
+| --- | --- | ---: | --- | ---: |
+| V4 | 545.565, 598.082, 571.927, 747.855, 638.554 | 598.082 | 545.565–747.855 | 5/5 |
+| V7 enabled | 630.654, 677.671, 859.35, 776.046, 703.466 | 703.466 | 630.654–859.35 | 5/5 |
+
+Overhead 17.62%, above the 15% ceiling (687.794 ms). The absolute 500 ms limit and 350 ms aim were missed. No speedup claim for the digest change. No inference about token savings.
+
 Windows 11 build 26300, 12 logical processors, 16 GiB installed RAM, 3.12.14 Python, Node v26.14.0 and Chromium with matching ChromeDriver 151.0.7922.34. Three browser sessions allowed. Watcher off. Eight source files, 2,003 bytes. The model-free trial makes no claim about account cost or tokens.
 
 The V4 archive is 1f3801c and V6 is 37aaae0. The disabled and enabled V7 arms used the same frozen development snapshot with package digest 95104b34a78f0fe6275416d73b7ff967c6f2b8a99d2b3e24fdb0c87be009f07e. The separate A7 arm exercised authorized fictional automatic repair. This predated the final question log. The timings do not establish the performance of later changes.

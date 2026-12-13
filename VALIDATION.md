@@ -1,5 +1,78 @@
 # Package validation
 
+## V7 performance recheck after native validation
+
+Private harness command from the workspace root using the pinned interpreter and unchanged local driver setup, substituting each run name in order:
+
+`python -B trial-tools/measure_v7.py --name v7bound01 --v7 v7BoundExport --sessions 3 --cycles 5`
+
+* v7bound01 stopped in the second cycle at V7on shared (3365.043 ms). 48 successful records including setup, one failure, one abort marker. 76 sessions closed, 75 captures, zero timed out.
+* v7bound02 stopped in the second cycle at V7off shared (3764.421 ms). 56 successful records including setup, one failure, one abort marker. 89 sessions closed, 88 captures, zero timed out.
+
+Both driver traces returned a blank startup URL immediately after Navigate completed for Orders. Returns and Shipments correctly flagged the change. Two Adjust and one Unverified failed the required three Adjust assertion. No alternate browser, retry within the observation or credit for missing screenshots. Neither incomplete series establishes a median. The disabled extension reproduced the issue. The browser cause remains uncertain. Private events.jsonl SHA-256 in order:
+
+* 9a160546aa3e6fa03c3a1ac673d877d8cd15dd6bc9b42465e6a935ef9dee9045
+* b554b38600f58cf5fdfa6e2a3e2bffb841df73da00d91c4df4d71baf4ae6ba04
+
+v7bound03 stopped during the first A7 baseline (4475.76 ms). Returns reported the blank startup URL. The unmapped About page was already outside coverage. Two Match and two Unverified. 36 successful records including setup, one failure, one abort marker. 55 sessions closed, 54 captures, no timeout on the failure. events.jsonl SHA-256 83e69518d8339d4447d3ddd6bfae2369fa9f933c582a396f79ebbca15ca1d2d2. No complete five-cycle result on 82c22c4.
+
+Separate diagnostic with python -B trial-tools/replayBound03.py and the original browser environment. Earlier preparation attempts on the previous 25-entry histories failed on changed project location, missing runtime configuration, a harness comparison against the wrong outcome text and an unavailable result with the changed reader. The diagnostic used the exact original installations and roots from v7bound03 instead, checking the full recorded outcome. No state repair. See [performance samples](docs/V7-PERFORMANCE.md). The five paired reads exceeded both budgets.
+
+Local staged secret and path checks and original pins checked before commit. Independent review confirmed the three integrity fixes. Markdown and optional PDF remain byte-hash checked. Checksums cannot authenticate an attacker-controlled journal. No new third-party scanner installation or hosted checks. Gitleaks, CodeQL, ClamAV and pip-audit unavailable locally.
+
+## Final candidate regression and native cleanup
+
+The native trial ended with client confirmation of zero active approved project hooks. All four temporary trust entries, trial adapter and temporary project plugin preferences were removed. Both local service ports closed. Native journals and their checksums were preserved privately. The 113 stable assets remained unchanged. No additional client starts.
+
+Final code and test snapshot c4d08fe9df30655d997d77ae535a70e3fc8ec6e1. Index export verified all 457 files. The Windows 11 disposable copy ran node --test (133/133, 2.551 s) and python -B -m unittest discover -s tests -p "*_test.py" -v (541 tests in 312.754 s, 539 passed, one error and one skip). **Windows Python suite failed** at verify_state_test.py file-link creation with WinError 1314. The PDF escape test skipped because file symlinks were unavailable. No other errors or failures. The targeted offline Linux results are separate below. No change to Windows privilege policy, GitHub workflows, original workload or timeout limits.
+
+## V7 native Codex evidence at d7e7a9e
+
+Authorized disposable project only. Real Codex preflight and Chromium with watcher inactive. Five ordinary order-label edits and one read-only assistant review exhausted the authorized starts. No extra manual verification or metered benchmark. Trust was restricted to the one folder and three exact commands. The frozen installation came from the pre-hardening export. It was not silently updated during the trial.
+
+| Turn | Edit to primary receipt | Result | Primary receipts |
+| --- | ---: | --- | ---: |
+| 1 | 6.851 s | Match | 1 |
+| 2 | 6.826 s | Match | 1 |
+| 3 | 10.084 s | Match | 1 |
+| 4 | 41.402 s | Incomplete | 1 |
+| 5 | 6.912 s | Match | 1 |
+
+The all-attempt median delivery interval was 6.912 s (range 6.826–41.402). The four successful receipts alone had a 6.881 s median. End-to-end turn median was 39.269 s. A pre-edit command failed in each turn. Two client tool failures were also recorded on turns four and five. No command contents or private identifiers included here. Driver navigation reached the correct route on turn four but Quit took 43.797 s. The verifier withheld credit. Stop blocked the turn and a second Stop did not duplicate the effect. No proven root cause for the delay. No intentional interruption was requested. No lossless interruption claim. The next ordinary edit verified. K06 guidance 5/5 and first-pass compliance 4/5, below 95%. This order-label workload does not substitute for the V6 card-correction timing target.
+
+The sixth start used a read-only assistant review (16.983 s). D15 recommended inline at 115.19 of 350 px. D16 retained stacking at 343.44 required versus 280 available. About stayed Unverified. These agree with the independent prior observations. Source and receipts remained unchanged.
+
+A separate offline replay with the hardened export verified the five recorded report digests against the journal, correct per-turn coverage, one primary receipt each and refusal of an unrelated run ID. All 90 private evidence files retained hashes and modification times. This is compatibility evidence only. It does not represent another live trial on the changed verifier.
+
+## V7 Linux file-link evidence
+
+David separately authorized the disposable offline recheck. SHA-256 pins for 28 inputs matched and the Alpine package index signature was verified. The QEMU 20261211 guest used Alpine 3.23, Linux 6.18.67-0-virt and Python 3.12.16 under UID 65534 with no effective capabilities. Guest networking off. The four PDF-related libraries were Pillow 13.0.0, ReportLab 5.1.2, pypdf 7.1.1 and charset-normalizer 3.5.3. The harness checked 84 Git input hashes and real file-link support before the unchanged tests.
+
+| Targeted Linux run | Original tests | Controls | Elapsed |
+| --- | --- | --- | --- |
+| Inputs matching d7e7a9e | 2 passed | 2 passed | 24.346 s |
+| Intermediate digest snapshot | 2 passed | 2 passed | 26.814 s |
+| Final code tree c4d08fe9df30655d997d77ae535a70e3fc8ec6e1 | 2 passed | 2 passed | 48.406 s |
+
+InventoryTest.test_invalid_input_and_links rejected the linked source. StandardPDFTests.test_symlink_image_escape_is_rejected_if_supported refused the outside image. The controls verified the corresponding regular files and restored inventory. Zero skips. Final guest exited 0 and powered down. Private evidence/linux7/bound.log SHA-256 bfc00fef3edcf4f68ae24272777f0ceed57552bb8f682e0115962b3508a9df2b. Temporary binaries, downloads, wheels and guest images removed. These targeted checks do not supersede Windows results or represent a full Linux suite.
+
+## V7 integrity recheck from d7e7a9e
+
+Read-only profiling of retained 25-entry histories on December 13 used the original review outputs. The instrumented V7 lookup spent about 278 ms in receipt collection, 49 ms in the usability projection (including 36 ms in history) and 96 ms across two source snapshots. The 558 V7 and 426 V4 files retained hashes and modification times. This diagnostic includes profiler overhead.
+
+Six rotating local diagnostic rounds in fresh Python processes on the retained V7 project tested overlapping journal reads, more history workers and both changes. The harness includes its own overhead. Median ms across six observations per option were 663.5 original, 711.1 overlapping reads, 722.25 eight workers, 644.4 combined. Counts and governance metrics agreed. The small, inconsistent combined gain did not justify adopting either concurrency change. The original samples under concurrent load were:
+
+| Option | Observations in ms |
+| --- | --- |
+| Existing | 1128.5, 575.5, 586.7, 654.9, 672.1, 814.8 |
+| Overlap | 958.9, 627.5, 650.0, 724.7, 697.5, 875.3 |
+| Eight workers | 801.8, 605.0, 537.6, 719.3, 725.2, 864.1 |
+| Combined | 602.5, 650.0, 548.0, 638.8, 770.5, 1004.1 |
+
+Only direct matched workloads can establish acceptance.
+
+Three integrity tests failed before the corresponding fixes. A journal with a valid outer checksum could omit the expected export list, supply a previous report without its history entry, or name an unrelated JSON report with a valid file hash. The first test initially included a missing PNG and therefore failed closed for an unrelated reason. Removing the finding isolated the empty export list and reproduced the issue. Independent review identified the other two scenarios. All three regressions and the substituted-history test passed after correction. The final V7-only run on tree c4d08fe9df30655d997d77ae535a70e3fc8ec6e1 used python -B -m unittest discover -s tests -p "v7*_test.py" -v and passed 40/40 in 7.676 s.
+
 ## V7 independent confirmation and later safety review
 
 Fictional Wayline station, separate from the repair and museum exercises. After the H08 holdout exposure, an independent evaluator froze 16 new cases before their first Chromium 151.0.7922.34 run. Frozen answers SHA-256 a5a9e3ca291e50c9e1cdaeb93de3a353a3e2164f12cced0078ec89615527443c, manifest f1847d5ec776004229c9ea17a91e499b6e5f52ea8c1af0b21f92a992fc70af18 and markup ea3641a18118c216ea304588ed515e976546e71243a78e6568ee8a1cd37bdbab. First exposure reviewed 16/16, 8/8 seeded findings including the blocker, 8/8 confirmed and eight clear controls. No omissions, disagreements or network requests. Includes optional select and incorrectly marked optional textarea. Unchanged passive detector only. Local evidence in evidence/v7/blind/first/review.json. No proposal safety claim for that additional sample.

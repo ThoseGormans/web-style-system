@@ -1,5 +1,15 @@
 # Web Style System development status
 
+## V7 validation follow-up · December 13, 2026
+
+Local develop implementation 82c22c4. David's dashboard acceptance and all previous approvals stand. The older checkpoints below are historical. No publication, deployment or application pilot.
+
+* usability.py and verify_state.py now bind selected reports to the validated history digest, reject persisted previous values and check the complete export set. Four regression cases added in tests/v7_review_test.py. All 40 V7 tests passed.
+* Node 133 passed. Windows Python suite failed with 539 passed, one file-link privilege error and one skip. Both original file-link tests and two controls passed separately on offline Linux. See [validation](VALIDATION.md).
+* Native trial at d7e7a9e produced one automatic receipt per edit, 5/5 guided, 4/5 first-pass compliance against 95%. One incomplete result blocked completion. Read-only assistant review agreed with evidence. Scoped trust removed. Hardened reader checked offline only.
+* Three fresh matched runs stopped on blank Chromium navigation, including one with V7 disabled. [Fixed-history lookup diagnostic](docs/V7-PERFORMANCE.md) exceeded both limits at 703.466 ms and +17.62%. No full new performance pass. V6 relative lookup, native card timing and 60% equivalent-session token reduction remain open. Speech deferred by David.
+* Next investigate initialization before navigation without accepting blank routes. Repeat the unchanged full protocol. Fresh metered starts and native trust require separate authorization.
+
 ## V7 local checkpoint · December 13, 2026
 
 Built locally on develop. David accepted the dashboard visuals and usability. Source checkpoint ea7e01e. Verified functionality and remaining limitations are recorded in VALIDATION.md, [the usability guide](docs/V7-USABILITY.md) and [the performance record](docs/V7-PERFORMANCE.md). No external publication, QA deployment, application pilot or production release.
