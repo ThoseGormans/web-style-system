@@ -1,5 +1,59 @@
 # Package validation
 
+## V6 evidence reading from bc28733
+
+In worksheet_io.py, file_hash opens each file once for unbuffered binary reads of at most 65,536 bytes. It consumes short reads and returns the SHA-256 digest only on explicit EOF. A stalled read or I/O error cannot return the digest of a prefix. The same validators still resolve paths, check ownership and digests, and reread source and state. No cache, skipped artifact, profile change or new dependency. Refresh installed skill copies and repeat setup because this helper is fingerprinted.
+
+Tests in evidence_hash_test.py cover boundary sizes, changed tails, fragmented reads and late failure. Independent review covered 56 calls in 15 modules, 21 fragmented inputs, five injected failures and eight concurrent non-BMP Windows path reads. A trailing-byte mutation changed the digest and a missing file failed as required.
+
+### Separate retained-history diagnostics
+
+The screening harness compared file reads, overlapping fingerprint computation, scheduling of optional timing reads and combinations on the same retained 25-receipt history. Only the file read candidate proceeded. In 12 alternating fresh-process rounds on each of two Windows histories, the read-only prototype measured 410.055 versus 431.410 ms and 367.955 versus 391.825 ms for the earlier V6 implementation. The respective V4 controls were 314.375 and 263.360 ms. Each comparison confirmed 742 unchanged files and identical V6 responses apart from the governance observation timestamp. These are diagnostic readings. Use the separate matched series for acceptance.
+
+### Browser diagnostics
+
+Manual screening used the same eight independent full Chromium sessions and 64 checks per round on the approved card views. With --window-size=390,844 four views reported blank startup URLs. With --disable-gpu-rasterization one was blank and all seven rendered images differed by 5,589 to 6,083 pixels. With --disable-extensions and --no-default-browser-check the evidence matched. In five alternating pairs the latter combination was slower in every pair, median 7.0125 seconds (6.3364–8.1761) versus 6.6182 (6.3246–7.4726) for the control. All 80 paired images and measurements agreed. Across screening and comparison 120 sessions closed. No changes to browser options, retries or deadlines.
+
+### Equivalent-session evidence
+
+The ten archived sessions have the same request and tool protocol within each pair, identical first-call counters and no fresh or repeat indicator in the initial request. Whether the receipt can be reused is established after the model has already consumed more than the target budget. The local verifier can avoid model calls entirely, but bypassing the session cannot count as a saving in the existing equivalent-session comparison. No equivalent-session starts added and no 60 percent credit. The owner deferral of live speech remains in force.
+
+### Native card retest from bc28733
+
+Frozen tree 2e52f7c528dbec172f8a45374fe1e56a95623b45. Verified all 90 fixture and skill blobs and byte-identical installation. Full Chromium 151.0.7922.34. Three-session limit. Exact original ten ce545b1 training-plan, standard and image files. 390 x 844, matching roles and states. Initial manual baseline d9f94eaab046415491c8adf245b269bc passed 64/64.
+
+Exactly five ordinary Codex editing requests. Three exact reviewed project hooks active, watcher inactive. Each edit changed only the third field in site/cards.css from 16px to 14px. One failed then one completed command event preceded each successful file change. No manual verifier invocation by the client. Exactly one receipt per turn. 48 Match and 16 Adjust at original Stop review, 64 Match after repair each time. No rollbacks, skips or duplicates. All 48 clean PNG hashes including baseline matched approved references. Checked all 11 run artifact hashes. Three journal publications per turn from metadata. Independent full-content observer directly confirmed applied and verified in all turns and prepared on D3 and D4 only.
+
+| Edit | CSS write to receipt ms | Stop ms | Browser span ms | Internal review ms |
+|---|---:|---:|---:|---:|
+| D1 | 23150.469 | 19100 | 15417 | 17312 |
+| D2 | 21746.253 | 18594 | 14966 | 16766 |
+| D3 | 23015.808 | 20721 | 16811 | 18610 |
+| D4 | 21849.900 | 19308 | 15308 | 17125 |
+| D5 | 21704.790 | 19408 | 15121 | 16969 |
+
+All five passed functional checks. All five exceeded 20 seconds. Median 21849.900 ms, later four median 21798.077 ms. Stop median 19308 ms. Whole turn median 44207.28 ms. Driver span is first InitSession command to last Quit response during Stop. Driver totals include baseline, 88 starts/screenshots/quits, no blank URLs or timeouts, peak three outstanding. Token usage 544464 incl 444800 cached, not equivalent-session data.
+
+Cleanup verified all 116 pins, disabled writing, removed four client trust entries, active project hooks zero in a fresh client, no remaining listeners or trial profiles. Exactly six expected adapter and policy changes after 1737-file inventory.
+
+The median internal review took 17.125 s. The browser span median was 15.308 s. In every case the receipt followed the file change by more than the Stop duration. Neither the internal review nor Stop substitutes for the requested end-to-end timing. Five successful edits demonstrate this series only. Earlier intermittent failures remain part of the record.
+
+### Platform checks from bc28733
+
+The mutable Alpine index differed from the prior archive, so preparation stopped before guest execution. Verified the new index (SHA-256 f4b926165eb65e27188591420cd0a8131ae7a114a9dd4a4ea2f2e4c7e7001b98) with the original pinned Alpine public key. All 19 APK filenames still matched. Verified all prior payload hashes for 19 packages, the kernel and four wheels as well as QEMU and the 7-Zip tools. No dependency or test changed to accommodate the index update.
+
+On the frozen 423-file export, node --test passed 128/128 on Windows. With one Chromium session, python -B -m unittest discover -s tests -p "*_test.py" -v ran 488 cases. 486 passed, verify_state_test.InventoryTest.test_invalid_input_and_links errored at link creation with WinError 1314 and style_standard_pdf_test.StandardPDFTests.test_symlink_image_escape_is_rejected_if_supported skipped. This is not a clean Windows run.
+
+In the offline non-root guest both real file-link cases, their controls and nine additional inventory cases passed on the first run. The long-label subprocess in verify_metrics_test exceeded its unchanged 10 s deadline during concurrent host work, ending the guest run with an error. The same case passed on Windows.
+
+After the Windows suite and scanners stopped, the same offline guest passed all 26 tests including the long-label case and both new hash tests, plus ordered reads and all 22 injected failure positions. No test or timeout changes. This establishes a clean isolated repeat, not reliability under load.
+
+### Security checks from bc28733
+
+Gitleaks 8.30.1 found no matches in the export or 84 reachable commits. ClamAV 1.5.5 with refreshed official signatures found no infections in 423 files. Strict pip-audit 2.10.1 reported no known advisories for the ten documentation pins or four optional audio pins. Unlisted transitive dependencies of the audio tools were outside scope.
+
+CodeQL 2.27.6 extended analysis covered 96 Python files with no alerts and 42 JavaScript/TypeScript files with six inherited alerts, with both databases also reporting two Actions files. No suppressions. Review dismissed three verify_dashboard.mjs alerts at lines 47, 388 and 427 because the producer constrains IDs and filenames and escapes embedded JSON. Two catalog-preview.test.mjs alerts at 59 and 99 and one list_metrics.test.mjs alert at 42 concern negative assertions in tests. Nine focused JavaScript tests passed. No generator or path validator changed. All 423 blob identities agreed before and after scanning.
+
 ## Screen reader speech deferred by owner
 
 After the 3b63b81 checkpoint on December 13, 2026, David moved the live spoken feedback exercise to future expansion. Its result remains unverified. Preserve the earlier lock-screen observations, keyboard and focus evidence and visual decisions. If resumed later, test initial focus, failure and retry announcements on an unlocked desktop with a real reader, including omissions or repeated speech. This changes only the scope of V6 acceptance. No test, result, approval or application behavior changed.

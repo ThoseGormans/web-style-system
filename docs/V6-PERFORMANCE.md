@@ -1,5 +1,49 @@
 # V6 performance protocol and interim results
 
+### Evidence reads from bc28733
+
+Same host, versions, byte-matched workloads, four arms and five alternating cycles as the driver capacity series below. Source tree 2e52f7c528dbec172f8a45374fe1e56a95623b45 before documentation. Fresh processes, three sessions maximum, no watcher, native hooks or model turns. Milliseconds. The 140 records met expected outcomes including the deliberate incomplete review. Measured commands recorded 233 starts, 233 quits, 233 screenshots and zero driver timeouts. All five automatic repairs passed.
+
+All individual absolute limits held. The median lookup exceeded the V4 relative limit of 361.23 ms by 11.00 ms. Two of five matched lookup pairs were within 15 percent. The lower V6 median than V5 does not satisfy the V4 requirement. The older series used its own measured controls, so the change in percentage between series cannot be attributed entirely to the reader. See [native results](../VALIDATION.md#native-card-retest-from-bc28733) for the separate live workload.
+
+| Workload | Median [min–max] | First | Later median |
+| --- | ---: | ---: | ---: |
+| V4 full | 2865.8 [2650.4–3022.3] | 2880.0 | 2832.6 |
+| V5 full | 2878.9 [2795.0–3158.6] | 2833.1 | 2882.7 |
+| V6 full | 2808.6 [2632.2–2919.6] | 2808.6 | 2758.7 |
+| V5 guide | 180.6 [162.9–182.1] | 181.7 | 176.0 |
+| V6 guide | 182.9 [167.3–188.0] | 178.0 | 185.1 |
+| V6 automatic guide | 171.4 [162.3–191.0] | 162.3 | 175.6 |
+| V4 copy | 2131.3 [2021.6–2186.3] | 2021.6 | 2144.6 |
+| V5 copy | 2186.4 [1983.1–2278.7] | 1983.1 | 2229.2 |
+| V6 copy | 2042.6 [1985.9–2171.9] | 2042.6 | 2084.0 |
+| V6 automatic copy | 2114.0 [2070.9–2161.6] | 2079.9 | 2114.5 |
+| V4 shared | 3002.9 [2741.4–3060.6] | 2896.2 | 3025.7 |
+| V5 shared | 2987.5 [2911.4–3035.1] | 2911.4 | 2988.2 |
+| V6 shared | 2877.5 [2685.2–3002.4] | 2685.2 | 2912.6 |
+| V4 repeat14 | 2872.6 [2805.7–3149.5] | 2805.7 | 2917.3 |
+| V5 repeat14 | 2993.1 [2789.9–3153.8] | 3153.8 | 2906.3 |
+| V6 repeat14 | 2988.9 [2823.1–3127.2] | 2823.1 | 3042.7 |
+| V4 restore | 3021.0 [2795.5–3249.7] | 2795.5 | 3093.7 |
+| V5 restore | 3041.6 [3005.4–3099.5] | 3081.8 | 3024.7 |
+| V6 restore | 3002.8 [2892.5–3126.8] | 2982.3 | 3050.2 |
+| V4 repeat16 | 612.3 [425.3–695.3] | 425.3 | 640.4 |
+| V5 repeat16 | 552.3 [424.6–649.2] | 424.6 | 570.3 |
+| V6 repeat16 | 536.5 [424.2–617.7] | 424.2 | 544.5 |
+| V4 lookup | 314.1 [276.8–322.6] | 276.8 | 314.9 |
+| V5 lookup | 377.1 [271.0–470.4] | 271.0 | 391.4 |
+| V6 lookup | 372.2 [275.7–420.7] | 275.7 | 375.7 |
+| V6 automatic repair | 5464.3 [5237.1–5812.3] | 5464.3 | 5614.5 |
+| V6 automatic detectionInternal | 2547.0 [2328.0–2578.0] | 2562.0 | 2492.5 |
+| V6 automatic patch | 186.9 [172.8–209.0] | 181.1 | 188.4 |
+| V6 automatic recheck | 2247.5 [2067.4–2420.2] | 2149.4 | 2299.5 |
+| V6 automatic browserWindow | 4577.0 [4326.0–4840.0] | 4577.0 | 4568.5 |
+| V6 automatic editToExit | 5464.3 [5237.1–5812.3] | 5464.3 | 5614.5 |
+| V6 automatic autoLookup | 378.7 [307.7–441.9] | 307.7 | 391.3 |
+
+V6 relative to V4 for full -1.99%, copy -4.16%, shared -4.17%, repeat14 +4.05%, restore -0.60%, repeat16 -12.38%, lookup +18.50%.
+V6 relative to V5 for full -2.44%, copy -6.58%, shared -3.68%, repeat14 -0.14%, restore -1.28%, repeat16 -2.87%, lookup -1.28%.
+
 ### Driver capacity follow-up from a2d6a79
 
 The same four-arm, five-cycle protocol as the V6A series below. Source tree 164f8dadf3d836dea0c78aeab691bdbb0ff7218b before documentation. Windows 11 build 26300, AMD64 family 25 model 80, 12 logical processors, 16 GiB, Node 26.14.0, Python 3.12.14 and full Chromium and ChromeDriver 151.0.7922.34. Eight source files, four planned views, three concurrent sessions maximum. Each arm preserved byte-matched inputs and conditions. Standard lookup histories grew by five through 25 receipts. Automatic histories grew by two from three through eleven. Fresh processes, no cache flush. First and later samples shown separately. Manual host, no hooks, watcher or AI calls in this comparison. Full review retains the expected incomplete scope. Unchanged passing review is repeat16. Units are milliseconds.

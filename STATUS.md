@@ -1,5 +1,15 @@
 # Web Style System development status
 
+## V6 bounded evidence reads from bc28733
+
+Changed only the shared SHA-256 read loop and added regression coverage. Refresh the installed skill and repeat setup to use the new fingerprint. Prior approvals including the original V6 dashboard remain scoped. No page or interface changes. No separate final visual decision inferred for the V6A list controls. Live speech stays deferred by David.
+
+- [Native cards](VALIDATION.md#native-card-retest-from-bc28733) verified five of five automatic corrections without a watcher. No timeouts in 88 Chromium sessions. This improves on the previous four of five but does not exclude intermittent failures. All five edit-to-receipt durations exceeded 20 seconds, median 21.85 seconds.
+- [Matched lookup](docs/V6-PERFORMANCE.md#evidence-reads-from-bc28733) met the absolute target at 372.2 ms. Relative to V4 it measured +18.50 percent against a +15 percent limit. All other matched workload medians were within budget.
+- [Equivalent sessions](VALIDATION.md#equivalent-session-evidence) remain above the token budget before reuse is known. No additional equivalent-session starts. Local lookup has no model calls and remains a separate workflow.
+
+**V6 remains open.** Keep the original baselines. Further work needs faster complete history validation, less time between file change and receipt, and a client capable of reducing context before its first model call. Do not count a local-only invocation as an equivalent Codex session.
+
 ## V6 scope decision after 3b63b81
 
 David deferred live screen reader speech testing to future expansion on December 13, 2026. Spoken feedback remains unverified and is no longer a V6 completion requirement. No desktop unlock is needed for V6. Keep keyboard navigation, focus, accessible names and all other accessibility checks and evidence requirements. The relative lookup, native reliability, timing and equivalent-session token targets remain open.

@@ -37,8 +37,17 @@ def safe_local_path(root, value, suffixes=None):
 
 
 def file_hash(path):
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
+    # Most receipt artifacts fit in one chunk. Keep reading past short reads
+    # and only finalize the digest on explicit EOF.
+    digest = hashlib.sha256()
+    with path.open("rb", buffering=0) as stream:
+        while True:
+            chunk = stream.read(65536)
+            if chunk == b"":
+                return digest.hexdigest()
+            if chunk is None:
+                raise BlockingIOError("Evidence read would block.")
+            digest.update(chunk)
 
 
 def read_json(path):
