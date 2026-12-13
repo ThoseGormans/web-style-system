@@ -1,7 +1,6 @@
 """Read-only, opt-in capture from a dedicated local WebDriver and an authorized local build."""
 import base64
 from hashlib import sha256
-from http.client import HTTPConnection, HTTPException
 from io import BytesIO
 from pathlib import Path
 import json
@@ -36,7 +35,14 @@ def driver_stage(method,path):
     return 'browser configuration'
 
 
+def HTTPConnection(*args, **kwargs):
+    # Keep the network stack out of offline result lookup.
+    from http.client import HTTPConnection as connection
+    return connection(*args, **kwargs)
+
+
 def request(driver, method, path, data=None):
+    from http.client import HTTPException
     stage=driver_stage(method,path)
     # Configuration and teardown can stall under concurrent browser load.
     # Allow one bounded wait, never replay a command or suppress a failed close.

@@ -12,6 +12,44 @@ import verify_governance as governance
 
 
 class Lookup(Command):
+    def test_lookup_does_not_load_the_browser_transport(self):
+        probe = """
+import runpy, sys
+from pathlib import Path
+sys.path.insert(0,str(Path(sys.argv[1]).parent))
+def offline(event, args):
+    if event == 'import' and args[0] == 'http.client':
+        raise RuntimeError('unexpected driver transport')
+sys.addaudithook(offline)
+runpy.run_path(sys.argv.pop(),run_name='__main__')
+"""
+        p=subprocess.run([sys.executable,'-B','-c',probe,SCRIPTS/'local-result.py'],
+                         cwd=self.root,capture_output=True,text=True)
+        self.assertEqual(p.returncode,1)
+        self.assertFalse(p.stderr,p.stderr)
+        self.assertEqual(json.loads(p.stdout)['counts']['Adjust'],3)
+
+    def test_large_history_preserves_rows_and_detects_old_tampering(self):
+        import verify_metrics as metrics
+        first=vs.load(self.home/'state.json')['last']
+        for _ in range(8):
+            self.review()
+        saved=vs.load(self.home/'state.json')
+        def compare():
+            expected,actual=set(),set()
+            report=metrics.records(self.home,self.plan,saved,expected)
+            lookup=metrics.records(self.home,self.plan,saved,actual,False,False)
+            self.assertEqual(expected,actual)
+            self.assertEqual(len(report),9)
+            for row in report:
+                row.pop('notes',None)
+            self.assertEqual(report,lookup)
+        compare()
+        old=self.home/'runs'/first['runId']/'PAGE-VERIFICATION.pdf'
+        old.write_bytes(b'changed')
+        compare()
+        self.assertEqual(self.lookup(self.root,self.home)['governance']['status'],'Unknown')
+
     def test_receipt_parses_only_the_bytes_it_hashed(self):
         from pathlib import Path
         entry=vs.load(self.home/'state.json')['last']

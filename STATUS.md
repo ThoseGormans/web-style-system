@@ -1,5 +1,13 @@
 # Web Style System development status
 
+## V5 lookup follow-up from `9039e2f` · December 12, 2026
+
+**Tested with limits.** [Validation and timing evidence](VALIDATION.md#v5-lookup-from-9039e2f). On completed 30-row histories, median lookup fell 16.51% against the previous V5 build over ten alternating pairs. The overhead target against V4 remains open. Keep validating the entire comparable history. No historical results were cached or skipped to improve timing.
+
+- `verify_capture.py` defers the browser transport import until needed. `verify_metrics.py` overlaps independent reads in larger governance lookups. `tests/governance_lookup_test.py` checks offline startup, serial parity and detection of damaged historical evidence. Refresh the installed skill and repeat setup and verification after upgrading because runtime identity changes.
+- A fresh native Codex regression with the watcher off delivered exactly one receipt per completed edit, withheld clearance on interruption and retained the missed edit after recovery. Temporary trust, adapter and services removed. 123/123 Node tests and 345/347 Python tests passed. Windows denied one symlink test and the suite skipped another.
+- Prior owner approvals remain in force. No visual, branch policy, workflow or deployment changes. Screen reader speech remains Unverified. Equivalent-session 60% token savings remain unproven.
+
 ## V5 verification follow-up from `852687a` · December 12, 2026
 
 **Tested with limits.** See [validation](VALIDATION.md#v5-follow-up-from-852687a). The staged build passed 123 Node tests and 343 Python tests on Windows. Two Windows file-link cases were verified separately on Linux. In five matched cycles restoration was within budget (+4.60%) and lookup remained over budget (+41.30%). No driver timeouts in those cycles. Real Chromium with simulated hook events reproduced the intended outcomes, including interruption and recovery. A new live client run and repeat disposable scanner checks are pending. No trust settings, workflow or deployment changes.

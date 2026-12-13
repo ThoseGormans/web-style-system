@@ -254,6 +254,17 @@ def gap(row, edit, plan, outcome):
                action='Check the trigger and review the current source. Preserve the earlier gap.')
 
 
+def read_history(read, edits, parallel):
+    if not parallel or len(edits)<8:
+        yield from map(read,edits)
+        return
+    from concurrent.futures import ThreadPoolExecutor
+    # Bound both file I/O and queued work. Consume in journal input order.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for start in range(0,len(edits),32):
+            yield from pool.map(read,edits[start:start+32])
+
+
 def records(home, plan, state, warnings, current_only=False, dashboard=True):
     from verify import receipt
     source=state.get('source',{})
@@ -268,7 +279,9 @@ def records(home, plan, state, warnings, current_only=False, dashboard=True):
     edits=list(local(home,'edits').glob('*.json'))
     # An unmatched receipt may duplicate any run. Resolve ownership in full.
     skip_history=current_only and results.keys()<={p.stem for p in edits}
-    for path in edits:
+    def read(path):
+        notes=set()
+        order=None
         try:
             edit=load(path)
             require(edit['id']==path.stem and re.fullmatch('[0-9a-f]{32}',edit['id'])
@@ -278,12 +291,10 @@ def records(home, plan, state, warnings, current_only=False, dashboard=True):
             require(type(seq) is int,'Invalid order.')
             if 'sequence' in edit or edit.get('schema')=='edit/3':
                 # A lost checkpoint can restart numbering. Keep readable history by ID.
-                if not 0<seq<=last_sequence or seq in sequences:
-                    warnings.add(INVENTORY_GAP)
-                sequences.add(seq)
+                order=seq
             if edit.get('root',source.get('root'))!=source.get('root') or edit.get('branch',source.get('branch'))!=source.get('branch'):
-                warnings.add('Other branch or working copy excluded.')
-                continue
+                notes.add('Other branch or working copy excluded.')
+                return order,None,notes
             row=safe(dict(id=edit['id'],eligible=edit['eligible'],at=time_string(edit['time']),sequence=seq,
                           source=edit['source'],observer=edit.get('trigger','unknown'),origin=None,
                           changes=edit['changes'],affected=list(edit['affected']),paths=edit['affected'],
@@ -293,20 +304,19 @@ def records(home, plan, state, warnings, current_only=False, dashboard=True):
             # time ordering. Only explicit older owners can skip report I/O.
             if (skip_history and path.stem in results and edit.get('schema')=='edit/3' and 0<seq<last_sequence
                     and 'root' in edit and 'branch' in edit):
-                rows.append(row)
-                continue
+                return order,row,notes
             if path.stem in results:
                 try:
                     record=load(results[path.stem])
                     run=receipt(home,record)
                     require(run and run['editId']==path.stem,'No receipt.')
                     if run['candidate']['branch']!=source.get('branch'):
-                        warnings.add('Another branch excluded.')
-                        continue
+                        notes.add('Another branch excluded.')
+                        return order,None,notes
                     row.update(evidence(home,edit,run,dashboard=dashboard))
                     row['scopeUnknown']=bool(row['gaps'])
                 except INVALID:
-                    warnings.add('Invalid receipt or altered evidence. Review the affected source again.')
+                    notes.add('Invalid receipt or altered evidence. Review the affected source again.')
                     gap(row,edit,plan,'Invalid')
             else:
                 outcome='Unknown'
@@ -320,9 +330,9 @@ def records(home, plan, state, warnings, current_only=False, dashboard=True):
             if ('branch' not in edit or 'root' not in edit) and not row['origin'] and edit['source']!=current_revision:
                 # Without a validated candidate or exact current snapshot, V2 cannot
                 # establish which branch owns an observation with no usable receipt.
-                warnings.add('Unattributed historical edit excluded. Check its original working copy.')
-                warnings.add(INVENTORY_GAP)
-                continue
+                notes.add('Unattributed historical edit excluded. Check its original working copy.')
+                notes.add(INVENTORY_GAP)
+                return order,None,notes
             row['kind']='shared' if len(row['affected'])>1 else 'one page'
             if row.get('full'):
                 row['kind']='full'
@@ -330,9 +340,19 @@ def records(home, plan, state, warnings, current_only=False, dashboard=True):
                 row['kind']='unresolved repeat'
             elif row['source']==edit.get('original'):
                 row['kind']='restored'
-            rows.append(row)
+            return order,row,notes
         except INVALID:
-            warnings.add(INVENTORY_GAP)
+            notes.add(INVENTORY_GAP)
+            return order,None,notes
+
+    for seq,row,notes in read_history(read,edits,not dashboard and not current_only):
+        warnings.update(notes)
+        if seq is not None:
+            if not 0<seq<=last_sequence or seq in sequences:
+                warnings.add(INVENTORY_GAP)
+            sequences.add(seq)
+        if row is not None:
+            rows.append(row)
     if len(sequences)!=last_sequence:
         warnings.add(INVENTORY_GAP)
     rows.sort(key=lambda r:(r['at'],r['sequence'],r['id']))
