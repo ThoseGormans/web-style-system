@@ -1,5 +1,11 @@
 # Web Style System development status
 
+## V6 journal follow-up from 755a0ce · December 13, 2026
+
+**V6 remains open.** Brief Windows reader contention reproduced a rollback. A bounded publication retry now rechecks the checkpoint and staged evidence. [Five controlled manual Chromium repairs](VALIDATION.md#manual-chromium-contention-test) recovered from real sharing errors. All had 64 fresh matches. All exceeded 20 seconds during concurrent regression. Previous native failures remain in the record pending a fresh native trial.
+
+The separate startup stress comparison had six aborted navigations. Four lookup alternatives lacked consistent benefit. The 15% relative lookup and 60% token targets remain unmet. Screen reader speech is pending an unlocked Windows desktop. Existing approvals and verification requirements remain in force.
+
 ## V6 follow-up from f92da77 · December 13, 2026
 
 The local metrics privacy check now avoids repeated scans of long labels. The new long-label test exceeded 10 seconds before the change. Both focused tests passed afterward. The independent comparison agreed with the prior revision across 7,200 synthetic decisions. The change in `verify_metrics.py` and `verify_metrics_test.py` leaves path resolution, source checks, approval scope, journal reads and artifact digests intact. See the [follow-up record](VALIDATION.md#v6-follow-up-from-f92da77).

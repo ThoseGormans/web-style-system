@@ -9,7 +9,7 @@ from hashlib import sha256
 import os
 import re
 import stat
-from time import perf_counter
+from time import perf_counter, sleep
 
 import correction_policy as policy
 import verify_state as vs
@@ -86,16 +86,45 @@ def history(home):
     return doc['events']
 
 
+def publish(home, staged, path, expected):
+    """Retry journal publication only, never the source edit or the review."""
+    head = path.name == HEAD
+    previous = vs.load(path) if head and path.exists() else None
+
+    def write():
+        if head:
+            vs.save(path, expected)
+        else:
+            staged.replace(path)
+    try:
+        write()
+    except PermissionError as error:
+        # Windows can deny replacement while an observer reads the old journal.
+        if getattr(error, 'winerror', None) not in (5, 32) or (
+                head and error.filename2 != str(path)):
+            raise
+        sleep(0.01)
+        pointer = local(home, HEAD)
+        require((pointer if head else local(home, FILE)) == path and local(home, STAGE) == staged
+                and (vs.load(pointer) if pointer.exists() else None) == (previous if head else expected)
+                and digest(vs.load(staged)) == expected,
+                'Correction checkpoint changed during publication.')
+        write()
+
+
 def save(home, rows, row, **updates):
     path = local(home, FILE)
     staged = local(home, STAGE)
-    if staged.exists() and checkpoint(home)[0] == staged:
-        staged.replace(path)
+    if staged.exists():
+        committed, previous = checkpoint(home)
+        if committed == staged:
+            publish(home, staged, path, digest(previous))
     row.update(updates)
     doc = dict(schema=SCHEMA, project=digest(str(home.parents[2])), events=rows)
     vs.save(staged, doc)
-    vs.save(local(home, HEAD), digest(doc))
-    staged.replace(path)
+    expected = digest(doc)
+    publish(home, staged, local(home, HEAD), expected)
+    publish(home, staged, path, expected)
     return row
 
 

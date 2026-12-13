@@ -1,5 +1,35 @@
 # Package validation
 
+## V6 journal follow-up from 755a0ce
+
+The new Windows reader test first returned rolledBack where verified was expected. An independent probe also reproduced the rollback while holding the head file. In correction_transaction.py, publication can now wait 10 ms and make **one** additional publication attempt after Windows error 5 or 32. Head writes require the error to identify that rename destination. Before retry, resolve the local paths again, check the expected head state and verify the staged document against its digest. Persistent denial or changed evidence still stops publication. No source edit, browser action or verification is retried. History reads still cannot publish a staged journal.
+
+From tests run `python -B -m unittest correction_transaction_test`. On stable candidate source 32 tests passed, including real readers holding the head, staged source and journal destination. Each brief-reader test checked one corrected review, the final CSS, journal and duplicate edit. Persistent denial retained a readable staged checkpoint. Changed stage and changed head stopped publication. Independent review also passed 13 focused publication probes. An earlier run during live source modification reported a policy binding error. It did not recur on frozen inputs. The first two new refusal mocks also intercepted unrelated temporary writes. They were corrected to test the publication boundary directly.
+
+### Regression and security on the journal change
+
+On Windows, `node --test` passed 127/127. Python discovery with `-s tests -p "*_test.py"` passed 453/455. Windows error 1314 prevented the inventory file-link test and the PDF file-link test skipped for missing privilege. No settings changed.
+
+Gitleaks 8.30.1 found zero matches on 407 staged files and 78 reachable commits. ClamAV 1.5.5 with refreshed official signatures reported zero detections. Strict pip-audit 2.10.1 found no known vulnerabilities in ten documentation and four direct audio pins, excluding unlisted transitive packages. CodeQL 2.27.6 security-extended covered 83 Python and 40 JS/TS files and reported two Actions files in each run. No Python alerts. The same five JS alerts remain at the three constrained dashboard assignments and two negative assertions reviewed below. The changed Python publication helper does not change those flows. No confirmed scanner finding. Local logs under evidence/scanf92/1213101518 and evidence/j755.
+
+Offline Alpine 3.23 under QEMU, Linux 6.18.67 and Python 3.12.16 as UID 65534 without capabilities. The original guest log showed success even though the host log query had an argument error. The harness repeated the link and inventory groups and warmed imports. A separate fresh guest removed those repetitions and the explicit warm-up. In evidence/j755/cold.log both unchanged file-link tests and controls passed, nine inventory tests passed and 13 privacy and correction tests passed, including persistent denial and changed checkpoint refusal. Guest exit 0, 24 distinct tests, no skips. The long-label subprocess kept its 10-second deadline. This is targeted Linux coverage.
+
+### Manual Chromium contention test
+
+Frozen 407-file tree `a93899a9d25ac8a1935a0dd8579969362db221bd`, fictional cards16, manual host, watcher inactive, two browser sessions at a time, Windows regression running concurrently. After the 64 Match baseline, change the shared size from 16 px to 14 px each time. An external test harness held one real file open during the first post-edit rename, recorded the Windows exception and released the handle. The package handled the failure. Each of five trials produced 48 Match and 16 Adjust before one correction, then 64 fresh Match, the exact original CSS and a lookup bound to the new corrected run. The driver recorded 96 starts, screenshots and quits including setup. The separate startup diagnostic still had failures. Correction permission returned to verify only.
+
+| Reader | Windows error | Edit to exit ms | Detection ms | Patch ms | Recheck ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Journal | 5 | 20707.264 | 9688 | 422.330 | 9188.129 |
+| Head | 5 | 21060.659 | 9328 | 416.445 | 9586.275 |
+| Stage | 32 | 21737.647 | 9844 | 426.899 | 9444.844 |
+| Journal | 5 | 21806.238 | 9781 | 434.395 | 9395.657 |
+| Head | 5 | 22134.203 | 9718 | 440.167 | 9528.627 |
+
+Every detection exceeded three seconds and every repair exceeded 20 seconds. This controlled manual test establishes recovery from brief contention. It does not establish the cause of the three earlier native rollbacks, replace native measurements or change any approval. Local records under evidence/j755-cards and evidence/j755/cards.log.
+
+The [performance diagnostics](docs/V6-PERFORMANCE.md#windows-diagnostics-from-755a0ce) cover Chromium startup, history validation and the equivalent-session token floor. No change to browser timeouts, session scheduling, evidence coverage, model settings or acceptance thresholds.
+
 ## V6 follow-up from f92da77
 
 ### Native timing on the original checkpoint
@@ -46,7 +76,7 @@ Run `python -B -m unittest verify_metrics_test.PrivateLabels -v` from tests. On 
 
 Checked 407 tracked blobs from tree `843fa8deb79051d890dd80c7863faf276282d001` before the documentation update. The Windows sandbox run recorded 124/127 Node passes and 120 Python failures, six errors and a skip among 450 tests, including denied hard links and instruction setup failures. On the same export outside the sandbox, 127/127 Node and 448/450 Python passed. Windows denied creation of a file link in test_invalid_input_and_links (1314) and skipped test_symlink_image_escape_is_rejected_if_supported. No Windows privilege changes.
 
-Offline Alpine 3.23 under QEMU, Linux 6.18.67, Python 3.12.16, UID 65534 without capabilities. Both real file-link tests and controls plus nine inventory tests passed. Of 11 additional privacy and correction tests, the new long-label subprocess exceeded its 10 s deadline during the first concurrent run. A separate diagnostic measured 6.13 and 6.05 s for imports alone. Both the diagnostic run and a subsequent cold run without that cache or concurrent scanners and Chromium passed all 22 tests. Original deadline and assertions intact. This is targeted Linux coverage. Windows and guest logs are under evidence/f92, including linux/guest.log, warm.log and cold.log.
+Offline Alpine 3.23 under QEMU, Linux 6.18.67, Python 3.12.16, UID 65534 without capabilities. Both real file-link tests and controls plus nine inventory tests passed. Of 11 additional privacy and correction tests, the new long-label subprocess exceeded its 10 s deadline during the first concurrent run. A separate diagnostic measured 6.13 and 6.05 s for imports alone. Correction from the 755a0ce follow-up. Both subsequent runs passed all 22 distinct tests, but even the log named cold.log contains import warm-up and repeated file-link and inventory checks. Neither proves cold performance. Original deadline and assertions intact. This is targeted Linux coverage. Windows and guest logs are under evidence/f92, including linux/guest.log, warm.log and cold.log.
 
 Gitleaks 8.30.1 found no matches in the export or 77 reachable commits. ClamAV 1.5.5 scanned 407 files with refreshed official signatures and no detections. Strict pip-audit 2.10.1 reported no known vulnerabilities for ten documentation pins and four direct audio pins. Unlisted transitive audio dependencies remain outside scope. CodeQL 2.27.6 security-extended covered 83 Python and 40 JS/TS files, reporting two Actions files in each run. Zero Python alerts. Five inherited JS alerts were reviewed. Three dashboard assignments at lines 46, 387 and 426 receive constrained artifact names and validated run identifiers through escaped snapshot serialization. Two catalog preview tests at lines 59 and 99 assert rejection. No confirmed scanner finding. See evidence/scanf92 for local results.
 

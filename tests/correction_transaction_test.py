@@ -304,6 +304,80 @@ class TransactionTest(unittest.TestCase):
             self.run_tx(edit='e'*32)
         self.assertEqual(self.css.read_bytes(), self.before)
 
+    @unittest.skipUnless(sys.platform == 'win32', 'Windows open-file replacement semantics')
+    def test_brief_journal_reader_does_not_repeat_or_undo_edit(self):
+        self.check_brief_reader(tx.FILE)
+
+    @unittest.skipUnless(sys.platform == 'win32', 'Windows open-file replacement semantics')
+    def test_brief_head_reader_does_not_repeat_or_undo_edit(self):
+        self.check_brief_reader(tx.HEAD)
+
+    @unittest.skipUnless(sys.platform == 'win32', 'Windows open-file replacement semantics')
+    def test_brief_stage_reader_does_not_repeat_or_undo_edit(self):
+        self.check_brief_reader(tx.STAGE)
+
+    def check_brief_reader(self, name):
+        replace = Path.replace
+        blocked = []
+
+        def observe(source, target):
+            observed = source if name == tx.STAGE else target
+            if observed.name == name and not blocked and self.css.read_bytes() == self.after:
+                with observed.open('rb'):
+                    try:
+                        return replace(source, target)
+                    except PermissionError as error:
+                        blocked.append(error.winerror)
+                        raise
+            return replace(source, target)
+
+        with patch.object(Path, 'replace', observe):
+            result = self.run_tx()
+        self.assertEqual(len(blocked), 1)
+        self.assertEqual(result['status'], 'verified')
+        self.assertEqual(tx.history(self.home), [result])
+        self.assertEqual(self.run_tx(), result)
+        self.assertEqual(self.stages, [('corrected', self.after)])
+        self.assertEqual(self.css.read_bytes(), self.after)
+
+    def test_persistent_contention_preserves_readable_stage_without_republishing(self):
+        staged, path, expected = self.stage_checkpoint()
+        error = PermissionError()
+        error.winerror = 32
+        with patch.object(Path, 'replace', side_effect=error) as move:
+            with self.assertRaises(PermissionError):
+                tx.publish(self.home, staged, path, expected)
+        self.assertEqual(move.call_count, 2)
+        self.assertEqual(tx.checkpoint(self.home)[0], self.home/tx.STAGE)
+        self.assertFalse((self.home/tx.FILE).exists())
+        self.assertEqual(self.css.read_bytes(), self.before)
+
+    def stage_checkpoint(self):
+        staged = self.home/tx.STAGE
+        expected = vs.digest([])
+        vs.save(staged, [])
+        vs.save(self.home/tx.HEAD, expected)
+        return staged, self.home/tx.FILE, expected
+
+    def test_changed_checkpoint_cannot_be_published_on_retry(self):
+        for name in (tx.STAGE, tx.HEAD):
+            with self.subTest(name=name):
+                staged, path, expected = self.stage_checkpoint()
+                changed = self.home/'changed'
+                vs.save(changed, 'changed')
+
+                def change(*_):
+                    (self.home/name).write_bytes(changed.read_bytes())
+                    error = PermissionError()
+                    error.winerror = 5
+                    raise error
+
+                with patch.object(Path, 'replace', side_effect=change) as move:
+                    with self.assertRaisesRegex(ValueError, 'checkpoint changed'):
+                        tx.publish(self.home, staged, path, expected)
+                self.assertEqual(move.call_count, 1)
+                self.assertFalse(path.exists())
+
     def test_interrupted_journal_publication_keeps_recoverable_checkpoint(self):
         save = vs.save
         def stop_at_head(path, data):
