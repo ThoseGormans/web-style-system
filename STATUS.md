@@ -1,5 +1,11 @@
 # Web Style System development status
 
+## V7 evaluation freeze · December 13, 2026
+
+Local development on develop from 37aaae0. David authorized V7 implementation and local commits only. V6 remains closed with its three outstanding performance targets. Original approvals and opt-outs remain scoped. No application pilot, external publication or release.
+
+Before detector tuning, examples/verify-v7/expected.json fixed 40 unique development cases, 20 seeded problems (three blockers) and 20 valid controls. A separate 12-case holdout was sealed outside the package. These are intended outcomes, not measured results.
+
 ## V6 closed as functionally complete
 
 On December 13, 2026, David closed the functional scope of V6 at develop commit `8196107`. This includes automatic correction, list controls and the Required Fields Standard. All existing approvals, opt-outs, safeguards and evidence requirements retain their original scope. Earlier status entries describe their respective checkpoints.

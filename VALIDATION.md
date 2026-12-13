@@ -1,5 +1,9 @@
 # Package validation
 
+## V7 pre-tuning checkpoint
+
+The independent fixture author froze the development and withheld evaluation sets before tuning. Get-FileHash SHA-256 on December 13, 2026 returned 0e534d6e6b5a25fb868bad7e26447a9795a4e41b848dfffb2a02bd43a87df8e7 for examples/verify-v7/expected.json and d1774402c49586dd3fe8e3683540189aaf584c618283fed3af36af0fe081198a for the sealed holdout. Parsed development rows with Python and confirmed 40 distinct IDs, 20 positives, three blockers. Compare digests after LF normalization on checkouts with converted line endings. No detector results at freeze.
+
 ## V6 functional closure
 
 David closed V6 as functionally complete on December 13, 2026, using the evidence recorded at `8196107`. The [five native edits](#native-cards-from-8fb567a) each produced a verified repair without the watcher. The [required-field trials](#required-fields) matched 19 presentation and 27 behavior assertions. AC-12 speech remains unverified under the existing deferral.
