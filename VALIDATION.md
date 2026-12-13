@@ -1,5 +1,41 @@
 # Package validation
 
+## V5 scheduling and context trials from f1fa3a3
+
+### Chromium readiness and transport
+
+Three concurrent headless Chromium 151.0.7922.34 sessions per round used the same fictional 390 × 844 fixture, 90 ms loopback responses and no style rules. Each series alternated ordinary, candidate, candidate, ordinary, reversing that order for the final series. The first candidate waited two animation frames after viewport emulation and checked that the blank startup document was complete before issuing the single target navigation. The other candidate used ChromeDriver's local debugging pipe alone.
+
+| Candidate | Ordinary captures | Candidate captures | Median round seconds, ordinary / candidate |
+| --- | ---: | ---: | ---: |
+| Startup check | 36/36 | 36/36 | 2.240 / 2.255 |
+| Pipe | 48/48 | 48/48 | 2.055 / 1.990 |
+| Pipe, reverse order | 48/48 | 47/48 | 2.465 / 2.490 |
+
+Included the failed 49.46-second round in the final median. One session began startup navigation, then stalled during browser configuration before the target request. Cleanup also timed out. No evidence from that session. The dedicated driver was terminated and no trial browser remained. Across all three series the traces recorded 263 screenshots, 789 URL responses, 263 Quit responses and no ERR_ABORTED events. The startup stall is distinct from the earlier aborted target navigation. Neither experiment demonstrated improved reliability. Retained the original transport and settings. These focused comparisons do not establish full-review or native hook performance.
+
+### Lookup scheduling
+
+On the retained fictional two-session history, compared five schedules over 25 edit records with 15 runs per schedule. A shared queue with six readers taking larger edit files first had the lowest median (260.09 ms versus 303.15 ms with the existing four-reader stride). All 75 results matched in original order. Simultaneous browser work and wide ranges limit this preliminary comparison.
+
+Then ran 15 rotating, alternately reversed rounds of five fresh processes each without the concurrent browser trial. The retained V4 and V5 fixtures matched on candidate hashes, outcomes and reuse over 30 rows. The first preliminary command without the fixture browser environment returned Unavailable and was excluded before starting the complete series. Each measured V5 response matched the dashboard metrics and reported Current. Responses within each version matched except for generation time. All 1184 file hashes and modification times stayed unchanged.
+
+| Instrumented process on retained histories | Median ms | Range ms |
+| --- | ---: | ---: |
+| V4 | 376.17 | 368.70–458.94 |
+| V5 | 499.30 | 486.66–599.85 |
+| V5 with exact string shortcut after strict realpath | 492.45 | 482.75–597.10 |
+| V5 with six-reader size-ordered queue for the 25 edits | 481.26 | 473.75–513.49 |
+| V5 with both | 482.33 | 471.94–540.29 |
+
+The queue saved 3.61% versus V5 but still exceeded V4 by 27.94%. The 15% ceiling was 432.60 ms. Neither in-memory experiment was adopted. File size is an unreliable proxy for evidence work, and scheduling by size adds a metadata read before validation. No change to production reads, ordering, exception handling or batch publication.
+
+### Token constraints
+
+Local prompt previews using the same fictional task and two process-only plugin exclusions showed no change from incremental_exec_tools or multi_agent_v2_dynamic_tools individually (55166 text and 29297 serialized tool characters). Combining both with compressed skill paths yielded 52550 and 29297, matching compression alone. Default previews before and after agreed. No saved changes or account starts.
+
+Consider an optimistic hypothetical one-call repeat on the historical pair. Assume evidence costs zero input, keep 15 final output tokens and remove the same d input tokens from each remaining call. The fresh task still has two calls. Meeting 60% requires 25817 − d + 15 ≤ 0.4 × (51935 − 2d), hence d ≥ 25290. Only 527 initial input tokens would remain. This bound depends on the stated assumptions. It does not measure a one-call implementation. Equivalent verification would still require actual evidence, and any new protocol needs a fresh paired baseline. Local lookup without a model turn remains a separate workflow.
+
 ## V5 blank navigation from d3d96c0
 
 ChromeDriver returned from Navigate even though the DevTools trace recorded net::ERR_ABORTED. The next URL read returned the blank startup document. The fictional server never received that route. The verifier refused the capture. The updated measurement check identifies this exact blank URL separately without printing any URL. The cause of the abort remains unknown.

@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V5 locked-desktop trials from f1fa3a3 · December 13, 2026
+
+**Tested with limits.** [Scheduling, browser and token evidence](VALIDATION.md#v5-scheduling-and-context-trials-from-f1fa3a3). The fastest lookup experiment remained 27.94% above V4. Chromium stalled again with pipe transport. Two more Codex options left prompt size unchanged. Kept the existing runtime, approvals and evidence requirements. Screen reader speech deferred while locked. No new account turns or native hook claims.
+
 ## V5 blank navigation follow-up from d3d96c0 · December 12, 2026
 
 **Tested with limits.** [Navigation comparison and regression evidence](VALIDATION.md#v5-blank-navigation-from-d3d96c0). A blank startup URL during measurement now points to the driver log. Unexpected navigation still withholds evidence. No retries, browser scheduling changes, new dependencies or changes to existing approvals.
