@@ -1,5 +1,7 @@
 # Web Style System
 
+[V5 continuous design governance](docs/V5-GOVERNANCE.md) is an explicit project choice within the existing four phases. Reuse scoped decisions after page edits, preserve raw results and keep developer corrections separate from owner choices. See the [disposable exercise](examples/verify-v5/README.md) and [verification record](VALIDATION.md).
+
 [V4 verification](docs/V4-VERIFICATION.md) adds approved action pairs,
 highlighted image differences and scoped accessibility observations.
 

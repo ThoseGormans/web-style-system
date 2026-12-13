@@ -1,5 +1,7 @@
 # Web Style System requirements
 
+[V5 continuous design governance](docs/V5-GOVERNANCE.md) is an explicit project choice within the existing four phases. Reuse scoped decisions after page edits, preserve raw results and keep developer corrections separate from owner choices. See the [disposable exercise](examples/verify-v5/README.md) and [verification record](VALIDATION.md).
+
 For [declared action pairs](examples/verify-v4/README.md), Verify must
 evaluate the settled group independently of either control. Report an
 avoidable stack even when both labels fit. Honor intentional stacking,

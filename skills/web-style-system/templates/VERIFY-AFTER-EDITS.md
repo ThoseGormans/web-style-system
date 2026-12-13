@@ -7,5 +7,7 @@ For every edit or rework that affects a rendered page in this project, use the W
 
 When possible, capture the current page before editing. After the last change, inspect each affected page locally using comparable viewport, state, data and scroll position. Show the owner the labeled **Approved reference** beside the **Updated page**, plus **Before this edit** when available. Present the actual images in the response with direct links and the scoped Verify report. If a view is unavailable, show the available evidence and say which comparison is missing. Recheck after further edits.
 
+If this project opted into V5 governance, first read only the applicable decisions with `python -B .agents/skills/web-style-system/scripts/governance_decisions.py guide --page PAGE_ID` for each affected plan view. Reuse the approved shared component. Keep unresolved choices separate from corrections. Do not change decisions or exceptions in Verify.
+
 Verify is read-only. Follow existing limits on edits, access and release, and honor stop or quit immediately. If this assistant cannot load the skill or inspect the actual page, report the limitation.
 <!-- web-style-system:verify-after-edits:end -->

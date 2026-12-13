@@ -41,6 +41,8 @@ def markdown(folder,data):
            "Trigger: "+data["trigger"],"Source: "+data["candidate"]["revision"],"UTC: "+data["time"],
            "Excluded: "+excluded(data),*summary["coverageGaps"]]
     fixes=[]
+    if data.get('governance'):
+        lines.extend(['## Governance at review time',*governance_notes(data)])
     for page in data["pages"]:
         lines.extend(["## "+page["page"],context_line(page),explanation(data,page)])
         for check in page["checks"]:
@@ -72,6 +74,17 @@ def markdown(folder,data):
             "Request separate approval before changing only these rules.",*fixes,
             "Preserve other decisions. Recheck all affected pages with new evidence. Stop if differences persist."])).encode())
     atomic(folder/"PAGE-VERIFICATION.md",("\n\n".join(lines)+"\n").encode())
+
+
+def governance_notes(data):
+    for c in data['checks']:
+        binding=c.get('binding')
+        if binding:
+            yield f"{c['id']} · {binding['version']} · decision {binding['decision']}"
+        if c.get('highlight'):
+            yield f"Difference image {c['highlight']['path']}"
+    for e in data['governance']['exceptions']:
+        yield f"{e['rule']} · {e['pages'][0]} · {e['status']} · expiry {e['expiry']}"
 
 
 def pdf(folder,data):
@@ -122,6 +135,8 @@ def pdf(folder,data):
     for name,kind in data["impact"]["changes"].items():
         parts.append(p(kind+"  "+name))
     parts.extend([p("Excluded: "+excluded(data)),*[p(gap,10,amber) for gap in summary["coverageGaps"]]])
+    if data.get('governance'):
+        parts.extend(p(note,9,teal) for note in governance_notes(data))
     for page in data["pages"]:
         parts.append(KeepTogether([Spacer(1,7),p(page["page"],14,teal,True),p(context_line(page),9),
             p(explanation(data,page).replace("→",">"),10)]))

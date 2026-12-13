@@ -129,13 +129,13 @@ function nav(){
   const menu=div('tray wrap row');
   menu.hidden=true;
   const active=state.page==='Edit'?state.back:state.page;
-  const entries=pages.slice(0,5).map(name=>span(name===active?'selected':'',button('',()=>go(name),name)));
+  const entries=(governance?pages:pages.slice(0,5)).map(name=>span(name===active?'selected':'',button('',()=>go(name),name)));
   const toggle=button('mobile',()=>{menu.hidden=!menu.hidden;toggle.setAttribute('aria-expanded',String(!menu.hidden))},icon('menu',22));
   toggle.setAttribute('aria-label','Navigation');
   toggle.setAttribute('aria-expanded','false');
   menu.append(...pages.map(name=>button('',()=>go(name),name)));
-  const bar=div('top',div('wrap row',button('logo',()=>go('Overview'),icon('logo',28),'Web Style System'),
-    div('menu',entries),span('flag',icon('flask',17),data.fictional?'Fictional data':'Local evidence'),toggle),menu);
+  const bar=div(governance?'top governed':'top',div('wrap row',button('logo',()=>go('Overview'),!governance&&icon('logo',28),'Web Style System'),
+    div('menu',entries),governance?span('flag','V5 OVERVIEW'):span('flag',icon('flask',17),data.fictional?'Fictional data':'Local evidence'),toggle),menu);
   document.getElementById('header').replaceChildren(bar);
 }
 function action(r){
@@ -368,9 +368,10 @@ function missing(r){
       link('Open recovery guide',()=>go('Recovery'),'right'))));
 }
 function extended(c){
-  if(!c.visual&&!c.access)return null;
+  if(!c.visual&&!c.access&&!c.highlight)return null;
   const v=c.visual;
-  const tiles=(v?.tiles||[]).map(t=>{
+  const images=v?.tiles||(c.highlight?[{reference:c.reference,current:c.current,diff:c.highlight,offset:c.context.scroll.y}]:[]);
+  const tiles=images.map(t=>{
     const panes=div('proofGrid');
     for(const [key,label] of [['reference','Approved reference'],['current','After this edit'],['diff','Differences']]){
       const img=h('img','');
@@ -389,11 +390,12 @@ function extended(c){
     scroller.tabIndex=0;
     scroller.setAttribute('role','region');
     scroller.setAttribute('aria-label','Synchronized comparison');
-    return div('stack',div('heading',b('Scroll '+t.offset+' · '+t.changed+' changed pixels · '+t.ignored+' ignored'),zoom),
-      scroller,meta('Pink marks changed pixels. Region in image pixels · '+(t.region?.join(', ')||'None')));
+    return div('stack',div('heading',b('Scroll '+t.offset+(v?' · '+t.changed+' changed pixels · '+t.ignored+' ignored':'')),zoom),
+      scroller,meta(v?'Pink marks changed pixels. Region in image pixels · '+(t.region?.join(', ')||'None'):
+        'Highlighted pixels include content changes. Use the recorded measurements to judge the rule.'));
   });
-  return div('sheet pad stack',v&&[heading('Visual comparison · '+v.status),p(v.reason),...tiles,
-    v.policy&&p('Tolerance · '+v.policy.pixels+' pixels per view · '+v.policy.geometry+' CSS px geometry · Exclusions '+JSON.stringify(v.policy.ignore||[]))],
+  return div('sheet pad stack',v&&[heading('Visual comparison · '+v.status),p(v.reason)],...tiles,
+    v?.policy&&p('Tolerance · '+v.policy.pixels+' pixels per view · '+v.policy.geometry+' CSS px geometry · Exclusions '+JSON.stringify(v.policy.ignore||[])),
     c.access&&[heading('Accessibility observations'),...c.access.map(a=>div('note',b(a.criterion+' · '+a.check+' · '+a.status),
       p(a.severity+' priority · '+a.method+' · '+String(a.observed??'Unknown')),p(a.action))),
       p('Keyboard behavior, assistive technology and usability require separate review.')]);
@@ -424,8 +426,8 @@ function finding(r,c){
   pics.querySelectorAll('b').forEach((v,i)=>v.className=i?color[typeOf(c.status)]:'good');
   const strip=div('sheet comparisons',div('pad',div('heading',heading(summary),badge(typeOf(c.status),c.status)),
     div('sub',(c.rule||'No rule')+' · '+(Object.keys(c.expected||{}).join(', ')||'Unknown property')+' · '+tolerance)),
-    tabs,c.visual?.tiles.length?extended(c):pics,div('inset',meta([title(c.page),title(ctx.role),title(ctx.state),title(ctx.theme),ctx.engine==='chrome'?'Chromium':ctx.engine,
-      ctx.viewport.width+' × '+ctx.viewport.height,example?'Same-scale crops':'Same scale'].join(' · ')),
+    tabs,c.visual?.tiles.length||c.highlight?extended(c):pics,div('inset',meta([title(c.page),title(ctx.role),title(ctx.state),title(ctx.theme),ctx.engine==='chrome'?'Chromium':ctx.engine,
+      ctx.viewport.width+' × '+ctx.viewport.height,example&&!c.highlight?'Same-scale crops':'Same scale'].join(' · ')),
       div('proofLinks',c.current&&link('Full images',()=>openFindings(r),'external'),
         c.before&&fileLink('Before this edit',c.before),link('All '+r.checks.length+' findings',()=>openFindings(r),'right'))));
   function timeline(issue){
@@ -469,7 +471,7 @@ function editView(r,current){
       meta('Observed by '+r.observer+' · '+(r.version||'Approval unknown'))));
   const sub=r.checks[state.sub]||r.checks[0];
   return div('wrap detail',top,r.origin&&sub?finding(r,sub):missing(r),
-    r.origin&&sub&&!sub.visual?.tiles.length?extended(sub):null,
+    r.origin&&sub&&!sub.visual?.tiles.length&&!sub.highlight?extended(sub):null,
     div('stack',heading('Edit evidence'),div('sheet pad',
       p('Source · '+source(r)+' · '+r.source),p('Recorded '+r.at+' · '+r.kind+' · Verifier '+seconds(r.internal)),
       p('Edit to receipt · '+seconds(r.receipt)+(r.estimated?' estimated from first observation':'')+' · Turn '+seconds(r.turn)),
@@ -479,6 +481,120 @@ function editView(r,current){
       p('Exceptions · '+JSON.stringify(r.exceptions||[])+' · Deferrals · '+JSON.stringify(r.deferrals||[])),
       div('proofLinks',evidence(r)),link('Recovery guide',()=>go('Recovery')))));
 }
+// V5 is a read-only projection. Resolve every evidence action through the
+// validated V3 rows. Never use a decision, path or proposal as a URL.
+const governance=data.governance;
+const countLabel=(n,one,many=one+'s')=>Number.isFinite(n)?n+' '+(n===1?one:many):'Unknown';
+const ratio=(n,d,unit)=>Number.isFinite(n)&&d>0?n+' / '+d+' '+unit:'Unknown';
+const disclosure=(name,...body)=>h('details','',h('summary','',name),...body);
+function governanceMetrics(g){
+  const m=g.metrics;
+  const scopes=['Active','Expiring','Expired','Revoked','Inapplicable'].map(status=>
+    [status,g.exceptions.filter(e=>e.status===status).length]);
+  const group=(label,cells,note)=>div('sheet pad',h('h3','',label),
+    div('compact-grid',cells.map(([key,value])=>div('',key,b(value??'Unknown')))),p(note));
+  return disclosure('How counts work',div('stack',
+    p('Snapshot at '+g.time+'. Governance covers the active plan. History filters below apply to edit history only.'),
+    group('Coverage and conformance',[
+      ['Evaluated',ratio(m.evaluated,m.required,'conditions')],['Match',m.match],['Adjust',m.adjust],['Unverified',m.unverified]],
+      'Count each known required condition once at its latest review. Unmapped scope is separate. Raw conformance divides Match by Match plus Adjust, including exceptions.'),
+    group('Drift',[['New',m.new],['Open',m.open],['Resolved',m.resolved],['Recurring',m.recurring],['Affected pages',m.affectedPages]],
+      'Comparable review history by cause and rule. A fresh correction closes the affected condition.'),
+    group('Decisions',[['Pending',m.pending],['Oldest pending (days)',m.oldestDays],['Duplicate requests',m.duplicates],['Decisions reused',m.reusedDecisions]],
+      'A shared choice appears once across its affected pages. Deferred choices stay visible.'),
+    group('Exceptions',scopes,'Expiring scopes remain active for up to seven days. Counts are separate at evaluation time. Check expiry again with local lookup.'),
+    group('Automation',[['Eligible edits',m.eligible],['Fresh receipts',m.fresh],['Valid reuse',m.reuse],['Missed edits',m.missed],['Duplicate receipts',m.duplicateReceipts]],
+      'All eligible journal edits on this branch. Passing repeats count separately. Edits outside the journal need an independent observer.'),
+    group('Performance',[['Review median',seconds(m.reviewMs)],['Fresh reviews',m.reviewCount],
+      ['Lookup median',seconds(m.lookupMs)],['Lookup samples',m.lookupCount],['Added cost vs V4',pct(m.overheadPercent)]],
+      'Fresh receipt timings. Lookup needs independent timing. Added cost requires comparable V4 and V5 samples.')));
+}
+function changeTitle(change){
+  const sizes=/^font-size (\d+(?:\.\d+)?)px → font-size (\d+(?:\.\d+)?)px$/.exec(change);
+  const checks=byId.get(data.current)?.checks;
+  if(sizes&&checks?.length&&checks.every(c=>c.measured&&/^th(?:$|[:.#])/.test(c.component)
+      &&c.observed?.['font-size']===sizes[2]+'px')){
+    return 'Table headings changed from '+sizes[1]+' px to '+sizes[2]+' px';
+  }
+  return change||'Review of governed rules';
+}
+function governanceView(g){
+  const m=g.metrics;
+  const current=g.schema==='governance/5'&&g.status==='Current'&&m;
+  const time=new Date(g.time||data.updated);
+  const when=Number.isFinite(time.valueOf())?time.toLocaleString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',
+    year:'numeric',hour:'2-digit',minute:'2-digit'})+' UTC':'Time unknown';
+  const missing=g.gaps?.length===1&&m?.unverified===1?g.gaps[0].split(' · ')[0]:'';
+  const gapLabel=data.pages.some(p=>p.id===missing)?title(missing)+' unverified':countLabel(m?.unverified,'unverified view');
+  const hero=div('governanceHero',div('wrap',
+    span('eyebrow',(data.fictional?'Fictional':'Local project')+'   /   '+(g.outcome||'Unknown')),
+    h('h1','',current?changeTitle(g.change):'Governance unknown'),
+    current&&p((g.change?.includes('→')?'Since the last comparable review · ':'')+countLabel(m.affectedPages,'page')+' affected · '+gapLabel),
+    p('Revision '+(g.revision?.slice(0,8)||'unknown')+' · '+when+' · Snapshot')));
+  const refresh=disclosure('Check current status locally',
+    p('From the project root, read the current decision and expiry status.'),
+    h('code','','python -B .agents/skills/web-style-system/scripts/local-result.py'),
+    p('To refresh this snapshot, run the dashboard command and reload.'),
+    h('code','','python -B .agents/skills/web-style-system/scripts/verify.py dashboard'));
+  if(!m||g.schema!=='governance/5')return [hero,div('wrap notice',p('Current decisions cannot be established. Recheck the saved evidence and decisions.'),
+    (g.gaps||[]).map(s=>p(s)),refresh)];
+  const rows=new Map(data.rows.filter(r=>r.run&&!r.reused).map(r=>[r.run,r]));
+  function proof(v){
+    const row=rows.get(v.run);
+    const index=row?.checks.findIndex(c=>c.page===v.page&&c.rule===v.check);
+    const check=row?.checks[index];
+    const open=check?()=>go('Edit',row.id,index):null;
+    const show=open?button('link',open,'View evidence'):meta('Evidence unavailable');
+    if(open)show.setAttribute('aria-label','View evidence for '+v.page+' · '+v.check);
+    return {check,open,line:div('govView',b(title(v.page)),
+      span('',check?valueOf(check.observed)+' · '+check.status:'Unverified',v.excepted&&' · Exception',v.resolved&&' · Resolved'),show)};
+  }
+  function work(c){
+    const views=c.views.map(proof);
+    const affected=views.filter(v=>v.check?.status==='Adjust').length;
+    const compare=views.find(v=>v.open)?.open;
+    const headingText=c.status==='Resolved'?'Correction verified':
+      !c.confirmed?'Possible shared cause':c.property==='font-size'&&views.length>1?'Restore the shared font size':'Review '+c.rule;
+    const context=[...new Set(c.views.map(v=>v.context))].join(' · ').replaceAll(' × ',' × ');
+    return div('sheet govWork',span('eyebrow','Developer work   /   '+c.status),
+      div('heading',heading(headingText),span('govCount',affected+' Adjust')),
+      p([c.rule,c.version,context].filter(Boolean).join(' · ')),
+      div('govFix',b(c.action),c.confirmed&&c.status!=='Resolved'&&' Recheck every affected view. The existing decision covers this fix.'),
+      views.map(v=>v.line),
+      div('govLinks',compare&&button('button fill',compare,'Compare renders'),
+        disclosure('Measurements',p('Expected · '+c.expected),p('Observed · '+c.actual),
+          p('First seen · '+c.first),p('Last observation · '+c.last)),
+        disclosure('Source decision',p(c.decision||'Unknown decision'),p(c.rule+' · '+c.version),
+          c.source&&p('Source · '+c.source),p('Scope · '+context)),
+        c.resolution?.length>0&&disclosure(c.status==='Recurring'?'Previous resolution':'Resolution evidence',c.resolution.map(v=>proof(v).line))));
+  }
+  const pending=g.causes.filter(c=>c.status!=='Resolved');
+  const resolved=g.causes.filter(c=>c.status==='Resolved');
+  const queue=g.owner.map(item=>div('govEntry',h('h3','',(item.deferred?'Deferred':'Pending')+' · '+item.id),
+    p(item.reason),p(list(item.pages)),p(item.action),
+    disclosure('Review choice',p('Expected · '+item.expected),p('Observed · '+item.actual),
+      p('First seen · '+item.first),p('Options · '+item.choices.join(' · ')),
+      item.views.map(v=>proof(v).line),p('Record a decision separately through guided review.'))));
+  const card=(label,...body)=>h('aside','sheet govCard',span('eyebrow',label),...body);
+  const decided=Number.isFinite(m.adjust)?m.match+m.adjust:null;
+  const stats=div('sheet govStats',[
+    ['Developer fixes',countLabel(m.activeCauses,'cause')],['David’s decisions',countLabel(m.pending,'pending','pending')],
+    ['Coverage',ratio(m.evaluated,m.required,'views')],['Raw conformance',ratio(m.match,decided,'match')]
+  ].map(([name,value])=>div('',name,b(value))));
+  return [hero,div('wrap governance',!current&&div('notice','Decisions or coverage are uncertain. Review the evidence before relying on any result.'),stats,
+    div('govColumns',div('',pending.length?pending.map(work):card('Developer work',heading(current?'No active correction recorded':'Active work unknown'),
+      p('See coverage and exceptions before relying on this result.'),link('Review pages',()=>go('Pages'))),
+      resolved.length>0&&disclosure('Resolved causes · '+resolved.length,resolved.map(work))),
+      div('',card('David’s queue',queue.length?queue:current?[h('h3','','No new decision needed'),p('No unresolved choices were recorded.')]:p('Pending choices unknown.')),
+        card('Unverified   /   '+countLabel(m.unverified,'view'),g.gaps.map(gap=>h('h3','',title(gap))),
+          p(g.gaps.length||m.unverified?'Coverage is incomplete.':'Review coverage against the known plan.'),link('Inspect coverage',()=>go('Pages'),'right')),
+        card('Exceptions',g.exceptions.length?g.exceptions.map(e=>div('govEntry',h('h3','',e.status+' · '+e.rule+' · '+e.version),
+          p(list(e.pages)+' · '+e.reason),p('Expiry · '+e.expiry))):h('h3','','None active at review time'),refresh))),
+    div('govFooter',button('link',()=>document.querySelector('.content .toolbar button').focus(),'Review history'),
+      button('link',()=>go('Trends'),'Automation'),button('link',()=>go('Performance'),'Performance'),
+      governanceMetrics(g)))];
+}
+
 function paint(focus){
   nav();
   const {current,previous}=selectPeriod(data.rows,state);
@@ -497,7 +613,10 @@ function paint(focus){
     body.append(toolbar('Edit history',note));
     body.append(...scope().filter(Boolean),...notices,stats(m),...[strip(current,data.latest)].flat(Infinity).filter(Boolean),
       div('low',inventory(),attention()),div('meta statusbar row','Source · Edit journal, validated receipts and browser evidence',link('Metric definitions',()=>go('Trends')),link('Browse findings',()=>go('Findings'))));
-    view.replaceChildren(...hero(),body);
+    if(governance){
+      body.append(disclosure('Latest verification details',...hero()));
+      view.replaceChildren(...governanceView(governance),body);
+    }else view.replaceChildren(...hero(),body);
   }else{
     const content={Pages:reviewPages,Issues:issueList,Trends:()=>trends(current,previous),
       Performance:()=>performanceView(current),

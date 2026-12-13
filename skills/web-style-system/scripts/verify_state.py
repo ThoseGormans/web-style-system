@@ -308,7 +308,7 @@ def impact(old,new):
     staged=sorted(p for p in set(old["index"])|set(new["index"]) if old["index"].get(p)!=new["index"].get(p))
     for file in staged:
         delta.setdefault(file,"index changed")
-    invalidate=any(old.get(k)!=new.get(k) for k in ("branch","root","plan","version","standard","engine"))
+    invalidate=any(old.get(k)!=new.get(k) for k in ("branch","root","plan","version","standard","engine","governance"))
     gaps=set(new["gaps"])
     affected={}
     mapped=set()

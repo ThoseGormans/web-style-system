@@ -96,7 +96,7 @@ def rollback(change):
 
 
 def fingerprint():
-    return digest({p.name:file_hash(p) for p in sorted(HERE.glob("verify*"))
+    return digest({p.name:file_hash(p) for p in [*HERE.glob("verify*"),*HERE.glob("governance*.py")]
                    if p.suffix in {".py",".mjs",".css"}})
 
 
@@ -122,17 +122,26 @@ def setup(root,home,args):
                 installation=fingerprint(),origin=args.origin,driver=args.driver,setupAt=now(),
                 added=previous.get("added",False),created=previous.get("created",not path.exists()))
     # A refused registration never owns the existing hooks.
+    for key in ("governance","governanceHead"):
+        if key in previous:
+            config[key]=previous[key]
     registration=modify(root,host,previous.get("hook"),cmd)
     instructions=None
     try:
         result=pref(root,file,"activate")
         if result["changed"]:
             text=path.read_bytes()
+            instructions=path,before,text
             if not was["configured"]:
                 prefix=before or b""
                 require(text.startswith(prefix),"Instructions changed. Review the new block.")
                 config["added"]=text[len(prefix):].decode("utf-8")
-            instructions=path,before,text
+            elif config["added"]:
+                owned=config["added"].encode()
+                require(before.count(owned)==1,"Review changed instructions before upgrade.")
+                prefix,suffix=before.split(owned)
+                require(text.startswith(prefix) and text.endswith(suffix),"Review changed instructions.")
+                config["added"]=text[len(prefix):len(text)-len(suffix)].decode()
         save(home/"config.json",config)
     except Exception:
         try:

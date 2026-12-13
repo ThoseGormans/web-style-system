@@ -213,3 +213,79 @@ article{content-visibility:auto;contain-intrinsic-size:auto 300px}
 .proofGrid.full{grid-template-columns:repeat(3,max-content)}
 .proofGrid.full img{width:auto;max-width:none;border:0}
 @media(max-width:750px){.proofGrid:not(.full){grid-template-columns:1fr}}
+
+/* The governed overview uses the same navigation, history and evidence views. */
+.governed .wrap{height:61px;gap:32px}
+.governed .logo{font-size:18px;letter-spacing:0}
+.governed div.menu{gap:27px;font-weight:400}
+.governed .menu .selected{color:var(--pale)}
+.governed .flag{font-size:13px;letter-spacing:1px}
+.governanceHero{background:var(--ink);color:white;padding:25px 0 35px}
+.governanceHero h1{font-size:33px;letter-spacing:-.7px;line-height:1.18}
+.governanceHero p{color:#d5e4e9;margin-top:9px}
+.governance .eyebrow,.governanceHero .eyebrow{display:block;font-size:12px;letter-spacing:1.35px;margin-bottom:7px}
+.governance .eyebrow{color:var(--teal)}
+.governance{padding:20px 0}
+.governance .sheet{border-radius:12px}
+.governance p{margin:7px 0;color:var(--muted)}
+.governance .link,.governance summary{min-height:44px}
+.governance .heading{flex-wrap:wrap;gap:6px}
+.govStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:17px 0;margin-bottom:18px}
+.govStats>div{padding:0 22px;color:var(--muted);border-right:1px solid var(--line)}
+.govStats>div:last-child{border:0}
+.govStats b{display:block;font-size:23px;color:var(--ink)}
+.govColumns{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px}
+.govWork{padding:22px}
+.govCount{background:#fff0e4;color:var(--amber);border-radius:20px;padding:5px 11px;font-size:14px;font-weight:600}
+.govFix{background:var(--mint);color:#104e48;border-left:4px solid #007566;padding:13px 16px;margin:16px 0}
+.govView{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:center;border-bottom:1px solid #dce5e5}
+.govView button{justify-self:end}
+.govView button:after,.govCard summary:after{content:" →"}
+.govLinks,.govFooter{display:flex;align-items:flex-start;gap:8px 22px;flex-wrap:wrap;margin-top:17px}
+.govLinks .button{padding:10px 15px;justify-content:center}
+.govLinks details[open],.govFooter details[open]{flex-basis:100%}
+.governance summary{list-style:none}
+.governance summary::-webkit-details-marker{display:none}
+.governance details[open]>summary{text-decoration:underline;text-underline-offset:4px}
+.govCard{padding:18px 21px}
+.govCard p{margin:6px 0}
+.govCard .link,.govCard summary{padding:10px 0;margin-bottom:-10px}
+.govCard .govView{grid-template-columns:1fr;gap:3px}
+.govCard .govView button{justify-self:start;margin:0}
+.govEntry+.govEntry{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+.govCard+.govCard,.govWork+.govWork{margin-top:14px}
+.govFooter{gap:8px 28px;margin-top:9px}
+@media(max-width:960px){
+.governed .wrap{gap:14px}
+.governed div.menu{gap:14px;font-size:14px}
+.governed .flag{letter-spacing:0}
+.govColumns{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:830px){
+.governed div.menu{display:none}
+.governed .mobile{display:flex;width:44px;height:44px;align-items:center;justify-content:center}
+}
+@media(max-width:750px){
+.governed .wrap,.governance,.governanceHero .wrap{width:calc(100% - 28px)}
+.governed .wrap{height:50px;gap:6px}
+.governed .logo{font-size:16px}
+.governed .flag{font-size:11px;letter-spacing:1px;margin-right:0}
+.governanceHero{padding:17px 0 24px}
+.governanceHero h1{font-size:24px;text-wrap:balance}
+.governanceHero p{font-size:14px}
+.governance{padding:12px 0}
+.govStats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 0;padding:11px 0;margin-bottom:12px}
+.govStats>div{padding:0 12px;font-size:14px}
+.govStats>div:nth-child(even){border:0}
+.govStats b{font-size:18px}
+.govColumns{gap:12px}
+.govWork,.govCard{padding:14px}
+.govWork h2{font-size:18px;letter-spacing:0;text-wrap:balance}
+.govWork .heading{gap:5px;align-items:start}
+.govCount{padding:3px 7px}
+.govFix{margin:11px 0;padding:11px}
+.govView{grid-template-columns:1fr auto;gap:0 4px;font-size:14px;padding-top:11px}
+.govView button{grid-column:1/-1;justify-self:start}
+.govLinks,.govFooter{gap:6px 14px}
+.govLinks .button{width:100%}
+}

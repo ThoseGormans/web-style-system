@@ -1,5 +1,72 @@
 # Package validation
 
+## V5 continuous governance · controlled Windows trials
+
+Starting develop and fetched origin/develop both resolved to `1f3801c74eb45e952a0bf6f1174b24f9f5bb2f1f`. David authorized the plan, designs, disposable client, three hooks, account, Chromium and scanners. The [fictional procedure](examples/verify-v5/README.md) uses no application data. No new dependencies or hosted integration. All times below are milliseconds. This work does not establish speech, equivalent-session savings, deployment or a production approval.
+
+### Native delivery
+
+One Codex trial. A fresh isolated project, exact project trust, PostToolUse, Stop and Interrupt only, Chromium 151.0.7922.34 and a dedicated driver. No watcher, no prior failed V5 edit starts and zero manual verifier or hook invocations in the ordinary edits. An independent observer matched source digests and timestamps to client event windows, journals and unique result files. The manual training baseline is excluded. Separate requests used only the desired edit.
+
+| Turn | Expected and observed | Edit to receipt | Whole turn | Changed PostToolUse | First Stop | Internal review |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 14 px | 3 Adjust, one cause | 83579.21 | 211065.41 | 765 | 5432 | 4578 |
+| Restore 16 px | 3 fresh Match | 42515.04 | 63215.41 | 614 | 6097 | 5110 |
+| Offline 15 px | 3 Unverified, Incomplete | 31410.91 | 105028.05 | 952 | 7971 | 6766 |
+| Separate recovery at 16 px | 3 fresh Match | 42278.38 | 64562.98 | — | — | 4282 |
+
+Ordinary delivery 3/3. Later Stop calls on the first and third turns took 584 and 760 and added no receipts. The offline result supplied no stale images. Separately, interruption after observing a change to 14 px produced an Interrupt journal, zero receipts and Unavailable exit 3. Across all five eligible changes including that intentional interruption, 4/5 delivered, one missing and zero duplicates. Five report sets including the manual baseline, 30 PDF pages rendered, 26 distinct pages reviewed and 61 files opened including three additional governance images. Temporary trust entries, hooks, adapter and services removed.
+
+This native snapshot predates later fixes in governance_decisions.py, local-result.py, project-verify.mjs, verify_dashboard.css and .mjs, verify_governance.py and verify_hooks.py. In that snapshot the second lookup incorrectly counted one eligible edit and zero resolutions while the dashboard showed two and one. The recorded raw results were correct. Corrected history and timing projections were checked independently. No second native trial on the final revision is claimed.
+
+### Acceptance cases
+
+| Case | Expected and observed unless qualified |
+| --- | --- |
+| A, B | One shared header declaration at 14 px, three affected consumers, one confirmed cause and no owner choice. Repeating failure produces a distinct run. |
+| C, D | Fictional Orders-only exception lowers active views from three to two with three raw Adjust. Revocation restores three. Controlled UTC lookup checks before, exactly at and after expiry with no edit or writer lock. |
+| E | Restoration gives three fresh Match and resolution. Unchanged passing repeat reuses the run. Reintroduction reopens as recurring. |
+| F, G | See native outage and recovery above. Every completed benchmark full run has three Match plus one About gap and stays Incomplete. |
+| H | Original dialog and restored state each gave nine Match. Broken row gave six Match and three action-group Adjust across 320, 390 and 1280. Separate 13-case geometry exercise checked the 171 px stack and 172/173 px row boundary, longer text, 200% enlargement, RTL and deliberate faults. Existing approved 320 × 710 scope and original bytes retained. |
+| I, J | Isolated fixtures exercise preview, rejection, changed evidence, consent, adoption, conflicting replacement, withdrawal and rollback. Unknown consumers cannot inherit an approval. |
+| K, L | Tests exercise torn writes, concurrent updates, branch isolation, missing and altered evidence, damaged decisions, legacy behavior, upgrade, preference preservation, removal and project isolation. These are local tests without native credit. |
+
+Dashboard proposal and rendered build reviewed together at 320 × 710, 390 × 844 and 1280 × 900 with keyboard, focus, touch and evidence navigation. Actual data includes a recurrence, previous resolution, revoked scope and training rule version. David explicitly accepted these V5 visuals and usability. No expansion of the V4 acceptance. Contact sheets of the pilot and dialog covered 68 distinct rendered pages from 76 PDF pages. Chromium opened 66 pilot and 70 dialog dashboard targets without errors.
+
+### Performance
+
+Separate disposable copies of V4 and V5 on the same host, same dedicated driver, browser build, 390 × 844 table fixture and optional three-session limit. Default remains sequential. Five mixed cycles per version, V4 block first. Alternate Maple and Acorn in Orders, then use the same CSS sequence each cycle. Measure subprocess start through exit, including report generation. Reconcile the candidate file hashes, affected pages, ledger, receipt, reuse IDs and rendered outputs. Check for unchanged file inventory and modification times around each lookup. Percentage change uses the ratio of medians. Ranges include slow attempts within completed cycles.
+
+| Case, n=5 each | V4 median (min–max) | V5 median (min–max) | Change |
+| --- | ---: | ---: | ---: |
+| Full | 3079.68 (2638.72–3290.25) | 2846.10 (2782.35–5844.73) | −7.58% |
+| One edit | 2346.56 (1973.23–3004.62) | 2195.47 (2025.12–2610.75) | −6.44% |
+| Shared failure | 3030.60 (2756.43–3138.74) | 3061.52 (2831.64–3394.47) | +1.02% |
+| Repeat failure | 2858.37 (2786.64–3079.22) | 3128.88 (2811.02–3263.36) | +9.46% |
+| Restoration | 2930.40 (2769.50–3163.29) | 3238.78 (2869.58–3597.45) | +10.52% |
+| Passing reuse | 568.09 (431.96–717.30) | 606.10 (553.49–869.54) | +6.69% |
+| Local lookup | 277.83 (243.44–312.79) | 486.42 (398.40–655.33) | +75.08% |
+
+The dashboard and read-only lookup agreed on 3/4 evaluated, 3 Match, 0 Adjust, 1 Unverified, one resolved cause, zero open, 15 eligible manual edits with 15 receipts, five reuses and zero missing or duplicate deliveries. The 25 fresh reviews had median internal 2390. The independently recorded five full pairs gave −1.32% for internal time and five external lookups gave median 486.42. The dashboard's internal timing excludes process and publication overhead. Full project clearance would be wrong. Inventory, hashes and modification times of the measured project were identical before and after the final lookup. No AI call was involved.
+
+Restoration exceeded the 10% review budget and lookup exceeded 15%. The historical 292.78 lookup was not the baseline. A separate cumulative profile showed 26 receipt validations versus two, 667 path resolutions versus 102 and 376 V5 file hash calls. History is checked for governance because latest-only lookup lost open work and resolutions. Removed an extra snapshot by reusing the first and checking again after projection. Retained artifact and path checks. No token savings inferred.
+
+Failed attempts retained separately. Two initial port preflights encountered a busy socket before measurement. A preliminary five-cycle V5 block before final race hardening had medians 2833.08, 2253.44, 3223.48, 3236.82, 2953.33 and 624.89 for the first six cases. The first corrected rerun stopped in cycle one with a configuration timeout and cleanup failure on repeat14, two Adjust and one Unverified. A separate lifecycle recheck under load hit two cleanup timeouts on its first shared edit. Neither was counted as a successful cycle. The unchanged five-cycle retry supplied the V5 column. These results do not guarantee timing reliability.
+
+Internal restoration medians rose from 2407 to 2531 while dashboard publication medians rose from 311.08 to 349.08. The initial V5 block had only +0.78% wall-clock restoration overhead. Five samples cannot isolate scheduling effects. Separate simulated PostToolUse invocations in two fresh copies with no browser, client trust or Stop produced five observations each and zero receipts as intended. Process medians were 325.66 (304.68–346.77) on V4 and 320.76 (316.79–335.91) on V5, −1.50%. Native timing above includes client work.
+
+The unchanged lifecycle retry after the scanner load subsided passed with three raw Adjust throughout exception and revocation, passing reuse and fresh recurrence. Its five reports produced 34 PDF pages, 26 distinct pages inspected and 66 targets opened. For both complete V5 measurement blocks, V4 and the two interrupted benchmark or lifecycle attempts, 81 JSON and Markdown report sets and 413 PDF pages were checked including artifact hashes. Reviewed 140 distinct rendered pages on contact sheets. Opened 825 linked targets in Chromium with zero errors. Across all eight V5 projects, 609 distinct project-local reference, actual and highlight paths decoded. Cause and resolution links were matched to underlying page, rule, run and raw outcome. Replaying the final evaluator over each retained ordinary native summary reproduced the dashboard metrics, including eligible counts 1, 2, 3 and resolved counts 0, 1, 1.
+
+### Regression and security
+
+Run `node --test` and `python -B -m unittest discover -s tests -p "*_test.py" -v` with the pinned PDF dependencies in a clean exported index. Initial integrated run had 123 Node passes and 337 Python passes of 339. The final code and tests at tree `d19733ff2683f9dd087253580ab81490f0486ad1` had 123/123 Node, 339/341 Python in 391.008 s including all 29 governance cases. Only STATUS and VALIDATION were subsequently updated. Both Python runs ended with one error and one skip. In verify_state_test.InventoryTest.test_invalid_input_and_links Windows returned 1314 creating link.js. style_standard_pdf_test.test_symlink_image_escape_is_rejected_if_supported skipped for the same missing privilege. The suite is not green. No policy change or reuse of old Linux results. An initial sandboxed focused command could not run the Node installer. The authorized rerun exposed the expected regression before its fix.
+
+Local disposable scans with no code uploads or workflow changes. Gitleaks 8.30.1 scanned all 62 reachable history commits and the staged export with no leaks reported. ClamAV 1.5.5 with updated official databases reported zero infected among 384 files. pip-audit 2.10.1 reported no known vulnerabilities for ten exact pins. CodeQL 2.27.6 security-extended scanned 66 Python files with zero alerts and 38 JavaScript/TypeScript files with five alerts. Two catalog-preview.test.mjs lines 59 and 99 are test assertions, not input filters. The three verify_dashboard.mjs URL sinks at 44, 378 and 417 receive validated local report or image names. Focused checks refused 12 invalid image names, six invalid run IDs and 15 invalid tile URLs, omitted four unknown artifacts and retained valid links. No confirmed exploitable finding in this scope. Independent review rechecked the projection and timing fixes. External timing provenance still depends on the independent observer.
+
+### Corrections and rechecks
+
+Initial governance tests failed before the implementation existed. Added regressions and corrected stale or torn decision history, changed owner and evidence binding, obsolete mappings, missing source attribution, dropped Adjust alongside unknown checks, loss of other affected pages after a single edit, age and deferral handling, old instruction block upgrades, mobile menu visibility and alignment. Later tests reproduced stale lookup during a concurrent edit and mismatched, duplicate or nonfinite timing inputs. Revalidate after projection and bind each timing to its exact run and candidate digest. The focused race and timing tests passed. Test harness corrections compared affected IDs as a set, checked the locked file inventory outside the Windows lock while retaining the lookup inside it, and used the actual fixture root for timing files. No legacy tests were changed.
+
 ## V4 dialog acceptance and mixed workload at 884a603
 
 December 12, 2026. David explicitly accepted the fictional dialog visuals

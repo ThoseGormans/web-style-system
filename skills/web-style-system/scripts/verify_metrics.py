@@ -97,6 +97,8 @@ def check_rows(run, prefix):
         pairs={p['check']:p for p in page['comparisons']}
         for c in page['checks']:
             rule=rules.get(c['ruleId'],{})
+            if run.get('governance') and 'binding' in c:
+                rule=dict(rule,expected=c['binding']['expected'])
             pair=pairs.get(c['id'],{})
             expected=c['expected']
             actual=c['observed']
@@ -139,6 +141,12 @@ def check_rows(run, prefix):
             if c.get('layout'):
                 checks[-1]['layout']=c['layout']
             row=checks[-1]
+            if run.get('governance') and 'binding' in c:
+                row['binding']=c['binding']
+                if c.get('highlight'):
+                    img=c['highlight']
+                    require(run['artifacts'][img['path']]==img['sha256'],'Missing highlighted difference.')
+                    row['highlight']=picture(img,prefix)
             if 'baseOutcome' in c:
                 row['baseOutcome']=c['baseOutcome']
             if 'accessibility' in spec and expected:
@@ -229,6 +237,8 @@ def evidence(home, edit, run):
         delay=when-datetime.fromisoformat(edit['time']).timestamp()
         if 0<=delay<86400:
             result.update(receipt=round(delay*1000,2),estimated=True)
+    if run.get('governance'):
+        result['governanceId']=run['governance']['identity']
     return safe(result)
 
 
@@ -441,7 +451,11 @@ def collect(home):
             item.update(status='Stale',result='Unknown',measured=0,unresolved=item['required'])
         for row in rows:
             row['inventoryUnknown']=True
-    return summarize(dict(schema='dashboard/3',fictional=bool(plan.get('fictional')),updated=now(),
+    result=summarize(dict(schema='dashboard/3',fictional=bool(plan.get('fictional')),updated=now(),
                           revision=digest(source),freshness=freshness,rows=rows,warnings=sorted(warnings),
                           pages=pages,gaps=source['gaps'],
                           basis='Scoped edit journal, validated receipts and rendered checks. Manual baselines and unchanged retries excluded.'))
+    if config.get('governance'):
+        import verify_governance
+        result['governance']=verify_governance.project(root,home,config,plan,state,rows,warnings)
+    return result

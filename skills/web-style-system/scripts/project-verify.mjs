@@ -12,7 +12,10 @@ const begin = '<!-- ' + prefix + 'begin -->';
 const end = '<!-- ' + prefix + 'end -->';
 const off = '<!-- ' + prefix + 'off -->';
 // The previous packaged instruction block, normalized to LF from begin through end.
-const previousBlockSha256 = '36ab2dabc3901be8585e5ab3439219b74142f670119e64bc6c886366b1093a8d';
+const previousBlockSha256 = new Set([
+  '36ab2dabc3901be8585e5ab3439219b74142f670119e64bc6c886366b1093a8d',
+  '3dc3ef94135a396fde42e684a6a00a4498e31a75b1e6e8bbb25b48ac5ea305f7'
+]);
 const normalLines = text => text.replace(/\r\n|\r/g, '\n');
 
 async function instructionPath(project, file) {
@@ -75,7 +78,7 @@ function managedSetting(body, block) {
   const expected = disabled ? off : block;
   const saved = normalLines(body.slice(start, stop));
   const legacy = !disabled && saved !== expected &&
-    createHash('sha256').update(saved).digest('hex') === previousBlockSha256;
+    previousBlockSha256.has(createHash('sha256').update(saved).digest('hex'));
   if (start < 0 || (saved !== expected && !legacy) ||
       body.split(prefix).length !== (disabled ? 2 : 3) ||
       (start > 0 && !/[\r\n]/.test(body[start - 1])) ||

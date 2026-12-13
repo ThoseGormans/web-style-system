@@ -78,6 +78,20 @@ const findings=rules.map(rule=>{
     && b.top>=-0.5 && b.left>=-0.5 && b.bottom<=innerHeight+.5 && b.right<=innerWidth+.5;
   const fit=n.scrollWidth<=n.clientWidth+1 && n.scrollHeight<=n.clientHeight+1;
   const info={visible,fit,values:Object.fromEntries(rule.names.map(k=>[k,s.getPropertyValue(k)]))};
+  if(rule.governed){
+    // Report only a single literal selector. Never return stylesheet text.
+    info.declarations={};
+    try {
+      const sheetRules=[...document.styleSheets].flatMap(sheet=>[...sheet.cssRules]);
+      for(const k of rule.names){
+        const matches=sheetRules.filter(r=>r.style?.getPropertyValue(k)&&r.selectorText&&n.matches(r.selectorText));
+        if(matches.length===1 && !n.style.getPropertyValue(k) &&
+           matches[0].style.getPropertyValue(k)===info.values[k] &&
+           /^[.#]?[A-Za-z][a-zA-Z0-9_-]*$/.test(matches[0].selectorText))
+          info.declarations[k]=matches[0].selectorText;
+      }
+    }catch{info.declarations={}}
+  }
   if(rule.group)info.group=pair(n,rule.group);
   if(rule.access)info.access=access(n,s,b,rule,fit);
   if(rule.visual){
@@ -199,6 +213,8 @@ def capture(settings, ctx, revision, rules):
         args=[]
         for r in rules:
             arg={"selector":r["rule"]["selector"],"names":list(r["expected"])}
+            if settings.get("governance"):
+                arg["governed"]=True
             policy=r["rule"].get("actionGroup")
             if verify_layout.valid(policy):
                 arg["group"]={k:policy[k] for k in ("members","clearance")}
@@ -280,6 +296,9 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None):
     key=page["id"]
     stem=stem or key
     result=dict(page=key,route=page["route"],context=ctx,revision=revision,checks=[],comparisons=[],concerns=[],images=[])
+    if model and model.get("governance"):
+        from governance_decisions import for_page
+        model=for_page(model,model["governance"],key)
     rules={row["id"]:row for row in model["style"]["rules"]} if model else {}
     selected=[]
     for rid in page["rules"] or [None]:
@@ -349,6 +368,8 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None):
                                                   for prop in rule["expected"]):
             continue
         item["observed"]={k:actual[k] for k in rule["expected"]}
+        if settings.get("governance"):
+            item["declarations"]=facts.get("declarations",{})
         different=[k for k,v in rule["expected"].items() if not matches(actual[k],v,rule.get("tolerance",{}).get(k))]
         refs=[ref for ref in model["references"].get(rule["id"],[]) if comparable(ref,ctx) and not ref.get("unavailable")
               and ref.get("engineVersion",result["engineVersion"])==result["engineVersion"]]
@@ -371,6 +392,11 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None):
                 pass
         if not pair["reference"]:
             item["reason"]="Supply one approved reference with matching capture conditions."
+        elif settings.get("governance") and 'visual' not in spec and dest.suffix.lower()=='.png':
+            # Inspection aid only. A pixel difference does not change the approved property test.
+            tile=verify_visual.compare_tile(folder,f'{stem}-v5-{number}.png',pair['reference'],
+                                             pair['current'],{'pixels':0},[],[])
+            item['highlight']=tile['diff']
         if different:
             item.update(outcome="Adjust",differences=different,
                         reason="Review the measured difference in "+", ".join(different)+".")

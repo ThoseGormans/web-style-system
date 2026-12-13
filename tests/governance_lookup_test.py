@@ -1,0 +1,116 @@
+"""End-to-end local checks using synthetic measurements, no native credit."""
+from unittest.mock import patch
+import json
+import runpy
+import subprocess
+import sys
+
+from verify_cli_test import Command, SCRIPTS, vs
+from verify_capture_test import image, mock_capture
+import verify
+import verify_governance as governance
+
+
+class Lookup(Command):
+    def decide(self,*args):
+        p=subprocess.run([sys.executable,'-B',SCRIPTS/'governance_decisions.py',*args],
+                         cwd=self.root,capture_output=True,text=True)
+        self.assertEqual(p.returncode,0,p.stdout+p.stderr)
+        return json.loads(p.stdout)
+
+    def setUp(self):
+        super().setUp()
+        ref=self.root/'style/approved.png'
+        ref.write_bytes(image(color='navy'))
+        path=self.root/'style/approval.json'
+        model=vs.read_json(path)
+        model['references']={'TABLE-01':[dict(context=vs.context(self.plan,p),
+            image=dict(path='style/approved.png',sha256=vs.file_hash(ref))) for p in self.plan['pages'][:3]]}
+        path.write_text(json.dumps(model))
+        self.setup()
+        self.decide('enable')
+        self.lookup=runpy.run_path(str(SCRIPTS/'local-result.py'))['current_result']
+        self.edit()
+        self.review()
+
+    def review(self):
+        def capture(settings,ctx,rev,rules):
+            found=mock_capture(ctx,rev,'14px')
+            found['findings'][0]['declarations']={'font-size':'th'}
+            return found
+        with patch.object(verify.browser,'capture',side_effect=capture):
+            verify.run(self.root,self.home,vs.load(self.home/'config.json'),'manual')
+
+    def test_upgrade_preserves_history_and_owned_instruction_boundaries(self):
+        file=self.root/'AGENTS.md'
+        config=vs.load(self.home/'config.json')
+        head=config['governanceHead']
+        legacy='\n\n'.join(block for block in config['added'].split('\n\n')
+                           if not block.startswith('If this project opted'))
+        prefix='Keep my instructions.\n'
+        suffix='Keep this addition too.\n'
+        file.write_bytes((prefix+legacy+suffix).encode())
+        vs.save(self.home/'config.json',dict(config,added=legacy))
+        self.setup()
+        self.assertEqual(vs.load(self.home/'config.json')['governanceHead'],head)
+        self.assertIn('governance_decisions.py',file.read_text())
+        self.call('remove')
+        self.assertEqual(file.read_text(),prefix+suffix)
+
+    def test_local_read_retains_other_pages_after_single_edit(self):
+        page=self.root/'site/orders.html'
+        page.write_text(page.read_text().replace('Maple','Acorn'))
+        self.review()
+        result=self.lookup(self.root,self.home)
+        self.assertEqual(set(result['affected']),{'orders'})
+        self.assertEqual(result['governance']['metrics']['activeViews'],3)
+        self.assertEqual(result['governance']['metrics']['open'],1)
+
+    def test_edit_during_projection_invalidates_raw_result(self):
+        original=governance.project
+        def race(*args,**kwargs):
+            result=original(*args,**kwargs)
+            (self.root/'site/header.css').write_text('th { font-size: 15px }')
+            return result
+        with patch.object(governance,'project',side_effect=race):
+            self.assertIsNone(self.lookup(self.root,self.home))
+
+    def test_mutation_during_decision_read_is_unknown(self):
+        original=governance.evaluate
+        def race(*args):
+            projection=original(*args)
+            path=self.home/'decisions.v5.json'
+            vs.save(path,dict(vs.load(path),head='changed'))
+            return projection
+        with patch.object(governance,'evaluate',side_effect=race):
+            result=self.lookup(self.root,self.home)
+        self.assertEqual(result['governance']['status'],'Unknown')
+
+    def test_exact_expiry_without_edit_or_writer_lock(self):
+        prop=self.root/'proposal.json'
+        prop.write_text(json.dumps(dict(kind='exception',rule='TABLE-01',pages=['orders'],
+              reason='Fictional control',expires='2040-03-02T10:00:00Z')))
+        token=self.decide('preview','--proposal',prop.name)['reviewed']
+        self.decide('record','--proposal',prop.name,'--owner','Fictional owner','--fictional-consent','--reviewed',token)
+        def snapshot():
+            return {p:(p.stat().st_mtime_ns,vs.file_hash(p)) for p in self.home.rglob('*') if p.is_file()}
+        with vs.lock(self.home):
+            pass
+        before=snapshot()
+        with vs.lock(self.home):
+            for t,active in [('09:59:59.999',2),('10:00:00',3),('10:00:01',3)]:
+                with patch.object(verify.hooks,'now',return_value='2040-03-02T'+t+'Z'):
+                    result=self.lookup(self.root,self.home)
+                self.assertEqual(result['governance']['metrics']['activeViews'],active)
+                self.assertEqual(result['counts']['Adjust'],3)
+        self.assertEqual(before,snapshot())
+
+    def test_unknown_consumer_and_corrupt_decision_never_clear(self):
+        (self.root/'site/new.html').write_text('<table></table>')
+        self.assertIsNone(self.lookup(self.root,self.home))
+        self.review()
+        result=self.lookup(self.root,self.home)['governance']
+        self.assertEqual(result['status'],'Unknown')
+        self.assertIn('site/new.html',result['gaps'])
+        (self.home/'decisions.v5.json').write_text('broken')
+        self.assertIsNone(self.lookup(self.root,self.home))

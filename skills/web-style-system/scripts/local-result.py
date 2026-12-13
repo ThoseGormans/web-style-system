@@ -19,15 +19,16 @@ def current_result(root, home):
     state_path = state.local(home, 'state.json')
     config = state.load(config_path)
     saved = state.load(state_path)
-    plan, current, _, issue = verify.snapshot(root, config)
+    snapshot = verify.snapshot(root, config)
+    plan, current, _, issue = snapshot
     if issue or saved.get('pending') or saved['source'] != current or not saved.get('last'):
         return None
 
     # Verify journal order and current evidence using the dashboard validators.
     # Repeats and historic report contents cannot establish freshness.
     warnings = set()
-    rows = metrics.records(home, plan, saved, warnings, True)
-    latest = rows[-1] if rows else None
+    rows = metrics.records(home, plan, saved, warnings, not config.get('governance'))
+    latest = next((row for row in reversed(rows) if not row.get('reused')),None)
     # Excluded branches and optional timing samples do not affect this scope.
     if (metrics.INVENTORY_GAP in warnings or not latest or latest['sequence'] != saved['sequence']
             or latest['source'] != state.digest(current) or latest['duplicates']
@@ -35,9 +36,16 @@ def current_result(root, home):
             or latest['observer'] not in metrics.ORIGINS):
         return None
 
+    if config.get('governance'):
+        import verify_governance
+        governance=verify_governance.project(root,home,config,plan,saved,rows,warnings,snapshot)
     # Never contend for the hook writer lock. Revalidate the source, evidence
     # and checkpoint in case a writer or editor changed them during the scan.
-    if verify.snapshot(root, config)[1] != current:
+    _, final, _, problem = verify.snapshot(root, config)
+    if problem and config.get('governance'):
+        return dict(outcome='Unavailable',governance=dict(schema='governance/5',status='Unknown'),
+                    nextAction='Check the current approval and decision history.')
+    if final != current or problem:
         return None
     run = verify.receipt(home, saved['last'])
     if (not run or run['editId'] != latest['id'] or run['runId'] != latest['run']
@@ -49,14 +57,18 @@ def current_result(root, home):
             return None
         outcome = verify.PASS
     counts = Counter(c['status'] for c in latest['checks'])
-    return metrics.safe(dict(outcome=outcome, runId=latest['run'], revision=latest['source'],
+    result=metrics.safe(dict(outcome=outcome, runId=latest['run'], revision=latest['source'],
                              observedBy=latest['observer'], producer=latest['origin'],
                              affected=latest['affected'], excluded=latest['excluded'],
                              counts={k:counts[k] for k in ('Match','Adjust','Unverified')}))
+    if config.get('governance'):
+        result['governance']=governance
+    return result
 
 
 def main():
     argparse.ArgumentParser(description=__doc__).parse_args()
+    home = None
     try:
         root = Path.cwd().resolve(strict=True)
         home = state.local(root, state.PRIVATE)
@@ -64,11 +76,17 @@ def main():
     except metrics.INVALID + (RuntimeError, subprocess.SubprocessError):
         result = None
     if result is None:
-        print(json.dumps(dict(outcome='Unavailable',
-                              nextAction='Run verify.py doctor and check the journal before relying on a result.')))
+        unavailable=dict(outcome='Unavailable',
+                         nextAction='Run verify.py doctor and check the journal before relying on a result.')
+        try:
+            if home and state.load(state.local(home,'config.json')).get('governance'):
+                unavailable['governance']=dict(schema='governance/5',status='Unknown')
+        except metrics.INVALID+(RuntimeError,):
+            pass
+        print(json.dumps(unavailable))
         return 3
     print(json.dumps(result))
-    return {verify.PASS: 0, verify.ADJUST: 1, verify.GAP: 2}[result['outcome']]
+    return {verify.PASS: 0, verify.ADJUST: 1, verify.GAP: 2, 'Unavailable': 3}[result['outcome']]
 
 
 if __name__ == '__main__':

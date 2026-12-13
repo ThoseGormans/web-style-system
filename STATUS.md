@@ -1,5 +1,17 @@
 # Web Style System development status
 
+## V5 continuous design governance · 2026-12-12
+
+**Tested with limitations. Dashboard visuals and usability accepted.** See [operation and rollback](docs/V5-GOVERNANCE.md) and the [V5 trial record](VALIDATION.md#v5-continuous-governance--controlled-windows-trials). No deployment. README and REQUIREMENTS point to the V5 contract. The skill and runtime guide explain opt-in, the disposable example reproduces the decisions, and VALIDATION records failures separately.
+
+Final regression checkpoint on develop from `1f3801c`. 123 Node passes and 339 Python passes, one Windows symlink error and one related skip. Endpoint-free lookup and dashboard metrics reconciled. Five paired cycles completed. Full-review median decreased 7.58%, restoration increased 10.52% and lookup increased 75.08%. Keep the latter two budgets and intermittent driver timeouts open. Verify any future optimization against the same historical artifacts and interrupted edits. Final runtime changes have local regression coverage and no second live client run.
+
+David approved the plan and both dashboard designs, then accepted the V5 dashboard visuals and usability after paired reviews at 320, 390 and 1280 px. This applies to the fictional dashboard shown, including its recurring issue and revoked exception. It grants no application, rule, reference or release approval. The V4 decision at `884a603` remains limited to the original fictional dialog at 320 × 710. Speech is Unverified and the 60% equivalent-session token target remains open.
+
+- Decision checkpoint. `governance_decisions.py`, `verify_state.py`, `verify_capture.py`, `verify.py` and `verify_hooks.py` reuse the existing approval, exact conditions and automatic path. The new registry is opt-in. `project-verify.mjs` and `templates/VERIFY-AFTER-EDITS.md` preserve installation and scoped guidance.
+- Evidence checkpoint. `verify_governance.py`, `verify_metrics.py`, `verify_reports.py` and `local-result.py` reconcile current obligations, exceptions, history and read-only lookup. `verify_dashboard.mjs` and `verify_dashboard.css` separate developer work, owner choices and gaps. The four `tests/governance*` suites cover these changes.
+- Native checkpoint. Three ordinary Codex edits, three receipts, zero duplicates. One additional interrupted edit had no receipt. Recovery produced a fresh receipt. The separate lookup history correction is covered by local regression checks. See [validation](VALIDATION.md) for build boundaries and limitations.
+
 ## December 12, 2026 | V4 dialog accepted
 
 David accepted the V4 fictional dialog visuals and usability at `884a603`

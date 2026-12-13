@@ -5,6 +5,8 @@ description: Guide an owner through visual standards, page audits and local fixe
 
 # Web Style System
 
+For a project that explicitly enabled V5, consult [scoped guidance and decisions](references/verify-runtime.md#continuous-design-governance) before editing a mapped page. Reuse approved decisions. Keep developer corrections separate from owner choices. Never enable governance or record consent from a dashboard interaction.
+
 Use this skill for an evidence-backed visual standard, consistency audit or authorized presentation implementation. The default **format review** preserves geometry and covers selected typography and text colors. For action colors, require an explicit control, state and color property. A general forms topic cannot authorize a panel fill. **Component alignment** additionally covers explicitly approved table, card, header/footer, spacing, alignment and responsive rules. Read the [scope and symmetry contract](references/consistency.md); a wish for consistency is not approval of each proposed geometry change. Preserve copy, icons/images, meaningful fills and workflows. The [format contract](references/design.md#css-format-contract) defines the narrower default.
 
 Use the [working roles](references/roles.md) to assign clear responsibilities. Delegate independent work when available and useful. Keep implementation and final verification separate where feasible; a single agent may use explicit role passes without claiming independence. No particular model is required.

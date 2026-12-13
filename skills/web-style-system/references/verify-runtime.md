@@ -1,5 +1,34 @@
 # Verify after page edits with the V3 dashboard
 
+## Continuous design governance
+
+V5 adds an optional project record within the same four phases. Install or upgrade the whole skill using the existing installer, preserve the project instructions and run the existing setup with the same host, approved plan, driver and origin. Check doctor, the preference and actual client trust after an upgrade. Keep an opt-out in force. Never assume a changed hook is trusted. In an enabled verification project, with separate owner agreement to governance, run from the project root
+
+```sh
+python -B .agents/skills/web-style-system/scripts/governance_decisions.py enable
+python -B .agents/skills/web-style-system/scripts/verify.py run --full
+python -B .agents/skills/web-style-system/scripts/governance_decisions.py guide --page orders
+```
+
+Replace orders with the exact plan ID before an edit. Check component, source, decision ID, version, expected properties and conditions. Reuse the shared CSS. Missing coverage needs mapping and review. A shared change expands through the configured imports and consumers. Normal automatic verification remains the trigger. Never use a manual run to claim native execution.
+
+Use the same decision script with `inspect` for the local history. For unresolved choices, show the owner the matched evidence, scope, rule and reason. Offer restoration first when an approved rule already applies. Ask about variants or deferral only for outstanding decisions. Prepare a private project-relative JSON proposal outside source roots. Always include kind, rule ID in `rule`, distinct exact plan IDs in `pages`, and a short non-sensitive `reason`.
+
+| kind | Additional fields |
+| --- | --- |
+| adopt or replace | Distinct version and expected map with the same property keys |
+| withdraw | None |
+| rollback | target equal to the earlier applicable decision ID |
+| exception | One page only and future expires in UTC ending in Z |
+| revoke | One page only and target equal to its exception ID |
+| defer | Optional due in UTC ending in Z |
+
+Run `preview --proposal proposal.json`. Review before, after, impact, newly uncovered views, invalidation and unchanged approvals together with the exact evidence. With the named approver's explicit response to that preview only, run `record --proposal proposal.json --reviewed HASH --owner "APPROVER" --consent`. Include `--reject` for explicit rejection. Replace HASH with reviewed and APPROVER with the exact approved name. Fictional plans require `--fictional-consent` instead, only for synthetic trials. A digest detects changes and cannot authenticate a person. Re-preview any changed input. Never promote a candidate capture. Reverify after rule changes and rollback. A different expectation still needs independently approved references.
+
+Exceptions apply only to a measured, evidenced difference for one version and condition. They preserve Adjust, required accessibility checks and the recorded outcome. At expiry, use `python -B .agents/skills/web-style-system/scripts/local-result.py` without editing. Refresh a historical dashboard with `verify.py dashboard` from the installed scripts directory using the project root as working directory. Keep Unknown and Unavailable visible. No report action grants permission.
+
+Use `disable` to stop applying governance and retain its history. Check the remaining base standard before relying on a new full review. To revert software, preserve private evidence, remove only the owned integration using the installed verifier's original removal procedure, restore the earlier complete package and repeat the original setup and verification. Do not overwrite the decision journal. On interruption, conflicting heads or integrity failure, stop writers, preserve both files, compare with a trusted matching project backup including all later decisions and revocations, and recover only an intact current pair. Otherwise leave governance unknown and escalate for owner review.
+
 The preference expresses the owner's choice. A running watcher or observed client event supplies the trigger.
 A current result needs its own evidence. Keep these facts separate when you report status.
 

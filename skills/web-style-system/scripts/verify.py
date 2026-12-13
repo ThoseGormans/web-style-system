@@ -38,6 +38,17 @@ def snapshot(root,config):
         if limit>1:
             engine.append(limit)
     current.update(standard=digest(model),version=hooks.fingerprint(),engine=digest(engine))
+    if config.get("governance"):
+        current["governance"]="unknown"
+        if model:
+            import governance_decisions
+            try:
+                registry=governance_decisions.read(root,state.local(root,state.PRIVATE),config,plan,model)
+                current["governance"]=registry["identity"]
+                model["governance"]=registry
+            except (OSError,ValueError,KeyError,TypeError):
+                model=None
+                problem="Governance unknown. Check the project decision history and repeat verification."
     return plan,current,model,problem
 
 
@@ -235,6 +246,7 @@ def run(root,home,config,trigger,full=False,observe=False,turn=None,continuation
     stamp=hooks.now()
     revision=digest(current)
     affected=[p for p in plan["pages"] if p["id"] in edit["affected"]]
+    registry=(model or {}).get("governance")
     for row in browser.inspect_pages(root,folder,plan,affected,model,revision,config):
         key=row["page"]
         row["beforeReason"]="No matching capture of the immediately preceding source."
@@ -248,6 +260,9 @@ def run(root,home,config,trigger,full=False,observe=False,turn=None,continuation
                 atomic(path,raw)
                 row.update(before=dict(path=path.name,sha256=file_hash(path),revision=before["revision"]),beforeReason=None)
         for check in row["checks"]:
+            if registry:
+                from verify_governance import bind
+                bind(root,current,registry,key,check)
             source_hint(root,plan,key,check,edit)
             check.update(context=row["context"],evidence=row["images"],approval="applicable" if check["expected"] else "unresolved")
         for pair in row["comparisons"]:
@@ -291,9 +306,14 @@ def run(root,home,config,trigger,full=False,observe=False,turn=None,continuation
               pages=pages,checks=checks,comparison=pairs,impact=edit,summary=status,fixes=[])
     # The independent edit entry survives a failure anywhere in rendering or delivery.
     from verify_reports import reports,dashboard
+    if registry:
+        from verify_governance import receipt_summary
+        data["governance"]=receipt_summary(data,registry)
+        if counts["Adjust"] and data["governance"]["actions"]:
+            status["nextAction"]=data["governance"]["actions"][0]
     reports(folder,data)
     data["artifacts"]={p.name:file_hash(p) for p in folder.iterdir()
-                       if p.suffix in {".md",".pdf"} or ('-v4-' in p.name and p.suffix=='.png')}
+                       if p.suffix in {".md",".pdf"} or (('-v4-' in p.name or '-v5-' in p.name) and p.suffix=='.png')}
     if snapshot(root,config)[1]!=current:
         raise ValueError("Source changed while writing the report. Rerun before reporting success.")
     status["elapsedMs"]=round(1000*(time.monotonic()-start),2)
