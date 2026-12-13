@@ -23,7 +23,11 @@ def time_string(value):
 
 def safe(value):
     scan_private(value)
-    require(not re.search(r'(?i)(\b[a-z]:[/\\]|/(users|home)/|[\w.+-]+@[\w.-]+\.\w+)',json.dumps(value)),
+    text = json.dumps(value)
+    # This is a presence check. The final allowed character before @ proves
+    # a nonempty local part without rescanning every suffix of a long label.
+    require(not re.search(r'(?i)\b[a-z]:[/\\]|/(users|home)/', text)
+            and ('@' not in text or not re.search(r'[\w.+-]@[\w.-]+\.\w+', text)),
             'Private path or identifier.')
     return value
 

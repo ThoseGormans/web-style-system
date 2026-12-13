@@ -2,11 +2,39 @@
 """Exercise supported entry points. Never synthesize live-host evidence here."""
 import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
+import unittest
 from unittest.mock import patch
 from directory_link import directory_link
-from verify_cli_test import Command, vs
+from verify_cli_test import Command, SCRIPTS, vs
 import verify
+import verify_metrics
+
+
+class PrivateLabels(unittest.TestCase):
+    def test_unbroken_label_and_incomplete_address_finish_promptly(self):
+        # Bound the probe in a child so a quadratic regression cannot hang discovery.
+        probe = """
+from verify_metrics import safe
+for suffix in ('', '@local'):
+    label = 'a' * 65536 + suffix
+    if safe(label) != label:
+        raise ValueError('Label changed')
+"""
+        subprocess.run([sys.executable, '-B', '-c', probe], cwd=SCRIPTS, timeout=10, check=True)
+
+    def test_nested_identifiers_and_paths_are_still_private(self):
+        for value in ('a@b.c', 'owner+label@sub.example.test', '-@x.y', 'é@x.y',
+                      'a' * 65536 + '@x.y', r'Z:\private', '/HOME/example', '/Users/example'):
+            with self.subTest(prefix=value[:12]):
+                with self.assertRaises(ValueError):
+                    verify_metrics.safe([{'label': value}])
+                with self.assertRaises(ValueError):
+                    verify_metrics.safe({value: 'label'})
+        for value in ('@example.test', 'x@localhost', 'x @example.test', 'status-ok'):
+            self.assertEqual(verify_metrics.safe(value), value)
 
 
 class Dashboard(Command):

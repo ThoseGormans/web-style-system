@@ -1,5 +1,55 @@
 # Package validation
 
+## V6 follow-up from f92da77
+
+### Native timing on the original checkpoint
+
+The native trials used the original f92da77 package in two fresh fictional projects, Chromium 151.0.7922.34, three reviewed project commands and no watcher. These measurements do not cover the later privacy patch. Table reviews used three independent sessions. Card reviews used two. Manual setup and fault resets did not count as native repairs. Times are milliseconds. The edit clock begins with the first edited bytes and ends with the primary receipt.
+
+| Table | Original review | Patch | Recheck | Stop | Edit to receipt |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 2641 | 181.655 | 2268.820 | 6047 | 10342.235 |
+| 2 | 3594 | 182.975 | 2348.453 | 7265 | 10812.242 |
+| 3 | 2797 | 192.503 | 2588.698 | 6737 | 11726.771 |
+| 4 | 2656 | 183.438 | 2540.022 | 6429 | 9432.760 |
+| 5 | 2719 | 195.151 | 2649.415 | 6801 | 10837.731 |
+
+Five initial 14 px edits produced five verified 16 px corrections and five primary receipts. Each had three original Adjust and three fresh Match. Median detection 2719 ms with one overrun in trial 2. Median edit to receipt 10812.242 ms. No claim of universal reliability or speedup from one earlier sequential observation.
+
+All five card edits yielded 48 Match and 16 Adjust across eight views. Edit to receipt took 23.798, 32.962, 24.659, 25.544 and 24.121 seconds. Only the last two completed the shared correction with 64 fresh Match. Both exceeded 20 seconds. The first three restored the exact 14 px edit before saving a corrected review. The second exceeded 30 seconds and Chromium returned blank URLs for recent_saved and recent_pending during restoration. That review retained 36 Match, 12 Adjust and 16 Unverified with restorationVerified false. The other two restorations confirmed the original fault. Three separate manual resets each returned 64 Match. No failed attempt counts as a successful repair.
+
+A Windows control using the real journal and a simulated successful recheck reproduced error 5 when replacing an open journal. Closing the reader allowed publication. Recovery restored the original and a duplicate ID did not attempt a second patch. During the last two live trials the independent observer used metadata during journal publication and verified full journal and head checksums afterward. Intermediate contents were unobserved. Contention is plausible but the live cause remains unproven.
+
+Order C1 D1 D2 C2 C3 D3 D4 C4 C5 D5, C for tables. Ten primary receipts for ten edits, 156 browser sessions closed including setup and resets, 154 screenshots. Native counters totaled 1,919,100 tokens including 1,679,616 cached. These different tasks do not establish savings. Temporary project trust, adapters and correction permissions removed. One cleanup query timed out before a fresh listing confirmed zero active approvals. Local records include wss-f92-native-report.md, wss-f92-stats.txt and f92/race.log under evidence.
+
+### Equivalent sessions on f92da77
+
+Five manual fresh and unchanged pairs consumed exactly ten approved starts. Alternate LF and CRLF in the fictional shared header for fresh input, then retain source, references and receipt for repeat. Same ephemeral read-only configuration, compressed skill paths, gpt-6.3-astra low effort, default tier, prompt, tools and answer. Each thread used one real verifier call and two reconciled model counters. No hooks or watcher. Three fresh Match became three reuses. About remained Unverified. All 21 Chromium sessions including setup captured and closed. The manual adapter was removed.
+
+| Pair | Fresh tokens | Unchanged tokens | Initial input each |
+| --- | ---: | ---: | ---: |
+| 1 | 46273 | 46294 | 22975 |
+| 2 | 46263 | 46284 | 22975 |
+| 3 | 46271 | 46292 | 22975 |
+| 4 | 46265 | 46286 | 22975 |
+| 5 | 46254 | 46275 | 22984 |
+
+Median verifier time fell from 9.109 to 1.250 seconds. Median whole turn fell from 17.852 to 11.602 seconds. The first three repeats exceeded one second in the verifier. Median tokens increased from 46,265 to 46,286. All five repeats added 21 second-call input tokens. The 60% reduction would require at most 18,506 total tokens, below the median first input alone. Trimming verifier output cannot meet that target in this configuration. Local counters and artifact reconciliation are in evidence/usagef92/results.json and audit.json. No billing inference.
+
+### Long labels
+
+The former unanchored privacy check searched every suffix of an uninterrupted label for an email address. A 65,536-character label exceeded a 10 s subprocess deadline. For a presence check, any nonempty local part has an allowed final character immediately before the at sign. That single character was also sufficient under the prior expression. Check the domain with the same character classes and require the same dot and suffix. Scan paths and credentials independently, including nested values and serialized keys.
+
+Run `python -B -m unittest verify_metrics_test.PrivateLabels -v` from tests. On Windows the first run timed out and the amended run passed both tests in 0.174 s. The new predicate matched 1,323 synthetic comparisons. An independent check matched outcomes and error messages on 7,200 cases. These are separate sets, potentially overlapping. They establish no end-to-end budget result.
+
+### Candidate regression and security
+
+Checked 407 tracked blobs from tree `843fa8deb79051d890dd80c7863faf276282d001` before the documentation update. The Windows sandbox run recorded 124/127 Node passes and 120 Python failures, six errors and a skip among 450 tests, including denied hard links and instruction setup failures. On the same export outside the sandbox, 127/127 Node and 448/450 Python passed. Windows denied creation of a file link in test_invalid_input_and_links (1314) and skipped test_symlink_image_escape_is_rejected_if_supported. No Windows privilege changes.
+
+Offline Alpine 3.23 under QEMU, Linux 6.18.67, Python 3.12.16, UID 65534 without capabilities. Both real file-link tests and controls plus nine inventory tests passed. Of 11 additional privacy and correction tests, the new long-label subprocess exceeded its 10 s deadline during the first concurrent run. A separate diagnostic measured 6.13 and 6.05 s for imports alone. Both the diagnostic run and a subsequent cold run without that cache or concurrent scanners and Chromium passed all 22 tests. Original deadline and assertions intact. This is targeted Linux coverage. Windows and guest logs are under evidence/f92, including linux/guest.log, warm.log and cold.log.
+
+Gitleaks 8.30.1 found no matches in the export or 77 reachable commits. ClamAV 1.5.5 scanned 407 files with refreshed official signatures and no detections. Strict pip-audit 2.10.1 reported no known vulnerabilities for ten documentation pins and four direct audio pins. Unlisted transitive audio dependencies remain outside scope. CodeQL 2.27.6 security-extended covered 83 Python and 40 JS/TS files, reporting two Actions files in each run. Zero Python alerts. Five inherited JS alerts were reviewed. Three dashboard assignments at lines 46, 387 and 426 receive constrained artifact names and validated run identifiers through escaped snapshot serialization. Two catalog preview tests at lines 59 and 99 assert rejection. No confirmed scanner finding. See evidence/scanf92 for local results.
+
 ## V6 candidate from 5b28327
 
 Windows, pinned Python environment, dedicated Chromium 151 and matching driver. Fictional projects only. No background watcher. These interim checks apply to the indicated stages, not to a later release.

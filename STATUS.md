@@ -1,5 +1,13 @@
 # Web Style System development status
 
+## V6 follow-up from f92da77 · December 13, 2026
+
+The local metrics privacy check now avoids repeated scans of long labels. The new long-label test exceeded 10 seconds before the change. Both focused tests passed afterward. The independent comparison agreed with the prior revision across 7,200 synthetic decisions. The change in `verify_metrics.py` and `verify_metrics_test.py` leaves path resolution, source checks, approval scope, journal reads and artifact digests intact. See the [follow-up record](VALIDATION.md#v6-follow-up-from-f92da77).
+
+**V6 remains open.** The [matched candidate run](docs/V6-PERFORMANCE.md#matched-candidate-results-in-milliseconds) passed 140 commands. Lookup at 352.6 ms remained 26.51% above V4 against a 15% budget. All 245 browser sessions captured and closed, including setup. A separate configuration timeout and two native blank pages prevent a reliability claim.
+
+On the original checkpoint, five of five table corrections and two of five card corrections succeeded. Three card edits rolled back, one with incomplete restoration evidence. Investigate journal publication under Windows contention and browser initialization separately. Five equivalent session pairs showed 21 more tokens per repeat. Initial input alone exceeded the 60% reduction allowance. Speech remains unverified pending an unlocked desktop. All prior approvals retain their scope.
+
 ## V6 candidate from 5b28327 · December 13, 2026
 
 **Verified functional checkpoint with open performance limits.** [Measured evidence and outstanding checks](VALIDATION.md#v6-candidate-from-5b28327). No production write authorization. Existing V1–V5 decisions remain scoped as recorded.

@@ -1,5 +1,57 @@
 # V6 performance protocol and interim results
 
+### Follow-up from f92da77
+
+On the retained 25-entry history with five reuses, a single replay of 52 privacy calls over 217,493 serialized characters took 95.441 ms originally and 42.753 ms with the new predicate. In 12 rotating fresh-process rounds with identical instrumentation, medians and ranges in ms were V4 420.197 (356.868–458.468), original V6 537.051 (483.575–560.746), changed predicate 528.057 (474.520–547.599). The candidate remained 25.67% above V4. The isolated replay difference did not translate directly into process savings. All 742 files retained their hashes and modification times. Responses agreed within each version except generation time, and scope, counts and outcomes agreed across versions. This diagnostic injected the predicate into the retained copy in memory. See evidence/f92/privacyprofile.log and privacybench.log.
+
+Across 49 retained driver logs from mixed builds, first navigations returned blank for 0/1366, 1/1004 and 8/945 with peak overlaps of one, two and three. These observations cannot establish causation. In a separate three-session comparison of navigation limits, the first seven rounds captured all three views. Round eight with ordinary concurrency stopped on a 26-second renderer timeout in Emulation.setDeviceMetricsOverride before navigation, while Windows and Linux testing overlapped. Two other views succeeded. Only eight of 36 planned rounds ran. No scheduling change adopted. See evidence/f92/expanded.json, gate.log and gated/trace.log. The two native blank pages during rollback are separate.
+
+#### Matched candidate results in milliseconds
+
+Five alternating cycles with three sessions, watcher off, fresh processes and no OS cache flush. All 140 records succeeded. The driver recorded 245 starts, navigations, screenshots and quits including reference creation, with zero driver error responses. One local server connection reset had no observed missing capture. This series cannot rule out intermittent failures. The automatic project returned to verify only. Local evidence in evidence/f92matched/events.jsonl and driver.log. Absolute timings passed in this series. The relative lookup budget of 15% against V4 failed.
+
+| Workload | Median [min–max] | First | Later median |
+| --- | ---: | ---: | ---: |
+| V4 full | 2712.2 [2500.0–3026.2] | 2500.0 | 2720.4 |
+| V5 full | 2658.6 [2524.9–2945.8] | 2524.9 | 2736.5 |
+| V6 full | 2779.6 [2706.6–2976.1] | 2706.6 | 2815.5 |
+| V5 guide | 158.3 [152.9–169.9] | 158.3 | 163.4 |
+| V6 guide | 161.9 [150.3–184.2] | 157.4 | 164.2 |
+| V6 automatic guide | 156.5 [155.0–167.5] | 155.0 | 158.6 |
+| V4 copy | 2148.9 [2055.0–2234.0] | 2055.0 | 2161.8 |
+| V5 copy | 2216.8 [2129.9–2304.6] | 2129.9 | 2246.3 |
+| V6 copy | 2134.5 [2126.4–2354.7] | 2134.5 | 2208.5 |
+| V6 automatic copy | 2271.1 [2104.0–2389.3] | 2104.0 | 2279.0 |
+| V4 shared | 2737.6 [2684.6–2982.5] | 2684.6 | 2821.1 |
+| V5 shared | 2884.7 [2740.1–2911.6] | 2740.1 | 2888.4 |
+| V6 shared | 2946.3 [2753.6–3155.7] | 2779.9 | 3010.8 |
+| V4 repeat14 | 3030.4 [2641.2–3056.1] | 2641.2 | 3042.5 |
+| V5 repeat14 | 2750.1 [2643.7–3023.0] | 2741.6 | 2886.4 |
+| V6 repeat14 | 2969.6 [2758.5–3130.2] | 2758.5 | 2995.6 |
+| V4 restore | 3025.4 [2837.9–3171.8] | 2837.9 | 3033.6 |
+| V5 restore | 3109.5 [2670.9–3244.8] | 2670.9 | 3131.7 |
+| V6 restore | 2938.0 [2798.9–3121.2] | 2798.9 | 2948.3 |
+| V4 repeat16 | 569.3 [498.1–630.3] | 498.1 | 592.3 |
+| V5 repeat16 | 511.9 [404.7–565.0] | 404.7 | 513.7 |
+| V6 repeat16 | 514.7 [399.1–585.5] | 399.1 | 522.4 |
+| V4 lookup | 278.7 [272.1–300.3] | 300.3 | 275.8 |
+| V5 lookup | 352.9 [256.4–412.8] | 256.4 | 359.8 |
+| V6 lookup | 352.6 [261.7–437.0] | 261.7 | 361.9 |
+| V6 automatic repair | 5533.9 [5381.9–5581.6] | 5533.9 | 5486.6 |
+| V6 automatic detectionInternal | 2390.0 [2281.0–2532.0] | 2484.0 | 2359.0 |
+| V6 automatic patch | 178.2 [168.6–207.0] | 207.0 | 174.4 |
+| V6 automatic recheck | 2277.9 [2255.7–2348.0] | 2308.4 | 2270.3 |
+| V6 automatic browserWindow | 4552.0 [4380.0–4725.0] | 4725.0 | 4485.5 |
+| V6 automatic editToExit | 5533.9 [5381.9–5581.6] | 5533.9 | 5486.6 |
+| V6 automatic autoLookup | 362.1 [286.5–409.8] | 286.5 | 362.7 |
+
+V6 relative to V4 for full +2.48%, copy -0.67%, shared +7.62%, repeat14 -2.01%, restore -2.89%, repeat16 -9.59%, lookup +26.51%.
+V6 relative to V5 for full +4.55%, copy -3.71%, shared +2.14%, repeat14 +7.98%, restore -5.51%, repeat16 +0.55%, lookup -0.09%.
+
+Individual absolute target overruns in ms
+
+- None
+
 ### Follow-up diagnostics
 
 A separate navigation experiment alternated ten ordinary and ten experimental rounds with three Chromium sessions per round and the same 90 ms loopback delay. The experimental copy issued one Page.navigate through the driver with a 12 s deadline and required a loader and frame without a navigation error or download. All URL and measurement checks remained in place. The 60 screenshots had one common digest. Ordinary median 2.33 s (1.89–2.76), experiment 2.29 s (2.03–2.78). Neither failed, so this did not demonstrate a reliability gain. Discarded the experimental copy's change.
