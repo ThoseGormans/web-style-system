@@ -1,5 +1,56 @@
 # Package validation
 
+## Native cards timing · 48f5f01
+
+Fresh disposable eight-view Chromium cards16 project. Five ordinary 16 px to 14 px edits with three exact trusted project hooks and watcher disabled. Initial 64 checks matched. Each edit generated one automatic verified correction and one primary receipt. The final result on each was 64 Match. All 132 stable pins retained. Across baseline and both review passes there were 88 session starts, 88 captures, 88 quits, zero blank destinations. Six failed client tool events. No manual verification. These are separate from the five V7 order-label edits.
+
+| Seconds | D1 | D2 | D3 | D4 | D5 | Median |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Source to receipt | 21.824 | 21.336 | 25.911 | 27.723 | 22.449 | 22.449 |
+| Original review | 9.047 | 8.641 | 9.359 | 13.938 | 9.110 | 9.110 |
+| Patch | 0.412 | 0.405 | 0.351 | 0.434 | 0.383 | 0.405 |
+| Recheck | 8.067 | 8.031 | 9.651 | 8.246 | 8.660 | 8.246 |
+| Stop | 19.024 | 18.702 | 21.438 | 25.131 | 20.269 | 20.269 |
+| Client turn | 44.473 | 42.186 | 59.178 | 48.114 | 43.764 | 44.473 |
+
+All five exceeded the 20 s edit-to-receipt limit. Internal median 18.047 s excludes part of the delivery interval and does not satisfy that limit. Even eliminating the patch would not achieve the target. Prioritize browser work in both independent passes and hook delivery. Timings overlap and should not be summed. Private wss-v7-cardtime-stats.txt and per-turn records retained. All six failures occurred before editing (five command events, one additional tool event on D3). Client confirmed no active project hooks, both ports free and four trust entries removed. No intentional interrupt.
+
+### Matched performance after 829d53f
+
+Ran python -B trial-tools/measure_v7.py --name v7frame01 --v7 v7FrameFinalExport --sessions 3 --cycles 5 from the workspace. First attempt complete. All 181 records succeeded with 298 session starts, screenshots and quits and no timed-out observations across controls and candidate. Independently reconciled all 35 workload rows against events.jsonl SHA-256 b8e5a1007163f36e500b6de936b8e116347a0638f05f0d5b3a388d1d399b0ab5. [Samples and limits](docs/V7-PERFORMANCE.md#chromium-startup-recheck-after-829d53f). The prior blank-navigation failure was not observed here. This cannot establish universal Chromium reliability.
+
+V7 enabled lookup 399.005 ms, matched V4 284.286 ms, +40.35%. Disabled V7 still +23.39%. Even eliminating the full measured difference between enabled and disabled medians would miss the relative budget. Investigate common evidence collection before further V7-only changes. No claim of causal improvement from comparing different runs.
+
+## Chromium startup and native recheck from 829d53f
+
+The candidate waits for the initial Chromium document to load and checks viewport dimensions on an animation frame before the single requested navigation. Existing deadlines, URL checks before and after capture, rejection of blank destinations, screenshot validation and session cleanup remain. No delay-based retry. An initial frame does not prove the destination is safe or ready. The fingerprint now lists the script directory once per snapshot, retains nine filename patterns and exact suffix filtering and reads each selected file again. A ten-pair Windows diagnostic matched all 37 filenames. Enumeration alone fell from 5.348 to 1.362 ms at median. This does not establish lookup speed.
+
+### Native order edits
+
+The frozen runtime from tree a4948514e498836854319f2df1c0318964c4f766 is identical to final test tree 3f7e2592f44169dc4f95fa916e8c078fee3ff87b. The only changes between them were test fixtures. Fresh fictional project, installed client and Chromium 151, watcher off. Three exact reviewed project hooks. Baseline three Match, About Unverified. Each request changed one project label, with pre-edit guidance. No manual verification or intentional interrupt.
+
+| Edit | Source to first receipt (s) | First pass | Primary receipts |
+| --- | ---: | --- | ---: |
+| 1 | 6.3970 | Match | 1 |
+| 2 | 6.7434 | Match | 1 |
+| 3 | 7.0529 | Match | 1 |
+| 4 | 8.8089 | Match | 1 |
+| 5 | 7.7317 | Match | 1 |
+
+First pass and guidance both 5/5 in this sample. The earlier 4/5 trial remains separate. No duplicates. Client turn median 34.1906 s. One pre-edit command failure per turn. No claim of error-free client operation. All 11 sessions closed. 113 stable pins and 212 frozen files checked. Four trust entries removed, temporary adapter and preferences removed, no active project hooks, local ports released. Private wss-v7-recheck-turns summary SHA-256 b648d173f6e192900a717438d45c53e4e9dd605452ab89f52297f74a7f3804e8.
+
+### Equivalent token budget
+
+Read-only recheck of all five f92da77 pairs. Input plus output agreed with each total and initial inputs matched within each pair. Fresh median 46,265 and unchanged median 46,286 (21 more tokens). Even the smallest initial input of 22,975 would need to shrink by 4,469 before leaving room for any output within the 18,506 ceiling. Reducing a later tool response alone cannot meet it. No new metered equivalent-session study. Local reuse and native edits do not count as token savings.
+
+### Regression and scanner scope · 48f5f01
+
+Windows, disposable index exports. The first session-test setup encountered path and Node permission errors. With the approved temporary directory and local Node access all eight passed. Ran node --test and python -B -m unittest discover -s tests -p "*_test.py" -v twice with the explicit Chromium binary configured. Initial 542 Python tests in 415.033 s, three simulator failures because they treated startup as a page measurement, one file-link error and one skip. Updated the simulated protocol only and expanded unexpected-navigation coverage to both configured and default browsers. All 32 targeted capture and usability cases passed.
+
+Final Node 133/133 (2.794 s). **Windows Python failed** in 332.152 s, 540 passed of 542, inventory link creation errored with WinError 1314 and PDF link escape skipped. No other failures. Earlier Linux evidence describes the prior export. No claim of Linux revalidation of this snapshot. Logs retained privately in evidence/v7FrameSuite and evidence/v7FrameFinalSuite. Independent staged review found no confirmed security or simplicity issues.
+
+Gitleaks 8.30.1 found no matches on 457 files or 97 reachable commits through 829d53f including merges. ClamAV 1.5.5 scanned 457 files with official signatures, zero detections in 41.727 s. pip-audit 2.10.1 strict, no skips or known advisories on ten docs pins and four direct optional audio pins. Audio transitives excluded. CodeQL 2.27.6 security-extended checked 113 Python files and two Actions files with zero alerts after retrying with writable disposable diagnostics. Unchanged JS/TS inputs covered 49 files. Six inherited alerts dismissed after review. verify_dashboard.mjs lines 49, 390 and 429 use generated report keys and validated local paths. tests/list_metrics.test.mjs line 42 and tests/catalog-preview.test.mjs lines 59 and 99 are negative assertions. Private evidence/scan7nov/README.md records both exports. Temporary scanners removed. Local staged secret and original reference checks before commits.
+
 ## V7 performance recheck after native validation
 
 Private harness command from the workspace root using the pinned interpreter and unchanged local driver setup, substituting each run name in order:

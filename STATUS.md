@@ -1,5 +1,14 @@
 # Web Style System development status
 
+## V7 local validation · 48f5f01 · December 13, 2026
+
+David's visual and usability acceptance stands. No publication, application pilot, deployment or new product version. Earlier results below are historical. See [validation](VALIDATION.md) and [performance](docs/V7-PERFORMANCE.md#chromium-startup-recheck-after-829d53f).
+
+* Native V7 order-label trial 5/5 guided first-pass matches, one receipt each, median 7.053 s. Separate inherited card workload 5/5 verified repairs, median 22.449 s. Watcher off, temporary trust removed. Pre-edit command failures remain recorded.
+* First matched series after the startup change completed five alternating cycles, 298 captures and closes without observed timeout. Prior failures retained. Guidance median 170.440 ms. Unchanged passing review 565.459 ms, reduction 83.72%.
+* Three inherited targets remain open. Lookup 399.005 ms (+40.35% against V4, 15% allowed), native cards above 20 s, equivalent-session token reduction below 60% on prior evidence. Speech remains deferred.
+* Node 133/133. Windows Python 540 passed, one privilege error and one skip. Linux link evidence from the previous snapshot only. Four scoped scans completed, no confirmed new security finding. No live interruption claim.
+
 ## V7 validation follow-up · December 13, 2026
 
 Local develop implementation 82c22c4. David's dashboard acceptance and all previous approvals stand. The older checkpoints below are historical. No publication, deployment or application pilot.

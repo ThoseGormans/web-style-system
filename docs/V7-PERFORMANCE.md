@@ -137,3 +137,62 @@ Separate synthetic dashboard scale check, five generations per history size unde
 * 10 edits. Median 296.19 ms. Samples [556.14, 223.02, 230.35, 296.19, 342.38]. Output 153188 bytes.
 * 100 edits. Median 1126.17 ms. Samples [3373.34, 1343.16, 1126.17, 1051.5, 1007.27]. Output 473242 bytes.
 * 1000 edits. Median 25561.29 ms. Samples [25561.29, 19077.18, 21362.54, 27319.13, 30981.25]. Output 3674623 bytes.
+
+## Chromium startup recheck after 829d53f
+
+Candidate code tree a4948514e498836854319f2df1c0318964c4f766, package SHA-256 837b5e8c32f8b962cf693dd288a182f54bfd1264124fe08548401df71f20b5b7. Same machine, browser, original controls, three-session limit and alternating five-cycle protocol. No model calls or watcher. These timings exclude the separately recorded native trial.
+
+One fresh process per observation. Five cycles alternate forward and reverse order. First sample includes the first workload after setup. No forced OS cache flush. Values are milliseconds in trial order. The last column lists 1-based cycles at or over the routine limit. A dash means no applicable limit. The automatic repair boundary is local and excludes native client time.
+
+| Arm | Workload | First | Later four | Median | Range | Overruns |
+| --- | --- | ---: | --- | ---: | --- | --- |
+| V4 | full | 2880.149 | 2861.139, 2773.228, 2786.818, 3004.993 | 2861.139 | 2773.228 to 3004.993 | none |
+| V4 | copy | 2118.688 | 2137.902, 2353.985, 2269.797, 2310.831 | 2269.797 | 2118.688 to 2353.985 | none |
+| V4 | shared | 2915.016 | 2655.102, 2847.552, 2744.481, 3108.757 | 2847.552 | 2655.102 to 3108.757 | none |
+| V4 | repeat14 | 2622.919 | 2859.321, 3050.847, 2891.071, 2889.904 | 2889.904 | 2622.919 to 3050.847 | none |
+| V4 | restore | 2750.783 | 2806.877, 3075.352, 3089.643, 3194.77 | 3075.352 | 2750.783 to 3194.77 | none |
+| V4 | repeat16 | 439.029 | 501.312, 525.586, 638.387, 639.581 | 525.586 | 439.029 to 639.581 | none |
+| V4 | lookup | 271.356 | 284.286, 297.048, 309.44, 270.673 | 284.286 | 270.673 to 309.44 | none |
+| V6 | full | 2630.293 | 2798.028, 2938.105, 2938.421, 2897.866 | 2897.866 | 2630.293 to 2938.421 | none |
+| V6 | guide | 166.627 | 169.714, 171.087, 171.592, 166.536 | 169.714 | 166.536 to 171.592 | none |
+| V6 | copy | 2012.357 | 2149.638, 2205.181, 2231.417, 2298.233 | 2205.181 | 2012.357 to 2298.233 | none |
+| V6 | shared | 2733.196 | 3015.697, 2994.914, 3054.048, 3071.646 | 3015.697 | 2733.196 to 3071.646 | none |
+| V6 | repeat14 | 2893.914 | 3032.683, 2833.578, 3105.606, 3045.968 | 3032.683 | 2833.578 to 3105.606 | none |
+| V6 | restore | 2803.73 | 2968.751, 2987.217, 3017.485, 3011.666 | 2987.217 | 2803.73 to 3017.485 | none |
+| V6 | repeat16 | 417.957 | 488.083, 504.931, 528.24, 596.499 | 504.931 | 417.957 to 596.499 | none |
+| V6 | lookup | 254.763 | 339.28, 338.019, 392.377, 423.838 | 339.28 | 254.763 to 423.838 | none |
+| V7off | full | 2674.018 | 2724.218, 2867.971, 2919.611, 3070.331 | 2867.971 | 2674.018 to 3070.331 | none |
+| V7off | guide | 165.5 | 159.859, 171.973, 165.855, 163.697 | 165.5 | 159.859 to 171.973 | none |
+| V7off | copy | 2180.217 | 2114.871, 2226.012, 2463.076, 2268.391 | 2226.012 | 2114.871 to 2463.076 | none |
+| V7off | shared | 2819.087 | 2910.549, 3105.382, 2995.224, 3192.065 | 2995.224 | 2819.087 to 3192.065 | none |
+| V7off | repeat14 | 2768.466 | 2971.584, 3070.643, 3080.633, 3009.313 | 3009.313 | 2768.466 to 3080.633 | none |
+| V7off | restore | 2681.649 | 3041.777, 2984.354, 3117.335, 3222.432 | 3041.777 | 2681.649 to 3222.432 | none |
+| V7off | repeat16 | 418.493 | 452.229, 539.111, 545.208, 605.367 | 539.111 | 418.493 to 605.367 | none |
+| V7off | lookup | 270.345 | 301.071, 350.785, 376.254, 384.45 | 350.785 | 270.345 to 384.45 | none |
+| V7on | full | 3088.029 | 3265.779, 3266.767, 3304.634, 3129.77 | 3265.779 | 3088.029 to 3304.634 | none |
+| V7on | guide | 171.471 | 155.802, 178.014, 170.44, 170.416 | 170.44 | 155.802 to 178.014 | none |
+| V7on | copy | 2411.911 | 2543.675, 2697.704, 2523.643, 2723.368 | 2543.675 | 2411.911 to 2723.368 | none |
+| V7on | shared | 3233.778 | 3259.764, 3473.054, 3247.542, 3706.403 | 3259.764 | 3233.778 to 3706.403 | none |
+| V7on | repeat14 | 3193.905 | 3103.48, 3481.827, 3436.712, 3374.059 | 3374.059 | 3103.48 to 3481.827 | none |
+| V7on | restore | 3139.329 | 3302.966, 3472.679, 3496.675, 3571.887 | 3472.679 | 3139.329 to 3571.887 | none |
+| V7on | repeat16 | 498.056 | 539.777, 565.459, 566.204, 592.786 | 565.459 | 498.056 to 592.786 | none |
+| V7on | lookup | 323.456 | 387.252, 399.005, 405.223, 427.668 | 399.005 | 323.456 to 427.668 | none |
+| A7 | guide | 176.44 | 151.705, 161.6, 163.804, 166.374 | 163.804 | 151.705 to 176.44 | none |
+| A7 | copy | 2576.624 | 2528.337, 2544.03, 2706.102, 2578.564 | 2576.624 | 2528.337 to 2706.102 | none |
+| A7 | repair | 5672.185 | 5744.655, 6125.195, 5912.849, 5888.436 | 5888.436 | 5672.185 to 6125.195 | - |
+| A7 | autoLookup | 377.233 | 377.899, 404.636, 461.761, 484.451 | 404.636 | 377.233 to 484.451 | none |
+
+* V4 lookup history sizes [5, 10, 15, 20, 25]. Relative to matched V4 +0.00%. Passing review reduction 82.91%.
+* V6 lookup history sizes [5, 10, 15, 20, 25]. Relative to matched V4 +19.34%. Passing review reduction 83.10%.
+* V7off lookup history sizes [5, 10, 15, 20, 25]. Relative to matched V4 +23.39%. Passing review reduction 82.28%.
+* V7on lookup history sizes [5, 10, 15, 20, 25]. Relative to matched V4 +40.35%. Passing review reduction 83.72%.
+
+* Automatic repair detectionInternalMs median 2515.0 ms. Samples [2421.0, 2515.0, 2719.0, 2515.0, 2516.0].
+* Automatic repair patchMs median 179.636 ms. Samples [182.909, 181.413, 179.636, 164.545, 166.921].
+* Automatic repair recheckMs median 2144.232 ms. Samples [2123.074, 2144.232, 2249.197, 2241.582, 2141.305].
+* Automatic repair browserWindowMs median 4498.0 ms. Samples [4407.0, 4493.0, 4812.0, 4548.0, 4498.0].
+* Automatic repair editToExitMs median 5888.436 ms. Samples [5672.185, 5744.655, 6125.195, 5912.849, 5888.436].
+
+Median enabled lookup 399.005 ms. Relative ceiling 326.929 ms. Absolute limit 500 ms. Review speedup is measured separately from token usage. No additional equivalent-session benchmark was authorized.
+
+Each option validated every required receipt, artifact and journal within its original scope. The candidate checks initial viewport readiness before navigation and enumerates the fingerprint directory once per snapshot. Earlier failures remain in the historical record.
