@@ -268,3 +268,32 @@ class Sessions(Command):
         self.assertEqual(len(started),6)
         self.assertLessEqual(len(set(started)),2)
         self.assertTrue(all(r['images'] for r in rows))
+
+    def test_pdf_reuses_pixels_without_trusting_duplicate_hash_claims(self):
+        import json
+        import verify_reports
+        from pypdf import PdfReader
+        with patch.object(verify.browser,'capture',side_effect=lambda _,ctx,rev,rules:mock_capture(ctx,rev)):
+            result=verify.run(self.root,self.home,self.config,'manual',full=True)
+        folder=self.home/'runs'/result['runId']
+        data=json.loads((folder/'page-verification.json').read_bytes())
+        pairs=[pair for page in data['pages'] for pair in page['comparisons']]
+        self.assertEqual(len(pairs),3)
+        for i,pair in enumerate(pairs):
+            ref=folder/f'copy{i}.png'
+            ref.write_bytes(image(color='navy'))
+            pair['reference']=dict(path=ref.name,sha256=vs.file_hash(ref))
+        verify_reports.pdf(folder,data)
+        reader=PdfReader(folder/'PAGE-VERIFICATION.pdf')
+        comparisons=[page for page in reader.pages if 'Approved reference' in page.extract_text()]
+        self.assertEqual(len(comparisons),3)
+        for page in comparisons:
+            objects=page['/Resources']['/XObject']
+            drawn=[objects[args[0]] for args,op in page.get_contents().operations if op==b'Do']
+            self.assertEqual(len(drawn),2)
+            for obj,pixel in zip(drawn,(bytes((0,0,128)),bytes((255,255,255)))):
+                self.assertEqual((obj['/Width'],obj['/Height']),(390,844))
+                self.assertTrue(obj.get_data()==pixel*(390*844))
+        ref.write_bytes(image(color='red'))
+        with self.assertRaisesRegex(ValueError,'Report image changed'):
+            verify_reports.pdf(folder,data)

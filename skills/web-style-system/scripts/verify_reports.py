@@ -158,8 +158,23 @@ def pdf(folder,data):
     parts.append(KeepTogether([Spacer(1,8),p("Review record",13,dark,True),
                   p("PDF inspection and accessibility review pending. See the ledger for image hashes.",10),
                   p(data["candidate"]["revision"],9)]))
+
+    class ReportImage(Image):
+        def draw(self):
+            # ReportLab can reuse a filename-backed PDF image without decoding
+            # the full pixel buffer again for each occurrence in a table.
+            self.canv.drawImage(self.filename,0,0,self.drawWidth,self.drawHeight,mask="auto")
+
+    rasters={}
     def raster(img):
-        return Image(str(folder/img["path"]),width=247,height=485,kind="proportional")
+        # Share PDF resources only within this report. Validate every input,
+        # including separately recorded copies of an approved reference.
+        path=local(folder,img["path"],must_exist=True)
+        checksum=file_hash(path)
+        require(checksum==img["sha256"],"Report image changed.")
+        source=rasters.setdefault(checksum,path)
+        return ReportImage(str(source),width=247,height=485,kind="proportional")
+
     for page in data["pages"]:
         for pair in page["comparisons"]:
             parts.extend([PageBreak(),p(pair["check"],18,dark,True),p(context_line(page),10),

@@ -1,4 +1,11 @@
 # Web Style System development status
+## V8 repeated report images · December 14, 2026
+
+After 1143739, PDF generation shares identical images only after checking every local input. Median generation fell from 989 to 659 ms and from 852 to 542 ms in two isolated comparisons. All 865 pages from the first native group matched the original renderer in normalized drawing commands and decoded images. [Validation](VALIDATION.md) records 725 Windows passes, one file-link error and one skip, plus separate Linux checks on 1143739. Four disposable scanners completed. No confirmed new findings.
+
+[Performance](docs/V8-PERFORMANCE.md) keeps three targets open. Lookup rose from +25.44% to +35.53%. Native delivery rose from 21.595 s to 25.772 and 28.854 s across two groups. Ten ordinary edits verified automatically. Temporary trust removed. No shorter equivalent token workload qualified. Ten conditional starts remain unused. Final benchmark completed 263 records and 449 sessions. The rejected scheduling trial still exhibited shutdown timeouts.
+
+Local feature branch only. Android acceleration, iOS evidence and owner acceptance remain pending.
 ## V8 bounded browser scheduling · December 14, 2026
 
 After df7ec2a, long parallel reviews can start the next browser while the previous view validates images. Session limits and ordered publication remain intact. Two balanced comparisons saved 195 and 234.5 ms at median for eight views. Rejected a strict path shortcut after the original resolution-failure test failed. Preserved the original validator and added regression coverage.

@@ -454,3 +454,63 @@ The final unchanged seven-arm, five-cycle run completed 263 records, including a
 | V8on | 319.359 | 345.407 | 381.278 | 417.279 | 532.634 | 381.278 |
 
 Overhead +25.440%, above the unchanged +15% budget (349.545 ms ceiling). Absolute median below 500 ms, last sample above. Prior result +27.24% at 363.348 ms. Both medians increased and the lookup code is unchanged. No lookup speedup claimed. All three inherited goals remain open.
+
+## December 14, 2026 · repeated report images after 1143739
+
+The card ledger has 64 separately named reference images with eight distinct digests. Simply sharing filenames in the existing image flowable increased the median from 1181 to 1314 ms. ReportLab was still processing decoded image buffers for repeated table cells. The retained version passes a validated local filename to the PDF canvas for drawing. Each input still undergoes strict path resolution and hash verification. Only matching digests share a filename within the current PDF. No cross-run cache. Separate ledger records, comparison pages and original artifacts remain intact.
+
+Six observations per renderer per series after one warmup. Same ledger and files within each series, alternating balanced blocks. The second series reversed order and used a verified report.
+
+| Report | Original median ms | Filename drawing median ms | Equivalent pages |
+|---|---:|---:|---:|
+| 16 adjustments | 988.705 | 659.435 | 83/83 |
+| Verified | 852.015 | 541.620 | 75/75 |
+
+The page comparison normalized image resource names to SHA-256 of decoded RGB streams, then compared drawing content in order. Repeated against the original renderer for all 11 native reports including baseline, 865/865 pages equal. This checks the drawing instructions and image content. No claim of byte-identical PDFs, independent page rasterization or human approval.
+
+### Native cards with report change, first group
+
+Pinned cards16, 137 baseline files, same fictional edit request, watcher inactive. Five starts and five verified receipts with 16 original differences and 64 corrected matches each. One failed tool event per turn. All 88 sessions completed five driver phases. Startup median 881.5 ms (609–1460), quit 369.5 (116–4317). Prior native driver medians 730.5 and 163.5 ms. Removed the scoped folder and three hook trust entries through the client. Zero active project hooks afterward.
+
+| Edit | Source write to receipt ms | Internal ms |
+|---|---:|---:|
+| 1 | 24990.083 | 19312 |
+| 2 | 38922.397 | 32703 |
+| 3 | 27473.815 | 21765 |
+| 4 | 23479.637 | 18735 |
+| 5 | 25771.618 | 19469 |
+| Median | 25771.618 | 19469 |
+
+Previous 21594.648 ms delivery, 16875 internal. All five new deliveries missed 20000 ms. The isolated PDF savings did not translate into faster measured native delivery. Browser timings varied substantially. No causal attribution or end-to-end improvement claimed.
+
+### Rejected experiments and token eligibility
+
+* Eight alternating pairs each on the retained V8on history, fresh processes with normalized output and inventory checks. Overlapping optional imports with history increased diagnostic median from 586.395 to 934.239 ms. Using the caller for one worker slot increased it from 624.193 to 860.549 ms. Twelve further pairs with a JSON duplicate-key fast path and report-local repeated field-name checks gave 760.075 versus 826.904 ms. Host load varied. These are internal diagnostics, separate from the original matched benchmark. None retained.
+* Direct viewport capture through the Chromium protocol gave 8562 versus 8187.5 ms for the standard driver method. Twelve eight-view batches matched all 64 checks and rows. Shared admission for start and quit failed in batch four after three successful batches. Three missing quit responses from 27 starts. The remaining five views were blocked for unknown capacity. No timeouts changed and neither prototype retained.
+* Offline client previews kept the original measurement request. Skill catalog deltas increased text from 70462 to 70478 characters. Deferring environment context reduced text to 69123 but changed the tool surface. Deferring the time tool changed the tool surface without reducing text. Deferring image generation preserved text and tools without saving context. No shorter equivalent candidate, no conditional starts consumed. No token reduction inferred from characters, PDF size or timing.
+
+### Seven-arm benchmark on retained change
+
+Same pinned inputs, five cycles in alternating order, 263 successful records. All 449 driver sessions completed initialization, viewport configuration, navigation, screenshot and quit with no missing responses. Startup median 779 ms (518–1697), quit 133 ms (90–711). This series does not disprove intermittent failures under different load. V8on full review median 3698.086 ms, shared 3572.209 ms and unchanged reuse 574.759 ms. Unchanged time reduction 85.090%. No token credit.
+
+| Lookup ms | Cycle 1 | Cycle 2 | Cycle 3 | Cycle 4 | Cycle 5 | Median |
+|---|---:|---:|---:|---:|---:|---:|
+| V4 | 298.941 | 318.369 | 308.375 | 300.747 | 304.092 | 304.092 |
+| V8on | 307.089 | 353.894 | 412.141 | 442.729 | 568.486 | 412.141 |
+
+Relative overhead +35.532% versus +25.44% previously. Last sample above 500 ms. Median below 500 ms but above 349.706 ms relative ceiling. No historical reader change retained. The measurements do not isolate a cause for the increase.
+
+### Native replication after the matched benchmark
+
+The lower quit median in the completed benchmark prompted a second independently scoped group on the same export with the identical pinned card workload, inactive watcher and three reviewed commands. Five verified receipts, 16 initial differences and 64 corrected matches each. Five failed tool events retained. All 88 sessions completed five driver phases. Startup median 878 ms, quit 351.5 ms (111–2386). Removed trust and confirmed zero active project hooks. The prior 865-page comparison covers the first group only.
+
+| Edit | Source write to receipt ms | Internal ms |
+|---|---:|---:|
+| 1 | 28898.828 | 24421 |
+| 2 | 21368.583 | 16968 |
+| 3 | 28853.700 | 23563 |
+| 4 | 26907.262 | 22219 |
+| 5 | 33455.577 | 28390 |
+| Median | 28853.700 | 23563 |
+
+Neither five-edit group met the target. All ten authorized starts used. Descriptive median across ten deliveries 27190.539 ms. All three performance goals remain open.

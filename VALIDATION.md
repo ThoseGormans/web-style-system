@@ -1,4 +1,17 @@
 # Package validation
+## V8 report resource reuse · December 14, 2026
+
+Starting at 1143739. [Timing and equivalence evidence](docs/V8-PERFORMANCE.md) separates card inspection, native edit delivery, browser failures and retained report changes. The report and regression test hashes matched the isolated export, suite and scanner inputs. No dashboard layout change.
+
+* Windows disposable export. Node 139/139 passed. Python unittest discovery ran 588 tests in 554.976 s. 586 passed, zero assertion failures. One WinError 1314 creating a file symlink in InventoryTest.test_invalid_input_and_links and one PDF image-link skip. Nonzero Python exit. New report test checks all pixels, dimensions and order for three paired comparisons, then changes a separate copy and requires rejection.
+* Separate offline QEMU/Alpine recheck on 1143739 before the report edit. Verified 88 inputs, guest without network, Linux 6.18.67, Python 3.12.16, uid 65534 and zero capabilities. Both unchanged link tests passed in 22.554 s with both controls passing. This leaves the Windows results unchanged.
+* Ten native starts used across two five-edit groups, no watcher. Both groups returned five verified receipts, 88 complete browser sessions and five failed tool events each. Reviewed exact PostToolUse, Stop and Interrupt commands, verified pinned workload and isolated trust, then removed four trust entries and confirmed zero active project hooks. No matched token starts used. Android acceleration and iOS runtime deferred. No new owner acceptance assumed.
+
+### Findings review
+
+* Intermittent shutdown remains open. Three missing Chromium quit responses blocked the remaining views in the fourth experimental batch. Rejected the shared gate. The current verifier withheld credit. Five native edits on the retained implementation all verified, without establishing a latency pass.
+* Independent code review found no confirmed new security or correctness defect. Report image lookup still has an interval between validation and ReportLab opening the file. The optimization adds no long-lived cache. Every supplied image is checked. Retained comparison pages still require normal review.
+* Local scans before and after the two-file code delta. Gitleaks 8.30.1 found no leaks in 125 existing commits or exported files. ClamAV 1.5.5, daily 28211, main 63, bytecode 339, scanned 487 files with zero infected on both exports. pip-audit 2.10.1 reported no known vulnerabilities for 10 documentation and 4 direct audio pins. Audio transitives outside scope. CodeQL 2.27.6 extended analysis covered 123 Python and 54 JavaScript/TypeScript files, with Actions coverage 2/2. No Python alerts or new JavaScript alerts. Six unchanged alerts reviewed. Three test assertions in tests/list_metrics.test.mjs and tests/catalog-preview.test.mjs have no production sink. Three paths in verify_dashboard.mjs use fixed ledger paths, validated run IDs and restricted artifact or image names. No confirmed unsafe input path in the reviewed flows. No hosted scanner or upload. Removed disposable scanner and Linux tools.
 ## V8 long review scheduling · December 14, 2026
 
 Starting at df7ec2a. The [performance record](docs/V8-PERFORMANCE.md) separates the isolated comparisons, five native edits, rejected path experiment and retained implementation. Two balanced scheduling series completed all 192 sessions. A separate disk audit checked 1728 PNGs against the recorded digests, with no missing or unexpected PNGs. No visual change.
