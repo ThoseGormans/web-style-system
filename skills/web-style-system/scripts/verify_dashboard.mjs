@@ -32,6 +32,8 @@ if(corrections)pages.splice(3,0,'Corrections');
 if(data.listControls)pages.splice(3,0,'List controls');
 const hasUsability=data.usability!==undefined;
 if(hasUsability)pages.splice(pages.indexOf('Trends'),0,'Usability');
+const hasPlatforms=data.platforms!==undefined;
+if(hasPlatforms)pages.splice(pages.indexOf('Trends'),0,'Cross-platform');
 const typeOf=s=>({Match:'pass',Verified:'pass',Adjust:'adjust','Needs adjustment':'adjust',
   Unverified:'offline',Incomplete:'offline',Pending:'clock',Missing:'missing',Invalid:'missing'})[s]||'blank';
 const color={pass:'good',adjust:'warn',offline:'warn',blank:'muted',clock:'muted',missing:'bad'};
@@ -134,12 +136,17 @@ function nav(){
   const menu=div('tray wrap row');
   menu.hidden=true;
   const active=state.page==='Edit'?state.back:state.page;
-  const entries=(governance||corrections||data.listControls||hasUsability?pages:pages.slice(0,5)).map(name=>span(name===active?'selected':'',button('',()=>go(name),name)));
-  if(corrections||data.listControls||hasUsability){
+  const extended=corrections||data.listControls||hasUsability||hasPlatforms;
+  const entries=(governance||extended?pages:pages.slice(0,5)).map(name=>span(name===active?'selected':'',button('',()=>go(name),name)));
+  if(extended){
     const mobile=disclosure(active+' · Browse sections',div('row',pages.map(name=>button('',()=>go(name),name))));
-    document.getElementById('header').replaceChildren(div(hasUsability?'top correctionNav listNav usNav':data.listControls?'top correctionNav listNav':'top correctionNav',
+    const classes=['top correctionNav'];
+    if(data.listControls||hasUsability||hasPlatforms)classes.push('listNav');
+    if(hasUsability||hasPlatforms)classes.push('usNav');
+    if(hasPlatforms)classes.push('platformNav');
+    document.getElementById('header').replaceChildren(div(classes.join(' '),
       h('nav','wrap row spread',button('logo',()=>go('Overview'),'Web Style System'),
-        div('menu',entries),span('eyebrow',hasUsability?'V7 LOCAL':'V6 LOCAL')),mobile));
+        div('menu',entries),span('eyebrow',hasPlatforms?'V8 LOCAL':hasUsability?'V7 LOCAL':'V6 LOCAL')),mobile));
     return;
   }
   const toggle=button('mobile',()=>{menu.hidden=!menu.hidden;toggle.setAttribute('aria-expanded',String(!menu.hidden))},icon('menu',22));
@@ -636,6 +643,8 @@ function paint(focus){
     intro.firstChild.firstChild.prepend(link(state.back||'Overview',()=>go(state.back||'Overview'),'left','desk'),span('sep desk'));
     intro.firstChild.append(...[strip(current,state.id)].flat(Infinity).filter(Boolean));
     view.replaceChildren(intro,editView(byId.get(state.id),current));
+  }else if(active==='Cross-platform'){
+    view.replaceChildren(platformView(data.platforms));
   }else if(active==='Usability'){
     view.replaceChildren(usabilityView(data.usability));
   }else if(active==='List controls'){
@@ -998,4 +1007,218 @@ function usabilityFinding(f,report){
       p('Reply in Codex with this ID and one choice.'),
       p('Approve proposal · Revise · Keep current design · Defer'),
       meta('Approval records a design decision only. Implementation needs separate permission.')));
+}
+
+function platformView(report){
+  const root=div('wrap usReview platforms');
+  const header=h('h1','','Cross-platform consistency');
+  if(report?.schema!=='platform-summary/1'||!Array.isArray(report.rows)||
+     !Array.isArray(report.metrics)||!Array.isArray(report.findings)){
+    root.append(div('usHead',header),div('usGaps','Unverified · Rebuild the cross-platform report from current evidence.'));
+    return root;
+  }
+  const names={web:'Web',ios:'iOS',android:'Android'};
+  const keys=Object.keys(names);
+  const {rows,findings}=report;
+  const status=value=>['Match','Adjust','Excluded','Planned','Missing'].includes(value)?value:'Unverified';
+  const mark=value=>{
+    const word=status(value);
+    return word==='Adjust'?span('iconlabel bad',icon('adjust',18),word):badge(typeOf(word),word);
+  };
+  const measure=id=>report.metrics.find(m=>m.id===id);
+  const value=m=>{
+    if(!Number.isFinite(m?.value))return 'Unknown';
+    if(m.unit==='%')return m.denominator>0?pct(m.value):'Unknown';
+    return m.value+(m.unit&&m.unit!=='count'?' '+m.unit:'');
+  };
+  const total=m=>ratio(m?.numerator,m?.denominator,'').trim();
+  const duration=ms=>Number.isFinite(ms)?ms+' ms':'Unknown';
+  const card=(name,amount,detail)=>div('sheet',b(name),div('big',amount),meta(detail));
+  const cards=div('usCards',...['Mapping','Evidence','Consistency'].map((name,i)=>{
+    const m=measure('K'+pad(i+1));
+    return card(name,value(m),total(m));
+  }),card('Open issues',new Set(findings.map(f=>f.group||f.id)).size,countLabel(findings.length,'finding')));
+  const measures=disclosure('All 10 measures · Sources and exclusions',Array.from({length:10},(_,i)=>{
+    const id='K'+pad(i+1);
+    const m=measure(id);
+    return div('usMeasure',div('row spread',b(id,' · ',m?.name||'Unknown'),b(value(m))),
+      m&&meta('Count · ',total(m),' · Source · ',m.source||'Unknown',' · Window · ',m.window||'Unknown'),
+      m&&p('Exclusions · ',m.exclusions?.join(', ')||'None'),
+      id==='K10'&&div('',p('Last import · ',duration(report.lastImportMs),' · Dashboard generation · ',duration(data.generationMs)),
+        p('Lookup · ',duration(report.lookupMs),' · Editor receipt · ',duration(report.receiptMs)),
+        p('Model calls · ',num(report.modelCalls),' · Tokens · ',num(report.tokens),' · Cost · ',report.cost??'Unknown')));
+  }));
+  const project=report.scope==='Project'?'Project evidence':'Fictional project';
+  // Local file downloads may navigate away instead. Export the exact visible
+  // snapshot even if the next review has already replaced the sibling file.
+  const download=button('link',()=>{
+    const json=document.getElementById('snapshot').textContent;
+    const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+    const a=h('a','');
+    a.href=url;
+    a.download='dashboard-summary.v3.json';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+  },'Export report',icon('doc',16));
+  const generated=new Date(report.generated);
+  const stamp=Number.isFinite(generated.getTime())?generated.toISOString().slice(0,16).replace('T',' ')+' UTC':'Time unknown';
+  const top=div('usHead',div('row spread',span('eyebrow',project),download),
+    header,meta(report.fixture,' · ',stamp),
+    report.outcomes&&meta('Shared tasks · ',countLabel(report.outcomes.Match||0,'match','matches'),' · ',
+      report.outcomes.Adjust||0,' failed · ',report.outcomes.Unverified||0,' incomplete'));
+  const results=div('platformResults');
+  const count=span('meta');
+  count.setAttribute('role','status');
+  const fields={};
+  const select=(name,options)=>{
+    const input=fields[name]=h('select','');
+    input.setAttribute('aria-label',name);
+    input.add(new Option(name==='Platform'?'All platforms':'All',''));
+    for(const v of [...new Set(options.filter(Boolean))].sort())input.add(new Option(v,v));
+    input.onchange=()=>render(false);
+    return name==='Platform'?input:h('label','',name,input);
+  };
+  const platform=select('Platform',Object.values(names));
+  platform.className='button';
+  const cells=rows.flatMap(row=>keys.map(k=>row[k]).filter(Boolean));
+  const introduced=h('input','');
+  introduced.type='checkbox';
+  introduced.onchange=()=>render(false);
+  const filters=disclosure('Filter results',div('usFilters',
+    select('Feature',rows.map(r=>r.feature)),select('State',rows.map(r=>r.state)),
+    select('Priority',findings.map(f=>f.priority)),select('Evidence source',cells.map(c=>c.source)),
+    select('Revision',cells.map(c=>c.revision)),
+    h('label','platformNew',introduced,'Only new differences since the prior verified result'),
+    button('button',()=>{
+      for(const field of Object.values(fields))field.value='';
+      introduced.checked=false;
+      render(false);
+    },'Clear filters')));
+  const summary=div('',top,cards,div('usOptions',platform,filters,count),results,measures,
+    meta('Totals cover this snapshot. Filters narrow tasks and findings only. Speech remains Unverified.'));
+  root.append(summary);
+  const compare=(row,key,opener)=>{
+    const back=link('Back to tasks',()=>{root.replaceChildren(summary);opener.focus()},'left');
+    const panel=div('sheet pad');
+    const controls=div('platformSwitch');
+    controls.setAttribute('role','group');
+    controls.setAttribute('aria-label','Inspect platform');
+    const views=div('platformViews');
+    const buttons={},previews={};
+    function choose(active){
+      for(const k of keys){
+        buttons[k].setAttribute('aria-pressed',String(k===active));
+        previews[k].className='sheet platformPreview'+(k===active?' current':'');
+      }
+      panel.replaceChildren(...platformEvidence(row[active]||{},names[active]));
+    }
+    for(const k of keys){
+      const cell=row[k]||{};
+      buttons[k]=button('button',()=>choose(k),names[k]);
+      controls.append(buttons[k]);
+      previews[k]=div('',div('row spread',h('h3','',names[k]),mark(cell.status)),
+        meta(cell.screen||'Unmapped',' · ',cell.source||'Source unknown'),
+        div('usPair',platformCapture('Approved reference',cell.reference,names[k]),
+          platformCapture('Actual render',cell.actual,names[k])),
+        cell.proposed&&platformCapture('Proposed',cell.proposed,names[k]));
+      views.append(previews[k]);
+    }
+    choose(key);
+    root.replaceChildren(back,div('usHead',span('eyebrow',project,' · ',row.feature),
+      h('h1','',row.task),div('row',row.state,' · Overall ',mark(row.status),' · Shared outcome ',mark(row.outcome))),
+      controls,views,panel);
+    window.scrollTo(0,0);
+    back.focus({preventScroll:true});
+  };
+  const action=(row,key,label,...children)=>{
+    const open=button('link',()=>compare(row,key,open),...children);
+    open.setAttribute('aria-label',label);
+    return open;
+  };
+  function task(row,targets){
+    const priority=targets.find(k=>row[k]?.status==='Adjust')||targets.find(k=>row[k]?.status==='Unverified')||targets[0];
+    const next=row[priority]?.next||'Compare platforms';
+    return h('article','platformRow',div('',h('h3','',row.task),meta(row.feature===row.task?'':row.feature+' · ',row.state)),
+      keys.map(k=>{
+        const cell=row[k]||{};
+        const label=[row.task,names[k],status(cell.status)].join(' · ');
+        return div('platformCell',span('platformLabel',names[k]),action(row,k,label,mark(cell.status)),
+          meta(cell.age||'Age unknown'));
+      }),
+      div('platformCell',span('platformLabel','Overall'),mark(row.status),meta('Task · ',status(row.outcome))),
+      action(row,priority,[next,row.task,names[priority]].join(' · '),next,icon('arrow',16)));
+  }
+  function render(all){
+    const matches=(name,v)=>!fields[name].value||fields[name].value===v;
+    const inScope=(row,k)=>matches('Feature',row.feature)&&matches('State',row.state)&&matches('Platform',names[k])&&
+      matches('Revision',row[k]?.revision)&&matches('Evidence source',row[k]?.source);
+    const byTask=new Map(rows.map(r=>[r.id,r]));
+    const rank={High:0,Medium:1,Low:2};
+    const filtered=findings.filter(f=>byTask.has(f.task)&&keys.includes(f.platform)&&
+      inScope(byTask.get(f.task),f.platform)&&matches('Priority',f.priority)&&
+      (!introduced.checked||f.introduced===true))
+      .sort((a,b)=>rank[a.priority]-rank[b.priority]);
+    const onlyFindings=fields.Priority.value||introduced.checked;
+    const targets=new Map(rows.map(r=>[r.id,keys.filter(k=>inScope(r,k)&&
+      (!onlyFindings||filtered.some(f=>f.task===r.id&&f.platform===k)))]));
+    const tasks=rows.filter(r=>targets.get(r.id).length);
+    count.replaceChildren(countLabel(tasks.length,'task'),' · ',countLabel(filtered.length,'finding'));
+    const columns=['Task','Web','iOS','Android','Overall','Next action'];
+    const table=div('sheet platformTasks',div('platformRow platformColumns',columns.map(name=>span('',name))),
+      tasks.map(r=>task(r,targets.get(r.id))));
+    const list=all?filtered:filtered.slice(0,3);
+    const issues=list.map((f,i)=>h('article','usItem',
+      div('usRank '+(f.priority==='High'?'bad':'warn'),pad(i+1)),
+      div('',meta(f.priority,' · ',names[f.platform],' · ',byTask.get(f.task).task),h('h3','',f.message)),
+      meta(f.id.slice(0,12)),action(byTask.get(f.task),f.platform,'Inspect '+f.id,'Inspect',icon('arrow',16))));
+    const more=button('link',()=>{render(!all);results.focus()},all?'Show top 3':'View all '+filtered.length);
+    results.tabIndex=-1;
+    results.replaceChildren(tasks.length?table:div('sheet pad','No tasks match these filters.'),
+      div('row spread',heading('Priority findings'),filtered.length>3?more:meta(countLabel(list.length,'finding'))),
+      div('sheet',issues.length?issues:div('pad','No findings in this selection.')));
+  }
+  render(false);
+  return root;
+}
+
+function platformCapture(label,path,name){
+  const gap=()=>div('platformGap',b(label),meta('Unverified · No capture'));
+  if(typeof path!=='string'||!/^platforms\/artifacts\/[0-9a-f]{64}\.png$/.test(path))return gap();
+  const img=h('img','');
+  const tile=fileLink(label,path);
+  tile.setAttribute('aria-label',name+' · '+label);
+  img.alt=name+' · '+label;
+  const box=div('',tile,img);
+  img.onerror=()=>box.replaceChildren(gap());
+  img.src=path;
+  return box;
+}
+
+function platformEvidence(cell,name){
+  const fact=(key,value)=>div('usFact',b(key),p(value??'Unknown'));
+  const display=v=>v==null?'Unknown':typeof v==='string'?v:JSON.stringify(v);
+  const entries=Object.entries(cell.context||{});
+  const checks=Object.entries(cell.checks||{});
+  const findings=cell.findings||[];
+  const decisions=cell.decisions||[];
+  return [heading(name,' · ',cell.screen||'Unmapped'),meta('Build ',cell.build||'Unknown',' · Revision ',
+    cell.revision||'Unknown',' · ',cell.source||'Unknown',' · ',cell.age||'Age unknown'),
+    p('Availability · ',cell.availability||'Unknown',' · Outcome · ',cell.outcome||'Unverified',' · Speech · Unverified'),
+    cell.exclusion&&p('Exclusion · ',cell.exclusion),
+    cell.variation&&p('Approved variation · ',cell.variation),
+    fact('Next action',cell.next),fact('Owner',cell.owner),
+    findings.map(f=>div('usFact',b(f.id,' · ',f.priority,' · ',f.message),
+      f.introduced===true&&p('New difference · Prior evidence ',f.prior||'Unknown'),
+      f.introduced===false&&p('Existing difference · Prior evidence ',f.prior||'Unknown'),
+      p('Cause · ',f.cause),p('Evidence or gap · ',f.evidence||'Unknown'),meta('Recurrence · ',num(f.recurrence)))),
+    disclosure('Check results',checks.length?checks.map(([key,value])=>{
+      const sample=cell.observations?.[key];
+      return div('usFact',div('row spread',b(key),value),
+        sample&&div('usPair',p('Expected · ',display(sample.expected)),p('Observed · ',display(sample.actual))));
+    }):p('Unverified'),meta('V7 advice · ',cell.advice||'See separate usability review')),
+    disclosure('Capture conditions',fact('Evidence ID',cell.evidence),fact('Reference version',cell.referenceVersion),
+      fact('Device',cell.device),fact('Captured',cell.captured),entries.map(([k,v])=>fact(k,display(v)))),
+    disclosure('Decision history',decisions.length?decisions.map(d=>div('usFact',
+      b(d.id,' · ',d.choice),p(d.scope),meta('Recorded · ',d.at||'Unknown',' · Expiry · ',d.expiry||'None recorded'))):p('No recorded decisions.')),
+    disclosure('Platform handoff',p(cell.handoff||'No handoff available.'))].flat();
 }

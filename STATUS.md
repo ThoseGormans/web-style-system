@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V8 dashboard integration
+
+The optional verify_dashboard.mjs and CSS view and v8_dashboard tests cover filters, keyboard controls, export, local evidence paths and scoped results. Ten dashboard tests passed. The final Chromium check on the reader's 390 px capture data passed 26 interaction and layout checkpoints across 1280, 390 and 320 px. Reconstructed proposal comparisons are private. David retains final acceptance.
+
 ## V8 web and reader integration
 
 The maintenance web example, collector and independent v8_web_check.py reconciliation passed five Chromium profiles and fifteen captured views. Final hashes and local outcomes agreed across all five independent imports. Preserved proposals and acceptance scope. No mobile browser capture counts toward native evidence.
