@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V8 profile follow-up · December 13, 2026
+
+Runtime b8aad23 distinguishes observed differences across profiles and retains original evidence in handoffs. Repeated-image comparison median fell from 72.616 to 29.612 ms in the [paired reader trial](VALIDATION.md). Serial Chromium rollback passed after a concurrent cleanup timeout. No change to the inherited targets, native platform prerequisites or owner acceptance.
+
 ## V8 follow-up · December 13, 2026
 
 Local runtime c5e4269 fixes false recurrence across different profiles. [Validation](VALIDATION.md) records the populated comparison improvement, Windows limitations and two Chromium failures before a successful rollback. [Android](examples/verify-v8/android/TOOLCHAIN.md) compiled and signed locally. Software emulation remained offline. Native Android and iOS proof, final acceptance and all three inherited performance targets remain open. No publication or release.

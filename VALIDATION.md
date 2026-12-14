@@ -1,5 +1,20 @@
 # Package validation
 
+## V8 profile findings · December 13, 2026 · b8aad23
+
+Two failing tests at 032a224 demonstrated identical IDs for separate observed light and dark differences and four historical reads instead of two across two projections. All 24 reader tests passed after correction, including corruption between projections. Observed field difference IDs now incorporate device and context. Original evidence IDs remain in handoffs. No journal or decision migration. The checksum maps to one bounded local image path and reuse ends with the cell.
+
+One warm-up and ten alternating paired in-process Windows projections per workload against 032a224. Twelve fictional web imports alternating clean actions with lost=1 and saved=2. Times in ms, median (range).
+
+| Images | Baseline | Candidate | Image calls |
+| --- | --- | --- | --- |
+| Same blue screenshot | 72.616 (66.574–76.087) | 29.612 (23.643–31.722) | 15 → 4 |
+| Blue reference then eleven distinct RGB images | 98.748 (80.630–109.237) | 93.878 (74.709–118.298) | 15 → 15 |
+
+First equality check stopped on intended ID differences. Two preliminary distinct-image checks incorrectly assumed the reference existed or that a visual finding would replace the missing reference. Final controls included the reference, checked old and new IDs explicitly and compared all remaining row data exactly. No measured timeouts. Distinct-image ranges overlap. Neither workload substitutes for end-to-end lookup.
+
+Node 139 passed. Isolated three-session rollback stopped at V8 on a driver cleanup timeout after the initial V7 pass. With one session, unchanged assertions passed V7 → V8 → disabled → restored → V7 and retained all 15 receipts. Local logs v8ProfileRollback and v8ProfileSerial. Concurrent reliability remains open. No full Python rerun, Linux, mobile, paid sessions or new external scans in this follow-up.
+
 ## V8 follow-up · December 13, 2026 · c5e4269
 
 Two failing reader tests reproduced cross-theme false recovery and repeated historical screenshot reads. A third checks that damaging an intervening recovery image changes the next projection. All 22 reader tests and four converter controls passed. No native evidence inferred.
