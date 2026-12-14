@@ -2,7 +2,6 @@
 from datetime import datetime
 from verify_metrics import safe
 from verify_state import digest, require
-from usability_metrics import metrics
 
 RANK = ('blocker','high','medium','low')
 CHOICES = {'Approve proposal':'Approved', 'Revise':'Revise', 'Keep current design':'Kept',
@@ -116,5 +115,6 @@ def build(required, views, revision, timestamp, *, fixture, analyze, previous=No
                   comparable=bool(same),scope=f'{len(required)} required task views',findings=findings,
                   gaps=missing,inventory=[{**{k:r[k] for k in FIELDS},'reviewed':key in complete}
                                          for key,r in manifest.items()])
+    from usability_metrics import metrics
     report['metrics']=metrics(report,evaluation,safety,trials,prevention,repeats)
     return safe(report)

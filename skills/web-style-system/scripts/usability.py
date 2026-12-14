@@ -1,5 +1,4 @@
 """Optional local usability review. Never authorizes application changes."""
-import argparse
 import json
 import re
 from datetime import datetime, timezone
@@ -255,6 +254,7 @@ def execute(root,home,args):
 
 
 def main():
+    import argparse
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=('guide','review','decide','assess','next'))
     for flag in ('page','id','scope','revision','choice','response','expiry','reason'):

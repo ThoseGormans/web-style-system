@@ -282,3 +282,26 @@ class Review(Command):
         f.update(kind='steps',comparison={'actions':[3,2]})
         f['views']=[dict(comparison=f['comparison']),dict(comparison=None)]
         self.assertIn('2',metrics(a)['K08']['value'])
+
+    def test_offline_projection_does_not_load_review_calculator(self):
+        import subprocess
+        import sys
+        self.setup()
+        self.edit()
+        self.call('run',code=2)
+        probe = """
+import runpy, sys
+from pathlib import Path
+sys.path.insert(0,str(Path(sys.argv[1]).parent))
+def offline(event,args):
+    if event=='import' and args[0] in ('argparse','statistics','usability_metrics'):
+        raise AssertionError('unexpected import: '+args[0])
+sys.addaudithook(offline)
+runpy.run_path(sys.argv.pop(),run_name='__main__')
+"""
+        result=subprocess.run([sys.executable,'-B','-c',probe,vs.HERE/'local-result.py'],
+                              cwd=self.root,capture_output=True,text=True)
+        self.assertEqual(result.returncode,2,result.stderr)
+        data=json.loads(result.stdout)
+        self.assertIn('usability',data)
+        self.assertEqual(data['outcome'],'Incomplete')
