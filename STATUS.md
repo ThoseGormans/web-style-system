@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V8 branch work · December 13, 2026
+
+Fictional expectations frozen at f7efaab before development. Optional platform mapping, evidence, comparison and review scripts integrate with verify_state, verify_hooks, verify_metrics and local-result. The private journal and scoped image approvals are separate from web correction grants. The 17 synthetic reader checks passed locally, including 12 seeded outcome differences, three-platform coverage loss, refused damaged inputs, approval boundaries and interruption. These tests do not establish native runtime coverage. V7 approvals and all three open budgets remain in effect.
+
 ## V7 closed as functionally complete · December 13, 2026
 
 David authorized functional closure on develop at evidence checkpoint `c736f74` for implementation `48f5f01`. His desktop and mobile dashboard acceptance and all earlier approvals remain in effect within their original scope. Automatic verification, local lookup and the V1–V6 workflows remain unchanged by this documentation update.

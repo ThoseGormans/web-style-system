@@ -1,0 +1,229 @@
+"""Fictional reader tests. Generated pixels never count as native evidence."""
+from copy import deepcopy
+from datetime import datetime, timedelta, timezone
+from hashlib import sha256
+from io import BytesIO
+import json
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT/"skills/web-style-system/scripts"), str(ROOT/"examples/verify-v8")]
+from prepare import mapping
+from platform_evidence import ingest, journal, artifact, PLATFORMS
+from platform_mapping import decide, impact
+from platform_compare import project, projection
+from verify_state import storage, digest
+
+CTX = dict(os="Test", runtime="Reader", model="Synthetic", orientation="portrait", width=390, height=844,
+           density=1, fontScale=1, display="normal", locale="en", theme="light", keyboard=False, scroll=0,
+           safeArea="0 0 0 0")
+DEV = dict(web="browser", ios="simulator", android="emulator")
+
+
+def pixels(color="blue"):
+    stream = BytesIO()
+    Image.new("RGB",(390,844),color).save(stream, format="PNG")
+    return stream.getvalue()
+
+
+class Reader(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+        self.home = storage(self.root)
+        self.plan = mapping(sha256(b"sample").hexdigest())
+        self.plan["tasks"] = self.plan["tasks"][:1]
+        self.task = self.plan["tasks"][0]
+        web = self.task["targets"]["web"]
+        web["files"] = ["example.html"]
+        (self.root/"example.html").write_bytes(b"sample")
+        for p, target in self.task["targets"].items():
+            target["reference"] = dict(sha256=sha256(pixels()).hexdigest(), decision=p+"-control",
+                                       version="v1", device=DEV[p], context=CTX.copy())
+        self.folder = self.root/"bundle"
+        self.folder.mkdir()
+        self.time = datetime.now(timezone.utc)-timedelta(minutes=1)
+
+    def bundle(self, p, color="blue", **changes):
+        self.time += timedelta(milliseconds=1)
+        png = pixels(color)
+        (self.folder/"screen.png").write_bytes(png)
+        view = dict(task="request", state="invalid", file="screen.png", sha256=sha256(png).hexdigest(),
+                    actions=dict(self.task["outcomes"], **changes), accessibility={"focus":"title"},
+                    measurements=dict(overflow=False,source=sha256(b"sample").hexdigest()))
+        return dict(schema="platform-evidence/1", platform=p, fixture="maintenance-1", build=p+"-1",
+                    revision="r1", device=DEV[p], captured=self.time.isoformat(), context=CTX.copy(), views=[view])
+
+    def submit(self, data):
+        (self.folder/"manifest.json").write_text(json.dumps(data),encoding="utf-8")
+        return ingest(self.home,self.plan,self.folder)
+
+    def row(self):
+        return project(self.home,self.plan)["rows"][0]
+
+    def test_H_I_impact_is_scoped_and_read_only(self):
+        prior = digest(self.plan)
+        shared = impact(self.plan,"request","web",True)
+        self.assertEqual([r["platform"] for r in shared[1:]],["ios","android"])
+        self.assertEqual([r["platform"] for r in impact(self.plan,"request","ios",False)],["ios"])
+        self.assertEqual(prior,digest(self.plan))
+
+    def test_J_clean_then_missing_android(self):
+        for p in PLATFORMS:
+            self.submit(self.bundle(p))
+        self.assertEqual(self.row()["status"],"Match")
+        self.task["targets"]["android"]["revision"]="new"
+        row = self.row()
+        self.assertEqual([row[p]["status"] for p in PLATFORMS],["Match","Match","Unverified"])
+        self.assertEqual(row["outcome"],"Unverified")
+        self.assertEqual(project(self.home,self.plan)["metrics"][1]["denominator"],17)
+
+    def test_K_reject_stale_build_and_retain_history(self):
+        data = self.bundle("ios")
+        self.submit(data)
+        before = journal(self.home)
+        self.task["targets"]["ios"]["build"]="next"
+        with self.assertRaises(ValueError):
+            self.submit(data)
+        self.assertEqual(journal(self.home),before)
+        self.assertEqual(self.row()["ios"]["status"],"Unverified")
+
+    def test_L_refuse_damaged_mixed_unsafe_and_interrupted(self):
+        self.submit(self.bundle("web"))
+        before = journal(self.home)
+        data = self.bundle("android","red")
+        for patchset in ({"fixture":"old"},{"schema":"other"},{"device":"browser"},{"views":data["views"]*2},
+                         {"context":{}},{"captured":"no date"},{"revision":"unknown"}):
+            with self.subTest(fields=list(patchset)),self.assertRaises(ValueError):
+                self.submit(dict(data,**patchset))
+        for patchset in ({"file":"../a.png"},{"sha256":"0"*64},{"state":"other"},{"actions":[]},{"task":"other"}):
+            with self.assertRaises(ValueError):
+                self.submit(dict(data,views=[dict(data["views"][0],**patchset)]))
+        with patch("platform_evidence.save",side_effect=OSError("interrupted")), self.assertRaises(OSError):
+            self.submit(data)
+        self.assertEqual(self.row()["android"]["status"],"Unverified")
+        (self.folder/"screen.png").unlink()
+        with self.assertRaisesRegex(ValueError, "Unexpected bundle contents"):
+            self.submit(data)
+        self.assertEqual(journal(self.home),before)
+        self.submit(self.bundle("android","red"))
+        self.assertEqual(self.row()["android"]["status"],"Adjust")
+
+    def test_M_variation_expiry_and_withdrawal(self):
+        self.submit(self.bundle("web"))
+        self.submit(self.bundle("ios","red"))
+        self.submit(self.bundle("android","red"))
+        expiry = (datetime.now(timezone.utc)+timedelta(hours=1)).isoformat()
+        decide(self.home,self.plan,"request","ios","Approve variation","Icon only",expiry)
+        row = self.row()
+        self.assertEqual(row["ios"]["status"],"Match")
+        self.assertEqual(row["android"]["status"],"Adjust")
+        later = project(self.home,self.plan,datetime.now(timezone.utc)+timedelta(hours=2))
+        self.assertEqual(later["rows"][0]["ios"]["status"],"Adjust")
+        decide(self.home,self.plan,"request","ios","Withdraw","Owner withdrew")
+        self.assertEqual(self.row()["ios"]["status"],"Adjust")
+        self.assertEqual(len(self.row()["ios"]["decisions"]),2)
+
+    def test_O_repeat_is_immutable(self):
+        record = self.bundle("web")
+        self.submit(record)
+        before = {p:p.stat().st_mtime_ns for p in self.home.rglob("*")}
+        self.submit(record)
+        self.assertEqual(self.row(),self.row())
+        self.assertEqual(before,{p:p.stat().st_mtime_ns for p in self.home.rglob("*")})
+        self.assertEqual(len(journal(self.home)["imports"]),1)
+
+    def test_all_twelve_seeded_outcomes_remain_visible(self):
+        for p in PLATFORMS:
+            for name in ("invalid","saved","lost","duplicates"):
+                with self.subTest(platform=p,check=name):
+                    self.submit(self.bundle(p,**{name:2}))
+                    row = self.row()
+                    self.assertEqual(row["outcome"],"Adjust")
+                    self.assertEqual(row[p]["checks"]["outcomes."+name],"Adjust")
+                    self.assertEqual(row[p]["findings"][0]["priority"],"High")
+
+    def test_source_and_capture_loss_never_pass(self):
+        self.submit(self.bundle("web"))
+        source = self.root/"example.html"
+        source.write_text("changed")
+        self.assertEqual(self.row()["web"]["status"],"Unverified")
+        source.write_bytes(b"sample")
+        (self.home/self.row()["web"]["actual"]).write_bytes(b"bad")
+        self.assertEqual(self.row()["web"]["status"],"Unverified")
+        (self.home/"platforms/journal.json").write_text("{}")
+        self.assertIsNone(projection(self.home,self.plan))
+
+
+    def test_identical_targets_cannot_borrow_another_platforms_approval(self):
+        self.task["targets"]["android"] = deepcopy(self.task["targets"]["ios"])
+        self.submit(self.bundle("ios","red"))
+        with self.assertRaises(ValueError):
+            decide(self.home,self.plan,"request","android","Approve variation","Not inspected")
+
+    def test_damage_prevents_approval_but_never_blocks_withdrawal(self):
+        self.submit(self.bundle("web"))
+        self.submit(self.bundle("ios","red"))
+        decide(self.home,self.plan,"request","ios","Approve variation","Icon only")
+        (self.home/self.row()["ios"]["actual"]).write_bytes(b"bad")
+        decide(self.home,self.plan,"request","ios","Withdraw","Remove grant")
+        with self.assertRaises(ValueError):
+            decide(self.home,self.plan,"request","ios","Approve variation","Not inspected")
+
+    def test_expired_exclusion_returns_to_impact(self):
+        self.task["targets"]["ios"] = dict(availability="excluded",decision="D1",reason="Temporary",
+            expiry="2000-01-01T00:00:00Z",owner="Test")
+        self.assertIn("ios",[r["platform"] for r in impact(self.plan,"request","web",True)])
+
+    def test_scoped_approval_cannot_revive_an_expired_grant_after_newer_capture(self):
+        self.submit(self.bundle("web"))
+        self.submit(self.bundle("ios","red"))
+        decide(self.home,self.plan,"request","ios","Approve variation","Scoped icon")
+        self.submit(self.bundle("ios","green"))
+        self.assertEqual(self.row()["ios"]["status"],"Adjust")
+
+
+    def test_missing_claim_not_counted_and_recurrence_uses_observed_recovery(self):
+        self.submit(self.bundle("web",lost=1))
+        self.submit(self.bundle("web"))
+        self.submit(self.bundle("web",lost=1))
+        self.assertEqual(self.row()["web"]["findings"][0]["recurrence"],1)
+        stale = self.bundle("web")
+        del stale["views"][0]["actions"]["lost"]
+        self.submit(stale)
+        self.assertEqual(self.row()["web"]["checks"]["outcomes.lost"],"Unverified")
+        self.assertEqual(self.row()["web"]["findings"][0]["recurrence"],None)
+
+    def test_reject_nonfinite_and_zero_size_even_in_nested_observations(self):
+        bad = self.bundle("ios")
+        bad["views"][0]["measurements"]["width"] = 0
+        with self.assertRaises(ValueError):
+            self.submit(bad)
+
+    def test_unmapped_target_cannot_reduce_evidence_denominator(self):
+        del self.task["targets"]["android"]
+        self.assertEqual(project(self.home,self.plan)["metrics"][1]["denominator"],17)
+
+    def test_history_repeat_cannot_resurrect_a_previously_verified_record(self):
+        first = self.bundle("web")
+        self.submit(first)
+        self.submit(self.bundle("web",saved=2))
+        with self.assertRaises(ValueError):
+            self.submit(first)
+        self.assertEqual(self.row()["web"]["status"],"Adjust")
+
+
+    def test_source_pin_rejects_moved_file_boundaries(self):
+        web = self.task["targets"]["web"]
+        web["files"].append("extra.html")
+        (self.root/"example.html").write_bytes(b"s")
+        (self.root/"extra.html").write_bytes(b"ample")
+        self.submit(self.bundle("web"))
+        self.assertEqual(self.row()["web"]["status"],"Unverified")

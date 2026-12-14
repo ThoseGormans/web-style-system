@@ -98,7 +98,7 @@ def rollback(change):
 def fingerprint():
     from fnmatch import fnmatch
     patterns=("verify*","list_*.py","governance*.py","correction*.py","correct.py",
-              "usability*.py","worksheet_io.py","local-result.py","required_*.py")
+              "usability*.py","worksheet_io.py","local-result.py","required_*.py","platform_*.py")
     return digest({p.name:file_hash(p) for p in HERE.iterdir()
                    if p.suffix in {".py",".mjs",".css"}
                    and any(fnmatch(p.name,pattern) for pattern in patterns)})

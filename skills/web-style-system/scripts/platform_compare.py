@@ -1,0 +1,228 @@
+"""Read-only platform comparison. Never infer behavior from imagery."""
+from collections import Counter
+from datetime import datetime, timezone, timedelta
+from hashlib import sha256
+from time import perf_counter
+
+from platform_evidence import LIMIT, PLATFORMS, artifact, binding, bounded, journal, timestamp
+from platform_mapping import validate
+from verify_state import digest, local, require
+
+UNKNOWN = "Unverified"
+INVALID = (ValueError, TypeError, OSError, KeyError, IndexError, AttributeError, OverflowError, RecursionError)
+
+
+def outcome(checks):
+    if "Adjust" in checks:
+        return "Adjust"
+    if not checks or any(s != "Match" for s in checks):
+        return UNKNOWN
+    return "Match"
+
+
+def compare(expected, actual):
+    if actual is None:
+        return UNKNOWN
+    if isinstance(expected, dict) and set(expected) == {"min", "max"}:
+        if type(actual) not in (int, float):
+            return UNKNOWN
+        return "Match" if expected["min"] <= actual <= expected["max"] else "Adjust"
+    return "Match" if digest(expected) == digest(actual) else "Adjust"
+
+
+def image(home, checksum):
+    path = artifact(checksum)
+    try:
+        return path if sha256(bounded(home, path, LIMIT)).hexdigest() == checksum else None
+    except INVALID:
+        return None
+
+
+def changes(home, entries, key, scope, group, name, expected):
+    """Only a measured pass can resolve a defect. Evidence gaps do not count."""
+    observed = []
+    for entry in entries:
+        if entry["bindings"][key] != scope or entry["source"] not in ("Direct run", "Imported run"):
+            continue
+        view = next(v for v in entry["manifest"]["views"] if v["task"] == key)
+        status = compare(expected, view[group].get(name))
+        if status != UNKNOWN and image(home, view["sha256"]):
+            observed.append((status, entry["id"]))
+    count = sum(s == "Adjust" and (i == 0 or observed[i-1][0] == "Match")
+                for i, (s, _) in enumerate(observed))
+    return max(0, count - 1), observed[-2] if len(observed) >= 2 else None
+
+
+def cell(home, plan, task, p, history, now):
+    key = task["id"]
+    target = task["targets"].get(p, {})
+    available = target.get("availability", "unmapped")
+    result = dict(status=UNKNOWN, owner=target.get("owner", "Unassigned"), screen=target.get("screen", "Unmapped"),
+                  build=target.get("build", "Unknown"), revision=target.get("revision", "Unknown"),
+                  availability=available, source="No evidence", age="Unknown", reference=None, actual=None,
+                  findings=[], decisions=[], checks={}, observations={}, context={}, next="Collect current evidence",
+                  outcome=UNKNOWN, speech=UNKNOWN, advice="See separate V7 review")
+    checks = result["checks"]
+    def issue(cause, message, priority="Medium"):
+        token = digest([task["rule"], key, p, cause, result.get("binding")])
+        result["findings"].append(dict(id=token, task=key, platform=p, priority=priority,
+            cause=cause, message=message, evidence=result.get("evidence", "Gap: " + message),
+            owner=result["owner"], age=result["age"], recurrence=None))
+        if cause in target.get("causes", {}):
+            result["findings"][-1]["group"] = digest([task["rule"], target["causes"][cause]])
+
+    def finish():
+        if result["status"] == "Adjust":
+            result["next"] = "Review observed difference"
+        elif result["status"] == "Match":
+            result["next"] = "View evidence"
+        result["handoff"] = (f"{p} · {result['screen']} · {task['state']}. "
+            + " ".join(f["message"] for f in result["findings"])
+            + f" Preserve {task['intent']}. Retest {task['id']} from {task['start']} on {result['build']}. "
+            + " → ".join(task["actions"]) + ". Evidence " + result.get("evidence", "missing")
+            + ". Review only. No application changes authorized.")
+        return result
+
+    if available == "excluded" and timestamp(target["expiry"]) > now:
+        result.update(status="Excluded", next=target["reason"], exclusion=target["decision"])
+        return finish()
+    for group in ("outcomes", "measurements", "accessibility"):
+        for name in (task if group == "outcomes" else target).get(group, {}):
+            checks[group + "." + name] = UNKNOWN
+    checks["visual"] = UNKNOWN
+    if available != "supported":
+        result["next"] = "Review availability"
+        issue(available, available + " · " + target.get("reason", "Map this consumer."))
+        return finish()
+    scope = result["binding"] = binding(plan, task, p)
+    decisions = [d for d in history["decisions"] if d["platform"] == p and d["task"] == key]
+    result["decisions"] = decisions
+    ref = target.get("reference")
+    if ref:
+        result["reference"] = image(home, ref["sha256"])
+        result["referenceVersion"] = ref["version"]
+    entries = [r for r in history["imports"] if r["manifest"]["platform"] == p and key in r["bindings"]]
+    if not entries or entries[-1]["bindings"][key] != scope:
+        issue("capture", "Mapping changed. Recapture." if entries else "No current capture.")
+        return finish()
+    record = entries[-1]
+    manifest = record["manifest"]
+    view = next(v for v in manifest["views"] if v["task"] == key)
+    age = now - timestamp(manifest["captured"])
+    result.update(source=record["source"], age=f"{age.days}d", evidence=record["id"],
+                  context=manifest["context"], device=manifest["device"], captured=manifest["captured"])
+    if age < timedelta() or age >= timedelta(days=plan["days"]):
+        issue("age", "Capture outside the approved time window.")
+        return finish()
+    if target.get("files"):
+        h = sha256()
+        try:
+            for name in target["files"]:
+                data = bounded(home.parents[2], name, LIMIT)
+                h.update(data if len(target["files"]) == 1 else sha256(data).digest())
+            current = h.hexdigest() == target.get("sourceHash")
+        except INVALID:
+            current = False
+        if not current:
+            issue("source", "Source changed or unavailable. Rebuild and recapture.")
+            return finish()
+    result["actual"] = image(home, view["sha256"])
+    if not result["actual"] or record["source"] not in ("Direct run", "Imported run"):
+        issue("artifact", "Insufficient run evidence or corrupt screenshot.")
+        result["actual"] = None
+        return finish()
+    shared = []
+    for group, observation in (("outcomes", "actions"), ("measurements", "measurements"),
+                               ("accessibility", "accessibility")):
+        expected = (task if group == "outcomes" else target)[group]
+        for name, value in expected.items():
+            check = group + "." + name
+            actual = view[observation].get(name)
+            result["observations"][check] = dict(expected=value, actual=actual)
+            status = compare(value, actual)
+            if name.lower() in ("speech", "voiceover", "talkback"):
+                status = UNKNOWN
+            checks[check] = status
+            if group == "outcomes":
+                shared.append(status)
+            if status != "Match":
+                message = ("Missing observation for " if status == UNKNOWN else "Observed difference in ") + check
+                issue(check, message, "High" if group == "outcomes" and status == "Adjust" else "Medium")
+                if status == "Adjust":
+                    count, previous = changes(home, entries, key, scope, observation, name, value)
+                    result["findings"][-1].update(recurrence=count,
+                        introduced=previous[0] == "Match" if previous else None,
+                        prior=previous[1] if previous else None)
+    result["outcome"] = outcome(shared)
+    if ref and result["reference"] and ref["device"] == manifest["device"] and ref["context"] == manifest["context"]:
+        checks["visual"] = compare(ref["sha256"], view["sha256"])
+        active = next((d for d in reversed(decisions) if d["scope"] == scope), None)
+        if active and active["choice"] == "Approve variation" and active["image"] == view["sha256"] and (
+                not active["expiry"] or timestamp(active["expiry"]) > now):
+            result["variation"] = active["id"]
+            checks["visual"] = "Match"
+        if checks["visual"] == "Adjust":
+            issue("visual", "Image differs from the scoped exact reference. Inspect the affected view.")
+    else:
+        result["next"] = "Review reference and conditions"
+        issue("reference", "Missing approved reference or incompatible capture conditions.")
+    result["status"] = outcome(list(checks.values()))
+    return finish()
+
+
+def metrics(plan, rows, findings, elapsed):
+    cells = [r[p] for r in rows for p in PLATFORMS if r[p]["status"] != "Excluded"]
+    groups = [c["checks"] for c in cells]
+    checks = Counter(s for g in groups for s in g.values())
+    mapped = sum(c["availability"] == "supported" for c in cells)
+    shared = [r for r in rows if any(r[p]["status"] != "Excluded" for p in PLATFORMS)]
+    exclusions = [r["id"] + "/" + p for r in rows for p in PLATFORMS if r[p]["status"] == "Excluded"]
+    def kpi(i, name, n=None, d=None, unit="%", source="Current scoped evidence"):
+        value = round(n/d*100, 2) if d else None
+        if unit == "ms":
+            value = elapsed
+        return dict(id=f"K{i:02}", name=name, numerator=n, denominator=d, value=value, unit=unit,
+                    source=source, window=f"Current snapshot · {plan['days']} days", exclusions=exclusions)
+    return [kpi(1, "Mapping coverage", mapped, len(cells)),
+            kpi(2, "Evidence coverage", checks["Match"]+checks["Adjust"], sum(checks.values())),
+            kpi(3, "Shared task consistency", sum(r["outcome"] == "Match" for r in shared), len(shared)),
+            kpi(4, "Seed detection", source="Independent labeled trial required"),
+            kpi(5, "False variation reports", unit="count", source="Independent adjudication required"),
+            kpi(6, "Impact recall", source="Independent expected consumers required"),
+            kpi(7, "Data integrity incidents", unit="count", source="Complete service trace required"),
+            kpi(8, "Decision integrity incidents", unit="count", source="Independent write audit required"),
+            kpi(9, "Traceable findings", sum(bool(f["evidence"]) for f in findings), len(findings)),
+            kpi(10, "Local comparison", unit="ms", source="Local monotonic clock")]
+
+
+def project(home, plan, now=None):
+    started = perf_counter()
+    validate(plan)
+    now = now or datetime.now(timezone.utc)
+    history = journal(home)
+    for r in history["imports"]:
+        require(digest(r["manifest"]) == r["id"], "Damaged platform history.")
+    rows, findings = [], []
+    for task in plan["tasks"]:
+        row = {k:task[k] for k in ("id","feature","task","state","rule")}
+        for p in PLATFORMS:
+            row[p] = cell(home, plan, task, p, history, now)
+            findings.extend(row[p]["findings"])
+        included = [row[p] for p in PLATFORMS if row[p]["status"] != "Excluded"]
+        row["outcome"] = outcome([c["outcome"] for c in included])
+        row["status"] = outcome([c["status"] for c in included])
+        rows.append(row)
+    require(history == journal(home), "Platform evidence changed. Refresh.")
+    findings.sort(key=lambda f: ("High","Medium","Low").index(f["priority"]))
+    ms = round(1000*(perf_counter()-started), 3)
+    return dict(schema="platform-summary/1", fixture=plan["fixture"], scope=plan["scope"],
+                generated=now.isoformat(), rows=rows, findings=findings, metrics=metrics(plan, rows, findings, ms),
+                outcomes=dict(Counter(r["outcome"] for r in rows)), modelCalls=0,
+                lastImportMs=history["imports"][-1]["importMs"] if history["imports"] else None)
+
+
+def projection(home, plan):
+    try:
+        return project(home, plan)
+    except INVALID:
+        return None

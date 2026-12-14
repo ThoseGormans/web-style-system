@@ -529,4 +529,7 @@ def collect(home):
     if plan.get("usability"):
         from usability import projection
         result['usability']=projection(home,digest(source),last['run']) if freshness=='Current at refresh' else None
+    if "platforms" in plan:
+        from platform_compare import projection
+        result["platforms"] = projection(home, plan["platforms"])
     return result

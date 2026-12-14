@@ -51,6 +51,9 @@ def current_result(root, home):
     if plan.get('usability'):
         from usability import projection
         view=projection(home,latest['source'],latest['run'])
+    if "platforms" in plan:
+        from platform_compare import projection
+        platforms = projection(home, plan["platforms"])
     # Never contend for the hook writer lock. Revalidate the source, evidence
     # and checkpoint in case a writer or editor changed them during the scan.
     _, final, _, problem = verify.snapshot(root, config)
@@ -79,6 +82,8 @@ def current_result(root, home):
         result['corrections']=corrections
     if plan.get('usability'):
         result['usability']=({k:view[k] for k in ('schema','period','required','gaps')} if view else None)
+    if "platforms" in plan:
+        result["platforms"] = platforms
     return result
 
 

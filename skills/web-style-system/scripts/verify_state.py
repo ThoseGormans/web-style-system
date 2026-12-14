@@ -138,6 +138,17 @@ def read_plan(root, name):
                     for k in ("width","height")) and all(type(ctx["scroll"].get(k)) is int
                     and ctx["scroll"][k]>=0 for k in ("x","y")) and all(isinstance(ctx.get(k),(float,int))
                     and 0 < ctx[k] <= 8 for k in ("zoom","scale")),"Invalid viewport, scale or scroll.")
+    if "platforms" in plan:
+        from platform_mapping import validate
+        mapping = validate(plan["platforms"])
+        require((mapping["scope"] == "Fictional") == bool(plan.get("fictional")), "Wrong platform scope.")
+        for task in mapping["tasks"]:
+            web = task["targets"].get("web", {})
+            if web.get("availability") == "supported":
+                require(web.get("files") and web.get("sourceHash"), "Pin the affected web inputs.")
+                for name in web["files"]:
+                    local(root, name)
+                    require(any(name.startswith(s+"/") for s in sources), "Web input outside source scope.")
     return plan
 
 
