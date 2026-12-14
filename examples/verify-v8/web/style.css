@@ -28,6 +28,7 @@
   }
 }
 * { box-sizing: border-box }
+html { scroll-padding-block: 8px }
 [hidden] { display: none }
 html.enlarged { font-size: 200% }
 body { margin: 0; font: 1rem/1.45 Arial, sans-serif; color: var(--ink);

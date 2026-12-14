@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## Keyboard follow-up
+
+The 320 px supplemental test reproduced a clipped Next focus outline. The fictional web stylesheet now reserves 8 px of scroll clearance. tests/v8_web_access.cjs checked 24 keyboard stops, page scale, reduced motion and synthetic translated text. All five collection profiles and 15 view checks passed again against the new source.
+
 ## Retained platform differences
 
 platform_compare.py now keeps observed outcome, measurement and accessibility differences visible across missing observations and separate display profiles. platform_evidence.py rechecks decision identity, scope and source artifacts on journal reads. Both regressions failed before correction. All 19 v8_platform_test.py tests passed afterward.
