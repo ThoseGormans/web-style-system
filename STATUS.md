@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V8 native handoff
+
+Added isolated source overlays, UI tests and collection procedures under examples/verify-v8/ios and android. The offline exporter verified both synthetic bundle formats in four tests. No native build, rendering, input, persistence, accessibility or human approval credit. Both toolchains remain unavailable.
+
 ## V8 branch work · December 13, 2026
 
 Fictional expectations frozen at f7efaab before development. Optional platform mapping, evidence, comparison and review scripts integrate with verify_state, verify_hooks, verify_metrics and local-result. The private journal and scoped image approvals are separate from web correction grants. The 17 synthetic reader checks passed locally, including 12 seeded outcome differences, three-platform coverage loss, refused damaged inputs, approval boundaries and interruption. These tests do not establish native runtime coverage. V7 approvals and all three open budgets remain in effect.
