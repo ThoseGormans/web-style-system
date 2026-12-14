@@ -10,18 +10,18 @@
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "dependencies": {
-    "@remotion/cli": "4.0.548",
-    "@remotion/media": "4.0.548",
+    "@remotion/cli": "4.0.549",
+    "@remotion/media": "4.0.549",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "remotion": "4.0.548"
+    "remotion": "4.0.549"
   },
   "devDependencies": {
-    "@remotion/eslint-config-flat": "4.0.548",
+    "@remotion/eslint-config-flat": "4.0.549",
     "@types/react": "19.3.3",
-    "@types/web": "0.0.367",
+    "@types/web": "0.0.369",
     "eslint": "10.16.0",
-    "prettier": "3.10.1",
+    "prettier": "3.10.2",
     "typescript": "7.0.2"
   },
   "scripts": {
