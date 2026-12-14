@@ -514,3 +514,55 @@ The lower quit median in the completed benchmark prompted a second independently
 | Median | 28853.700 | 23563 |
 
 Neither five-edit group met the target. All ten authorized starts used. Descriptive median across ten deliveries 27190.539 ms. All three performance goals remain open.
+
+## Diagnostic follow-up to e5dc383 · December 14, 2026
+
+No new production optimization retained. These measurements do not replace the original acceptance runs.
+
+### Separating history growth and feature cost
+
+Three complete 263-record series, each with lookup after 5, 10, 15, 20 and 25 prior receipts. Values are process milliseconds. The final column subtracts the first V8on lookup from the last in that series.
+
+| Retained series | V4 median | V7on median | V8off median | V8on median | V8on change |
+|---|---:|---:|---:|---:|---:|
+| v8F8Bench | 285.559 | 396.259 | 352.910 | 363.348 | +144.617 |
+| v8DfIsolated | 303.952 | 411.200 | 372.769 | 381.278 | +213.275 |
+| v8RpBench | 304.092 | 405.448 | 363.571 | 412.141 | +261.397 |
+
+Over those same intervals V4 changed by −2.132, −19.207 and +5.151 ms. V8off grew by 130.965, 175.443 and 136.844 ms. In the last run even V8off exceeded the 349.706 ms ceiling. The pattern points to accumulated history work shared with earlier releases. History length also rises with elapsed benchmark time, so this cannot isolate host load or assign the entire difference to one feature.
+
+Nine instrumented internal reads on the retained 25-receipt project had median 637.400 ms overall, 371.743 ms in records and 56.123 ms in usability projection. Its eight file hashes averaged 3.395 ms combined. Output and fixture inventories matched. A direct unbuffered journal and ledger read prototype reduced median internal lookup from 334.574 to 322.322 ms over 12 alternating pairs. Reversed order on a second history gave 390.375 to 397.008 ms over 16 pairs. After concurrent checks ended, two additional series on the first history gave 307.318 to 305.952 ms (12 pairs) and 314.139 to 309.715 ms (16 pairs). Gains were small relative to variability across histories. Rejected. No change to path resolution, hashing, ownership checks or metadata trust.
+
+### Native delivery decomposition
+
+Reconstructed three retained groups, five edits each. Bound 16 InitSession to Quit response intervals per edit to its observed Stop window. Count overlapping intervals once for elapsed browser activity. Subtract this union from delivery for the remainder. For the scheduling estimate, add one third of the sum of the individual session durations to that remainder. This assumes the same measured session durations, three concurrent slots, identical time outside the union, perfect packing and no phase barriers. The estimate is a counterfactual, not a measured delivery or a universal hardware limit. Columns are independent medians in milliseconds.
+
+| Group | Delivery | Browser union | Remainder | Idealized scheduling |
+|---|---:|---:|---:|---:|
+| Earlier bounded scheduling | 21594.648 | 12590 | 8777.5 | 19239 |
+| Report change, first group | 25771.618 | 15704 | 10067.62 | 23122 |
+| Report change, second group | 28853.700 | 17991 | 9799.70 | 25858 |
+
+In both report groups scheduling alone misses 20000 ms under these assumptions. A successful design must shorten individual browser lifetimes, cut work outside those intervals or both. These logs do not justify sharing browser state between captures, overlapping an edit with automatic correction or skipping the independent recheck.
+
+### Token feasibility
+
+The documented V7 medians of 46265 fresh and 46286 repeat permit 18506 tokens for repeat. A separate retained five-pair workload independently rechecked here gives 51788 and 51809 with a 20715 limit. Median first input alone was 25752 in that series. Both have a 21-token repeat increase. Equal fixed savings on both arms preserve that increase. Holding the latter fresh baseline constant requires removing at least 31094 repeat tokens. A viable client needs to avoid resending repeated context specifically on repeat while preserving instructions, accessible tools, the single verifier invocation, the model response and full token accounting. Cached input counts still count. This is a limit on the measured protocol, not proof against all future clients.
+
+### Browser lifecycle experiments
+
+Three simultaneous routes per batch, two synthetic hashing threads, 90 ms fixture delay, pinned screenshot digest and original navigation and cleanup checks. Compared per-command connections with a connection scoped to one independent session. In the first four batches 11/12 captures matched. The ordinary arm received a successful navigation acknowledgment followed by a blank startup URL. Only two of three routes reached the server. No screenshot counted for the missing destination and no request replayed.
+
+Reversed-order series, ten batches per arm. All 60 screenshots matched, all expected route requests observed once and 60 quits confirmed. Reuse cut TCP opens from 360 to 30 but changed the median from 2328.583 to 2338.549 ms. Not retained. Separate single-navigation experiment required a document loader and frame ID from Chromium and rejected protocol errors and downloads. The original URL and rendering checks remained in place. All 60 screenshots and quits passed. Ten batches each, standard median 2364.817 ms (2162.288–3204.254), candidate 2353.959 (2134.817–3422.759). Overlapping ranges and zero failures on both sides do not demonstrate better reliability. Not retained.
+
+The missing route before server receipt narrows one failure to browser or driver navigation rather than application rendering. It does not explain the older missing quits. A useful next comparison requires a separately approved matching browser and driver pair or an isolated second host with identical fixture inputs. Keep the original pair as control, retain failures and test startup, actual request arrival, screenshot and completed shutdown separately. No evidence that changing timeout lengths, skipping closes or sharing profiles would preserve the contract.
+
+### Exact-byte incremental validation prototype
+
+Compared a 256-entry process-local parser cache against the same uncached 25-receipt fixture. Every read still opened the source. Keys used the complete bytes. The diagnostic checked the normalized output digest, entire fixture file hashes and modification times and reparsed cache entries for equality. No production state, watcher or editor hook was involved.
+
+The first design shared mutable decoded records. The guard caught a change to the usability history envelope after the first lookup. An independent replay also disagreed on the output. The reader derives a previous field in memory and rejects that field in stored input. Sharing the same object could therefore invalidate the next read. Normal uncached reads have no such problem. Copying on insert and on read preserved results for 139 entries (959337 raw bytes) but increased median internal time from 283.074 to 290.783 ms over 12 pairs.
+
+Restricting reuse to the 25 report ledgers (550029 raw bytes) preserved results. Twelve balanced pairs per order measured 285.661 to 276.938 ms and 283.484 to 276.657 ms. This is a warm-process diagnostic. The standard lookup uses a fresh process and would have no warm cache. Even under warm conditions this gain is small beside the last 62.435 ms relative budget gap. No cache shipped.
+
+The new same-metadata test also demonstrates why unchanged names, identity, size and mtime cannot certify historical artifacts. A useful next architecture would require an independently trusted change signal covering every write, rename, link and deletion, with a complete reread on any uncertainty, or a verified immutable evidence store. A root digest stored alongside mutable files alone cannot prove that the files still match. Neither alternative is established in this portable, read-only, watcher-independent workflow. No claim of general impossibility.

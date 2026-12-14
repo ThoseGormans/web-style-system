@@ -1,4 +1,11 @@
 # Web Style System development status
+## V8 compatibility and performance diagnostics · December 14, 2026
+
+After e5dc383. Added a regression for an older report changed in place without changing identity, length or modification time. [Validation](VALIDATION.md) records all 15 local exercises including explicit correction and opt-outs while V8 is disabled. The V7 rollback sequence preserved 18 receipts across 60 complete Chromium sessions. Windows 726 passes, one privilege error and one skip. Separate Linux link checks passed. Four local scanners found no new issues.
+
+Overall measured platform coverage remains 10/31 checks (32.3%), with 0/3 complete shared tasks. The local-only scorecard is 15/19 (78.9%) counting 15 exercised cases plus four open goals. It includes web and synthetic controls. Neither figure establishes native completion. Android acceleration and iOS runtime deferred. Owner acceptance pending.
+
+[Performance diagnostics](docs/V8-PERFORMANCE.md) retain the last comparable results of +35.53% lookup overhead and 27.191 s native median. The 60% token target remains unverified. A blank URL recurred in the original transport. No parser cache, navigation replacement or connection reuse shipped. No new account starts or trust changes. Ten native starts and ten conditional token starts remain unused. Local branch only.
 ## V8 repeated report images · December 14, 2026
 
 After 1143739, PDF generation shares identical images only after checking every local input. Median generation fell from 989 to 659 ms and from 852 to 542 ms in two isolated comparisons. All 865 pages from the first native group matched the original renderer in normalized drawing commands and decoded images. [Validation](VALIDATION.md) records 725 Windows passes, one file-link error and one skip, plus separate Linux checks on 1143739. Four disposable scanners completed. No confirmed new findings.

@@ -147,6 +147,32 @@ runpy.run_path(sys.argv.pop(),run_name='__main__')
         self.assertFalse(p.stderr,p.stderr)
         self.assertEqual(json.loads(p.stdout)['counts']['Adjust'],3)
 
+    def test_history_rechecks_bytes_when_identity_length_and_mtime_match(self):
+        import os
+        first=vs.load(self.home/'state.json')['last']
+        self.review()
+        old=self.home/'runs'/first['runId']/'PAGE-VERIFICATION.pdf'
+        original=old.read_bytes()
+        prior=self.lookup(self.root,self.home)
+        self.assertEqual(prior['governance']['status'],'Current')
+        self.assertEqual(prior['governance']['metrics']['reviewCount'],2)
+        stamp=old.stat()
+
+        def replace_byte(value):
+            with old.open('r+b') as stream:
+                stream.write(bytes([value]))
+            os.utime(old,ns=(stamp.st_atime_ns,stamp.st_mtime_ns))
+            now=old.stat()
+            self.assertEqual((now.st_ino,now.st_size,now.st_mtime_ns),
+                             (stamp.st_ino,stamp.st_size,stamp.st_mtime_ns))
+
+        replace_byte(original[0]^1)
+        self.assertEqual(self.lookup(self.root,self.home)['governance']['status'],'Unknown')
+        replace_byte(original[0])
+        restored=self.lookup(self.root,self.home)
+        self.assertEqual(restored['governance']['status'],'Current')
+        self.assertEqual(restored['runId'],prior['runId'])
+
     def test_large_history_preserves_rows_and_detects_old_tampering(self):
         self.check_history(9)
 

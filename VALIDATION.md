@@ -1,4 +1,26 @@
 # Package validation
+## V8 compatibility and history integrity after e5dc383 · December 14, 2026
+
+### Scope and denominators
+
+K02 in the retained controlled audit is 10/31 required platform checks (32.3%). K03 is 0/3 shared tasks complete. These are coverage measures, not a weighted estimate of work remaining. In section 09 of the V8 specification, all 15 cases A–O now have local exercises. A–G use the web portions, H–M use synthetic reader controls and N–O exercise compatibility and repeat behavior. This local 15/15 excludes the four open performance and reliability targets. It grants no native platform or owner acceptance. Including those four as separate checks gives 15/19 independently exercised or passed (78.9%) if each local case and each target is counted once.
+
+### Disable, restore and rollback
+
+New disposable manual run with watcher inactive. Installed the V7 package and a separate extension exported from e5dc383. Ran V7, V8 enabled, V8 disabled, V8 restored and V7 rollback. Verified original receipt hashes and style inventory at each transition. Receipt totals were 3, 6, 9, then 12 after supplemental checks, 15 and 18. The extension added no platform projection while disabled. Checked guidance, dashboard, lookup, unchanged reuse and retained IDs. All 60 independent Chromium sessions completed their five stages. Median quit 145 ms, range 107–367 ms.
+
+With V8 disabled, the approved fictional shared stylesheet correction restored all three matches. Eligible, attempted and verified counts were one each. Switching to verification only preserved the same three defects without modifying the file. The disabled verification preference survived setup and doctor. Re-enabling was confirmed. No native editor or account starts.
+
+### Regression totals
+
+Windows isolated export with the added test. Node 139/139 passed. Python unittest discovery ran 589 tests in 404.338 seconds. 587 passed, zero assertion failures, one file symlink privilege error (WinError 1314 in InventoryTest.test_invalid_input_and_links) and one PDF file-link skip. Python returned nonzero. The two Linux checks apply to the unchanged link cases only. The added test matched the scanned and tested sources. No dashboard or product code change.
+
+### Findings review
+
+* Added a regression to tests/governance_lookup_test.py. After a successful lookup it overwrites one byte of an older report, preserves size and file identity, restores modification time and requires governance to become Unknown. Restoring the original content must recover Current with the same latest run. A cache keyed only by these metadata cannot safely supply verification. Independent review found no confirmed defect in this test.
+* Separate offline Linux recheck of e5dc383 with 88 verified inputs, Python 3.12.16, Linux 6.18.67, UID 65534, no capabilities or network. Initial preparation stopped on missing package payloads and line-ending differences. Verified package downloads and an exact Git export resolved both before boot. Both unchanged file-link tests passed in 27.580 s, both controls passed and the guest exited successfully.
+* Scans of the 487-file export including the new test. Gitleaks 8.30.1 found no leaks in the export or 126 existing commits. ClamAV 1.5.5 found no infected files. pip-audit 2.10.1 reported no known vulnerabilities in 10 documentation and 4 direct audio pins, excluding unpinned audio transitives. Local CodeQL 2.27.6 extended covered 123 Python files, 54 JavaScript/TypeScript files and both Actions files. No Python alerts. Six existing JavaScript alerts matched the preceding review of test assertions and constrained dashboard paths. No new findings. No upload. Disposable tools removed.
+* A blank startup URL recurred on the ordinary driver before the target route reached the fixture server. The verifier rejected the view. No new driver behavior retained. See [diagnostics and limits](docs/V8-PERFORMANCE.md).
 ## V8 report resource reuse · December 14, 2026
 
 Starting at 1143739. [Timing and equivalence evidence](docs/V8-PERFORMANCE.md) separates card inspection, native edit delivery, browser failures and retained report changes. The report and regression test hashes matched the isolated export, suite and scanner inputs. No dashboard layout change.
