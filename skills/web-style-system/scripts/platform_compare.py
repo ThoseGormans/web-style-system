@@ -63,6 +63,7 @@ def cell(home, plan, task, p, history, now):
                   findings=[], decisions=[], checks={}, observations={}, context={}, next="Collect current evidence",
                   outcome=UNKNOWN, speech=UNKNOWN, advice="See separate V7 review")
     checks = result["checks"]
+    entries = [r for r in history["imports"] if r["manifest"]["platform"] == p and key in r["bindings"]]
     def issue(cause, message, priority="Medium"):
         token = digest([task["rule"], key, p, cause, result.get("binding")])
         result["findings"].append(dict(id=token, task=key, platform=p, priority=priority,
@@ -72,6 +73,36 @@ def cell(home, plan, task, p, history, now):
             result["findings"][-1]["group"] = digest([task["rule"], target["causes"][cause]])
 
     def finish():
+        if len(entries) > 1 and "binding" in result:
+            # A newer partial view cannot clear confirmed defects in this or another profile.
+            unresolved = {}
+            for prior in entries[:-1]:
+                if prior["bindings"][key] != result["binding"] or prior["source"] not in ("Direct run","Imported run"):
+                    continue
+                old = prior["manifest"]
+                sample = next(v for v in old["views"] if v["task"] == key)
+                profile = digest([old["device"],old["context"]])
+                for group, observation in (("outcomes","actions"),("measurements","measurements"),
+                                            ("accessibility","accessibility")):
+                    for name, expected in (task if group == "outcomes" else target)[group].items():
+                        test = group+"."+name
+                        if name.lower() in ("speech","voiceover","talkback"):
+                            continue
+                        state = compare(expected, sample[observation].get(name))
+                        if state == "Adjust":
+                            unresolved[profile,test] = prior["id"]
+                        elif state == "Match" and (profile,test) in unresolved and image(home,sample["sha256"]):
+                            del unresolved[profile,test]
+            for (profile,test), evidence in unresolved.items():
+                if profile == digest([result.get("device"),result["context"]]) and checks.get(test) in ("Match","Adjust"):
+                    continue
+                shared = test.startswith("outcomes.")
+                issue(test, "Earlier difference still open in " + test + ". Retest the original profile.",
+                      "High" if shared else "Medium")
+                result["findings"][-1].update(evidence=evidence, prior=evidence)
+                result["status"] = "Adjust"
+                if shared:
+                    result["outcome"] = "Adjust"
         if result["status"] == "Adjust":
             result["next"] = "Review observed difference"
         elif result["status"] == "Match":
@@ -101,7 +132,6 @@ def cell(home, plan, task, p, history, now):
     if ref:
         result["reference"] = image(home, ref["sha256"])
         result["referenceVersion"] = ref["version"]
-    entries = [r for r in history["imports"] if r["manifest"]["platform"] == p and key in r["bindings"]]
     if not entries or entries[-1]["bindings"][key] != scope:
         issue("capture", "Mapping changed. Recapture." if entries else "No current capture.")
         return finish()
@@ -200,8 +230,6 @@ def project(home, plan, now=None):
     validate(plan)
     now = now or datetime.now(timezone.utc)
     history = journal(home)
-    for r in history["imports"]:
-        require(digest(r["manifest"]) == r["id"], "Damaged platform history.")
     rows, findings = [], []
     for task in plan["tasks"]:
         row = {k:task[k] for k in ("id","feature","task","state","rule")}

@@ -80,6 +80,19 @@ def journal(home):
     fields(data, "schema imports decisions")
     require(data["schema"] == "platform-history/1" and isinstance(data["imports"], list)
             and isinstance(data["decisions"], list), "Invalid platform history.")
+    records = {}
+    for record in data["imports"]:
+        key = record["id"]
+        require(key not in records and digest(record["manifest"]) == key, "Damaged evidence history.")
+        records[key] = record
+    for decision in data["decisions"]:
+        record = records[decision["evidence"]]
+        manifest = record["manifest"]
+        require(decision["id"] == digest({k:v for k,v in decision.items() if k != "id"})
+                and manifest["platform"] == decision["platform"]
+                and record["bindings"][decision["task"]] == decision["scope"]
+                and any(v["task"] == decision["task"] and v["sha256"] == decision["image"]
+                        for v in manifest["views"]), "Invalid platform decision.")
     return data
 
 

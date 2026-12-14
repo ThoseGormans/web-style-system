@@ -227,3 +227,28 @@ class Reader(unittest.TestCase):
         (self.root/"extra.html").write_bytes(b"ample")
         self.submit(self.bundle("web"))
         self.assertEqual(self.row()["web"]["status"],"Unverified")
+
+    def test_no_disappearing_defect_after_incomplete_or_different_profile(self):
+        previous = self.submit(self.bundle("web",saved=2))
+        partial = self.bundle("web")
+        del partial["views"][0]["actions"]["saved"]
+        self.submit(partial)
+        current = self.row()["web"]
+        self.assertEqual(current["checks"]["outcomes.saved"],"Unverified")
+        self.assertTrue(any(f["priority"]=="High" and f["evidence"]==previous for f in current["findings"]))
+        other = self.bundle("web")
+        other["context"]["theme"] = "dark"
+        self.submit(other)
+        self.assertEqual(self.row()["outcome"],"Adjust")
+        self.submit(self.bundle("web"))
+        self.assertEqual(self.row()["web"]["status"],"Match")
+
+    def test_resaved_decision_with_stale_identity_is_refused(self):
+        from platform_evidence import publish
+        self.submit(self.bundle("web"))
+        self.submit(self.bundle("ios","red"))
+        decide(self.home,self.plan,"request","ios","Defer","Pending")
+        data = journal(self.home)
+        data["decisions"][0]["choice"] = "Approve variation"
+        publish(self.home,data)
+        self.assertIsNone(projection(self.home,self.plan))

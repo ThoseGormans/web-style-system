@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## Retained platform differences
+
+platform_compare.py now keeps observed outcome, measurement and accessibility differences visible across missing observations and separate display profiles. platform_evidence.py rechecks decision identity, scope and source artifacts on journal reads. Both regressions failed before correction. All 19 v8_platform_test.py tests passed afterward.
+
 ## V8 dashboard integration
 
 The optional verify_dashboard.mjs and CSS view and v8_dashboard tests cover filters, keyboard controls, export, local evidence paths and scoped results. Ten dashboard tests passed. The final Chromium check on the reader's 390 px capture data passed 26 interaction and layout checkpoints across 1280, 390 and 320 px. Reconstructed proposal comparisons are private. David retains final acceptance.
