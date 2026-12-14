@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V8 follow-up · December 13, 2026
+
+Local runtime c5e4269 fixes false recurrence across different profiles. [Validation](VALIDATION.md) records the populated comparison improvement, Windows limitations and two Chromium failures before a successful rollback. [Android](examples/verify-v8/android/TOOLCHAIN.md) compiled and signed locally. Software emulation remained offline. Native Android and iOS proof, final acceptance and all three inherited performance targets remain open. No publication or release.
+
 ## V8 local checkpoint · December 13, 2026
 
 **Built and tested in part. Native verification and final owner acceptance pending.** Local branch feature/v8-cross-platform-consistency from eded64c. No push, deployment, QA or production release. All prior approvals remain limited to their original scope. No V9 work.

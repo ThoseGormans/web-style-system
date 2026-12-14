@@ -1,5 +1,15 @@
 # Package validation
 
+## V8 follow-up · December 13, 2026 · c5e4269
+
+Two failing reader tests reproduced cross-theme false recovery and repeated historical screenshot reads. A third checks that damaging an intervening recovery image changes the next projection. All 22 reader tests and four converter controls passed. No native evidence inferred.
+
+Compared 610c2ba and c5e4269 in the same Windows Python process on one fictional request with 12 successive imports alternating clean and two differing actions. One warm-up pair, ten alternating measured pairs, identical result rows. Image calls per projection 38 → 15. Baseline times in ms 100.555, 100.659, 102.049, 123.637, 102.198, 101.373, 100.587, 100.387, 101.239, 100.132. Candidate 45.679, 44.723, 45.656, 57.076, 50.419, 43.826, 44.987, 43.153, 45.309, 43.287. Median 100.949 → 45.148 ms. This component measurement does not replace the end-to-end lookup benchmark.
+
+Disposable Windows suite from the exported index ran node --test (139 passed) and Python unittest discovery (564 in 383.224 s, 562 passed, existing inventory file-link privilege error and PDF file-link skip). No fresh Linux or hosted security run. Local staged secret and path patterns only. First rollback repeat stopped at restored V8 when ChromeDriver returned data:, after navigation. Second stopped at the same step with a browser configuration timeout. The third, without concurrent build or suite, passed all five V7 → V8 → disabled → restored → V7 stages with 15 receipts. No driver reliability claim.
+
+[Android trial](examples/verify-v8/android/TOOLCHAIN.md) verified two offline APKs, no device execution. The disposable toolchain and emulator were removed. Private outputs retained. No Windows feature changes. iOS execution remains pending a compatible Mac.
+
 ## V8 cross-platform branch · December 13, 2026
 
 The branch starts at eded64c (V7 evidence c736f74, runtime 48f5f01). The A–O expectations were committed first at f7efaab. David authorized this branch, fictional work and local tests only. Prior approvals retain their original scopes. No native client trust, metered repeats, external scanner downloads, signing, upload, workflow, release or production action. All runtime files remain under the portable skill. [Review guide](skills/web-style-system/references/platforms.md) and [host handoff](examples/verify-v8/README.md).
