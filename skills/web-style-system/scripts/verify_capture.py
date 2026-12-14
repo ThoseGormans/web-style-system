@@ -192,9 +192,10 @@ def inspect_pages(root,folder,plan,pages,model,revision,settings):
     # for orders. In that case use internal file stems for the entire run.
     numbered=overlapping_ids(pages)
     stems={p['id']:f'view{i}' if numbered else p['id'] for i,p in enumerate(pages)}
+    captures=None
     def review(page):
         stem=stems[page['id']]
-        row=inspect(root,folder,plan,page,model,revision,settings,stem)
+        row=inspect(root,folder,plan,page,model,revision,settings,stem,captures)
         if numbered:
             row['artifactStem']=stem
         return row
@@ -208,6 +209,12 @@ def inspect_pages(root,folder,plan,pages,model,revision,settings):
     with ThreadPoolExecutor(max_workers=workers) as pool:
         # Each inspection creates and closes its own browser. Keep plan order
         # and join all workers before the single writer publishes any report.
+        if len(pages)>2*workers:
+            # With three or more waves, queue one more review to fill slots
+            # freed by quit while earlier reviews still validate their images.
+            captures=pool
+            with ThreadPoolExecutor(max_workers=workers+1) as reviews:
+                return list(reviews.map(review,pages))
         return list(pool.map(review,pages))
 
 
@@ -394,7 +401,7 @@ def comparable(ref,ctx):
                ) and all(actual.get(k,1)==ctx[k] for k in ("scale","zoom"))
 
 
-def inspect(root,folder,plan,page,model,revision,settings,stem=None):
+def inspect(root,folder,plan,page,model,revision,settings,stem=None,captures=None):
     import verify_visual
     ctx=context(plan,page)
     key=page["id"]
@@ -442,7 +449,8 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None):
         if lists:
             settings=dict(settings,syntheticLists=plan.get('fictional') is True and model.get('fixture') is True
                           and bool(plan.get('standard',{}).get('sha256')))
-        observed=capture(settings,ctx,revision,[rule for rule,_ in selected])
+        args=(settings,ctx,revision,[rule for rule,_ in selected])
+        observed=capture(*args) if captures is None else captures.submit(capture,*args).result()
         offsets=scroll_offsets(ctx,observed["extent"])
         require(observed["context"]==ctx and observed["revision"]==revision and observed["covered"] is True
                 and len(observed["findings"])==len(selected) and len(observed["images"])==len(offsets)

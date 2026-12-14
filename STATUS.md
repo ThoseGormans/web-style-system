@@ -1,4 +1,11 @@
 # Web Style System development status
+## V8 bounded browser scheduling · December 14, 2026
+
+After df7ec2a, long parallel reviews can start the next browser while the previous view validates images. Session limits and ordered publication remain intact. Two balanced comparisons saved 195 and 234.5 ms at median for eight views. Rejected a strict path shortcut after the original resolution-failure test failed. Preserved the original validator and added regression coverage.
+
+[Performance evidence](docs/V8-PERFORMANCE.md) keeps all three goals open. Lookup +25.44% (381.278 vs 303.952 ms), native delivery 21.595 s median across five verified edits, 60% token reduction unverified. All five scoped native starts consumed and temporary trust removed. Ten conditional token starts unused. Two interrupted benchmark attempts remain recorded alongside a full 263-record run. Chromium shutdown reliability remains open.
+
+[Validation](VALIDATION.md) records 139 Node and 585 Python passes, a Windows symlink privilege error and one skip. Android acceleration, iOS runtime and owner acceptance remain pending. Local feature branch only.
 
 ## V8 Windows verifier fingerprint · December 14, 2026
 

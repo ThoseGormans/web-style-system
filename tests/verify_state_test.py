@@ -65,6 +65,22 @@ class Fixture(unittest.TestCase):
 
 
 class InventoryTest(Fixture):
+    def test_strict_read_rechecks_parent_after_directory_swap(self):
+        folder=self.root/'journal'
+        folder.mkdir()
+        record=folder/'item.json'
+        record.write_bytes(b'original')
+        self.assertEqual(vs.state_bytes(vs.local(self.root,'journal/item.json',must_exist=True)),b'original')
+        moved=self.root/'moved'
+        folder.rename(moved)
+        with directory_link(folder,moved):
+            with self.assertRaises(ValueError):
+                vs.local(self.root,'journal/item.json',must_exist=True)
+            with self.assertRaises(ValueError):
+                vs.state_bytes(record)
+        with self.assertRaises(OSError):
+            vs.state_bytes(record)
+
     def test_dependency_matches_hashed_bytes_during_replacement(self):
         from hashlib import sha256
         from unittest.mock import patch

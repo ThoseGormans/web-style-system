@@ -195,13 +195,19 @@ class Sessions(Command):
             attempts.append(path)
             sleep(0.04)
             raise ValueError('Local driver startup timed out.')
-        settings=dict(self.config,_capacity_unknown=Event())
-        with patch.object(verify.browser,'request',side_effect=request):
-            rows=verify.browser.inspect_pages(self.root,self.home,self.plan,self.plan['pages'],
-                                              vs.standard(self.root,self.plan),'hash',settings)
-        self.assertEqual(attempts,['/session'])
-        self.assertTrue(settings['_capacity_unknown'].is_set())
-        self.assertTrue(all(not row['images'] for row in rows))
+        model=vs.standard(self.root,self.plan)
+        long_batch=[dict(self.plan['pages'][0],id=f'item{i}') for i in range(6)]
+        for workers,pages in [(n,self.plan['pages']) for n in (1,2,3)]+[(2,long_batch)]:
+            with self.subTest(workers=workers,size=len(pages)), patch.object(verify.browser,'request',side_effect=request):
+                os.environ['WSS_CHROMIUM_SESSIONS']=str(workers)
+                attempts.clear()
+                settings=dict(self.config,_capacity_unknown=Event())
+                plan=dict(self.plan,pages=pages)
+                rows=verify.browser.inspect_pages(self.root,self.home,plan,pages,model,'hash',settings)
+                self.assertEqual(attempts,['/session'])
+                self.assertTrue(settings['_capacity_unknown'].is_set())
+                self.assertEqual(len(rows),len(pages))
+                self.assertTrue(all(not row['images'] for row in rows))
 
     def test_viewport_setup_does_not_burst_after_simultaneous_startup(self):
         os.environ["WSS_CHROMIUM_BINARY"]=sys.executable
@@ -237,3 +243,28 @@ class Sessions(Command):
         for row in rows[:3]:
             self.assertIn('configuration timed out',row['checks'][0]['reason'])
             self.assertFalse(row['images'])
+
+    def test_long_batch_reuses_capacity_before_image_validation_finishes(self):
+        from threading import Event, Lock
+        os.environ['WSS_CHROMIUM_SESSIONS']='2'
+        pages=[dict(self.plan['pages'][0],id=f'item{i}') for i in range(6)]
+        model=vs.standard(self.root,self.plan)
+        plan=dict(self.plan,pages=pages)
+        third=Event()
+        lock=Lock()
+        started=[]
+        def capture(settings,ctx,revision,rules):
+            with lock:
+                started.append(current_thread())
+                if len(started)==3:
+                    third.set()
+            return mock_capture(ctx,revision)
+        def digest(path):
+            self.assertTrue(third.wait(4))
+            return vs.file_hash(path)
+        with patch.object(verify.browser,'capture',side_effect=capture), patch.object(verify.browser,'file_hash',side_effect=digest):
+            rows=verify.browser.inspect_pages(self.root,self.home,plan,pages,model,'hash',self.config)
+        self.assertEqual([r['page'] for r in rows],[p['id'] for p in pages])
+        self.assertEqual(len(started),6)
+        self.assertLessEqual(len(set(started)),2)
+        self.assertTrue(all(r['images'] for r in rows))

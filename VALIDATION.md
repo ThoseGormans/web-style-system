@@ -1,4 +1,16 @@
 # Package validation
+## V8 long review scheduling · December 14, 2026
+
+Starting at df7ec2a. The [performance record](docs/V8-PERFORMANCE.md) separates the isolated comparisons, five native edits, rejected path experiment and retained implementation. Two balanced scheduling series completed all 192 sessions. A separate disk audit checked 1728 PNGs against the recorded digests, with no missing or unexpected PNGs. No visual change.
+
+The isolated native trial used the pinned cards16 workload, existing account, three reviewed commands and no watcher. The client confirmed three active hooks before testing and zero after removal. The corrected export matched all 107 installed package files in the trial. Five approved native starts used, no conditional matched starts used.
+
+### Findings review
+
+* Independent review of verify_capture.py found no confirmed scheduling defect. The reviewer identified that the first startup test revision could lose the three-worker case. The final test explicitly covers limits 1, 2 and 3 plus a long batch at 2. The overlap test holds image validation until a third capture starts, checks ordered output and bounds capture threads.
+* The first Windows suite exposed a regression in the path prototype. The existing unresolved-artifact injection failed because the prototype bypassed Path.resolve. Discarded the implementation, preserved the test and added a parent-directory swap and disappearance test in verify_state_test.py. All four focused checks passed and the corrected suite repeated them successfully. No claim of atomicity between path validation and opening a file.
+* Corrected disposable export, node --test passed 139 of 139. python -B -m unittest discover -s tests -p "*_test.py" -v ran 587 tests in 388.441 s. 585 passed, zero assertion failures, one error and one skip. InventoryTest.test_invalid_input_and_links hit WinError 1314 creating a file symlink. The PDF image-link test skipped. Python returned nonzero. Neither received pass credit. No Windows policy changes or fresh Linux run.
+* Independent review checked the native and isolated scheduling tables against the retained logs. No new dedicated scanner installation, hosted scan or external upload. Android acceleration and iOS verification deferred. Owner acceptance remains pending.
 
 ## V8 Windows verifier fingerprint · December 14, 2026
 

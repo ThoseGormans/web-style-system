@@ -388,3 +388,69 @@ Native Codex trial in wss-v8-f8. Original cards16 source and reference hashes, t
 Delivery samples were 27694.115, 22983.361, 21254.850, 21207.769 and 21870.172 ms. Every sample exceeded the 20-second target. The median was 698 ms below the prior trial, with no causal claim. Internal timings overlap. Even removing patch time entirely would not close the gap. This trial preceded the import failure fix. It does not certify the corrected revision in a native editor.
 
 Client counters summed to 580907 tokens including 491264 cached inputs for five editing turns. These do not constitute equivalent-session evidence. Local previews for the original measurement request repeated the default 70462 characters. Compact filesystem context gave identical text. Skill path compression gave 62848 characters but expanded the visible catalog from 309 to 408 entries. Omitting namespace descriptions gave 67355 characters with the same structured tools but removed instructional text. No shorter variant passed the equality check. All ten conditional paired starts remain unused. No 60% credit.
+
+## December 14, 2026 · bounded capture scheduling and strict Windows reads
+
+After df7ec2a. A long review now queues one additional inspection when the page count exceeds twice the parallel browser limit. A separate pool enforces the same session limit. After quit, another view can start while an earlier inspection validates its images. Each view still has its own browser. Startup, viewport, quit and uncertain-capacity gates remain shared. Publication waits for ordered results. Short and serial reviews keep the existing scheduling.
+
+Two balanced comparisons used eight pinned fictional card views and three session slots. Each series alternated in four-run blocks, six observations per arm. The second series reversed the order. These are isolated inspection times in milliseconds.
+
+| Series | Original median (range) | Overlap median (range) |
+|---|---:|---:|
+| Original first | 6156 (5687–6406) | 5961 (5860–6250) |
+| Candidate first | 6336 (6250–6468) | 6101.5 (5985–6328) |
+
+All 24 inspections returned 64 matches each and identical rows within each series including image digests. A separate file audit rehashed all 1728 PNGs against their row digests. All 192 sessions completed initialization, viewport configuration, navigation, screenshot and quit. No missing responses. The modest median reduction reproduced in both orders with overlapping ranges.
+
+### Native editor
+
+The five authorized card edits tested the scheduling change alone. All 107 installed package files matched the final export after the path experiment was discarded. The original pinned fictional workload ran with the watcher off and three reviewed project hooks. Five primary receipts, each with 16 initial differences and 64 matches after correction. Seven failed tool events retained. Driver counts were 88 starts, 88 screenshots and 88 quits. Temporary project and hook trust removed and zero active project hooks confirmed.
+
+| Edit | Write to receipt (ms) | Internal (ms) | Stop hook (ms) |
+|---|---:|---:|---:|
+| 1 | 22495.181 | 16031 | 17499 |
+| 2 | 21181.612 | 16875 | 18674 |
+| 3 | 21727.498 | 17094 | 18951 |
+| 4 | 21228.025 | 16734 | 19021 |
+| 5 | 21594.648 | 16953 | 19172 |
+| Median | 21594.648 | 16875 | 18951 |
+
+Prior delivery median 21870.172 ms. All five missed 20000 ms. Stop duration includes work after receipt publication and cannot substitute for delivery. Across individual edits delivery minus internal time was 4306.612–6464.181 ms. Keep PostToolUse observation and Stop correction separate. Moving writes into observation could change an unfinished edit. The smaller delivery median alone does not establish causation. The five editing turns used 637375 tokens including 487552 cached inputs. They cannot establish matched token savings.
+
+### Historical lookup
+
+Each diagnostic used twelve alternating pairs on the retained V8on fixture. Compared normalized responses and checked file hashes and modification times after every read. These internal timings exclude process startup and cannot establish the relative budget.
+
+* Concurrent usability and platform projections slowed the median from 334.222 to 341.190 ms. Discarded.
+* Avoiding construction of a second identical Windows path after filesystem resolution reduced medians from 304.137 to 287.918 and from 302.909 to 286.307 ms. Discarded the broad variant because Python 3.12 performs an extra loop check for non-strict resolution.
+* Restricted to strict reads, the two orders gave 304.887 to 298.191 and 304.605 to 295.861 ms. Rejected despite those savings. The existing forced resolution failure test intercepted Path.resolve and the prototype used os.path.realpath directly. It therefore returned a receipt when the test required withholding it. Restored the original validator in full. The unchanged failure test and a new swapped-directory regression passed. No actual filesystem escape observed.
+
+### Rejected path prototype, seven-arm benchmark
+
+These results belong only to the rejected prototype. The standard five cycles completed all 263 records. Inputs and conditions matched. The V8on process medians were 3547.594 ms for full review, 3467.268 ms for shared review and 541.353 ms for unchanged reuse. The 85.154% reuse time reduction is distinct from token savings.
+
+| Lookup ms | Cycle 1 | Cycle 2 | Cycle 3 | Cycle 4 | Cycle 5 | Median |
+|---|---:|---:|---:|---:|---:|---:|
+| V4 | 281.589 | 262.055 | 316.323 | 351.200 | 322.511 | 316.323 |
+| V8on | 305.059 | 341.645 | 376.120 | 419.248 | 489.404 | 376.120 |
+
+Relative overhead was 18.904%, down from 27.24%. The baseline median increased, and V8on itself was 12.772 ms slower than the previous 363.348 ms. No claim that the change caused the relative improvement. The median passes 500 ms but exceeds the relative ceiling of 363.771 ms by 12.349 ms. No samples excluded.
+
+All 449 driver sessions completed all five phases. Startup median 771 ms, maximum 62755 ms. Quit median 135 ms, maximum 18695 ms. No missing driver responses. The long delays remain unexplained. Completion in this series cannot establish consistently fast startup or shutdown.
+
+### Token equivalence
+
+Rechecking the five retained matched pairs gave a median first input of 25752 tokens, 49.726% of fresh usage. With that input unchanged, even eliminating all subsequent tokens would save at most 50.274% on that workload. This bound does not generalize to other clients. New offline prompt previews with code mode tool search alone and with compact filesystem context each kept 70462 text characters, changed the functions tool surface and increased serialized tool characters from 29283 to 29967. Character counts are diagnostic only. Neither qualified. No conditional starts consumed. Independent 60% reduction remains unverified.
+
+### Retained implementation · final matched measurement
+
+After restoring the original validator, the first attempt stopped at V7on reference setup. Ten session starts, nine quit responses and a driver shutdown timeout. A separate attempt stopped at the A7 repair in cycle 3 after 159 successful records, a failed repair and an aborted arm. The driver returned 274 of 276 quit responses and timed out at shutdown. The verifier recorded cleanup timeouts and withheld credit. The four-page plan cannot trigger the new long-batch path with three workers. No confirmed cause for the missing responses. Checked for leftover processes before starting fresh. No samples combined across attempts.
+
+The final unchanged seven-arm, five-cycle run completed 263 records, including all repairs. All 449 sessions completed all five phases. Startup median 818 ms (555–1984), quit 146 ms (100–3502). V8on process medians were 3639.439 ms full, 3705.401 ms shared and 569.979 ms unchanged reuse. Unchanged time reduction 84.130%. The completed run does not resolve the intermittent shutdown failures.
+
+| Lookup ms | Cycle 1 | Cycle 2 | Cycle 3 | Cycle 4 | Cycle 5 | Median |
+|---|---:|---:|---:|---:|---:|---:|
+| V4 | 562.119 | 303.952 | 288.294 | 297.120 | 542.912 | 303.952 |
+| V8on | 319.359 | 345.407 | 381.278 | 417.279 | 532.634 | 381.278 |
+
+Overhead +25.440%, above the unchanged +15% budget (349.545 ms ceiling). Absolute median below 500 ms, last sample above. Prior result +27.24% at 363.348 ms. Both medians increased and the lookup code is unchanged. No lookup speedup claimed. All three inherited goals remain open.
