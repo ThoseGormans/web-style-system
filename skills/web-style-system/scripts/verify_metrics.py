@@ -7,6 +7,7 @@ import os
 import re
 import subprocess
 
+from verify_state import read_batch
 from verify_state import HERE, context, digest, file_hash, load, load_snapshot, local, read_json, read_plan, require
 from worksheet_io import scan_private
 
@@ -274,36 +275,7 @@ def gap(row, edit, plan, outcome):
 
 
 def read_history(read, edits, parallel):
-    if not parallel or len(edits)<4:
-        yield from map(read,edits)
-        return
-    from threading import Thread
-    # Each worker owns disjoint slots. Never publish a partially read batch.
-    for start in range(0,len(edits),32):
-        batch=edits[start:start+32]
-        # Large Windows journals benefit from overlapping file validation.
-        workers=6 if os.name=="nt" and len(batch)>=12 else min(4,len(batch))
-        results=[None]*len(batch)
-        def worker(offset):
-            for i in range(offset,len(batch),workers):
-                try:
-                    results[i]=read(batch[i])
-                except BaseException as exc:
-                    results[i]=exc
-                    return
-        threads=[]
-        try:
-            for i in range(workers):
-                thread=Thread(target=worker,args=(i,))
-                thread.start()
-                threads.append(thread)
-        finally:
-            for thread in threads:
-                thread.join()
-        for result in results:
-            if isinstance(result,BaseException):
-                raise result
-        yield from results
+    return read_batch(read, edits, parallel)
 
 
 def records(home, plan, state, warnings, current_only=False, dashboard=True):

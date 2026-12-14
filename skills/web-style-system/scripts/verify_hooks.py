@@ -9,7 +9,7 @@ import threading
 import sys
 from datetime import datetime, timezone
 
-from verify_state import HERE, PRIVATE, VERSION, atomic, digest, file_hash, load, local, read_json, read_plan, require, save
+from verify_state import HERE, PRIVATE, VERSION, atomic, digest, file_hash, load, local, read_batch, read_json, read_plan, require, save
 from verify_capture import endpoint
 
 CONFIG={"codex":".codex/hooks.json","claude":".claude/settings.local.json"}
@@ -99,9 +99,17 @@ def fingerprint():
     from fnmatch import fnmatch
     patterns=("verify*","list_*.py","governance*.py","correction*.py","correct.py",
               "usability*.py","worksheet_io.py","local-result.py","required_*.py","platform_*.py")
-    return digest({p.name:file_hash(p) for p in HERE.iterdir()
-                   if p.suffix in {".py",".mjs",".css"}
-                   and any(fnmatch(p.name,pattern) for pattern in patterns)})
+    files = [p for p in HERE.iterdir() if p.suffix in {".py", ".mjs", ".css"}
+             and any(fnmatch(p.name, pattern) for pattern in patterns)]
+    if os.name != "nt" or len(files) < 12:
+        return digest({p.name: file_hash(p) for p in files})
+
+    # Never reuse hashes across snapshots. Publish only after all readers join.
+    try:
+        pairs = read_batch(lambda p: (p.name, file_hash(p)), files, True)
+        return digest(dict(pairs))
+    except RuntimeError as exc:
+        raise ValueError("Could not verify installed files.") from exc
 
 
 def setup(root,home,args):

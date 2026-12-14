@@ -74,6 +74,39 @@ def save(path, data):
     atomic(path, json.dumps(dict(data=data,sha256=digest(data)),indent=2).encode())
 
 
+def read_batch(read, items, parallel):
+    if not parallel or len(items)<4:
+        yield from map(read,items)
+        return
+    from threading import Thread
+    # Each worker owns disjoint slots. Never publish a partially read batch.
+    for start in range(0,len(items),32):
+        batch=items[start:start+32]
+        # Large Windows file sets benefit from overlapping file validation.
+        workers=6 if os.name=="nt" and len(batch)>=12 else min(4,len(batch))
+        results=[None]*len(batch)
+        def worker(offset):
+            for i in range(offset,len(batch),workers):
+                try:
+                    results[i]=read(batch[i])
+                except BaseException as exc:
+                    results[i]=exc
+                    return
+        threads=[]
+        try:
+            for i in range(workers):
+                thread=Thread(target=worker,args=(i,))
+                thread.start()
+                threads.append(thread)
+        finally:
+            for thread in threads:
+                thread.join()
+        for result in results:
+            if isinstance(result,BaseException):
+                raise result
+        yield from results
+
+
 def state_bytes(path):
     require(path.resolve(strict=True)==path and path.is_file(), "Missing or unsafe state. Run setup again.")
     return path.read_bytes()

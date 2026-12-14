@@ -14,6 +14,36 @@ sys.path.insert(0, str(SCRIPTS))
 import verify_state as vs
 
 
+class VerifierFingerprintTest(unittest.TestCase):
+    def test_all_batches_are_bound_and_worker_failure_cannot_publish(self):
+        from unittest.mock import patch
+        import verify_hooks as hooks
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            files = [root / f"verify_{i}.py" for i in range(38)]
+            for path in files:
+                path.write_bytes(path.name.encode())
+            (root / "notes.py").write_bytes(b"unrelated")
+            with patch.object(hooks, "HERE", root):
+                expected = vs.digest({p.name: vs.file_hash(p) for p in files})
+                self.assertEqual(hooks.fingerprint(), expected)
+                # A damaged metrics module must be hashed without importing it.
+                damaged = root / "verify_metrics.py"
+                damaged.write_bytes(b"def broken(")
+                with patch.dict(sys.modules, {"verify_metrics": None}):
+                    self.assertEqual(hooks.fingerprint(), vs.digest(
+                        {p.name: vs.file_hash(p) for p in [*files, damaged]}))
+                damaged.write_bytes(b"repaired")
+                expected = hooks.fingerprint()
+                files[-1].write_bytes(b"changed")
+                self.assertNotEqual(hooks.fingerprint(), expected)
+                if hooks.os.name == "nt":
+                    with patch("threading.Thread.start", side_effect=RuntimeError("no thread")):
+                        with self.assertRaises(ValueError):
+                            hooks.fingerprint()
+
+
 class Fixture(unittest.TestCase):
     def setUp(self):
         home = tempfile.TemporaryDirectory()

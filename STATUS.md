@@ -1,5 +1,11 @@
 # Web Style System development status
 
+## V8 Windows verifier fingerprint · December 14, 2026
+
+After f8f5f48, bounded file reads now serve both the installed verifier fingerprint and history validation. Final isolated comparison saved 4.344 ms at median over 12 matched pairs. [Performance](docs/V8-PERFORMANCE.md) records the slowdown investigation and five-cycle results. The 363.348 ms median passes 500 ms but misses the 15% ceiling (+27.24%). Five native card corrections on the first candidate delivered five verified receipts at median 21.870 s, above 20 s. The lower-context previews did not establish equivalence. All three inherited targets remain open.
+
+[Validation](VALIDATION.md) records the independent review correction, 139 Node and 583 Python passes, one Windows link error and one skip. No active trial trust. Android acceleration, iOS runtime evidence and owner acceptance remain pending. Local feature branch only.
+
 ## V8 journal and native validation · December 14, 2026
 
 After ec07be5, usability.py validates older records in bounded batches, discards their payloads and selects the latest review only after every digest passes. tests/v7_review_test.py covers substitutions and worker failure. [Validation](VALIDATION.md) records 139 Node and 582 Windows Python passes with one file-link error and one skip. The five native edits produced five verified corrections and receipts. Watcher inactive, temporary trust removed.

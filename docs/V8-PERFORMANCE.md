@@ -320,3 +320,71 @@ Five authorized Codex card edits on the final reader, following the V7 source-wr
 Delivery samples 26335.434, 23074.006, 22032.543, 22340.779 and 22567.931 ms. All missed 20 seconds. Timings overlap. No delivery credit for the shorter internal time. The client recorded 654708 total tokens, including 562944 cached inputs, across these editing turns. These are not equivalent fresh/repeat comparisons.
 
 Codex CLI 0.177.4 local debug previews used the retained measurement request. Initial sandbox preview failed. The prepared local environment showed 70462 input characters by default, 62848 with compressed skill paths, also 62848 when adding compact filesystem context and 59741 when additionally omitting namespace descriptions. An older catalog checker expected two Web Style System entries. Checking the exact installed path instead found one installed entry in both variants but 309 versus 408 total skills and one versus two Web Style System entries. All original entries survived, but equality failed. Structured tools alone did not establish equivalence. Stopped before any of the ten conditional metered starts. No saved client optimization or new 60% claim.
+
+## Windows lookup investigation from f8f5f48 · December 14, 2026
+
+The 25.18% and 38.14% results were separate matched runs. Their V4 medians differed by 2.737 ms, while the V8 median moved by 33.403 ms. Comparing the same receipt depths in milliseconds:
+
+| Receipts | Earlier V8 | Journal candidate | Final fingerprint candidate |
+|---:|---:|---:|---:|
+| 5 | 328.052 | 295.217 | 310.695 |
+| 10 | 359.234 | 348.922 | 353.284 |
+| 15 | 363.982 | 392.637 | 363.348 |
+| 20 | 356.926 | 443.553 | 445.789 |
+| 25 | 401.886 | 430.447 | 455.312 |
+
+At 20 receipts, even the V8-disabled arm rose from 356.140 to 430.777 ms across the first two series. In the final independent series, without another trial running, V7 with usability disabled still took 442.150 ms at 25 receipts. Historical work shared by multiple versions matters. The journal change alone does not explain the swing. No single filesystem or host cause established.
+
+### Controlled diagnostics
+
+Fresh Python processes on retained 25-receipt projects. Timed current_result only. All pairs compared the complete returned object digest except generated time, governance time and K10 duration. Rechecked inventories, timestamps and file hashes after each call. Twelve samples per arm, no timeouts or mismatched results. Median ms (range):
+
+- Three-way rotation on the earlier project: serial usability 312.963 (309.550–316.417), batched usability 304.173 (301.571–308.432), serial usability with parallel verifier hashing 305.304 (303.690–331.739).
+- With batched usability, alternating sequential versus parallel verifier hashing: 304.172 (302.265–330.933) versus 298.815 (295.073–330.457) on the earlier project and 305.267 (301.142–325.078) versus 297.779 (295.546–300.313) on the journal project.
+
+After the full suite ended, repeated the comparison against the corrected candidate on its own 25-receipt project. Substituted only the original f8f5f48 fingerprint function in memory for the control, with both arms hashing the same installed files. Twelve alternating pairs gave 305.947 ms (304.335–310.006) for the control and 301.603 (298.714–303.311) for the final reader. All 24 normalized results and inventories matched with no timeouts. No startup credit.
+
+This supports retaining bounded reads. No cross-call caching, reduced scope or startup credit. The verifier hashes all eligible files each time. The independent native trial used the first implementation before the shared helper moved to verify_state to avoid importing potentially broken metrics code.
+
+### Five matched cycles on the corrected implementation
+
+Original seven arms and alternating order, watcher disabled, three-session maximum, no concurrent diagnostic or editor trial. All 263 records passed matching and outcome checks. All 449 sessions returned every required response, zero timeouts. Shutdown median 126 ms (92–242). Private v8F8Bench events SHA-256 112ebe4d77723da949a322ddbf68f6f638778d3be444e6ece7b5058dc9fb0a12.
+
+| Fresh process, n=5 | Median ms | Range ms |
+|---|---:|---:|
+| V4 lookup | 285.559 | 282.292–295.158 |
+| V6 lookup | 336.301 | 260.879–405.792 |
+| V7 disabled lookup | 345.126 | 289.553–442.150 |
+| V7 enabled lookup | 396.259 | 328.315–497.671 |
+| V8 disabled lookup | 352.910 | 299.043–430.008 |
+| V8 enabled lookup | 363.348 | 310.695–455.312 |
+| V8 full | 3405.456 | 3333.660–3590.949 |
+| V8 guide | 176.671 | 168.369–190.507 |
+| V8 isolated copy | 2500.618 | 2490.374–2754.880 |
+| V8 shared edit | 3523.819 | 3306.242–3880.277 |
+| V8 repeated adjustment | 3415.418 | 3177.638–3624.790 |
+| V8 restoration | 3650.852 | 3506.594–3732.380 |
+| V8 unchanged pass | 555.885 | 437.848–621.384 |
+| A7 repair | 6348.914 | 6132.268–6622.026 |
+| A7 lookup | 388.470 | 325.868–427.409 |
+
+All five V8 lookups passed 500 ms. Median overhead was 27.24%, missing the 328.393 ms ceiling by 34.955 ms. This is below 38.14% but above 25.18%. Do not attribute the whole change to the optimization.
+
+### Browser transport, native cards and context equivalence
+
+Under the same two synthetic hashing threads, one dedicated local driver, three concurrent routes and 90 ms fixture delay, alternated default and pipe transport in balanced blocks. Ten batches each. Default median 2201.875 ms (2087.704–2297.097), pipe 2161.258 (2108.723–2272.091). All 60 screenshot hashes matched and each route was requested exactly once per batch. No missing driver responses or timeouts. Overlapping ranges and small benefit did not support a transport change.
+
+Native Codex trial in wss-v8-f8. Original cards16 source and reference hashes, three exact project-specific hooks, no watcher. Five ordinary edits, five automatic verified corrections and five primary receipts. Each had 16 differences before repair and 64 matching checks after. Five failed tool events retained, one per edit. No discarded timing samples. The 88 driver sessions each completed all five stages, no missing responses or timeouts. At cleanup only the policy pin changed across 137 files, consistent with returning to verification-only mode. Removed the folder and three hook trust entries. The client reported zero active project hooks.
+
+| Five native edits | Median ms | Range ms |
+|---|---:|---:|
+| Source write to receipt | 21870.172 | 21207.769–27694.115 |
+| Internal | 17250 | 17000–23109 |
+| Initial review | 8656 | 8578–13265 |
+| Patch | 365.598 | 333.029–406.288 |
+| Recheck | 8321.861 | 8088.765–9496.857 |
+| Stop | 19167 | 18960–25103 |
+
+Delivery samples were 27694.115, 22983.361, 21254.850, 21207.769 and 21870.172 ms. Every sample exceeded the 20-second target. The median was 698 ms below the prior trial, with no causal claim. Internal timings overlap. Even removing patch time entirely would not close the gap. This trial preceded the import failure fix. It does not certify the corrected revision in a native editor.
+
+Client counters summed to 580907 tokens including 491264 cached inputs for five editing turns. These do not constitute equivalent-session evidence. Local previews for the original measurement request repeated the default 70462 characters. Compact filesystem context gave identical text. Skill path compression gave 62848 characters but expanded the visible catalog from 309 to 408 entries. Omitting namespace descriptions gave 67355 characters with the same structured tools but removed instructional text. No shorter variant passed the equality check. All ten conditional paired starts remain unused. No 60% credit.
