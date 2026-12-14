@@ -38,12 +38,12 @@ def image(home, checksum):
         return None
 
 
-def changes(samples, group, name, expected, verified, *, through):
+def changes(samples, classify, verified, *, through):
     """Count episodes through this finding in one binding and device profile."""
     previous = None
     episodes = 0
     for entry, view in samples:
-        status = compare(expected, view[group].get(name))
+        status = classify(view)
         if status != UNKNOWN and verified(view):
             if status == "Adjust" and (previous is None or previous[0] == "Match"):
                 episodes += 1
@@ -85,7 +85,34 @@ def cell(home, plan, task, p, history, now):
         if cause in target.get("causes", {}):
             result["findings"][-1]["group"] = digest([task["rule"], target["causes"][cause]])
 
+    def visual_history():
+        current = checks["visual"] == "Adjust"
+        if checks["visual"] == "Match":
+            return
+        # A newer incompatible or unusable capture cannot settle the reference profile.
+        for entry, sample in reversed(visual_samples):
+            if not current and entry is entries[-1]:
+                continue
+            if visual_status(sample) == "Match":
+                if verified(sample):
+                    return
+                continue
+            if current:
+                issue("visual", "Image differs from the scoped exact reference. Inspect the affected view.")
+            else:
+                issue("visual", "Earlier image difference still open. Retest the reference profile. Evidence "
+                      + entry["id"] + ".")
+                result["status"] = "Adjust"
+            count, previous = changes(visual_samples, visual_status, verified, through=entry)
+            age = now - timestamp(entry["manifest"]["captured"])
+            result["findings"][-1].update(evidence=entry["id"], age=f"{age.days}d", recurrence=count,
+                introduced=previous[0] == "Match" if previous else None,
+                prior=previous[1] if previous else None)
+            return
+
     def finish():
+        if result["reference"]:
+            visual_history()
         if len(entries) > 1 and "binding" in result:
             # A newer partial view cannot clear confirmed defects in this or another profile.
             unresolved = {}
@@ -106,7 +133,7 @@ def cell(home, plan, task, p, history, now):
                     continue
                 evidence = prior["id"]
                 age = now - timestamp(prior["manifest"]["captured"])
-                recurrence, _ = changes(profiles[profile], observation, name, expected,
+                recurrence, _ = changes(profiles[profile], lambda v: compare(expected, v[observation].get(name)),
                                         verified, through=prior)
                 shared = test.startswith("outcomes.")
                 issue(test, "Earlier difference still open in " + test + ". Retest the original profile. Evidence " + evidence + ".",
@@ -140,6 +167,12 @@ def cell(home, plan, task, p, history, now):
         return finish()
     scope = result["binding"] = binding(plan, task, p)
     # Index only comparable samples for this cell. Keep import order for handoffs.
+    ref = target.get("reference")
+    visual_samples = []
+
+    def comparable(capture):
+        return ref and ref["device"] == capture["device"] and ref["context"] == capture["context"]
+
     historical = []
     profiles = {}
     current_profile = None
@@ -150,13 +183,23 @@ def cell(home, plan, task, p, history, now):
         profile = digest([capture["device"], capture["context"]])
         sample = next(v for v in capture["views"] if v["task"] == key)
         profiles.setdefault(profile, []).append((entry, sample))
+        if comparable(capture):
+            visual_samples.append((entry, sample))
         if entry is entries[-1]:
             current_profile = profile
         else:
             historical.append((entry, profile, sample))
     decisions = [d for d in history["decisions"] if d["platform"] == p and d["task"] == key]
     result["decisions"] = decisions
-    ref = target.get("reference")
+    active = next((d for d in reversed(decisions) if d["scope"] == scope), None)
+
+    def approved(sample):
+        return (active and active["choice"] == "Approve variation" and active["image"] == sample["sha256"]
+                and (not active["expiry"] or timestamp(active["expiry"]) > now))
+
+    def visual_status(sample):
+        return "Match" if sample["sha256"] == ref["sha256"] or approved(sample) else "Adjust"
+
     if ref:
         result["reference"] = image(home, ref["sha256"])
         result["referenceVersion"] = ref["version"]
@@ -208,21 +251,16 @@ def cell(home, plan, task, p, history, now):
                 issue(check, message, "High" if group == "outcomes" and status == "Adjust" else "Medium",
                       profile=current_profile if status == "Adjust" else None)
                 if status == "Adjust":
-                    count, previous = changes(profiles[current_profile], observation, name, value, verified,
+                    count, previous = changes(profiles[current_profile], lambda v: compare(value, v[observation].get(name)), verified,
                                               through=record)
                     result["findings"][-1].update(recurrence=count,
                         introduced=previous[0] == "Match" if previous else None,
                         prior=previous[1] if previous else None)
     result["outcome"] = outcome(shared)
-    if ref and result["reference"] and ref["device"] == manifest["device"] and ref["context"] == manifest["context"]:
-        checks["visual"] = compare(ref["sha256"], view["sha256"])
-        active = next((d for d in reversed(decisions) if d["scope"] == scope), None)
-        if active and active["choice"] == "Approve variation" and active["image"] == view["sha256"] and (
-                not active["expiry"] or timestamp(active["expiry"]) > now):
+    if result["reference"] and comparable(manifest):
+        checks["visual"] = visual_status(view)
+        if approved(view):
             result["variation"] = active["id"]
-            checks["visual"] = "Match"
-        if checks["visual"] == "Adjust":
-            issue("visual", "Image differs from the scoped exact reference. Inspect the affected view.")
     else:
         result["next"] = "Review reference and conditions"
         issue("reference", "Missing approved reference or incompatible capture conditions.")

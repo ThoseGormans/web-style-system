@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V8 visual finding history · December 14, 2026
+
+Following ac5b9aa, platform_compare.py now retains an unresolved reference image difference across an incompatible capture and calculates recurrence from comparable verified images under the active decision. Five new v8_platform_test.py cases cover identity, recovery, numeric context equality, approval and expiry. [Validation](VALIDATION.md) records five fresh Chromium profiles, 139 Node passes, 580 Python passes and two Windows file-link limitations. [Timing](docs/V8-PERFORMANCE.md) records the additional history cost. The last matched relative lookup result remains 25.18% overhead against 15%. Editor timing, token reduction, Android and iOS runtime evidence and final owner acceptance remain open. Local feature branch only.
+
 ## V8 Windows reader follow-up · December 14, 2026
 
 After 1b62560, verify_metrics.py now uses six workers on Windows for batches of at least twelve. governance_lookup_test.py covers ordering, exactly-once reads and late failure at the boundary. [Five matched cycles](docs/V8-PERFORMANCE.md) confirmed 449/449 complete Chromium sessions and 359.234 ms median lookup. The 500 ms budget passed but 25.18% relative overhead missed 15%. Native editor latency and token reduction remain open. [Regression evidence](VALIDATION.md) retains both Windows link limitations. Android acceleration and iOS runtime verification remain deferred. David retains final acceptance. Local only, no deployment.

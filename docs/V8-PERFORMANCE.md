@@ -250,3 +250,17 @@ Private v8SixBench, original five-cycle seven-arm protocol, watcher off, three C
 | A7 lookup | 371.528 | 321.012–390.710 |
 
 V8 lookup samples by increasing history depth were 328.052, 359.234, 363.982, 356.926 and 401.886 ms. All below 500 ms. Median overhead 25.18% exceeds 15% (330.011 ms). Separate runs have different host load and cannot isolate the effect of the worker change. Unchanged review time reduction 84.75% does not measure token savings or editor latency.
+
+## Visual finding history and lookup experiments · December 14, 2026
+
+On the retained 25-receipt V8 project from ac5b9aa, six alternating fresh-process pairs timed current_result only. Parallel verifier fingerprint reads took a median 310.683 ms (309.499–313.158) versus 316.169 (313.818–328.396) sequentially. A separate rotated, reversed six observations per configuration gave 317.760 (316.030–369.485) for the existing six-worker schedule, 317.273 (313.972–352.493) with a shared six-worker queue and 312.823 (309.002–314.552) with eight queued workers. Neither prototype shipped. The small differences did not warrant additional threading or locking. The first two setup probes returned no current result without the matching Chromium environment. Restoring the original engine and three-session settings allowed all 30 diagnostic observations to agree after excluding generated timestamps and K10 elapsed time. No timeout or inventory change. This exercise excludes startup and does not supersede the matched benchmark.
+
+For the visual history change, imported twelve repetitions of the reference, a difference and that same difference again. Compared against ac5b9aa in alternating order with one warmup pair and ten measured pairs per trial, while Windows regression was running. The earlier reader returned no recurrence count. The revised reader returned eleven and preserved current checks, finding ID and evidence ID. Median and range in milliseconds for one populated projection follow.
+
+| Trial | ac5b9aa | Candidate |
+|---|---:|---:|
+| Initial | 25.626 (19.616–29.976) | 30.547 (24.102–33.692) |
+| Repeat | 28.216 (23.995–29.964) | 32.307 (28.569–34.745) |
+| After review corrections | 32.027 (26.556–36.512) | 36.954 (32.287–41.700) |
+
+No timeouts or mismatched IDs. Profiling the initial implementation showed one additional bounded file read for historical evidence. Kept the verification. These synthetic projection costs exclude CLI startup and do not establish a new relative lookup result.

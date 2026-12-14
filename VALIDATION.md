@@ -1,5 +1,13 @@
 # Package validation
 
+## V8 visual finding history · December 14, 2026
+
+On ac5b9aa, the corrected initial three visual cases produced two failures and one missing-finding error. The initial test fixture was corrected to load actual reference pixels before asserting finding identity. The first fix passed 30 reader tests. Independent review found that numeric context equality differed between current and historical comparison and that an approved image counted as a difference. Both new cases failed before correction. The reader now applies the same context comparison and active variation decision across samples. Current incompatible visual checks remain Unverified while a separately evidenced earlier difference remains open. Independent recheck found both issues resolved. No decision records, reference pixels or dashboard layout changed.
+
+Run python -B -m unittest discover -s tests -p v8_platform_test.py (32 passed). Run node --test and python -B -m unittest discover -s tests -p "*_test.py" -v in a disposable export. First export 139 Node passes and 578 of 580 Python passes. Final export 139 Node passes and 580 of 582 Python passes in 292.326 s. Both Python runs exited nonzero because InventoryTest.test_invalid_input_and_links hit WinError 1314, with a separate PDF symlink skip. No new Linux result. The final reader and test matched both exported copies byte for byte.
+
+Repeated the [fictional exercise](examples/verify-v8/README.md) using a fresh manual project, absolute 390x844-light bundle and independent audit. Five Chromium profiles, 15 views, receipt af8ad9fb5d72b805ed365138580682eda8e82085f6a0f117e015bb2e32c93b03. Nine of nine mapped, 10/31 measured, zero of three shared outcomes verified, 12/12 synthetic blockers detected, nine findings traced. No native runtime credit. Local secret and machine-path patterns flagged neither the changed scripts nor six checked dashboard files. No fresh dedicated scanners or hosted scan. See [diagnostic costs](docs/V8-PERFORMANCE.md).
+
 ### December 14 local history scan
 
 The redacted pattern check of 1,280 history and index objects exited nonzero with ten flagged blobs. All ten were reachable from 7eb5cd9. Reviewed the matches in tests/pack.test.mjs, tests/release_assets_test.py, tests/page_audit.test.mjs and tests/verify_metrics_test.py. These are synthetic credential-shaped URL and password inputs for rejection tests, including historical copies. No live credential identified. No rule or fixture changed. This limited scan does not replace dedicated security tooling.

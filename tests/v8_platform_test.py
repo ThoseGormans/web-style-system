@@ -346,3 +346,69 @@ class Reader(unittest.TestCase):
         finding, = [f for f in cell["findings"] if f["cause"] == "outcomes.lost"]
         self.assertEqual(finding["evidence"], last)
         self.assertIsNone(finding["recurrence"])
+
+    def test_visual_difference_survives_other_profile_until_verified_recovery(self):
+        self.submit(self.bundle("web"))
+        first = self.submit(self.bundle("web", "red"))
+        original, = self.row()["web"]["findings"]
+        self.assertEqual(original["cause"], "visual")
+        dark = self.bundle("web")
+        dark["context"]["theme"] = "dark"
+        self.submit(dark)
+        cell = self.row()["web"]
+        self.assertEqual(cell["status"], "Adjust")
+        self.assertEqual(cell["checks"]["visual"], "Unverified")
+        finding, = [f for f in cell["findings"] if f["cause"] == "visual"]
+        self.assertEqual((finding["id"], finding["evidence"]), (original["id"], first))
+        self.submit(self.bundle("web"))
+        self.assertEqual(self.row()["web"]["status"], "Match")
+
+    def test_visual_recurrence_requires_verified_comparable_recovery(self):
+        self.submit(self.bundle("web", "red"))
+        self.submit(self.bundle("web", "red"))
+        prior = self.submit(self.bundle("web"))
+        self.submit(self.bundle("web", "red"))
+        finding, = self.row()["web"]["findings"]
+        self.assertEqual(finding["recurrence"], 1)
+        self.assertEqual(finding["prior"], prior)
+        self.assertTrue(finding["introduced"])
+
+    def test_approved_visual_history_stays_scoped_across_profile_changes(self):
+        self.submit(self.bundle("web"))
+        red = self.submit(self.bundle("web", "red"))
+        expiry = (datetime.now(timezone.utc)+timedelta(hours=1)).isoformat()
+        decide(self.home,self.plan,"request","web","Approve variation","Scoped icon",expiry)
+        dark = self.bundle("web")
+        dark["context"]["theme"] = "dark"
+        self.submit(dark)
+        self.assertEqual(self.row()["web"]["status"], "Unverified")
+        later = project(self.home,self.plan,datetime.now(timezone.utc)+timedelta(hours=2))
+        cell = later["rows"][0]["web"]
+        finding, = [f for f in cell["findings"] if f["cause"] == "visual"]
+        self.assertEqual(finding["evidence"], red)
+        self.assertEqual(cell["status"], "Adjust")
+
+    def test_equivalent_numeric_visual_context_stays_comparable(self):
+        self.submit(self.bundle("web"))
+        changed = self.bundle("web", "red")
+        changed["context"]["density"] = 1.0
+        first = self.submit(changed)
+        self.assertEqual(self.row()["web"]["checks"]["visual"], "Adjust")
+        dark = self.bundle("web")
+        dark["context"]["theme"] = "dark"
+        self.submit(dark)
+        self.assertEqual(self.row()["web"]["status"], "Adjust")
+        self.assertTrue(any(f["evidence"] == first for f in self.row()["web"]["findings"]))
+
+    def test_active_variation_is_not_a_visual_defect_episode(self):
+        self.submit(self.bundle("web"))
+        self.submit(self.bundle("web", "red"))
+        expiry = (datetime.now(timezone.utc)+timedelta(hours=1)).isoformat()
+        decide(self.home,self.plan,"request","web","Approve variation","Scoped icon",expiry)
+        self.submit(self.bundle("web"))
+        self.submit(self.bundle("web", "green"))
+        finding, = self.row()["web"]["findings"]
+        self.assertEqual(finding["recurrence"], 0)
+        later = project(self.home,self.plan,datetime.now(timezone.utc)+timedelta(hours=2))
+        finding, = later["rows"][0]["web"]["findings"]
+        self.assertEqual(finding["recurrence"], 1)
