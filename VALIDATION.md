@@ -1,5 +1,13 @@
 # Package validation
 
+## V8 historical ownership · December 13, 2026 · fb073a5
+
+Previously a historical edit or result altered while artifacts were being hashed could still yield Current governance. Direct verification also returned a receipt after its result file was deleted during artifact validation. Reproduced all three cases before fixing. Read the validated state and its original bytes together, check the ledger and all report and image digests, then strictly resolve and reread both owner files. A byte change, including reformatting during the read, invalidates the receipt. No cross-request cache. The check covers each receipt through its own artifact pass. It does not lock the entire project against later edits.
+
+Both readers now use the same final binding check. All 22 focused lookup tests passed including mutation, recovery, deleted owner, redirected paths, strict resolution, historic tampering and partial worker failure. Node 139 passed. Windows Python discovery ran 570 tests in 579.127 seconds, 568 passed, existing WinError 1314 in verify_state_test.InventoryTest.test_invalid_input_and_links and one PDF symlink skip. No new Linux, native mobile, external scanner or paid trial. Local staged syntax, secret/path pattern checks and original fixture hashes verified.
+
+[Timing and failure evidence](docs/V8-PERFORMANCE.md) covers two aborted three-session benchmark attempts and separate read-only comparisons. No reliability or relative speed pass. The earlier complete series and approvals remain intact.
+
 ## V8 concurrent Chromium and lookup · December 13, 2026 · 94ccc60
 
 Verified the four changed Python files against the disposable test export. Initial sandbox fixture setup failed at Node. With existing host tools the new shutdown test reproduced two overlapping peers before correction. All nine session tests passed afterward, including a stalled peer, unknown capacity and exact close counts. Three-session rollback passed with 15 retained receipts. The new grouping test initially counted four redundant style digests for both receipt types. It now verifies identical rows with zero fallback hashes for recorded identities and one for legacy data.

@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V8 history follow-up · December 13, 2026
+
+Runtime fb073a5 binds both journal owners through artifact validation. [Focused and regression checks](VALIDATION.md) passed except for the two documented Windows file-link limitations. Two [benchmark attempts](docs/V8-PERFORMANCE.md) stopped on different ChromeDriver timeouts. Fixed-history diagnostic lookup missed both limits. Keep concurrent reliability, lookup, native editor timing, token reduction and final visual acceptance open. Android acceleration and iOS remain deferred. No external publication.
+
 ## V8 concurrency follow-up · December 13, 2026
 
 Runtime 94ccc60. Three-session rollback passed and the [five-cycle series](docs/V8-PERFORMANCE.md) completed all 263 records. This improves confidence in concurrent cleanup within the tested scope. Prior startup and navigation failures remain on record. V8 lookup median 401.591 ms missed the 317.782 ms relative limit. Native editor and token targets remain open. Android acceleration and iOS verification deferred, owner acceptance pending. Local feature branch only.

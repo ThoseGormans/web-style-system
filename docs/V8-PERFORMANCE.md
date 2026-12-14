@@ -105,3 +105,24 @@ Compared the candidate based on 4e0e1ad using the same seven arms, five alternat
 Each row has five observations. At 5, 10, 15, 20 and 25 receipts, V8 enabled lookup took 347.986, 371.545, 401.591, 461.114 and 480.717 ms. All met 500 ms. The relative ceiling of 317.782 ms was missed (+45.33% over V4). The earlier V8 median was 367.404 ms. There is no measured end-to-end gain from removing redundant digest calculations in this series. Local repair timing cannot satisfy native editor or token targets.
 
 The previous failed concurrent rollback had 21 quit commands and 18 responses. The separate v8GateTrial on the shutdown change alone completed five stages with 15 receipts, 48 sessions, 48 screenshots and 48 confirmed closes. The nine candidate batches each peaked at one outstanding quit while the older control peaked at three. The wait for a peer is bounded to one second, then the worker sends its mandatory DELETE even on contention. The original driver timeouts and fail-closed handling remain. A clean run does not establish that startup, navigation or teardown stalls are eliminated.
+
+## Historical ownership follow-up · fb073a5 · December 13, 2026
+
+Two fresh attempts at the same seven-arm, five-cycle workload with a three-session maximum stopped on failed observations. Neither supplies a complete comparable series. No failed attempt was resumed, filtered out or substituted for a successful measurement.
+
+* v8HistBench events SHA-256 f3ebb1eb52ac03cd7d6a73746b4b8a76073c32099804bf9f46902534508bce0e. 158 successful records, one failure and one abort marker. Third cycle A7 copy took 35101.496 ms with one browser and no confirmed close. Driver shutdown also exceeded the harness wait. All 273 starts and screenshots received responses, 272 of 273 quits received responses including reference work. CPU load measured 100% after failure. No causal attribution. V4 / V8 enabled lookup pairs in ms were 268.547 / 355.651, 290.775 / 363.410 and 356.951 / 1785.828. Third unchanged pass took 1953.297 ms.
+* v8HistFresh events SHA-256 8f0b9013f1eee18902d840e013c919be3dd7792bbdf55c4eea529e1b2075aa9a. 67 successful records, one failure and one abort marker. Second cycle V8 enabled repeat14 took 29917.807 ms. Renderer timeout during viewport configuration produced two Adjust and one Unverified. The count assertion stopped the series. 126 confirmed starts and quits, 125 screenshots, including references. First lookup pair 374.891 / 510.509 ms.
+
+### Independent diagnostics
+
+Six alternating fresh-process observations per arm. No diagnostic timeout. The final 25-receipt history reducer alone took a median 210.894 ms (202.696–229.608) against 216.603 ms (189.137–244.182) for the f3af507 runtime. Ranges overlap. All 30 output rows including repeats had the same digest. An earlier historical-only prototype measured 164.631 against 167.525 ms. Full lookup correctly refused the older runtime checkpoint with the changed verifier. No fingerprint override.
+
+At 15 matched receipts from the first attempt, fresh local lookups in each project using its own installed runtime checked the original site hashes, run IDs, counts, dashboard metrics, platform gaps and unchanged file inventories. Six alternating observations per arm in ms.
+
+| Arm | Median | Range | Over 500 ms |
+| --- | ---: | ---: | ---: |
+| V4 | 477.373 | 361.149–575.110 | 1 |
+| V8 disabled | 664.078 | 535.529–918.232 | 6 |
+| V8 enabled | 629.980 | 463.799–851.944 | 5 |
+
+Fixed-history V8 enabled overhead was about 32%. This diagnostic misses both limits and cannot replace the original growing-history workload. The earlier completed five-cycle series remains the last complete comparison. No native editor or token measurement.
