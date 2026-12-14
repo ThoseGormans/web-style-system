@@ -1,0 +1,84 @@
+:root {
+  color-scheme: light dark;
+  --ink: #192d45;
+  --page: #eef3f5;
+  --muted: #455970;
+  --paper: #fff;
+  --edge: #bfd0d7;
+  --border: #65758a;
+  --error: #ac2020;
+  --focus: #055ca8;
+  --accent: #12655c;
+  --primary: #185799;
+  --on-primary: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #eef5ff;
+    --page: #0d1724;
+    --muted: #bbcbda;
+    --paper: #192d45;
+    --border: #adbecf;
+    --edge: #49637d;
+    --error: #ffb7ae;
+    --focus: #ffd870;
+    --accent: #80e8db;
+    --primary: #afd9ff;
+    --on-primary: #0d1724;
+  }
+}
+* { box-sizing: border-box }
+[hidden] { display: none }
+html.enlarged { font-size: 200% }
+body { margin: 0; font: 1rem/1.45 Arial, sans-serif; color: var(--ink);
+       background: var(--page); overflow-wrap: anywhere }
+main { max-width: 40rem; margin: clamp(0px, 4vw - 1rem, 3rem) auto;
+       padding: clamp(1rem, 4vw, 2.25rem); background: var(--paper);
+       border: 1px solid var(--edge); border-radius: 1rem }
+header, .actions, .metadata, .filters { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center }
+header { color: var(--accent); border-bottom: 1px solid var(--edge);
+         justify-content: space-between; padding-bottom: .8rem; gap: .3rem }
+header span { color: var(--muted); font-size: .875rem }
+h1, h2 { font-size: clamp(1.45rem, 4vw, 1.875rem); line-height: 1.2; letter-spacing: -.025em; margin: 1.25rem 0 .5rem }
+h2 { font-size: 1.25rem; margin-top: 0 }
+@media (max-width: 390px) {
+  html.enlarged main, html.enlarged article, html.enlarged dialog { padding: .5rem }
+  html.enlarged h1, html.enlarged h2 { font-size: 1.125rem }
+  html.enlarged select { padding-inline: .125rem }
+  html.enlarged dialog { max-width: calc(100% - 1rem) }
+}
+p { color: var(--muted); margin: .25rem 0 .75rem }
+label { display: block; margin: 1rem 0 .25rem; font-weight: 600 }
+input, select, textarea, button, .actions a { font: inherit; color: inherit; background: var(--paper);
+    border: 1px solid var(--border); border-radius: .5rem; padding: .625rem .75rem; min-height: 44px; max-width: 100% }
+input, select, textarea { display: block; width: 100%; min-width: 0 }
+textarea { resize: vertical }
+button, .actions a { font-weight: 600; cursor: pointer; text-decoration: none }
+#save, #next:enabled { background: var(--primary); border-color: var(--primary); color: var(--on-primary) }
+.danger, .error, label:has(+ [aria-invalid]) { color: var(--error) }
+.danger, [aria-invalid] { border-color: var(--error) }
+.error { margin: .375rem 0 0 }
+:focus-visible, [aria-invalid]:focus { outline: 3px solid var(--focus); outline-offset: 3px }
+button:disabled { opacity: .55; cursor: default }
+.actions { margin: 1.25rem 0 0; justify-content: flex-end }
+nav.actions { margin: 0 0 1.25rem; justify-content: space-between }
+summary, #back, #list > a { display: block; padding: .75rem 0; cursor: pointer; color: var(--primary) }
+summary { display: list-item }
+details { margin-top: 1.25rem; border-top: 1px solid var(--edge) }
+.filters { align-items: end }
+.filters > div { flex: 1 1 11rem; min-width: 0 }
+.filters > div:last-child { flex-basis: 6rem }
+.filters label { margin-top: .25rem }
+#range { margin: 1.25rem 0 .25rem }
+ol { padding: 0; list-style: none; margin: .25rem 0 1.25rem }
+li a { color: var(--ink); text-decoration: none; display: block; padding: .75rem .25rem;
+       border-top: 1px solid var(--edge); font-weight: 600 }
+li a:hover, button:enabled:hover, .actions a:hover { text-decoration: underline }
+li span { display: block; font-size: .875rem; color: var(--muted); font-weight: normal }
+article, dialog { border: 1px solid var(--edge); padding: 1rem; border-radius: .75rem;
+                  color: var(--ink); background: var(--paper); margin-bottom: 1.5rem }
+.metadata { gap: .25rem .625rem }
+.metadata > * { flex: none; max-width: 100% }
+#kind::before { content: "·"; margin-right: .625rem }
+dialog { margin: auto; max-width: min(24rem, 100% - 2rem) }
+dialog::backdrop { background: rgb(10 25 38 / .58) }

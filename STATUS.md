@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V8 web and reader integration
+
+The maintenance web example, collector and independent v8_web_check.py reconciliation passed five Chromium profiles and fifteen captured views. Final hashes and local outcomes agreed across all five independent imports. Preserved proposals and acceptance scope. No mobile browser capture counts toward native evidence.
+
 ## V8 native handoff
 
 Added isolated source overlays, UI tests and collection procedures under examples/verify-v8/ios and android. The offline exporter verified both synthetic bundle formats in four tests. No native build, rendering, input, persistence, accessibility or human approval credit. Both toolchains remain unavailable.
