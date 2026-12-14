@@ -1,5 +1,13 @@
 # Package validation
 
+## V8 driver isolation and offline projection · December 13, 2026 · 18f1316
+
+Before the change a fresh offline lookup loaded argparse and then usability_metrics, which imports statistics. The initial import probe raised RuntimeError and the verifier correctly returned Unavailable. An assertion probe identified argparse, then usability_metrics after the first correction. Both imports now occur in the operations that use them. The new test guards all three modules and checks that the fictional incomplete review remains incomplete with usability information. All three changed Python files matched the tested export byte for byte.
+
+Node 139 passed. Windows Python discovery ran 573 tests in 295.759 seconds, 571 passed. Existing WinError 1314 in verify_state_test.InventoryTest.test_invalid_input_and_links and the PDF symlink skip remain. No fresh Linux or native mobile verification, paid client runs, new dependencies or external scans. Local staged syntax and secret/path pattern checks, original fixture hashes and whitespace checks ran. The local pattern check also covered 14 generated dashboard HTML and summary files across seven benchmark projects with no flags.
+
+The [isolation and timing evidence](docs/V8-PERFORMANCE.md) records reversed trial order, a complete matched five-cycle run, absolute and relative budgets, and the limits of the evidence. Isolation had no repeatable advantage, so no additional driver ports, processes or permissions were introduced in the product. The successful runs do not invalidate prior failures.
+
 ## V8 Chromium phase coordination · December 13, 2026 · 1047699
 
 Two simulated tests initially stopped at the synthetic binary path. Supplying an existing executable path to the mock fixture reached the intended calls. Before correction three launches were sent despite a rapid startup failure, and two viewport calls overlapped the first. Both regressions now pass. The bounded wait is best effort. A slow failing launch can outlast it. No command is replayed and no timeout or evidence assertion was relaxed.

@@ -160,3 +160,41 @@ Two separate in-memory experiments used the retained 25-receipt Windows project 
 | Dynamic assignments among four readers with ordered output | 210.370 (207.291–251.752) | 225.092 (204.754–230.910) |
 
 Kept the existing strict path checks and static reader assignments. The first result had overlapping ranges and the second increased median elapsed time. Neither changes the relative lookup target.
+
+## Driver isolation and offline projection · December 13, 2026
+
+### Shared and independent driver processes
+
+Two counterbalanced series on the 6cd35b4 runtime. Each round used three concurrent Chromium sessions, the same three loopback pages, a 90 ms fixture response delay and two background threads hashing synthetic buffers with brief pauses. Each session had a fresh browser profile. The control shared one driver. The alternative used one dedicated local driver per route. All four driver processes were started before timing. Timings exclude driver process startup and termination. Each of the following rows represents eight rounds and 24 captures per configuration.
+
+| Order, repeated four times | Shared median ms (range) | Isolated median ms (range) |
+| --- | ---: | ---: |
+| Shared, isolated, isolated, shared | 2479.989 (2332.963–4055.050) | 2276.083 (2226.638–3121.899) |
+| Isolated, shared, shared, isolated | 2251.652 (2173.557–2394.674) | 2253.247 (2173.498–2426.789) |
+
+All 96 sessions returned the expected screenshot hash and confirmed close replies. Each route received one request per round. No observed timeouts. Maximum confirmed close durations were 313 ms shared and 312 ms isolated. No consistent advantage after reversing order. Kept the dedicated loopback driver configuration unchanged. This bounded synthetic load does not establish reliable shutdown at sustained host saturation.
+
+Private trial log SHA-256 values were f0b6900ff6926b2225d349233910ef647a561ced0f7dc7f842c0d4dfa6511bce and d66ac2b13e8b4831ed00938b629af5b94dfd73db2bb5870b8c2e16cf163cf107.
+
+### Projection and five-cycle workload
+
+Ten alternating fresh-process pairs projected the same verified 15-receipt usability result. The pre-change projection median was 168.251 ms (163.905–175.347). After deferring command parsing and report calculation imports it was 163.615 ms (158.532–264.401). No failures or timeouts. All report digests matched df2ba9ff39fcfc6d69a8e3d4e94ac0a8363b04674b02cc7e6f1617047b542c58, and file hashes and modification times stayed unchanged. The timing ranges overlap. Do not infer a dependable speedup.
+
+The candidate completed the original seven-arm sequence with five alternating matched cycles, three concurrent sessions, watcher off, manual fictional edits and no model calls. Private v8LoadBench events SHA-256 a453230b3e9137d497ebb47fb231a9ce768e81e5e708c03574433fb9703fc7a8. Matched inputs and conditions confirmed. All 263 records succeeded. The measured harness counted 428 starts, screenshots and quits excluding reference creation. Across all arms and reference work, 449 sessions each had one confirmed startup, viewport command, navigation, screenshot and quit. No missing replies or driver errors. Median confirmed shutdown 126 ms (88–214). Earlier shutdown and renderer failures remain open.
+
+| Workload, five samples each | Median ms | Range ms |
+| --- | ---: | ---: |
+| V4 lookup | 281.283 | 273.870–310.067 |
+| V8 comparison disabled lookup | 356.300 | 242.085–431.372 |
+| V8 enabled lookup | 391.969 | 306.894–450.258 |
+| V8 guidance | 179.515 | 156.218–193.123 |
+| V8 full review | 3436.735 | 3027.097–3484.257 |
+| V8 isolated copy | 2581.061 | 2474.822–2758.236 |
+| V8 shared edit | 3512.529 | 3454.875–3746.863 |
+| V8 repeat adjustment | 3589.654 | 3475.590–3618.389 |
+| V8 restoration | 3504.112 | 3432.815–3857.383 |
+| V8 unchanged pass | 593.258 | 507.577–641.155 |
+| Local A7 repair | 6344.004 | 5934.165–6466.300 |
+| Local A7 lookup | 366.387 | 335.019–424.496 |
+
+V8 enabled lookup at 5, 10, 15, 20 and 25 receipts took 306.894, 335.974, 436.629, 391.969 and 450.258 ms. All passed the absolute 500 ms threshold. The 15% ceiling was 323.475 ms. Median overhead of 39.35% missed that limit. These timings cannot establish native editor latency or equivalent-session token reduction.
