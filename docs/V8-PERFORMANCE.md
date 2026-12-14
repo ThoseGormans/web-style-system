@@ -607,3 +607,32 @@ Original seven arms, five cycles, three sessions, existing 151 pair, 263 records
 Overhead +25.229% versus +35.532% previously. Missed 341.5684 ms ceiling by 30.381 ms. V8 full 3544.372, shared 3576.104, unchanged 569.595 ms medians. Do not attribute the entire ratio change to the imports.
 
 Separate balanced comparison on the installed previous and current 25-receipt projects, 24 fresh process pairs. Python scripts differ only in usability, verify and verify_state after newline normalization. Each arm retained its own receipt identities, identical file hashes and mtimes across reads, three matches and stable output after ignoring generation times and K10 timing. Medians 585.410 to 578.140 ms, faster in 19 pairs. By order 583.737 to 568.754 and 589.457 to 578.730. Absolute timings include the diagnostic environment and differ from the official benchmark. Import tracing confirmed a verified lookup loaded usability without either calculator or uuid. Retain the startup change. Long histories still require full validation.
+
+## Matched browser comparison after 0c8bd1f
+
+Disposable Google Chrome for Testing and ChromeDriver 159.0.8154.59 win64 against the unchanged 151.0.7922.34 pair. Checked Google archive MD5 values, package notices and runtime versions. Windows reported both executables unsigned. SHA256 browser archive 111C3B64DDE36B711AF2B676D7A36ED224F7DE9CCE7F59690B272E5809B7716D and driver 77B58427ABF039BBFAEAD3A271E5F235A9D92B9BB02C10E0B8D52FB38D174B69. Removed the disposable packages. No installation, account or trust changes.
+
+### Controlled run
+
+Ten ABBA blocks, A = 151, dedicated driver per version, three fresh sessions per batch, two concurrent synthetic hash workers. Same guest context, three fictional routes serving one receipt fixture, 90 ms server delay, one navigation each. All 120 matched the pinned image digest and route counts. Independent review confirmed driver versions and timings. Session phases overlap and cannot be added to estimate delivery.
+
+| Median ms | 151 | 159 |
+|---|---:|---:|
+| Batch | 2346.993 | 2654.565 |
+| InitSession | 809 | 741.5 |
+| ExecuteCDP | 15.5 | 41 |
+| Navigate | 238 | 217.5 |
+| Screenshot | 377 | 466 |
+| Quit | 130.5 | 146 |
+
+The 159 median batch was 13.10% slower. Its maximum was 3907.040 vs 2629.286 ms. Keep 151. This small synthetic comparison cannot establish general reliability or editor latency.
+
+### Scheduling and pressure
+
+Sharing the bounded viewport and shutdown lock on 151 measured 2393.049 to 2350.475 ms over 16 batches per arm. All 96 captures matched. No viewport and shutdown commands overlapped even under the control, so the difference does not establish a benefit. Sharing startup and viewport coordination instead yielded two incomplete trials. In batch indices 0 and 4 respectively, the unmodified control reported data:, after navigation. Both rejected the blank destination before capture. No scheduling change retained.
+
+Reversed BAAB comparison under further load stopped early. The first 159 batch passed in 5656.377 ms. Both 151 batches (29115.712 and 30070.031 ms) and the next 159 batch (30467.499 ms) each rejected all three captures on cleanup timeout. Interrupted the next batch. Driver logs show 6/6 and 9/9 eventual Quit responses, maxima 60024 and 49477 ms respectively. Both logs reached six outstanding Quit commands across batch boundaries. Each diagnostic batch used independent capacity state. A new batch can therefore start while the prior driver is still draining. This is a harness limitation, not evidence that production ignores its capacity guard. Future trials should quarantine the affected driver across batches until every outstanding session is accounted for. Do not relax deadlines or count late responses. The data cannot identify the underlying host bottleneck.
+
+### Historical validation
+
+Tested assigning one disjoint validation lane to the calling thread while keeping the same total concurrency, ordered publication, full reads and joins. Initial attempts without the recorded browser environment failed the result guard. Restoring the recorded 151 binary and three-session configuration enabled two alternating 16-pair series on separate 25-receipt histories in opposite starting orders. Normalized result digests, three matches and complete fixture inventories including modification times stayed stable within each history. Internal median ms 331.755 to 332.423 and 337.764 to 341.418. Rejected. No new official lookup, editor or token measurements.

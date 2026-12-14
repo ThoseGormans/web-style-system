@@ -1,4 +1,8 @@
 # Package validation
+## V8 browser comparison after 0c8bd1f
+
+Fictional loopback only. See docs/V8-PERFORMANCE.md. Initial comparison 120/120 matching images and routes. Separate shutdown coordination 96/96. Two startup coordination attempts stopped on blank control URLs (16/18 captures matched). Reversed comparison stopped with three successful captures, nine cleanup failures and three interrupted sessions. All 15 driver Quit commands eventually returned. No retries credited. History diagnostic 64 verified reads. No product code, acceptance test or baseline change. Prior suite and scanner results remain historical. Local logs pair159, joint159, start159, start159B, reverse159, corresponding v8Phases directories and matched159 logs remain outside Git.
+
 ## V8 startup validation after b952d18
 
 * Corrected export, Windows Node 139/139. Python 587/589 passed. InventoryTest.test_invalid_input_and_links hit WinError 1314 and the PDF link test skipped. Both unchanged tests and controls passed in the offline Linux guest as UID 65534 with no capabilities. Matched 89 inputs including the four changed files. Linux results do not override Windows outcomes.

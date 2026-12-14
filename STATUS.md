@@ -1,4 +1,8 @@
 # Web Style System development status
+## V8 browser comparison after 0c8bd1f
+
+Keep 151. The approved 159 comparison was 13.10% slower by median three-page batch. Both drivers exceeded cleanup deadlines in the separate reversed trial. No runtime change. Lookup +25.23%, native 27.191 s, token savings unverified and sustained reliability open. Coverage 10/31 and local exercises plus targets 15/19 unchanged. Both sets of ten starts unused. Android acceleration and iOS deferred.
+
 ## V8 deferred review imports after b952d18
 
 Local only. Read-only projection now defers review calculations and UUID initialization. The unchanged five-cycle benchmark measured +25.23% relative lookup overhead after +35.53%. The 15% limit remains unmet. All 449 isolated sessions completed. Concurrent renderer reliability remains open after a V7 control timeout. Native median remains 27.191 s and 60% token reduction is unverified. Ten native and ten conditional token starts remain unused.
