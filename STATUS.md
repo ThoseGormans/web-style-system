@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V8 concurrency follow-up · December 13, 2026
+
+Runtime 94ccc60. Three-session rollback passed and the [five-cycle series](docs/V8-PERFORMANCE.md) completed all 263 records. This improves confidence in concurrent cleanup within the tested scope. Prior startup and navigation failures remain on record. V8 lookup median 401.591 ms missed the 317.782 ms relative limit. Native editor and token targets remain open. Android acceleration and iOS verification deferred, owner acceptance pending. Local feature branch only.
+
 ## V8 profile follow-up · December 13, 2026
 
 Runtime b8aad23 distinguishes observed differences across profiles and retains original evidence in handoffs. Repeated-image comparison median fell from 72.616 to 29.612 ms in the [paired reader trial](VALIDATION.md). Serial Chromium rollback passed after a concurrent cleanup timeout. No change to the inherited targets, native platform prerequisites or owner acceptance.

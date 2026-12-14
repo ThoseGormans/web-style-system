@@ -1,5 +1,13 @@
 # Package validation
 
+## V8 concurrent Chromium and lookup · December 13, 2026 · 94ccc60
+
+Verified the four changed Python files against the disposable test export. Initial sandbox fixture setup failed at Node. With existing host tools the new shutdown test reproduced two overlapping peers before correction. All nine session tests passed afterward, including a stalled peer, unknown capacity and exact close counts. Three-session rollback passed with 15 retained receipts. The new grouping test initially counted four redundant style digests for both receipt types. It now verifies identical rows with zero fallback hashes for recorded identities and one for legacy data.
+
+Node 139 passed. Windows Python discovery ran 568 tests in 287.557 s, 566 passed, WinError 1314 in verify_state_test.InventoryTest.test_invalid_input_and_links, PDF symlink escape skipped. No fresh Linux or external scans. Staged secret/path checks flagged the pre-existing synthetic privacy test URL on verify_metrics_test.py line 19. Confirmed the fictional reserved domain and byte-identical line at 4e0e1ad. Allowed only that exact unchanged test line for the local scan. No scanner configuration changes. Syntax, diff and original fixture fingerprints checked.
+
+[Performance](docs/V8-PERFORMANCE.md) records all five matched cycles and limits. Additional read-only diagnostic used the final 25-receipt V8 project, six alternating fresh subprocesses per worker count, with only the history worker limit varied in memory. Initial equality probes stopped on governance.time, confirmed generated at read time. Compared all other fields except the platform generation timestamp and K10 elapsed time, and checked every project file hash and modification time after every successful probe. Host medians (ranges) in ms: 2 workers 428.325 (426.627–464.531), 4 workers 399.506 (394.652–403.654), 6 workers 397.993 (393.161–444.950), 8 workers 405.729 (397.363–453.283). Separate sandbox medians 638.556, 553.778, 535.829 and 537.112 ms respectively. No measured timeouts. Kept four workers given the overlapping host results and higher maximum with six. These diagnostics do not replace the matched workload.
+
 ## V8 profile findings · December 13, 2026 · b8aad23
 
 Two failing tests at 032a224 demonstrated identical IDs for separate observed light and dark differences and four historical reads instead of two across two projections. All 24 reader tests passed after correction, including corruption between projections. Observed field difference IDs now incorporate device and context. Original evidence IDs remain in handoffs. No journal or decision migration. The checksum maps to one bounded local image path and reuse ends with the cell.

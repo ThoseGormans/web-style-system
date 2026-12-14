@@ -82,3 +82,26 @@ Five different profiles, one import each. These are descriptive observations acr
 | importMs | 75.697, 72.291, 83.251, 95.571, 68.216 | 75.697 | 68.216 to 95.571 |
 | comparisonMs | 57.576, 49.207, 53.484, 52.976, 59.437 | 53.484 | 49.207 to 59.437 |
 | dashboardMs | 146.89, 139.08, 155.63, 144.88, 153.87 | 146.89 | 139.08 to 155.63 |
+
+## Concurrent shutdown and receipt grouping follow-up · December 13, 2026
+
+Compared the candidate based on 4e0e1ad using the same seven arms, five alternating matched cycles and three-session limit described above. Same local Windows fixture and process boundaries, watcher off. No model calls. Private v8GateBench events SHA-256 5e78f47892f94fd8c869232adb6e60161fb909dccef5334f3323305df2863caa. All 263 records succeeded, with no driver timeout responses. The benchmark counted 428 session starts, screenshots and closes excluding reference creation. The full local driver log contained 449 of each command and corresponding response including references.
+
+| Process workload | Median ms | Range ms |
+| --- | ---: | ---: |
+| V4 lookup | 276.332 | 242.262–295.480 |
+| V8 disabled lookup | 372.487 | 280.152–473.642 |
+| V8 enabled lookup | 401.591 | 347.986–480.717 |
+| V8 full | 3301.949 | 3094.380–3543.765 |
+| V8 guide | 168.412 | 162.564–173.976 |
+| V8 copy | 2610.899 | 2454.405–2687.945 |
+| V8 shared | 3542.697 | 3385.922–3783.852 |
+| V8 repeated adjustment | 3544.169 | 3477.022–3650.522 |
+| V8 restore | 3488.016 | 3419.094–3807.988 |
+| V8 unchanged pass | 615.638 | 491.456–641.870 |
+| A7 local repair | 6000.553 | 5944.652–6130.590 |
+| A7 local repair lookup | 389.353 | 364.397–453.203 |
+
+Each row has five observations. At 5, 10, 15, 20 and 25 receipts, V8 enabled lookup took 347.986, 371.545, 401.591, 461.114 and 480.717 ms. All met 500 ms. The relative ceiling of 317.782 ms was missed (+45.33% over V4). The earlier V8 median was 367.404 ms. There is no measured end-to-end gain from removing redundant digest calculations in this series. Local repair timing cannot satisfy native editor or token targets.
+
+The previous failed concurrent rollback had 21 quit commands and 18 responses. The separate v8GateTrial on the shutdown change alone completed five stages with 15 receipts, 48 sessions, 48 screenshots and 48 confirmed closes. The nine candidate batches each peaked at one outstanding quit while the older control peaked at three. The wait for a peer is bounded to one second, then the worker sends its mandatory DELETE even on contention. The original driver timeouts and fail-closed handling remain. A clean run does not establish that startup, navigation or teardown stalls are eliminated.
