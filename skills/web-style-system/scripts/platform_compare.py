@@ -38,23 +38,21 @@ def image(home, checksum):
         return None
 
 
-def changes(entries, key, scope, group, name, expected, verified):
-    """Only a measured pass can resolve a defect. Evidence gaps do not count."""
-    current = entries[-1]["manifest"]
-    observed = []
-    for entry in entries:
-        if entry["bindings"][key] != scope or entry["source"] not in ("Direct run", "Imported run"):
-            continue
-        manifest = entry["manifest"]
-        if manifest["device"] != current["device"] or digest(manifest["context"]) != digest(current["context"]):
-            continue
-        view = next(v for v in manifest["views"] if v["task"] == key)
+def changes(samples, group, name, expected, verified, *, through):
+    """Count episodes through this finding in one binding and device profile."""
+    previous = None
+    episodes = 0
+    for entry, view in samples:
         status = compare(expected, view[group].get(name))
         if status != UNKNOWN and verified(view):
-            observed.append((status, entry["id"]))
-    count = sum(s == "Adjust" and (i == 0 or observed[i-1][0] == "Match")
-                for i, (s, _) in enumerate(observed))
-    return max(0, count - 1), observed[-2] if len(observed) >= 2 else None
+            if status == "Adjust" and (previous is None or previous[0] == "Match"):
+                episodes += 1
+            if entry is through:
+                return max(0, episodes - 1), previous
+            previous = (status, entry["id"])
+        elif entry is through:
+            return None, None
+    return None, None
 
 
 def cell(home, plan, task, p, history, now):
@@ -91,12 +89,7 @@ def cell(home, plan, task, p, history, now):
         if len(entries) > 1 and "binding" in result:
             # A newer partial view cannot clear confirmed defects in this or another profile.
             unresolved = {}
-            for prior in entries[:-1]:
-                if prior["bindings"][key] != result["binding"] or prior["source"] not in ("Direct run","Imported run"):
-                    continue
-                old = prior["manifest"]
-                sample = next(v for v in old["views"] if v["task"] == key)
-                profile = digest([old["device"],old["context"]])
+            for prior, profile, sample in historical:
                 for group, observation in (("outcomes","actions"),("measurements","measurements"),
                                             ("accessibility","accessibility")):
                     for name, expected in (task if group == "outcomes" else target)[group].items():
@@ -105,16 +98,21 @@ def cell(home, plan, task, p, history, now):
                             continue
                         state = compare(expected, sample[observation].get(name))
                         if state == "Adjust":
-                            unresolved[profile,test] = prior["id"]
+                            unresolved[profile,test] = (prior, observation, name, expected)
                         elif state == "Match" and (profile,test) in unresolved and verified(sample):
                             del unresolved[profile,test]
-            for (profile,test), evidence in unresolved.items():
-                if profile == digest([result.get("device"),result["context"]]) and checks.get(test) in ("Match","Adjust"):
+            for (profile,test), (prior, observation, name, expected) in unresolved.items():
+                if profile == current_profile and checks.get(test) in ("Match","Adjust"):
                     continue
+                evidence = prior["id"]
+                age = now - timestamp(prior["manifest"]["captured"])
+                recurrence, _ = changes(profiles[profile], observation, name, expected,
+                                        verified, through=prior)
                 shared = test.startswith("outcomes.")
                 issue(test, "Earlier difference still open in " + test + ". Retest the original profile. Evidence " + evidence + ".",
                       "High" if shared else "Medium", profile=profile)
-                result["findings"][-1].update(evidence=evidence, prior=evidence)
+                result["findings"][-1].update(evidence=evidence, prior=evidence,
+                                                age=f"{age.days}d", recurrence=recurrence)
                 result["status"] = "Adjust"
                 if shared:
                     result["outcome"] = "Adjust"
@@ -141,6 +139,21 @@ def cell(home, plan, task, p, history, now):
         issue(available, available + " · " + target.get("reason", "Map this consumer."))
         return finish()
     scope = result["binding"] = binding(plan, task, p)
+    # Index only comparable samples for this cell. Keep import order for handoffs.
+    historical = []
+    profiles = {}
+    current_profile = None
+    for entry in entries:
+        if entry["bindings"][key] != scope or entry["source"] not in ("Direct run", "Imported run"):
+            continue
+        capture = entry["manifest"]
+        profile = digest([capture["device"], capture["context"]])
+        sample = next(v for v in capture["views"] if v["task"] == key)
+        profiles.setdefault(profile, []).append((entry, sample))
+        if entry is entries[-1]:
+            current_profile = profile
+        else:
+            historical.append((entry, profile, sample))
     decisions = [d for d in history["decisions"] if d["platform"] == p and d["task"] == key]
     result["decisions"] = decisions
     ref = target.get("reference")
@@ -193,9 +206,10 @@ def cell(home, plan, task, p, history, now):
             if status != "Match":
                 message = ("Missing observation for " if status == UNKNOWN else "Observed difference in ") + check
                 issue(check, message, "High" if group == "outcomes" and status == "Adjust" else "Medium",
-                      profile=digest([manifest["device"], manifest["context"]]) if status == "Adjust" else None)
+                      profile=current_profile if status == "Adjust" else None)
                 if status == "Adjust":
-                    count, previous = changes(entries, key, scope, observation, name, value, verified)
+                    count, previous = changes(profiles[current_profile], observation, name, value, verified,
+                                              through=record)
                     result["findings"][-1].update(recurrence=count,
                         introduced=previous[0] == "Match" if previous else None,
                         prior=previous[1] if previous else None)

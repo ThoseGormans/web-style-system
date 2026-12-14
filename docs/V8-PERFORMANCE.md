@@ -198,3 +198,17 @@ The candidate completed the original seven-arm sequence with five alternating ma
 | Local A7 lookup | 366.387 | 335.019–424.496 |
 
 V8 enabled lookup at 5, 10, 15, 20 and 25 receipts took 306.894, 335.974, 436.629, 391.969 and 450.258 ms. All passed the absolute 500 ms threshold. The 15% ceiling was 323.475 ms. Median overhead of 39.35% missed that limit. These timings cannot establish native editor latency or equivalent-session token reduction.
+
+## Profile history and worker diagnostics · December 13, 2026
+
+Local Windows diagnostics, separate from acceptance. Durations below are median milliseconds (minimum–maximum). No timeouts. Fixtures and trial tools stayed outside the repository.
+
+One warmup pair then ten alternating pairs per web projection against 7eb5cd9. Twelve alternating clean and differing imports gave identical rows and image read counts. A preliminary comparison failed on accidentally re-encoded handoff separators. Restored the original UTF-8 strings and repeated from fresh fixtures without normalizing output.
+
+| History | Previous | Profile index |
+|---|---:|---:|
+| One profile, repeated pixels, 4 reads | 17.096 (16.718–18.261) | 17.024 (16.363–20.165) |
+| One profile, distinct pixels, 15 reads | 46.101 (43.517–54.346) | 45.832 (43.801–56.044) |
+| Twelve profiles, 36 imports | 30.227 (27.263–31.629) | 29.333 (26.167–30.504) |
+
+The multi-profile case used a failure, measured recovery and recurrence for each model. All finding IDs and evidence IDs matched in order. Correct recurrence counts increased from 1/12 to 12/12. Ranges overlap. The index preserves scope and avoids repeatedly hashing unrelated profiles. It retains no screenshot verdict between projections.

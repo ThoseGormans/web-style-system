@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V8 carried findings · December 14, 2026
+
+Fixed K09 history in platform_compare.py. The age and recurrence of each open difference now follow its own comparable profile and evidence. Added three v8_platform_test.py cases. Windows reader 27/27 and Node 139/139. Windows discovery 574 passed, one privilege error and one skip. Fresh web exercise and controlled audit passed within fictional scope. Native outcomes and final owner acceptance remain pending. No publication.
+
 ## V8 isolation and lookup follow-up · December 13, 2026
 
 Runtime 18f1316 defers command parsing and report calculation imports during offline lookup. No driver or trust configuration changes. [Performance](docs/V8-PERFORMANCE.md) records 96 loaded captures across shared and isolated driver processes and a separate full five-cycle run with all 449 shutdowns confirmed. Prior intermittent shutdown failures remain on record. Median lookup 391.969 ms passed 500 ms but missed the relative limit (+39.35%). [Regression evidence](VALIDATION.md) retains the Windows link limitations. Native editor latency and token targets remain open. Android acceleration and iOS verification deferred. Final visual acceptance pending. Local branch only.

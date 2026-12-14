@@ -305,3 +305,44 @@ class Reader(unittest.TestCase):
             self.row()
             self.row()
         self.assertEqual(sum(c.args[1] == red for c in reader.call_args_list), 2)
+
+    def test_carried_finding_retains_its_own_age_and_recurrence(self):
+        self.time -= timedelta(days=4)
+        self.submit(self.bundle("web", lost=1))
+        self.submit(self.bundle("web"))
+        last = self.submit(self.bundle("web", lost=1))
+        self.time += timedelta(days=4)
+        dark = self.bundle("web")
+        dark["context"]["theme"] = "dark"
+        self.submit(dark)
+        cell = self.row()["web"]
+        self.assertEqual(cell["age"], "0d")
+        finding, = [f for f in cell["findings"] if f["evidence"] == last]
+        self.assertEqual((finding["age"], finding["recurrence"]), ("4d", 1))
+
+    def test_carried_finding_does_not_credit_damaged_recovery(self):
+        self.submit(self.bundle("web", lost=1))
+        self.submit(self.bundle("web", "red"))
+        last = self.submit(self.bundle("web", lost=1))
+        partial = self.bundle("web")
+        del partial["views"][0]["actions"]["lost"]
+        self.submit(partial)
+        def carried():
+            return next(f for f in self.row()["web"]["findings"] if f["evidence"] == last)
+        self.assertEqual(carried()["recurrence"], 1)
+        (self.home / artifact(sha256(pixels("red")).hexdigest())).write_bytes(b"missing")
+        self.assertEqual(carried()["recurrence"], 0)
+
+    def test_damaged_last_difference_cannot_borrow_a_recurrence_count(self):
+        self.submit(self.bundle("web", lost=1))
+        self.submit(self.bundle("web"))
+        last = self.submit(self.bundle("web", "red", lost=1))
+        dark = self.bundle("web")
+        dark["context"]["theme"] = "dark"
+        self.submit(dark)
+        (self.home / artifact(sha256(pixels("red")).hexdigest())).write_bytes(b"missing")
+        cell = self.row()["web"]
+        self.assertEqual(cell["outcome"], "Adjust")
+        finding, = [f for f in cell["findings"] if f["cause"] == "outcomes.lost"]
+        self.assertEqual(finding["evidence"], last)
+        self.assertIsNone(finding["recurrence"])

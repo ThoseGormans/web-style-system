@@ -1,5 +1,13 @@
 # Package validation
 
+## V8 carried findings · December 14, 2026 · starting at 7eb5cd9
+
+Two failing reader cases reproduced a four-day finding displayed as zero days and a verified recurrence displayed as unknown. The corrected projection groups imports by binding and profile within a single cell, stops at the cited observation and requires verified evidence for recoveries. A third case checks that a damaged last difference cannot borrow a count. Run python -B -m unittest discover -s tests -p v8_platform_test.py (27 passed). A diagnostic exact comparison caught altered Unicode separators during editing. Restored UTF-8 before repeating the comparisons. See [projection diagnostics](docs/V8-PERFORMANCE.md).
+
+The first fix before indexing passed a separate V7 → V8 enabled → disabled → enabled → V7 exercise with 15 retained reports and 48/48 complete Chromium lifecycles. The indexed copy passed 139 Node tests. Windows Python discovery ran 576 in 313.745 s, 574 passed, InventoryTest.test_invalid_input_and_links errored with WinError 1314 and the PDF file-link test skipped. No new Linux result.
+
+Repeated the [fictional exercise](examples/verify-v8/README.md) and controlled audit with fresh captures. An initial parent-relative import left no dashboard summary and the audit failed. Used the documented absolute 390x844-light bundle path and confirmed the receipt before rerunning. Five profiles and fifteen views reconciled, source SHA-256 a04dba9edb903fa81db9f92b27863091ff729dbd3072d931232f61e614d41de4. Nine of nine mapped, ten of 31 measured, zero of three shared outcomes verified. All twelve seeded blockers detected. Nine findings reconciled. No native or human acceptance credit.
+
 ## V8 driver isolation and offline projection · December 13, 2026 · 18f1316
 
 Before the change a fresh offline lookup loaded argparse and then usability_metrics, which imports statistics. The initial import probe raised RuntimeError and the verifier correctly returned Unavailable. An assertion probe identified argparse, then usability_metrics after the first correction. Both imports now occur in the operations that use them. The new test guards all three modules and checks that the fictional incomplete review remains incomplete with usability information. All three changed Python files matched the tested export byte for byte.
