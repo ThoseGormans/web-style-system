@@ -1,5 +1,14 @@
 # Web Style System development status
 
+## V8 local checkpoint · December 13, 2026
+
+**Built and tested in part. Native verification and final owner acceptance pending.** Local branch feature/v8-cross-platform-consistency from eded64c. No push, deployment, QA or production release. All prior approvals remain limited to their original scope. No V9 work.
+
+* Implementation and test snapshot 0f37c90. [Validation](VALIDATION.md) records the direct web results, synthetic controls, failures, local scanner limits and remaining host requirements. Node 139 passed. Windows Python 559 passed, one privilege error and one skip. No V8 Linux result.
+* V7 → V8 → disabled → restored → V7 exercised on one fictional project. Verified guidance, offline lookup, three affected web views, opt-out regression and 15 retained receipts. No new paid trial or editor trust.
+* [V8 timing](docs/V8-PERFORMANCE.md) records one failed attempt followed by 263 successful records and 428 captures and closes. V8 enabled lookup 367.404 ms versus V4 276.588 ms (+32.83%). The 15% relative limit, 20 s native editor card limit and 60% equivalent token reduction remain open.
+* Resume using the [iOS](examples/verify-v8/ios/README.md) and [Android](examples/verify-v8/android/README.md) collection handoffs. Keep the nine missing references or captures and three incomplete shared outcomes visible until each has fresh proof. A mobile browser or a synthetic test does not verify a native app.
+
 ## V8 controlled audit and performance
 
 The independent audit verifies five browser profiles and a separate set of synthetic reader probes. K01 9/9, K02 10/31, K03 0/3 with all three incomplete and no confirmed shared failures. K04 12/12, K05 0/1 false reports, K06 2/2 with zero extra consumers, K07 and K08 zero incidents in the named samples, K09 9/9. These are scoped, not native app results. K10 and the retained failed benchmark are in [V8 performance](docs/V8-PERFORMANCE.md). All three inherited targets stay open. See the [fictional exercise](examples/verify-v8/README.md) and [portable reference](skills/web-style-system/references/platforms.md).
