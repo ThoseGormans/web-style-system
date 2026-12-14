@@ -95,6 +95,8 @@ def check_rows(run, prefix):
     import verify_layout
     import verify_access
     style=run.get('standard') or {}
+    impact=run['impact']
+    standard=impact['standard'] if 'standard' in impact else digest(style)
     rules={rule['id']:rule for rule in style.get('rules',[])}
     checks=[]
     for page in run['pages']:
@@ -138,7 +140,7 @@ def check_rows(run, prefix):
                     require(status!='Match','Missing action pair.')
                     fit='Unknown'
             # A shared rule across routes is one issue per comparable role, state and property.
-            group=digest([run['impact'].get('standard',digest(style)),component,c['ruleId'],
+            group=digest([standard,component,c['ruleId'],
                           {k:v for k,v in ctx.items() if k!='page'}])
             checks.append(dict(page=key,rule=c['ruleId'],status=status,measured=measured,component=component,
                                context=ctx,group=group,fit=fit,approval=c['approval'],reason=c['reason'],

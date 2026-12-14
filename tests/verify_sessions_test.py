@@ -153,3 +153,35 @@ class Sessions(Command):
         pages[1]['id']='returns'
         pages[1]['context']={'engine':'firefox'}
         self.assertEqual(verify.browser.session_limit(self.plan,self.config),1)
+
+    def test_concurrent_captures_avoid_burst_of_fast_quits(self):
+        from threading import Lock
+        from time import sleep
+        os.environ.update(WSS_CHROMIUM_BINARY=sys.executable,WSS_CHROMIUM_SESSIONS='3')
+        started=Barrier(3,timeout=4)
+        active=Lock()
+        closes=[]
+        overlap=[]
+        def request(driver,method,path,data=None):
+            if path=='/session':
+                started.wait()
+                # Reject the incomplete capabilities and close every allocated session.
+                return dict(sessionId=str(current_thread().ident))
+            if method=='DELETE':
+                closes.append(path)
+                if not active.acquire(blocking=False):
+                    overlap.append(path)
+                    return
+                try:
+                    sleep(0.04)
+                finally:
+                    active.release()
+                return
+            raise AssertionError('Unexpected command')
+        with patch.object(verify.browser,'request',side_effect=request):
+            rows=verify.browser.inspect_pages(self.root,self.home,self.plan,self.plan['pages'],
+                                              vs.standard(self.root,self.plan),'hash',self.config)
+        self.assertEqual(len(closes),3)
+        self.assertEqual(len(set(closes)),3)
+        self.assertFalse(overlap)
+        self.assertTrue(all(not row['images'] for row in rows))

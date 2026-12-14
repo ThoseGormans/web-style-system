@@ -202,6 +202,8 @@ def inspect_pages(root,folder,plan,pages,model,revision,settings):
     if workers<2:
         return list(map(review,pages))
     from concurrent.futures import ThreadPoolExecutor
+    from threading import Lock
+    settings=dict(settings,_quit_gate=Lock())
     with ThreadPoolExecutor(max_workers=workers) as pool:
         # Each inspection creates and closes its own browser. Keep plan order
         # and join all workers before the single writer publishes any report.
@@ -349,7 +351,15 @@ def capture(settings, ctx, revision, rules):
         raise
     finally:
         try:
-            request(driver,"DELETE",base)
+            # Space out simultaneous shutdowns on the shared driver. A stalled
+            # peer must never block another session from sending its own DELETE.
+            gate=settings.get("_quit_gate")
+            acquired=gate is not None and gate.acquire(timeout=1)
+            try:
+                request(driver,"DELETE",base)
+            finally:
+                if acquired:
+                    gate.release()
         except Exception:
             if uncertain is not None:
                 uncertain.set()

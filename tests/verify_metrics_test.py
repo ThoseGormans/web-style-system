@@ -50,6 +50,23 @@ for suffix in ('', '@local'):
 
 
 class Dashboard(Command):
+    def test_standard_grouping_reuses_the_run_identity(self):
+        self.setup()
+        self.call("run","--full",code=2)
+        run=verify.receipt(self.home,vs.load(self.home/"state.json")["last"])
+        style=run["standard"]
+        run["impact"]["standard"]=vs.digest(style)
+        with patch.object(verify_metrics,"digest",wraps=vs.digest) as hashed:
+            current=verify_metrics.check_rows(run,"")
+            known=sum(call.args[0] is style for call in hashed.call_args_list)
+            hashed.reset_mock()
+            del run["impact"]["standard"]
+            legacy=verify_metrics.check_rows(run,"")
+            fallback=sum(call.args[0] is style for call in hashed.call_args_list)
+        self.assertGreater(len(current),1)
+        self.assertEqual(current,legacy)
+        self.assertEqual((known,fallback),(0,1))
+
     def test_linked_journal_cannot_replace_a_snapshot(self):
         self.setup()
         self.edit()
