@@ -212,3 +212,41 @@ One warmup pair then ten alternating pairs per web projection against 7eb5cd9. T
 | Twelve profiles, 36 imports | 30.227 (27.263–31.629) | 29.333 (26.167–30.504) |
 
 The multi-profile case used a failure, measured recovery and recurrence for each model. All finding IDs and evidence IDs matched in order. Correct recurrence counts increased from 1/12 to 12/12. Ranges overlap. The index preserves scope and avoids repeatedly hashing unrelated profiles. It retains no screenshot verdict between projections.
+
+## Worker selection under load
+
+Separately varied only the in-memory worker cap on the retained V8 enabled 25-receipt project during Windows regression. Rotated and reversed launch order in fresh processes. Ten samples per cap for the history reducer, six per finalist for the installed current_result function. Excludes process startup. All 30 rows had identical combined digest across 50 reads. The 18 result comparisons excluded only generated time, governance time and K10 duration. File inventories, timestamps and hashes stayed unchanged.
+
+| Workers | History | In-process lookup |
+|---:|---:|---:|
+| 1 | 515.438 (502.752–529.647) | — |
+| 2 | 340.971 (323.286–348.536) | — |
+| 4 | 251.155 (235.865–260.722) | 403.932 (384.488–426.109) |
+| 6 | 226.900 (217.541–236.815) | 379.796 (374.892–389.466) |
+| 8 | 223.402 (217.602–232.193) | 383.195 (381.525–388.659) |
+
+With regression finished, the same six per cap in-process comparisons gave 342.286 (337.484–346.096) for four, 319.358 (318.026–360.836) for six and 315.970 (314.837–354.541) for eight. All 18 comparisons agreed with the prior normalized digest, no timeout. Chose six to bound thread creation since eight did not consistently improve on six. Windows batches of at least 12 records provide at least two records per worker. Smaller batches and non-Windows readers keep their prior limits. No change to order, checks, failure propagation or join requirements.
+
+## Windows six-worker candidate · December 14, 2026
+
+Private v8SixBench, original five-cycle seven-arm protocol, watcher off, three Chromium sessions allowed. 263 OK entries, zero failures or timeouts. Matched inputs and conditions confirmed. Event log SHA-256 0b965163b1256b494b40608ec80134d2b213f5886420e920747f306fb0ef80a3. All 449 sessions returned all five responses. Median (range) in ms for initialization 756 (523–1083), renderer configuration 24 (3–327), navigation 186 (50–511), screenshot 362 (232–677), shutdown 126 (90–275). This does not rule out earlier intermittent failures.
+
+| Fresh process, five samples each | Median ms | Range ms |
+|---|---:|---:|
+| V4 lookup | 286.966 | 268.542–298.198 |
+| V6 lookup | 361.777 | 272.647–401.430 |
+| V7 disabled lookup | 339.054 | 265.125–412.219 |
+| V7 enabled lookup | 399.585 | 329.324–483.760 |
+| V8 disabled lookup | 356.140 | 318.659–372.966 |
+| V8 enabled lookup | 359.234 | 328.052–401.886 |
+| V8 full | 3377.650 | 3168.152–3537.942 |
+| V8 guide | 176.170 | 169.473–190.504 |
+| V8 isolated copy | 2501.719 | 2317.622–2778.588 |
+| V8 shared edit | 3488.297 | 3239.429–3767.982 |
+| V8 repeated adjustment | 3492.055 | 3182.524–3613.444 |
+| V8 restoration | 3522.297 | 3337.274–3714.805 |
+| V8 unchanged pass | 537.260 | 456.395–629.834 |
+| A7 local repair | 5985.965 | 5933.830–6182.427 |
+| A7 lookup | 371.528 | 321.012–390.710 |
+
+V8 lookup samples by increasing history depth were 328.052, 359.234, 363.982, 356.926 and 401.886 ms. All below 500 ms. Median overhead 25.18% exceeds 15% (330.011 ms). Separate runs have different host load and cannot isolate the effect of the worker change. Unchanged review time reduction 84.75% does not measure token savings or editor latency.

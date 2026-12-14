@@ -1,5 +1,17 @@
 # Package validation
 
+### December 14 local history scan
+
+The redacted pattern check of 1,280 history and index objects exited nonzero with ten flagged blobs. All ten were reachable from 7eb5cd9. Reviewed the matches in tests/pack.test.mjs, tests/release_assets_test.py, tests/page_audit.test.mjs and tests/verify_metrics_test.py. These are synthetic credential-shaped URL and password inputs for rejection tests, including historical copies. No live credential identified. No rule or fixture changed. This limited scan does not replace dedicated security tooling.
+
+## V8 Windows history concurrency · December 14, 2026
+
+Tested a separate export on Windows. Both edited runtime scripts and both test files matched the final suite copy byte for byte. The initial nine history tests could not set up Node inside the sandbox. All nine passed in the prepared environment using python -B -m unittest discover -s tests -p governance_lookup_test.py -k history. The new test covers 11, 12, 25 and 32 rows including a failing final receipt. No evidence or timing checks removed.
+
+From the exported root, node --test passed 139/139. python -B -m unittest discover -s tests -p "*_test.py" -v ran 577 in 299.007 s. 575 passed, one WinError 1314 creating a link in InventoryTest.test_invalid_input_and_links and one PDF link skip. The suite exited nonzero. Retest both unchanged on a link-capable host. No fresh Linux run. [Benchmark details](docs/V8-PERFORMANCE.md) cover the unchanged workloads, worker experiment, residual lookup gap and all 449 Chromium shutdowns. No native editor, metered model or mobile runtime results added.
+
+Local redacted secret and path patterns found no flags in 18 generated dashboard files. No fresh CodeQL, Gitleaks, ClamAV or pip-audit run. Those executables were unavailable in the test environment. No new dependency, hosted scan or publication.
+
 ## V8 carried findings · December 14, 2026 · starting at 7eb5cd9
 
 Two failing reader cases reproduced a four-day finding displayed as zero days and a verified recurrence displayed as unknown. The corrected projection groups imports by binding and profile within a single cell, stops at the cited observation and requires verified evidence for recoveries. A third case checks that a damaged last difference cannot borrow a count. Run python -B -m unittest discover -s tests -p v8_platform_test.py (27 passed). A diagnostic exact comparison caught altered Unicode separators during editing. Restored UTF-8 before repeating the comparisons. See [projection diagnostics](docs/V8-PERFORMANCE.md).

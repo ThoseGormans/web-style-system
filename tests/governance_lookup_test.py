@@ -71,6 +71,24 @@ class Lookup(Command):
                 with self.assertRaisesRegex(OSError, 'last receipt unavailable'):
                     next(read_history(read, edits, True))
 
+    def test_large_history_reads_each_item_once_and_withholds_on_failure(self):
+        from collections import Counter
+        from verify_metrics import read_history
+        for size in (11, 12, 25, 32):
+            with self.subTest(size=size):
+                seen=[]
+                edits=list(range(size))
+                self.assertEqual(list(read_history(lambda i: seen.append(i) or i, edits, True)), edits)
+                self.assertEqual(Counter(seen), Counter(edits))
+
+                def broken(i):
+                    if i == size - 1:
+                        raise OSError("last receipt unavailable")
+                    return i
+
+                with self.assertRaisesRegex(OSError, "last receipt unavailable"):
+                    next(read_history(broken, edits, True))
+
     def test_late_failure_withholds_entire_next_history_batch(self):
         from verify_metrics import read_history
         def read(i):

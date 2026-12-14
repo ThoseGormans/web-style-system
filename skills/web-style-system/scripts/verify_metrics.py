@@ -3,6 +3,7 @@
 from collections import Counter
 from datetime import date, datetime, timezone
 import json
+import os
 import re
 import subprocess
 
@@ -280,7 +281,8 @@ def read_history(read, edits, parallel):
     # Each worker owns disjoint slots. Never publish a partially read batch.
     for start in range(0,len(edits),32):
         batch=edits[start:start+32]
-        workers=min(4,len(batch))
+        # Large Windows journals benefit from overlapping file validation.
+        workers=6 if os.name=="nt" and len(batch)>=12 else min(4,len(batch))
         results=[None]*len(batch)
         def worker(offset):
             for i in range(offset,len(batch),workers):

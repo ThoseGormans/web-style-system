@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V8 Windows reader follow-up · December 14, 2026
+
+After 1b62560, verify_metrics.py now uses six workers on Windows for batches of at least twelve. governance_lookup_test.py covers ordering, exactly-once reads and late failure at the boundary. [Five matched cycles](docs/V8-PERFORMANCE.md) confirmed 449/449 complete Chromium sessions and 359.234 ms median lookup. The 500 ms budget passed but 25.18% relative overhead missed 15%. Native editor latency and token reduction remain open. [Regression evidence](VALIDATION.md) retains both Windows link limitations. Android acceleration and iOS runtime verification remain deferred. David retains final acceptance. Local only, no deployment.
+
 ## V8 carried findings · December 14, 2026
 
 Fixed K09 history in platform_compare.py. The age and recurrence of each open difference now follow its own comparable profile and evidence. Added three v8_platform_test.py cases. Windows reader 27/27 and Node 139/139. Windows discovery 574 passed, one privilege error and one skip. Fresh web exercise and controlled audit passed within fictional scope. Native outcomes and final owner acceptance remain pending. No publication.
