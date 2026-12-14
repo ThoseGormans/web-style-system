@@ -50,7 +50,7 @@ def changes(entries, key, scope, group, name, expected, verified):
             continue
         view = next(v for v in manifest["views"] if v["task"] == key)
         status = compare(expected, view[group].get(name))
-        if status != UNKNOWN and verified(entry, view):
+        if status != UNKNOWN and verified(view):
             observed.append((status, entry["id"]))
     count = sum(s == "Adjust" and (i == 0 or observed[i-1][0] == "Match")
                 for i, (s, _) in enumerate(observed))
@@ -71,14 +71,16 @@ def cell(home, plan, task, p, history, now):
     # Per cell only. A new projection must recheck every historical capture it uses.
     reviewed = {}
 
-    def verified(entry, sample):
-        identity = entry["id"]
+    def verified(sample):
+        identity = sample["sha256"]
         if identity not in reviewed:
-            reviewed[identity] = image(home, sample["sha256"])
+            reviewed[identity] = image(home, identity)
         return reviewed[identity]
 
-    def issue(cause, message, priority="Medium"):
+    def issue(cause, message, priority="Medium", *, profile=None):
         token = digest([task["rule"], key, p, cause, result.get("binding")])
+        if profile is not None:
+            token = digest([token, profile])
         result["findings"].append(dict(id=token, task=key, platform=p, priority=priority,
             cause=cause, message=message, evidence=result.get("evidence", "Gap: " + message),
             owner=result["owner"], age=result["age"], recurrence=None))
@@ -104,14 +106,14 @@ def cell(home, plan, task, p, history, now):
                         state = compare(expected, sample[observation].get(name))
                         if state == "Adjust":
                             unresolved[profile,test] = prior["id"]
-                        elif state == "Match" and (profile,test) in unresolved and verified(prior, sample):
+                        elif state == "Match" and (profile,test) in unresolved and verified(sample):
                             del unresolved[profile,test]
             for (profile,test), evidence in unresolved.items():
                 if profile == digest([result.get("device"),result["context"]]) and checks.get(test) in ("Match","Adjust"):
                     continue
                 shared = test.startswith("outcomes.")
-                issue(test, "Earlier difference still open in " + test + ". Retest the original profile.",
-                      "High" if shared else "Medium")
+                issue(test, "Earlier difference still open in " + test + ". Retest the original profile. Evidence " + evidence + ".",
+                      "High" if shared else "Medium", profile=profile)
                 result["findings"][-1].update(evidence=evidence, prior=evidence)
                 result["status"] = "Adjust"
                 if shared:
@@ -169,7 +171,7 @@ def cell(home, plan, task, p, history, now):
         if not current:
             issue("source", "Source changed or unavailable. Rebuild and recapture.")
             return finish()
-    result["actual"] = verified(record, view)
+    result["actual"] = verified(view)
     if not result["actual"] or record["source"] not in ("Direct run", "Imported run"):
         issue("artifact", "Insufficient run evidence or corrupt screenshot.")
         result["actual"] = None
@@ -190,7 +192,8 @@ def cell(home, plan, task, p, history, now):
                 shared.append(status)
             if status != "Match":
                 message = ("Missing observation for " if status == UNKNOWN else "Observed difference in ") + check
-                issue(check, message, "High" if group == "outcomes" and status == "Adjust" else "Medium")
+                issue(check, message, "High" if group == "outcomes" and status == "Adjust" else "Medium",
+                      profile=digest([manifest["device"], manifest["context"]]) if status == "Adjust" else None)
                 if status == "Adjust":
                     count, previous = changes(entries, key, scope, observation, name, value, verified)
                     result["findings"][-1].update(recurrence=count,

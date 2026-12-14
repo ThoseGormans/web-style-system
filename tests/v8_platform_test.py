@@ -280,3 +280,28 @@ class Reader(unittest.TestCase):
         self.assertEqual(self.row()["web"]["findings"][0]["recurrence"], 1)
         (self.home / artifact(sha256(pixels("red")).hexdigest())).write_bytes(b"damaged")
         self.assertEqual(self.row()["web"]["findings"][0]["recurrence"], 0)
+
+    def test_open_profiles_have_distinct_stable_ids_and_handoff_evidence(self):
+        first = self.submit(self.bundle("web", lost=1))
+        other = self.bundle("web", lost=1)
+        other["context"]["theme"] = "dark"
+        second = self.submit(other)
+        current = self.row()["web"]
+        ids = {f["evidence"]: f["id"] for f in current["findings"] if f["cause"] == "outcomes.lost"}
+        self.assertNotEqual(ids[first], ids[second])
+        self.assertIn(first, current["handoff"])
+        self.submit(self.bundle("web", lost=1))
+        latest = self.row()["web"]
+        self.assertIn(second, latest["handoff"])
+        self.assertEqual({f["id"] for f in latest["findings"] if f["cause"] == "outcomes.lost"}, set(ids.values()))
+
+    def test_identical_historical_bytes_read_once_and_rechecked_next_projection(self):
+        self.submit(self.bundle("web", "red"))
+        self.submit(self.bundle("web", "red", lost=1))
+        self.submit(self.bundle("web", lost=1))
+        import platform_compare
+        red = sha256(pixels("red")).hexdigest()
+        with patch.object(platform_compare, "image", wraps=platform_compare.image) as reader:
+            self.row()
+            self.row()
+        self.assertEqual(sum(c.args[1] == red for c in reader.call_args_list), 2)
