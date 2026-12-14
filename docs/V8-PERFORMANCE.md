@@ -126,3 +126,37 @@ At 15 matched receipts from the first attempt, fresh local lookups in each proje
 | V8 enabled | 629.980 | 463.799–851.944 | 5 |
 
 Fixed-history V8 enabled overhead was about 32%. This diagnostic misses both limits and cannot replace the original growing-history workload. The earlier completed five-cycle series remains the last complete comparison. No native editor or token measurement.
+
+## Driver phase coordination · December 13, 2026
+
+The feature branch candidate from 78cf77c retains a separate session per page, all driver request deadlines and the single navigation rule. It gives simultaneous launches up to 250 ms and viewport commands up to 500 ms to take turns. If another startup fails during this wait, queued work checks the capacity flag before launching. Mandatory close still waits at most one second for a peer before sending its own request. The waits limit bursts and do not guarantee serialization.
+
+### Matched Chromium trial
+
+Three concurrent Chromium 151.0.7922.34 sessions per round on three fictional loopback routes serving identical content, 90 ms response delay and no style rules. Four repetitions of control, candidate, candidate, control. Both use the same capture code and existing close coordination. Only the new startup and viewport locks differ. Eight rounds per arm. Private v8PhasesMatched log SHA-256 79b1708a1b10261afcb8b4282e23e648cd7d466ccfafd3c343175a69374e065f.
+
+| Observation | Control | Candidate |
+| --- | ---: | ---: |
+| Successful captures | 24/24 | 24/24 |
+| Round median seconds (range) | 2.1333 (1.9050–2.3268) | 2.2193 (2.0509–2.3031) |
+| Peak session startups | 3 | 3 |
+| Peak viewport commands | 3 | 1 |
+| Peak navigations and screenshots | 3 | 3 |
+| Confirmed closes | 24 | 24 |
+
+Each session issued one startup, viewport command, navigation, screenshot and quit. All 48 PNG hashes matched and the server recorded each route once per round. No timeouts. The median round took 86 ms longer with coordination. This demonstrates the command scheduling behavior only. Neither arm reproduced a failure in the focused trial.
+
+### Full workload
+
+The unchanged seven-arm three-session series stopped in the first cycle, after 38 successful observations, one failure and one abort marker. Private v8PhaseBench event SHA-256 b0182bf1e872440ee6e4dfe56254617beb712408155a0175b2f0725dee66c06f. V4 lookup took 277.845 ms, V7 enabled lookup 1379.181 ms. V8 with comparison disabled took 34156.263 ms for the failed full review. All three sessions configured and captured. Two unconfirmed shutdowns left their pages Unverified. Driver process termination also exceeded the harness wait. Across setup and workloads the driver log showed 76 starts, viewport commands, navigations and screenshots, with 74 replies for 76 quits. The slowest confirmed close took 12549 ms. Host CPU sampled at 100% during the slowdown. No causal attribution or passing five-cycle result.
+
+### Read-only history alternatives
+
+Two separate in-memory experiments used the retained 25-receipt Windows project and six alternating pairs per experiment. All 30 rows including reuse results produced digest c84494b684d3a42bc94521fc50887c2f0f28a4b5b92e55c6bcf5191ad29708cb. Checked project file content hashes and modification times after every observation. No failures or timeouts. These are history processing measurements only.
+
+| Method | Existing median ms (range) | Alternative median ms (range) |
+| --- | ---: | ---: |
+| Strict realpath string comparison with Path equality fallback | 167.420 (166.079–184.233) | 165.135 (161.163–178.207) |
+| Dynamic assignments among four readers with ordered output | 210.370 (207.291–251.752) | 225.092 (204.754–230.910) |
+
+Kept the existing strict path checks and static reader assignments. The first result had overlapping ranges and the second increased median elapsed time. Neither changes the relative lookup target.

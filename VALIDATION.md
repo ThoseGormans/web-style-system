@@ -1,5 +1,13 @@
 # Package validation
 
+## V8 Chromium phase coordination · December 13, 2026 · 1047699
+
+Two simulated tests initially stopped at the synthetic binary path. Supplying an existing executable path to the mock fixture reached the intended calls. Before correction three launches were sent despite a rapid startup failure, and two viewport calls overlapped the first. Both regressions now pass. The bounded wait is best effort. A slow failing launch can outlast it. No command is replayed and no timeout or evidence assertion was relaxed.
+
+The 11 session tests and 24 driver protocol tests passed. Full disposable export matched both changed Python files. Node 139 passed, Windows Python 570 passed of 572 in 490.574 s. The existing inventory link test recorded WinError 1314 and the PDF link case skipped. Local staged syntax, secret/path pattern, original fixture hashes and whitespace checks only. No new Linux, dependency, malware or hosted security scan. No new dependencies, editor trust or paid trials.
+
+[Performance evidence](docs/V8-PERFORMANCE.md) records a controlled 48-capture success, a separate aborted seven-arm benchmark with two unconfirmed quits, and two history experiments. An independent three-session rollback trial (v8PhaseRollback) passed V7 → V8 → disabled → restored → V7. All 15 receipts retained. Matched driver commands and replies by session for 48 startups, viewport overrides, navigations, screenshots and quits. Confirmed close times 115–224 ms, median 140.5 ms. This does not supersede the interrupted trial.
+
 ## V8 historical ownership · December 13, 2026 · fb073a5
 
 Previously a historical edit or result altered while artifacts were being hashed could still yield Current governance. Direct verification also returned a receipt after its result file was deleted during artifact validation. Reproduced all three cases before fixing. Read the validated state and its original bytes together, check the ledger and all report and image digests, then strictly resolve and reread both owner files. A byte change, including reformatting during the read, invalidates the receipt. No cross-request cache. The check covers each receipt through its own artifact pass. It does not lock the entire project against later edits.

@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V8 driver follow-up · December 13, 2026
+
+Runtime 1047699 limits bursts of Chromium startup and viewport commands. [Regression and rollback](VALIDATION.md) passed within the recorded Windows scope except for the pre-existing file-link error and skip. The [matched trial](docs/V8-PERFORMANCE.md) confirmed viewport coordination but added 86 ms to median round time. The full workload stopped at two cleanup timeouts. Reliability and inherited performance targets remain open. Retained strict history validation after testing two alternatives. Android acceleration and iOS verification remain deferred. David retains final acceptance. Local branch only.
+
 ## V8 history follow-up · December 13, 2026
 
 Runtime fb073a5 binds both journal owners through artifact validation. [Focused and regression checks](VALIDATION.md) passed except for the two documented Windows file-link limitations. Two [benchmark attempts](docs/V8-PERFORMANCE.md) stopped on different ChromeDriver timeouts. Fixed-history diagnostic lookup missed both limits. Keep concurrent reliability, lookup, native editor timing, token reduction and final visual acceptance open. Android acceleration and iOS remain deferred. No external publication.
