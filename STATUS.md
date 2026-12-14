@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V8 controlled audit and performance
+
+The independent audit verifies five browser profiles and a separate set of synthetic reader probes. K01 9/9, K02 10/31, K03 0/3 with all three incomplete and no confirmed shared failures. K04 12/12, K05 0/1 false reports, K06 2/2 with zero extra consumers, K07 and K08 zero incidents in the named samples, K09 9/9. These are scoped, not native app results. K10 and the retained failed benchmark are in [V8 performance](docs/V8-PERFORMANCE.md). All three inherited targets stay open. See the [fictional exercise](examples/verify-v8/README.md) and [portable reference](skills/web-style-system/references/platforms.md).
+
 ## Keyboard follow-up
 
 The 320 px supplemental test reproduced a clipped Next focus outline. The fictional web stylesheet now reserves 8 px of scroll clearance. tests/v8_web_access.cjs checked 24 keyboard stops, page scale, reduced motion and synthetic translated text. All five collection profiles and 15 view checks passed again against the new source.

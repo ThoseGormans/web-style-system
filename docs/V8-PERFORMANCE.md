@@ -1,0 +1,84 @@
+# V8 local performance � 0ff7f47
+
+December 13, 2026. Windows Chromium and driver 151.0.7922.34, Python 3.12.14 and Node 26.14.0. Five matched cycles, alternating forward and reverse, three-session maximum, one fresh Python process per workload. Same V2 fixture bytes, contexts, reference hashes, history lengths and results were checked across comparison arms. Watcher inactive, manual synthetic edits, no model calls. No native editor or mobile timing inference.
+
+The first series stopped at the A7 baseline after Orders returned the blank startup URL. 54 successful records, one failed observation (3225.804 ms), one abort marker. 81 sessions closed, 80 captures. The fresh second series had 263 successful entries including setup and a baseline, 428 session starts, captures and closes, zero timed-out observations. Neither the first error nor the historical Windows driver instability is erased. Private v8cycles2 events SHA-256 7d9ce57a168a2debaa949fde8b9dacf07fc6470748e4fb0d9417590d5a1fd93f.
+
+V4 is 1f3801c, V6 is 37aaae0. V7off and V7on use eded64c without and with the prior usability mapping. V8off and V8on both include that usability mapping. Only V8on adds platform coverage, with one mapped heading task and deliberately absent mobile evidence. A7 uses the candidate web correction engine without cross-platform writes. No current native app evidence enters this comparison.
+
+## Process times in milliseconds
+
+Workload limits include 500 ms for guidance and lookup, 5 s for isolated copy, 30 s for shared changes and 1 s for unchanged passing reviews. Overruns show one-based cycle numbers. The local automatic repair boundary differs from the native editor trial.
+
+| Arm | Case | Samples in order | Median | Range | Overruns |
+| --- | --- | --- | ---: | --- | --- |
+| V4 | full | 3911.996, 3085.71, 2737.498, 2798.857, 2700.668 | 2798.857 | 2700.668 to 3911.996 | � |
+| V4 | copy | 2561.4, 2144.466, 2230.235, 2279.779, 2336.81 | 2279.779 | 2144.466 to 2561.4 | none |
+| V4 | shared | 3120.284, 2889.148, 2965.721, 2879.126, 3052.389 | 2965.721 | 2879.126 to 3120.284 | none |
+| V4 | repeat14 | 3043.602, 2920.066, 2923.567, 2978.357, 3146.211 | 2978.357 | 2920.066 to 3146.211 | none |
+| V4 | restore | 2834.556, 2956.254, 3171.447, 3137.927, 2954.897 | 2956.254 | 2834.556 to 3171.447 | none |
+| V4 | repeat16 | 553.882, 527.085, 570.317, 612.641, 695.216 | 570.317 | 527.085 to 695.216 | none |
+| V4 | lookup | 276.588, 278.759, 270.266, 297.64, 236.877 | 276.588 | 236.877 to 297.64 | none |
+| V6 | full | 2721.08, 2671.293, 2748.8, 2761.965, 2761.559 | 2748.8 | 2671.293 to 2761.965 | � |
+| V6 | guide | 159.58, 158.063, 174.409, 169.564, 167.812 | 167.812 | 158.063 to 174.409 | none |
+| V6 | copy | 2555.589, 2081.816, 2188.229, 2101.691, 2366.515 | 2188.229 | 2081.816 to 2555.589 | none |
+| V6 | shared | 3902.795, 2806.508, 2941.507, 2995.242, 3051.912 | 2995.242 | 2806.508 to 3902.795 | none |
+| V6 | repeat14 | 2897.636, 2895.895, 2973.783, 3062.374, 2995.587 | 2973.783 | 2895.895 to 3062.374 | none |
+| V6 | restore | 3005.306, 2796.88, 3174.822, 3002.682, 3132.678 | 3005.306 | 2796.88 to 3174.822 | none |
+| V6 | repeat16 | 409.476, 496.993, 495.384, 521.857, 602.963 | 496.993 | 409.476 to 602.963 | none |
+| V6 | lookup | 300.237, 301.304, 341.637, 364.911, 411.006 | 341.637 | 300.237 to 411.006 | none |
+| V7off | full | 2951.02, 3018.124, 2760.327, 2847.273, 2949.163 | 2949.163 | 2760.327 to 3018.124 | � |
+| V7off | guide | 192.097, 178.813, 169.133, 175.782, 158.037 | 175.782 | 158.037 to 192.097 | none |
+| V7off | copy | 2110.33, 2079.147, 2144.147, 2264.013, 2238.811 | 2144.147 | 2079.147 to 2264.013 | none |
+| V7off | shared | 3159.243, 2974.701, 3009.593, 3107.499, 2813.18 | 3009.593 | 2813.18 to 3159.243 | none |
+| V7off | repeat14 | 3152.816, 2985.488, 2992.011, 3105.884, 3261.294 | 3105.884 | 2985.488 to 3261.294 | none |
+| V7off | restore | 3070.393, 2978.931, 3139.869, 3081.092, 3154.931 | 3081.092 | 2978.931 to 3154.931 | none |
+| V7off | repeat16 | 458.281, 465.33, 515.134, 523.201, 554.016 | 515.134 | 458.281 to 554.016 | none |
+| V7off | lookup | 294.642, 320.531, 345.603, 366.822, 419.006 | 345.603 | 294.642 to 419.006 | none |
+| V7on | full | 3476.773, 3153.404, 3304.773, 3308.197, 3426.369 | 3308.197 | 3153.404 to 3476.773 | � |
+| V7on | guide | 138.993, 172.715, 175.161, 179.291, 165.451 | 172.715 | 138.993 to 179.291 | none |
+| V7on | copy | 2424.217, 2400.403, 2543.662, 2668.557, 2587.764 | 2543.662 | 2400.403 to 2668.557 | none |
+| V7on | shared | 3143.171, 3147.835, 3371.675, 3416.183, 3449.166 | 3371.675 | 3143.171 to 3449.166 | none |
+| V7on | repeat14 | 3263.085, 3501.607, 3208.379, 3338.884, 3523.027 | 3338.884 | 3208.379 to 3523.027 | none |
+| V7on | restore | 3239.701, 3460.155, 3410.964, 3455.515, 3435.412 | 3435.412 | 3239.701 to 3460.155 | none |
+| V7on | repeat16 | 475.782, 541.908, 555.189, 592.429, 643.004 | 555.189 | 475.782 to 643.004 | none |
+| V7on | lookup | 331.719, 379.921, 401.875, 367.509, 386.796 | 379.921 | 331.719 to 401.875 | none |
+| V8off | full | 3333.084, 2963.273, 3121.48, 3148.94, 3260.758 | 3148.94 | 2963.273 to 3333.084 | � |
+| V8off | guide | 162.337, 151.461, 169.546, 159.706, 172.02 | 162.337 | 151.461 to 172.02 | none |
+| V8off | copy | 2373.551, 2582.257, 2574.732, 2511.588, 2719.163 | 2574.732 | 2373.551 to 2719.163 | none |
+| V8off | shared | 3378.14, 3149.485, 3371.879, 3411.814, 3564.148 | 3378.14 | 3149.485 to 3564.148 | none |
+| V8off | repeat14 | 3307.234, 3313.165, 3320.534, 3422.183, 3625.037 | 3320.534 | 3307.234 to 3625.037 | none |
+| V8off | restore | 3455.282, 3487.357, 3527.759, 3408.899, 3456.694 | 3456.694 | 3408.899 to 3527.759 | none |
+| V8off | repeat16 | 488.664, 528.677, 530.213, 612.548, 632.653 | 530.213 | 488.664 to 632.653 | none |
+| V8off | lookup | 340.766, 338.123, 331.572, 435.929, 406.375 | 340.766 | 331.572 to 435.929 | none |
+| V8on | full | 3346.305, 3343.603, 3165.234, 3259.313, 3239.288 | 3259.313 | 3165.234 to 3346.305 | � |
+| V8on | guide | 197.271, 166.135, 187.877, 198.456, 180.197 | 187.877 | 166.135 to 198.456 | none |
+| V8on | copy | 2394.747, 2802.886, 2463.515, 2562.863, 2727.822 | 2562.863 | 2394.747 to 2802.886 | none |
+| V8on | shared | 3459.984, 3414.081, 3182.89, 3335.274, 3263.85 | 3335.274 | 3182.89 to 3459.984 | none |
+| V8on | repeat14 | 3148.983, 3078.088, 3456.077, 3256.177, 3567.762 | 3256.177 | 3078.088 to 3567.762 | none |
+| V8on | restore | 3244.47, 3549.193, 3485.83, 3353.22, 3561.976 | 3485.83 | 3244.47 to 3561.976 | none |
+| V8on | repeat16 | 492.74, 511.262, 619.754, 605.019, 634.706 | 605.019 | 492.74 to 634.706 | none |
+| V8on | lookup | 314.078, 354.217, 432.721, 367.404, 475.529 | 367.404 | 314.078 to 475.529 | none |
+| A7 | guide | 155.026, 173.725, 134.741, 173.913, 160.201 | 160.201 | 134.741 to 173.913 | none |
+| A7 | copy | 2380.348, 2568.373, 2462.561, 2725.797, 2576.832 | 2568.373 | 2380.348 to 2725.797 | none |
+| A7 | repair | 5818.78, 5947.437, 5922.565, 5868.648, 6004.79 | 5922.565 | 5818.78 to 6004.79 | � |
+| A7 | autoLookup | 351.553, 377.975, 392.789, 435.361, 448.009 | 392.789 | 351.553 to 448.009 | none |
+
+* V6 lookup versus matched V4 +23.52%. Passing repeat reduction 83.46%.
+* V7off lookup versus matched V4 +24.95%. Passing repeat reduction 83.28%.
+* V7on lookup versus matched V4 +37.36%. Passing repeat reduction 83.84%.
+* V8off lookup versus matched V4 +23.20%. Passing repeat reduction 84.66%.
+* V8on lookup versus matched V4 +32.83%. Passing repeat reduction 82.64%.
+
+No new metered trial. The 15% budget uses V4. Faster local operations provide no evidence for a 60% token reduction. Native editor card timing remains a separate target.
+
+## Web import observations
+
+Five different profiles, one import each. These are descriptive observations across sizes, not paired speed claims. Samples in order are 1280 × 900, dark enlarged 320 × 710, light 320 × 710, 390 × 844 and 844 × 390. The total command includes process startup, validation, journal publication and dashboard refresh. Import preparation ends before journal publication. Dashboard generation includes comparison. Do not sum overlapping phases. No import failure or timeout in this final series.
+
+| Phase | Samples (ms) | Median | Range |
+| --- | --- | ---: | --- |
+| totalMs | 396.083, 382.407, 407.582, 412.54, 393.123 | 396.083 | 382.407 to 412.54 |
+| importMs | 75.697, 72.291, 83.251, 95.571, 68.216 | 75.697 | 68.216 to 95.571 |
+| comparisonMs | 57.576, 49.207, 53.484, 52.976, 59.437 | 53.484 | 49.207 to 59.437 |
+| dashboardMs | 146.89, 139.08, 155.63, 144.88, 153.87 | 146.89 | 139.08 to 155.63 |

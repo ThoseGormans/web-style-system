@@ -2,6 +2,8 @@
 
 [V7 usability review](docs/V7-USABILITY.md) adds optional task guidance, measured recommendations and owner decisions to the offline dashboard. Ask “Can these two lines safely fit on one?” or “Show the three most useful improvements.” [Enable the review on a disposable copy](skills/web-style-system/references/usability.md) or [replay the fictional study](examples/verify-v7/README.md). Suggestions never grant permission to change an application.
 
+[V8 cross-platform review](skills/web-style-system/references/platforms.md) maps one task across web, iOS and Android. [Run the fictional exercise](examples/verify-v8/README.md) to inspect evidence gaps, compare outcomes and prepare separate native handoffs. Native verification and final acceptance remain pending.
+
 [V6 correction trials](docs/V6-CORRECTIONS.md) add scoped preview and automatic CSS repair. Installation leaves source writes off. See [correction metrics](docs/V6-METRICS.md).
 
 [V5 continuous design governance](docs/V5-GOVERNANCE.md) is an explicit project choice within the existing four phases. Reuse scoped decisions after page edits, preserve raw results and keep developer corrections separate from owner choices. See the [disposable exercise](examples/verify-v5/README.md) and [verification record](VALIDATION.md).
