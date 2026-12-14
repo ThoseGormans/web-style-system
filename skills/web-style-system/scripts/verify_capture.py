@@ -1,4 +1,5 @@
 """Read-only, opt-in capture from a dedicated local WebDriver and an authorized local build."""
+from contextlib import contextmanager
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
@@ -203,11 +204,23 @@ def inspect_pages(root,folder,plan,pages,model,revision,settings):
         return list(map(review,pages))
     from concurrent.futures import ThreadPoolExecutor
     from threading import Lock
-    settings=dict(settings,_quit_gate=Lock())
+    settings=dict(settings,_start_gate=Lock(),_viewport_gate=Lock(),_quit_gate=Lock())
     with ThreadPoolExecutor(max_workers=workers) as pool:
         # Each inspection creates and closes its own browser. Keep plan order
         # and join all workers before the single writer publishes any report.
         return list(pool.map(review,pages))
+
+
+@contextmanager
+def _driver_phase(gate,wait):
+    # Limit bursts, not concurrency. Never let a stalled peer indefinitely
+    # hold up another command, particularly mandatory session cleanup.
+    acquired=gate is not None and gate.acquire(timeout=wait)
+    try:
+        yield
+    finally:
+        if acquired:
+            gate.release()
 
 
 def capture_reason(error):
@@ -232,16 +245,17 @@ def capture(settings, ctx, revision, rules):
         # inside the cleanup window so a queued DELETE can still complete.
         options["timeouts"]={"pageLoad":26000}
     uncertain=settings.get('_capacity_unknown')
-    require(uncertain is None or not uncertain.is_set(),
-            "Local driver session capacity unknown after startup or cleanup failure. Check the dedicated driver.")
-    try:
-        session=request(driver,"POST","/session",{"capabilities":{"alwaysMatch":options}})
-        sid=session.get("sessionId") if isinstance(session,dict) else None
-        require(isinstance(sid,str) and re.fullmatch("[A-Za-z0-9-]+",sid),"Local driver startup returned an invalid response.")
-    except Exception:
-        if uncertain is not None:
-            uncertain.set()
-        raise
+    with _driver_phase(settings.get("_start_gate"),0.25):
+        require(uncertain is None or not uncertain.is_set(),
+                "Local driver session capacity unknown after startup or cleanup failure. Check the dedicated driver.")
+        try:
+            session=request(driver,"POST","/session",{"capabilities":{"alwaysMatch":options}})
+            sid=session.get("sessionId") if isinstance(session,dict) else None
+            require(isinstance(sid,str) and re.fullmatch("[A-Za-z0-9-]+",sid),"Local driver startup returned an invalid response.")
+        except Exception:
+            if uncertain is not None:
+                uncertain.set()
+            raise
     base="/session/"+sid
     def execute(js,args=None):
         return request(driver,"POST",base+"/execute/sync",{"script":js,"args":args or []})
@@ -256,8 +270,9 @@ def capture(settings, ctx, revision, rules):
         w,h=ctx["viewport"]["width"],ctx["viewport"]["height"]
         if binary:
             # Desktop Chrome may clamp the outer window above the required CSS width.
-            request(driver,"POST",base+"/goog/cdp/execute",dict(cmd="Emulation.setDeviceMetricsOverride",
-                    params=dict(width=w,height=h,deviceScaleFactor=ctx["scale"],mobile=False)))
+            with _driver_phase(settings.get("_viewport_gate"),0.5):
+                request(driver,"POST",base+"/goog/cdp/execute",dict(cmd="Emulation.setDeviceMetricsOverride",
+                        params=dict(width=w,height=h,deviceScaleFactor=ctx["scale"],mobile=False)))
             # Wait for the initial renderer to present the viewport before the
             # single navigation. Never retry or accept a blank destination.
             ready=execute("""return new Promise(resolve => {
@@ -351,15 +366,8 @@ def capture(settings, ctx, revision, rules):
         raise
     finally:
         try:
-            # Space out simultaneous shutdowns on the shared driver. A stalled
-            # peer must never block another session from sending its own DELETE.
-            gate=settings.get("_quit_gate")
-            acquired=gate is not None and gate.acquire(timeout=1)
-            try:
+            with _driver_phase(settings.get("_quit_gate"),1):
                 request(driver,"DELETE",base)
-            finally:
-                if acquired:
-                    gate.release()
         except Exception:
             if uncertain is not None:
                 uncertain.set()

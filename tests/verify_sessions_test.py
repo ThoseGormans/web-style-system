@@ -185,3 +185,55 @@ class Sessions(Command):
         self.assertEqual(len(set(closes)),3)
         self.assertFalse(overlap)
         self.assertTrue(all(not row['images'] for row in rows))
+
+    def test_startup_failure_stops_peers_waiting_for_admission(self):
+        os.environ["WSS_CHROMIUM_BINARY"]=sys.executable
+        from threading import Event
+        from time import sleep
+        attempts=[]
+        def request(driver,method,path,data=None):
+            attempts.append(path)
+            sleep(0.04)
+            raise ValueError('Local driver startup timed out.')
+        settings=dict(self.config,_capacity_unknown=Event())
+        with patch.object(verify.browser,'request',side_effect=request):
+            rows=verify.browser.inspect_pages(self.root,self.home,self.plan,self.plan['pages'],
+                                              vs.standard(self.root,self.plan),'hash',settings)
+        self.assertEqual(attempts,['/session'])
+        self.assertTrue(settings['_capacity_unknown'].is_set())
+        self.assertTrue(all(not row['images'] for row in rows))
+
+    def test_viewport_setup_does_not_burst_after_simultaneous_startup(self):
+        os.environ["WSS_CHROMIUM_BINARY"]=sys.executable
+        from threading import Lock
+        from time import sleep
+        ready=Barrier(3,timeout=4)
+        active=Lock()
+        overlap=[]
+        closed=[]
+        def request(driver,method,path,data=None):
+            if path=='/session':
+                ready.wait()
+                return dict(sessionId=str(current_thread().ident),
+                            capabilities=dict(browserName='chrome',browserVersion='fixture'))
+            if method=='DELETE':
+                closed.append(path)
+                return
+            if path.endswith('/goog/cdp/execute'):
+                if not active.acquire(blocking=False):
+                    overlap.append(path)
+                else:
+                    try:
+                        sleep(0.04)
+                    finally:
+                        active.release()
+                raise ValueError('Local driver browser configuration timed out.')
+            raise AssertionError('No navigation after a configuration failure')
+        with patch.object(verify.browser,'request',side_effect=request):
+            rows=verify.browser.inspect_pages(self.root,self.home,self.plan,self.plan['pages'],
+                                              vs.standard(self.root,self.plan),'hash',self.config)
+        self.assertEqual(len(set(closed)),3)
+        self.assertFalse(overlap)
+        for row in rows[:3]:
+            self.assertIn('configuration timed out',row['checks'][0]['reason'])
+            self.assertFalse(row['images'])
