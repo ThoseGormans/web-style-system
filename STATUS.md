@@ -1,5 +1,19 @@
 # Web Style System development status
 
+## V7 closed as functionally complete · December 13, 2026
+
+David authorized functional closure on develop at evidence checkpoint `c736f74` for implementation `48f5f01`. His desktop and mobile dashboard acceptance and all earlier approvals remain in effect within their original scope. Automatic verification, local lookup and the V1–V6 workflows remain unchanged by this documentation update.
+
+### Three performance targets carried forward
+
+| Target | Required | Recorded result | Status |
+| --- | --- | --- | --- |
+| Local lookup against matched V4 | At most 15% overhead | 399.005 ms versus 284.286 ms, +40.35% | Open |
+| Native card edit to verified receipt | Median under 20 s | 22.449 s, all five over budget | Open |
+| Equivalent-session token reduction | At least 60% | Prior five pairs, 46,265 fresh versus 46,286 repeat tokens at median | Open |
+
+The original workloads, evidence rules and thresholds still apply. See the [closure record](VALIDATION.md#v7-functional-closure) and [matched measurements](docs/V7-PERFORMANCE.md#chromium-startup-recheck-after-829d53f). The entries below preserve the history of testing and earlier limitations. Publishing to develop does not authorize a deployment, application pilot or follow-on development.
+
 ## V7 local validation · 48f5f01 · December 13, 2026
 
 David's visual and usability acceptance stands. No publication, application pilot, deployment or new product version. Earlier results below are historical. See [validation](VALIDATION.md) and [performance](docs/V7-PERFORMANCE.md#chromium-startup-recheck-after-829d53f).

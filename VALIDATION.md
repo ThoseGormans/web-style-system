@@ -1,5 +1,13 @@
 # Package validation
 
+## V7 functional closure
+
+David closed V7 as functionally complete on December 13, 2026. The [three performance targets](STATUS.md#three-performance-targets-carried-forward) remain open. This decision preserves the evidence at `c736f74` and all existing approvals. The closure commit changes documentation only.
+
+* The accepted dashboard and native order-label trial met the first-pass target in the five-edit sample. Each edit produced a single automatic receipt. The heavier card workload also verified five repairs, but missed its delivery budget.
+* The matched benchmark recorded 298 captures and closes with no timeouts. Lookup met the absolute 500 ms limit and missed the relative limit. The 83.72% reduction in passing review time measures elapsed time only. The token target still uses the earlier equivalent-session evidence.
+* The final Windows run recorded 133 Node passes and 540 Python passes. The Python suite failed with one file-link privilege error and one skip. Earlier targeted Linux results apply to their original snapshot. Pre-edit tool failures, prior browser failures, scanner scope and the owner-deferred speech check remain documented. No new runtime result is inferred from closure.
+
 ## Native cards timing · 48f5f01
 
 Fresh disposable eight-view Chromium cards16 project. Five ordinary 16 px to 14 px edits with three exact trusted project hooks and watcher disabled. Initial 64 checks matched. Each edit generated one automatic verified correction and one primary receipt. The final result on each was 64 Match. All 132 stable pins retained. Across baseline and both review passes there were 88 session starts, 88 captures, 88 quits, zero blank destinations. Six failed client tool events. No manual verification. These are separate from the five V7 order-label edits.
