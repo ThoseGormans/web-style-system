@@ -252,3 +252,31 @@ class Reader(unittest.TestCase):
         data["decisions"][0]["choice"] = "Approve variation"
         publish(self.home,data)
         self.assertIsNone(projection(self.home,self.plan))
+
+    def test_other_theme_cannot_establish_recovery(self):
+        self.submit(self.bundle("web", lost=1))
+        other = self.bundle("web")
+        other["context"]["theme"] = "dark"
+        self.submit(other)
+        self.submit(self.bundle("web", lost=1))
+        finding = self.row()["web"]["findings"][0]
+        self.assertEqual(finding["recurrence"], 0)
+        self.assertFalse(finding["introduced"])
+
+    def test_one_prior_capture_read_for_multiple_differences(self):
+        self.submit(self.bundle("web", "red"))
+        self.submit(self.bundle("web", lost=1, saved=2))
+        import platform_compare
+        with patch.object(platform_compare, "image", wraps=platform_compare.image) as reader:
+            current = self.row()["web"]
+        self.assertEqual(current["outcome"], "Adjust")
+        red = sha256(pixels("red")).hexdigest()
+        self.assertEqual(sum(c.args[1] == red for c in reader.call_args_list), 1)
+
+    def test_recovery_image_is_revalidated_on_each_projection(self):
+        self.submit(self.bundle("web", lost=1))
+        self.submit(self.bundle("web", "red"))
+        self.submit(self.bundle("web", lost=1))
+        self.assertEqual(self.row()["web"]["findings"][0]["recurrence"], 1)
+        (self.home / artifact(sha256(pixels("red")).hexdigest())).write_bytes(b"damaged")
+        self.assertEqual(self.row()["web"]["findings"][0]["recurrence"], 0)

@@ -38,15 +38,19 @@ def image(home, checksum):
         return None
 
 
-def changes(home, entries, key, scope, group, name, expected):
+def changes(entries, key, scope, group, name, expected, verified):
     """Only a measured pass can resolve a defect. Evidence gaps do not count."""
+    current = entries[-1]["manifest"]
     observed = []
     for entry in entries:
         if entry["bindings"][key] != scope or entry["source"] not in ("Direct run", "Imported run"):
             continue
-        view = next(v for v in entry["manifest"]["views"] if v["task"] == key)
+        manifest = entry["manifest"]
+        if manifest["device"] != current["device"] or digest(manifest["context"]) != digest(current["context"]):
+            continue
+        view = next(v for v in manifest["views"] if v["task"] == key)
         status = compare(expected, view[group].get(name))
-        if status != UNKNOWN and image(home, view["sha256"]):
+        if status != UNKNOWN and verified(entry, view):
             observed.append((status, entry["id"]))
     count = sum(s == "Adjust" and (i == 0 or observed[i-1][0] == "Match")
                 for i, (s, _) in enumerate(observed))
@@ -64,6 +68,15 @@ def cell(home, plan, task, p, history, now):
                   outcome=UNKNOWN, speech=UNKNOWN, advice="See separate V7 review")
     checks = result["checks"]
     entries = [r for r in history["imports"] if r["manifest"]["platform"] == p and key in r["bindings"]]
+    # Per cell only. A new projection must recheck every historical capture it uses.
+    reviewed = {}
+
+    def verified(entry, sample):
+        identity = entry["id"]
+        if identity not in reviewed:
+            reviewed[identity] = image(home, sample["sha256"])
+        return reviewed[identity]
+
     def issue(cause, message, priority="Medium"):
         token = digest([task["rule"], key, p, cause, result.get("binding")])
         result["findings"].append(dict(id=token, task=key, platform=p, priority=priority,
@@ -91,7 +104,7 @@ def cell(home, plan, task, p, history, now):
                         state = compare(expected, sample[observation].get(name))
                         if state == "Adjust":
                             unresolved[profile,test] = prior["id"]
-                        elif state == "Match" and (profile,test) in unresolved and image(home,sample["sha256"]):
+                        elif state == "Match" and (profile,test) in unresolved and verified(prior, sample):
                             del unresolved[profile,test]
             for (profile,test), evidence in unresolved.items():
                 if profile == digest([result.get("device"),result["context"]]) and checks.get(test) in ("Match","Adjust"):
@@ -156,7 +169,7 @@ def cell(home, plan, task, p, history, now):
         if not current:
             issue("source", "Source changed or unavailable. Rebuild and recapture.")
             return finish()
-    result["actual"] = image(home, view["sha256"])
+    result["actual"] = verified(record, view)
     if not result["actual"] or record["source"] not in ("Direct run", "Imported run"):
         issue("artifact", "Insufficient run evidence or corrupt screenshot.")
         result["actual"] = None
@@ -179,7 +192,7 @@ def cell(home, plan, task, p, history, now):
                 message = ("Missing observation for " if status == UNKNOWN else "Observed difference in ") + check
                 issue(check, message, "High" if group == "outcomes" and status == "Adjust" else "Medium")
                 if status == "Adjust":
-                    count, previous = changes(home, entries, key, scope, observation, name, value)
+                    count, previous = changes(entries, key, scope, observation, name, value, verified)
                     result["findings"][-1].update(recurrence=count,
                         introduced=previous[0] == "Match" if previous else None,
                         prior=previous[1] if previous else None)
