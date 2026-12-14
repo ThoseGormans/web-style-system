@@ -264,3 +264,59 @@ For the visual history change, imported twelve repetitions of the reference, a d
 | After review corrections | 32.027 (26.556–36.512) | 36.954 (32.287–41.700) |
 
 No timeouts or mismatched IDs. Profiling the initial implementation showed one additional bounded file read for historical evidence. Kept the verification. These synthetic projection costs exclude CLI startup and do not establish a new relative lookup result.
+
+## Journal validation and sustained Chromium · December 14, 2026
+
+Starting at ec07be5. The local history experiment used a retained 25-review V8 enabled project, ten alternating pairs per comparison, fresh Python processes, timing current_result only. Confirmed equal result digests after excluding only governance time, platform generation time and K10 elapsed time. Checked the file inventory, hashes and timestamps after each read. All 60 diagnostic reads completed without a timeout. No lookup baseline change.
+
+| In-process ms, median (range) | Existing | Candidate |
+|---|---:|---:|
+| Prototype, overlapping Chromium load then idle | 480.697 (353.895–1258.467) | 465.921 (312.430–1143.577) |
+| Prototype, idle | 350.517 (336.304–360.099) | 336.847 (327.687–347.506) |
+| Final history function, idle | 314.157 (311.778–318.026) | 308.355 (304.640–353.084) |
+
+The prototype kept one batch of payloads. The selected implementation discards older payloads immediately after validating them and reads the selected review last. The final diagnostic substituted only the isolated history function in memory against the original installation. It does not certify a new end-to-end median.
+
+A separate sustained exercise used one local driver, 40 rounds of three concurrent routes, 90 ms fixture response delay and two threads hashing synthetic buffers with brief pauses. All 120 captures matched the pinned image hash and each route was requested once per round. Batch median 2291.239 ms (2089.787–2722.228). Each driver operation had 120 complete command/response pairs. Median (range) in ms for startup 840.5 (575–1142), viewport 19 (3–101), navigation 171 (107–315), screenshot 361.5 (243–577), close 132 (96–335). Zero errors or timeouts in this sample. Previous intermittent failures remain documented.
+
+### Matched five-cycle trial
+
+The candidate before adding the worker failure handler ran the unchanged seven-arm benchmark. 263 OK records. All 449 Chromium sessions completed all five stages, zero timeouts, shutdown median 130 ms (90–327). Alternated direction with the watcher off and three concurrent sessions allowed. The input and history comparisons passed. Private v8JournalBench events SHA-256 26e8cf793289479dd534418f27c297d491b8e00a14cfdfa8bc5108bca327cc83. Other diagnostics overlapped part of the run. Treat differences between runs cautiously.
+
+| Fresh process, n=5 | Median ms | Range ms |
+|---|---:|---:|
+| V4 lookup | 284.229 | 280.333–307.759 |
+| V6 lookup | 363.678 | 266.003–394.296 |
+| V7 disabled lookup | 335.637 | 268.608–430.828 |
+| V7 enabled lookup | 378.106 | 334.224–485.342 |
+| V8 disabled lookup | 366.278 | 325.168–442.905 |
+| V8 enabled lookup | 392.637 | 295.217–443.553 |
+| V8 full | 3485.788 | 3315.372–3534.871 |
+| V8 guide | 173.310 | 166.235–181.655 |
+| V8 copy | 2558.733 | 2416.658–2621.908 |
+| V8 shared edit | 3596.596 | 3343.700–3972.885 |
+| V8 repeated adjustment | 3609.713 | 3434.856–3828.925 |
+| V8 restoration | 3680.532 | 3528.398–3844.289 |
+| V8 unchanged pass | 539.531 | 485.545–652.111 |
+| A7 manual repair | 6310.237 | 6096.223–6642.026 |
+| A7 lookup | 362.383 | 338.934–403.173 |
+
+V8 lookup by depth 295.217, 348.922, 392.637, 443.553 and 430.447 ms. Absolute budget passed. The 326.863 ms relative ceiling was missed (+38.14% against V4). The previous matched run was +25.18%. Component diagnostics cannot establish an end-to-end improvement.
+
+### Native editor delivery and token evidence
+
+Five authorized Codex card edits on the final reader, following the V7 source-write to primary-receipt boundary. First preflight stopped on CRLF differences in two fixture scripts. Retained those logs, removed trust, restored the pinned LF bytes and verified their original hashes before retrying. No edit or model turn in that failed setup. Three project hooks verified, watcher inactive. Eight card views, 64 checks, matched reference bytes. All five edits changed only the scoped third field from 16 to 14 px. Each produced one automatic verified correction, 16 initial differences, 64 final matches, one primary receipt and agreeing lookup/dashboard metrics. All 137 pins checked per edit. Verification-only mode restored afterward. All four temporary trust entries removed, zero active project hooks. Seven failed pre-edit tool events (six command events, one MCP event), no timing exclusions. All 88 Chromium sessions completed all five phases with no missing responses or timeouts, median shutdown 137 ms (106–405).
+
+| Native ms, n=5 | Median | Range |
+|---|---:|---:|
+| Source to receipt | 22567.931 | 22032.543–26335.434 |
+| Original review | 9141 | 8234–9328 |
+| Patch | 377.728 | 366.717–387.092 |
+| Recheck | 8296.241 | 8222.094–8516.951 |
+| Internal | 17766 | 16718–18125 |
+| Stop | 19616 | 18184–20495 |
+| Whole turn | 42034.950 | 40881.630–55286.310 |
+
+Delivery samples 26335.434, 23074.006, 22032.543, 22340.779 and 22567.931 ms. All missed 20 seconds. Timings overlap. No delivery credit for the shorter internal time. The client recorded 654708 total tokens, including 562944 cached inputs, across these editing turns. These are not equivalent fresh/repeat comparisons.
+
+Codex CLI 0.177.4 local debug previews used the retained measurement request. Initial sandbox preview failed. The prepared local environment showed 70462 input characters by default, 62848 with compressed skill paths, also 62848 when adding compact filesystem context and 59741 when additionally omitting namespace descriptions. An older catalog checker expected two Web Style System entries. Checking the exact installed path instead found one installed entry in both variants but 309 versus 408 total skills and one versus two Web Style System entries. All original entries survived, but equality failed. Structured tools alone did not establish equivalence. Stopped before any of the ten conditional metered starts. No saved client optimization or new 60% claim.

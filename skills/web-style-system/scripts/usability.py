@@ -8,7 +8,7 @@ from pathlib import Path
 import verify
 import verify_state as state
 from verify_state import local, require, digest, save, load, file_hash, atomic
-from verify_metrics import safe, INVALID
+from verify_metrics import safe, INVALID, read_history
 from worksheet_io import parse_json
 from usability_measure import analyze, KINDS
 from usability_review import build, CHOICES
@@ -84,12 +84,25 @@ def history(home):
     journal = load(path)
     require(isinstance(journal,dict) and isinstance(journal.get('reviews'),list)
             and 'previous' not in journal,'Invalid review journal.')
-    for entry in journal['reviews']:
+    def read(entry):
         # load resolves the entire path and rejects linked components. Only a
         # fixed-format content hash may supply the single filename here.
         require(re.fullmatch('[0-9a-f]{64}',entry),'Invalid review index.')
-        record = load(path.parent/(entry+'.json'), expected_digest=entry)
-        journal['previous']=record
+        return load(path.parent/(entry+'.json'), expected_digest=entry)
+
+    reviews = journal['reviews']
+    if reviews:
+        # Validate older records in bounded batches. Discard their payloads and
+        # read the selected review last, only after every earlier digest passes.
+        def validate(index):
+            read(reviews[index])
+
+        try:
+            for _ in read_history(validate, range(len(reviews) - 1), True):
+                pass
+        except RuntimeError as exc:
+            raise ValueError("Could not verify the usability history.") from exc
+        journal['previous'] = read(reviews[-1])
     return journal
 
 

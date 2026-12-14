@@ -1,5 +1,11 @@
 # Web Style System development status
 
+## V8 journal and native validation · December 14, 2026
+
+After ec07be5, usability.py validates older records in bounded batches, discards their payloads and selects the latest review only after every digest passes. tests/v7_review_test.py covers substitutions and worker failure. [Validation](VALIDATION.md) records 139 Node and 582 Windows Python passes with one file-link error and one skip. The five native edits produced five verified corrections and receipts. Watcher inactive, temporary trust removed.
+
+[Performance](docs/V8-PERFORMANCE.md) records 120 sustained captures, 449 matched benchmark captures and 88 native captures. All completed, which does not erase prior intermittent failures. A paired diagnostic saved 5.8 ms at median. The matched candidate missed the relative target (+38.14%, limit 15%). Native delivery 22.568 s missed 20 s. Compressed skill paths changed the available catalog, so no equivalent-session token starts were used. No 60% credit. Android acceleration, iOS runtime evidence and final visual acceptance remain deferred or pending. Local feature branch only.
+
 ## V8 visual finding history · December 14, 2026
 
 Following ac5b9aa, platform_compare.py now retains an unresolved reference image difference across an incompatible capture and calculates recurrence from comparable verified images under the active decision. Five new v8_platform_test.py cases cover identity, recovery, numeric context equality, approval and expiry. [Validation](VALIDATION.md) records five fresh Chromium profiles, 139 Node passes, 580 Python passes and two Windows file-link limitations. [Timing](docs/V8-PERFORMANCE.md) records the additional history cost. The last matched relative lookup result remains 25.18% overhead against 15%. Editor timing, token reduction, Android and iOS runtime evidence and final owner acceptance remain open. Local feature branch only.

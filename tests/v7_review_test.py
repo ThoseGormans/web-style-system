@@ -15,6 +15,38 @@ class Review(Command):
         self.path.write_text(json.dumps(self.plan))
         self.tasks=u.inventory(self.plan,dict(standard='1'))[:1]
 
+    def test_long_usability_history_requires_every_record_and_selects_last(self):
+        home = vs.storage(self.root)
+        folder = home / "usability"
+        folder.mkdir(parents=True, exist_ok=True)
+        records = [{"review": i} for i in range(38)]
+        ids = [vs.digest(record) for record in records]
+        for key, record in zip(ids, records):
+            vs.save(folder / (key + ".json"), record)
+        vs.save(folder / "history.json", {"reviews": ids})
+        self.assertEqual(u.history(home)["previous"], records[-1])
+        for i in (0, 31, 32, 36, 37):
+            with self.subTest(index=i):
+                path = folder / (ids[i] + ".json")
+                vs.save(path, records[1])
+                with self.assertRaises(ValueError):
+                    u.history(home)
+                vs.save(path, records[i])
+        self.assertEqual(u.history(home)["previous"], records[-1])
+
+    def test_usability_worker_start_failure_withholds_projection(self):
+        from unittest.mock import patch
+        home = vs.storage(self.root)
+        folder = home / "usability"
+        folder.mkdir(parents=True, exist_ok=True)
+        record = {"revision": "r", "run": "one"}
+        key = vs.digest(record)
+        vs.save(folder / (key + ".json"), record)
+        vs.save(folder / "history.json", {"reviews": [key] * 5})
+        with patch("threading.Thread.start", side_effect=RuntimeError("no more threads")) as start:
+            self.assertIsNone(u.projection(home, "r", "one"))
+            start.assert_called_once()
+
     def review(self,rev='a',previous=None,n=0,**options):
         views=[] if n is None else [dict(self.tasks[0],metrics=dict(titles=n),
                                         style='Match',evidence='example.png')]
