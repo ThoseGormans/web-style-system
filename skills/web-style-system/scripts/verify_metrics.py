@@ -6,7 +6,7 @@ import json
 import re
 import subprocess
 
-from verify_state import HERE, context, digest, file_hash, load, local, read_json, read_plan, require
+from verify_state import HERE, context, digest, file_hash, load, load_snapshot, local, read_json, read_plan, require
 from worksheet_io import scan_private
 
 INVALID = (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError, OverflowError)
@@ -305,7 +305,7 @@ def read_history(read, edits, parallel):
 
 
 def records(home, plan, state, warnings, current_only=False, dashboard=True):
-    from verify import receipt
+    from verify import history_receipt
     source=state.get('source',{})
     pending=state.get('pending') or {}
     current_revision=digest(source)
@@ -322,7 +322,8 @@ def records(home, plan, state, warnings, current_only=False, dashboard=True):
         notes=set()
         order=None
         try:
-            edit=load(path)
+            edit_snapshot=load_snapshot(path)
+            edit=edit_snapshot[0]
             require(edit['id']==path.stem and re.fullmatch('[0-9a-f]{32}',edit['id'])
                     and type(edit['eligible']) is bool and isinstance(edit['affected'],dict)
                     and re.fullmatch('[0-9a-f]{64}',edit['source']),'Invalid edit.')
@@ -346,9 +347,7 @@ def records(home, plan, state, warnings, current_only=False, dashboard=True):
                 return order,row,notes
             if path.stem in results:
                 try:
-                    record=load(results[path.stem])
-                    run=receipt(home,record)
-                    require(run and run['editId']==path.stem,'No receipt.')
+                    run=history_receipt(home,edit_snapshot)
                     if run['candidate']['branch']!=source.get('branch'):
                         notes.add('Another branch excluded.')
                         return order,None,notes

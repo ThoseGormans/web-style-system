@@ -93,20 +93,39 @@ def correction_evidence(home,run_id):
         return None
 
 
+def _checked_report(home,folder,data,edit_snapshot,result_bytes):
+    """Keep the validated owners bound through the final artifact read."""
+    journal,edit_bytes=edit_snapshot
+    require(journal==data["impact"] and journal["source"]==data["candidate"]["revision"],
+            "Missing edit entry.")
+    _artifacts(folder,data)
+    name=data["editId"]+".json"
+    require(state.state_bytes(home/"results"/name)==result_bytes
+            and state.state_bytes(home/"edits"/name)==edit_bytes,
+            "Receipt changed during verification.")
+    return data
+
+
+def history_receipt(home,edit_snapshot):
+    edit_id=edit_snapshot[0]["id"]
+    require(re.fullmatch("[a-f0-9]{32}",edit_id),"Invalid receipt owner.")
+    entry,result_bytes=state.load_snapshot(home/"results"/(edit_id+".json"))
+    folder,data=_ledger(home,entry)
+    require(data["editId"]==edit_id,"Wrong receipt owner.")
+    return _checked_report(home,folder,data,edit_snapshot,result_bytes)
+
+
 def receipt(home,entry):
     if not entry:
         return None
     try:
         folder,data=_ledger(home,entry)
-        # load resolves the complete path. Only allow a single journal basename.
         require(re.fullmatch("[a-f0-9]{32}",data["editId"]),"Invalid receipt owner.")
         name=data["editId"]+".json"
-        require(data["runId"]==entry["runId"] and load(home/"results"/name)==entry,
-                "Missing verification receipt.")
-        journal=load(home/"edits"/name)
-        require(journal==data["impact"] and journal["source"]==data["candidate"]["revision"],"Missing edit entry.")
-        _artifacts(folder,data)
-        return data
+        result,result_bytes=state.load_snapshot(home/"results"/name)
+        require(result==entry,"Missing verification receipt.")
+        edit_snapshot=state.load_snapshot(home/"edits"/name)
+        return _checked_report(home,folder,data,edit_snapshot,result_bytes)
     except (OSError,ValueError,KeyError,TypeError):
         return None
 

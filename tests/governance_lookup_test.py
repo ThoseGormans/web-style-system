@@ -311,3 +311,41 @@ runpy.run_path(sys.argv.pop(),run_name='__main__')
         self.assertIn('site/new.html',result['gaps'])
         (self.home/'decisions.v5.json').write_text('broken')
         self.assertIsNone(self.lookup(self.root,self.home))
+
+    def test_history_rechecks_both_owners_after_artifact_validation(self):
+        first=vs.load(self.home/'state.json')['last']
+        edit=verify.receipt(self.home,first)['editId']
+        self.review()
+        original=verify._artifacts
+        for directory in ('edits','results'):
+            with self.subTest(directory=directory):
+                path=self.home/directory/(edit+'.json')
+                saved=path.read_bytes()
+                def change(folder,data):
+                    original(folder,data)
+                    if data['editId']==edit:
+                        path.write_bytes(b'!' + saved[1:])
+                try:
+                    with patch.object(verify,'_artifacts',side_effect=change):
+                        result=self.lookup(self.root,self.home)
+                    self.assertNotEqual(path.read_bytes(),saved)
+                    self.assertEqual(result['governance']['status'],'Unknown')
+                finally:
+                    path.write_bytes(saved)
+                self.assertEqual(self.lookup(self.root,self.home)['governance']['status'],'Current')
+
+    def test_direct_receipt_rejects_result_removed_during_last_artifact_read(self):
+        entry=vs.load(self.home/'state.json')['last']
+        edit=verify.receipt(self.home,entry)['editId']
+        path=self.home/'results'/(edit+'.json')
+        saved=path.read_bytes()
+        original=verify._artifacts
+        def remove(folder,data):
+            original(folder,data)
+            path.unlink()
+        try:
+            with patch.object(verify,'_artifacts',side_effect=remove):
+                self.assertIsNone(verify.receipt(self.home,entry))
+        finally:
+            path.write_bytes(saved)
+        self.assertIsNotNone(verify.receipt(self.home,entry))

@@ -11,7 +11,7 @@ import subprocess
 import time
 import uuid
 
-from worksheet_io import file_hash, read_json, scan_private
+from worksheet_io import file_hash, parse_json, read_json, scan_private
 
 HERE = Path(__file__).resolve().parent
 VERSION = "verify/2"
@@ -74,14 +74,23 @@ def save(path, data):
     atomic(path, json.dumps(dict(data=data,sha256=digest(data)),indent=2).encode())
 
 
-def load(path, *, expected_digest=None):
+def state_bytes(path):
     require(path.resolve(strict=True)==path and path.is_file(), "Missing or unsafe state. Run setup again.")
-    record = read_json(path)
+    return path.read_bytes()
+
+
+def load_snapshot(path, *, expected_digest=None):
+    raw = state_bytes(path)
+    record = parse_json(raw)
     require(isinstance(record,dict) and record.get("sha256")==digest(record.get("data")),
             "State integrity failure. Recover from the journal or rerun setup.")
     if expected_digest is not None:
         require(record["sha256"]==expected_digest, "State does not match the journal.")
-    return record["data"]
+    return record["data"], raw
+
+
+def load(path, *, expected_digest=None):
+    return load_snapshot(path, expected_digest=expected_digest)[0]
 
 
 @contextmanager
