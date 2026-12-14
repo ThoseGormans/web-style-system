@@ -566,3 +566,44 @@ The first design shared mutable decoded records. The guard caught a change to th
 Restricting reuse to the 25 report ledgers (550029 raw bytes) preserved results. Twelve balanced pairs per order measured 285.661 to 276.938 ms and 283.484 to 276.657 ms. This is a warm-process diagnostic. The standard lookup uses a fresh process and would have no warm cache. Even under warm conditions this gain is small beside the last 62.435 ms relative budget gap. No cache shipped.
 
 The new same-metadata test also demonstrates why unchanged names, identity, size and mtime cannot certify historical artifacts. A useful next architecture would require an independently trusted change signal covering every write, rename, link and deletion, with a complete reread on any uncertainty, or a verified immutable evidence store. A root digest stored alongside mutable files alone cannot prove that the files still match. Neither alternative is established in this portable, read-only, watcher-independent workflow. No claim of general impossibility.
+
+## V8 read-only startup and renderer timing after b952d18
+
+The local projection reads the same full history and verifies the same files. It defers the usability calculator and review builder to their callers and UUID initialization to ID creation. The public review names remain accessible. No new persisted trust, metadata shortcut, browser reuse or watcher. All changes are local.
+
+### Diagnostic boundaries
+
+* The first candidate lost four V7 module attributes. Restored analyze, KINDS, build and CHOICES with deferred access. Restored the original hypothesis separator. The import guard now catches accidental calculator or UUID loading during the offline projection.
+* Across 24 alternating pairs of fresh processes, timed module initialization fell from 200.600 to 183.081 ms, faster in 21 pairs. Excludes interpreter launch and history traversal. Other validation jobs were active. The earlier prototype measured 133.288 to 124.639 ms. Neither is the lookup acceptance test.
+* An attempt to run scripts from a detached directory on a retained project exited 3. Excluded this invalid comparison and kept the integrity checks. Only installed project lookups qualify.
+* During concurrent testing the pre-fix benchmark stopped at record 240 including the abort. Two connection resets were logged. The unchanged V7 enabled control failed cycle index 4 shared review at 30230.249 ms. Of 410 sessions, 409 completed all five phases. One timed out waiting for the renderer in ExecuteCDP at 26 s. All returned from Quit. No inference of causation or acceptance from this run.
+
+### Native delivery sensitivity
+
+Replayed 15 retained edit intervals. For each edit, retain the entire delivery interval outside browser activity. Partition 16 sessions into the original two nonoverlapping groups of eight. In each group take the greater of the longest adjusted lifetime and one third of summed adjusted lifetimes. Add both bounds to the remainder. Subtract the measured InitSession, Quit or both from each lifetime for these deliberately optimistic scenarios.
+
+| Group of five | Original median ms | Free startup | Free shutdown | Both free |
+|---|---:|---:|---:|---:|
+| Earlier | 21594.648 | 15246.98 | 18093.31 | 14101.31 |
+| First report group | 25771.618 | 18259.62 | 21232.28 | 16369.95 |
+| Second report group | 28853.700 | 20674.70 | 22229.03 | 17046.03 |
+
+Even eliminating either phase entirely misses 20 seconds for the second group under those assumptions. Preserve the independent browser boundaries. A useful next trial must measure both phases, renderer configuration and delivery under the same load. These are bounds under fixed remaining work, never new editor measurements. The combined measured ten-edit median remains 27191 ms.
+
+### Offline context
+
+Reused the original request and instruction block. Local preview baseline had 70462 text characters and 29283 serialized tool characters. Context management left both identical. Host skill reading grew tools to 30025. Adding pathless host skills cut text to 59545 but removed the installed path and exposed two skill identifiers with different tool definitions from control. No smaller equivalent candidate. Character counts cannot establish token savings. No account starts or project trust changes.
+
+
+### Corrected export
+
+Original seven arms, five cycles, three sessions, existing 151 pair, 263 records. All 449 driver sessions completed five phases. Median startup 771 ms, configuration 29, navigation 204, screenshot 369 and quit 130. This isolated success leaves concurrent reliability open.
+
+| Lookup process ms | 1 | 2 | 3 | 4 | 5 | Median |
+|---|---:|---:|---:|---:|---:|---:|
+| V4 | 282.379 | 291.360 | 324.282 | 297.016 | 341.253 | 297.016 |
+| V8 enabled | 299.854 | 345.892 | 371.949 | 419.971 | 480.116 | 371.949 |
+
+Overhead +25.229% versus +35.532% previously. Missed 341.5684 ms ceiling by 30.381 ms. V8 full 3544.372, shared 3576.104, unchanged 569.595 ms medians. Do not attribute the entire ratio change to the imports.
+
+Separate balanced comparison on the installed previous and current 25-receipt projects, 24 fresh process pairs. Python scripts differ only in usability, verify and verify_state after newline normalization. Each arm retained its own receipt identities, identical file hashes and mtimes across reads, three matches and stable output after ignoring generation times and K10 timing. Medians 585.410 to 578.140 ms, faster in 19 pairs. By order 583.737 to 568.754 and 589.457 to 578.730. Absolute timings include the diagnostic environment and differ from the official benchmark. Import tracing confirmed a verified lookup loaded usability without either calculator or uuid. Retain the startup change. Long histories still require full validation.

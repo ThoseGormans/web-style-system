@@ -1,4 +1,10 @@
 # Web Style System development status
+## V8 deferred review imports after b952d18
+
+Local only. Read-only projection now defers review calculations and UUID initialization. The unchanged five-cycle benchmark measured +25.23% relative lookup overhead after +35.53%. The 15% limit remains unmet. All 449 isolated sessions completed. Concurrent renderer reliability remains open after a V7 control timeout. Native median remains 27.191 s and 60% token reduction is unverified. Ten native and ten conditional token starts remain unused.
+
+K02 remains 10/31, K03 0/3. Local exercises plus open goals remain 15/19. Android acceleration and iOS verification deferred. Owner acceptance pending. See [measurements](docs/V8-PERFORMANCE.md) and [checks](VALIDATION.md).
+
 ## V8 compatibility and performance diagnostics · December 14, 2026
 
 After e5dc383. Added a regression for an older report changed in place without changing identity, length or modification time. [Validation](VALIDATION.md) records all 15 local exercises including explicit correction and opt-outs while V8 is disabled. The V7 rollback sequence preserved 18 receipts across 60 complete Chromium sessions. Windows 726 passes, one privilege error and one skip. Separate Linux link checks passed. Four local scanners found no new issues.

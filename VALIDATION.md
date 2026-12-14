@@ -1,4 +1,11 @@
 # Package validation
+## V8 startup validation after b952d18
+
+* Corrected export, Windows Node 139/139. Python 587/589 passed. InventoryTest.test_invalid_input_and_links hit WinError 1314 and the PDF link test skipped. Both unchanged tests and controls passed in the offline Linux guest as UID 65534 with no capabilities. Matched 89 inputs including the four changed files. Linux results do not override Windows outcomes.
+* Initial sandbox V7 run had three failures with Node unavailable. All 28 passed with Node available and are included in full coverage. Independent review caught missing module exports and an encoding change before final testing. Confirmed original helper identity, restored separator and retained offline import guard.
+* Gitleaks 8.30.1 found no leaks in 487 exported files or 127 commits. ClamAV 1.5.5 found no infected files. pip-audit 2.10.1 reported no known issues in 14 pins. Unpinned audio transitives excluded. CodeQL 2.27.6 extended covered Python 123/123 and JavaScript 54/54, Actions 2/2. Zero Python alerts. Same six reviewed JavaScript alerts as before, three test assertions and three constrained dashboard paths. Scans covered the code export before this documentation update. Disposable tools removed.
+* Local evidence directories linuxB95, scanb952, v8B95Suite, v8B95Bench (aborted) and v8B95FinalBench (complete). Additional diagnostics in b95finalimports, b95installed.log, b95phase.log and b95context.log. No native trust or settings changes.
+
 ## V8 compatibility and history integrity after e5dc383 · December 14, 2026
 
 ### Scope and denominators

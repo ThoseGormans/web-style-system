@@ -8,7 +8,6 @@ import sys
 import subprocess
 import re
 import time
-import uuid
 
 import verify_capture as browser
 import verify_hooks as hooks
@@ -231,7 +230,7 @@ def inventory(root,home,config,trigger,full=False,observe=False,turn=None,recove
         # A retry after journal publication but before checkpoint publication must
         # find the original observation. A completed checkpoint changes the key.
         revision=digest(current)
-        edit_id=digest([config["setupAt"],saved,revision])[:32] if saved else uuid.uuid4().hex
+        edit_id=digest([config["setupAt"],saved,revision])[:32] if saved else state.new_id()
         edit=dict(**delta,id=edit_id,source=revision,trigger=trigger,time=hooks.now(),eligible=bool(delta["changes"]))
         sequence=saved.get("sequence",0)+1
         saved["sequence"]=sequence
@@ -316,7 +315,7 @@ def run(root,home,config,trigger,full=False,observe=False,turn=None,continuation
                             elapsedMs=round(1000*(time.monotonic()-start),2))
                 save(home/"repeat.json",repeat)
                 local(home,"repeats").mkdir(mode=0o700,exist_ok=True)
-                key=uuid.uuid4().hex
+                key=state.new_id()
                 save(local(home,"repeats/"+key+".json"),dict(repeat,schema="repeat/3"))
                 from verify_reports import dashboard
                 dashboard(home,attempt="repeat-"+digest(key))
@@ -376,7 +375,7 @@ def run(root,home,config,trigger,full=False,observe=False,turn=None,continuation
 
 def measure(root,home,config,trigger,full,start,plan,current,model,problem,edit,last,correction=False):
     """Write immutable evidence only. The caller publishes one final receipt."""
-    run_id=uuid.uuid4().hex
+    run_id=state.new_id()
     folder=local(home,"runs/"+run_id)
     folder.mkdir(mode=0o700)
     pages=[]

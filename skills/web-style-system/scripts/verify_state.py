@@ -9,7 +9,6 @@ import re
 import stat
 import subprocess
 import time
-import uuid
 
 from worksheet_io import file_hash, parse_json, read_json, scan_private
 
@@ -57,9 +56,14 @@ def storage(root):
     return home
 
 
+def new_id():
+    import uuid
+    return uuid.uuid4().hex
+
+
 def atomic(path, data):
     require(not path.is_symlink() and path.resolve() == path, "Unsafe output path.")
-    tmp = path.with_name(".write-"+uuid.uuid4().hex)
+    tmp = path.with_name(".write-"+new_id())
     try:
         with os.fdopen(os.open(tmp, os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),"wb") as f:
             f.write(data)

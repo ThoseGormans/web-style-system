@@ -10,8 +10,17 @@ import verify_state as state
 from verify_state import local, require, digest, save, load, file_hash, atomic
 from verify_metrics import safe, INVALID, read_history
 from worksheet_io import parse_json
-from usability_measure import analyze, KINDS
-from usability_review import build, CHOICES
+
+
+# Keep the public review helpers available without loading them on lookup.
+def __getattr__(name):
+    if name in ("analyze", "KINDS"):
+        import usability_measure
+        return getattr(usability_measure, name)
+    if name in ("build", "CHOICES"):
+        import usability_review
+        return getattr(usability_review, name)
+    raise AttributeError(name)
 
 
 def now():
@@ -19,6 +28,7 @@ def now():
 
 
 def inventory(plan, source):
+    from usability_measure import KINDS
     spec = plan['usability']
     require(spec['schema']=='usability-plan/1' and isinstance(spec['tasks'],list), 'Unknown task plan.')
     tasks = []
@@ -108,6 +118,7 @@ def history(home):
 
 def question(journal,report):
     """Return at most one new owner question. Never grant a permission."""
+    from usability_review import CHOICES
     asked=journal.setdefault('questions',[])
     for f in report['findings']:
         if f.get('historical') or f['decision'] not in ('Pending','Expired','Withdrawn'):
@@ -131,6 +142,8 @@ def extensions(report):
 
 
 def publish(home, plan, source, data, journal):
+    from usability_measure import analyze
+    from usability_review import build
     from usability_reports import export
     tasks = inventory(plan,source)
     folder = local(home,'usability')
@@ -205,6 +218,7 @@ def guidance(plan,source,model,page=None):
 
 
 def record(journal,report,args):
+    from usability_review import CHOICES
     f=next((f for f in report['findings'] if f['id']==args.id and f['outcome']!='Resolved'),None)
     require(f and not f.get('historical') and f['scope']==args.scope and f['revision']==args.revision==report['revision'],
             'Review the current finding before responding.')
