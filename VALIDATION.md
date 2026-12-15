@@ -1,5 +1,11 @@
 # Package validation
 
+## V9 regression summary
+
+Run node --test and discover *_test.py under tests with the approved Python environment and Chromium 151. Node passed 139/139. The stable Python batch ran 632 in 385.985 s with five Git environment errors. All five passed with empty inherited Git configuration preserved in the child. The focused rerun passed 17/17 including the additional same-day decision case. Total distinct passes across runs 633/642. Seven directory and two file link cases still require authorized validation. Earlier failures and setup limits are retained in the [matrix](docs/V9-ACCEPTANCE.md).
+
+Local checks included staged secret indicators, historical pattern review, syntax, dashboard filter and evidence comparisons, private file isolation and timestamp-preserving tampering. No independent scanner pass or live client delivery is claimed. See [scale measurements](docs/V9-SCALE.md) for matched budgets and exclusions.
+
 ## V9 dashboard, timing and recovery
 
 Eight portfolio cases passed. Reproduced the stale native label and missing combined freshness option before fixing both. Final headless browser checks at 320, 390 and 1280 CSS px passed on the regenerated portfolio. Three identities, nine design comparisons, four finding links, five filters, scoped freshness, keyboard focus, anchored measures and no page errors at each width. Measured summary data and retained interrupted-cache timing appear in the [performance report](docs/V9-SCALE.md). Earlier layout, startup and assertion failures remain part of the local test history.

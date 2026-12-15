@@ -1,5 +1,11 @@
 # Web Style System development status
 
+## V9 local validation handoff
+
+The local portfolio, independent shared-standard decisions, read-only dashboard, fictional applications and evidence checks are implemented on feature/v9-multi-application-management from bbecac0. See [acceptance matrix](docs/V9-ACCEPTANCE.md), [performance](docs/V9-SCALE.md) and [live trial requirements](docs/V9-NATIVE.md). A same-day pending decision now shows zero days and incomplete age coverage remains unknown.
+
+Live automatic delivery, interruption recovery, nine OS link cases, independent scanner results and David's visual, usability and closure decisions remain open. V8 limitations and approvals stand. Local only. No QA or production release.
+
 ## V9 portfolio evidence and measurements
 
 [Performance record](docs/V9-SCALE.md). Both isolated V8 comparisons met the added 10% lookup budget. Earlier development misses remain recorded. Snapshot medians for 10 and 50 applications met their budgets. UI reports event observations separately from independent native delivery.

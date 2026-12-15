@@ -146,11 +146,12 @@ def measures(apps):
             result[key] = sum(values) if values and None not in values else None
         return result
     rules = Counter(r['status'] for a in active for r in a.get('rules',[]))
+    ages = [a.get('decisionAgeDays') for a in active if a.get('decisions')!=0]
     return dict(delivery=sums('delivery',('eligible','fresh','missed','duplicateReceipts',
                                          'manual','interrupted','nativeConfirmed')),
                 repairs=sums('repairs',('attempted','verified','failed','rollbacks','interruptions')),
                 recurring=total(active,'recurring'),exceptions=total(active,'exceptions'),
-                decisionAgeDays=max((a.get('decisionAgeDays') or 0 for a in active),default=0) or None,
+                decisionAgeDays=max(ages,default=None) if None not in ages else None,
                 adoption=dict(rules) if all(a.get('rules') is not None for a in active) else None)
 
 

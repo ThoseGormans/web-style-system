@@ -145,3 +145,9 @@ class Portfolio(unittest.TestCase):
         for row in rows[1:]:
             self.assertEqual(row['fresh'],0)
             self.assertGreater(row['counts']['Unverified'],0)
+
+    def test_fresh_decision_age_is_zero_and_mixed_unknown_coverage_withholds_oldest(self):
+        app = dict(status='current',decisions=1,decisionAgeDays=0,exceptions=0,recurring=0)
+        self.assertEqual(portfolio.measures([app])['decisionAgeDays'],0)
+        self.assertEqual(portfolio.measures([app,dict(app,decisions=0,decisionAgeDays=None)])['decisionAgeDays'],0)
+        self.assertIsNone(portfolio.measures([app,dict(status='unavailable')])['decisionAgeDays'])
