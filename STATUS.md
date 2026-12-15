@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V9 ready for David's acceptance
+
+Local functional validation supports closure with the recorded inherited limitations. See the [acceptance matrix](docs/V9-ACCEPTANCE.md), [live trials](docs/V9-NATIVE.md) and [performance evidence](docs/V9-SCALE.md). Three completed changed turns produced three primary receipts. One interrupted edit withheld current lookup until verified recovery. Temporary trust and adapters removed. No release, QA deployment or formal acceptance. V8 timing, token, browser and platform limitations remain open.
+
 ## V9 shared decisions
 
 A deferred or rolled-back proposal now shows the retained pin separately. Repeated rollback follows recorded decision lineage. The approved Windows junction regression passed all seven directory cases. Live validation is underway.

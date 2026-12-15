@@ -1,5 +1,11 @@
 # Package validation
 
+## V9 authorized validation on 4f82a98
+
+Four scoped native starts with Chromium 151 and inactive watchers. Three completed changes, zero misses, zero duplicate receipts, one automatic repair, one preview and one separate interruption followed by successful recovery. Both trust scopes removed. See [procedure and measured results](docs/V9-NATIVE.md). The helper initially loaded the wrong verifier and later rejected the expected incomplete baseline. Both stopped before account use. A cleanup helper import was corrected and removal verified.
+
+All nine remaining OS link cases passed across Windows and offline Linux. The distinct Python inventory now totals 643 including the additional rollback case across checkpoints. Earlier Node 139/139. Focused 21/21 and three Chromium widths rechecked for the restored pin. Four disposable scanners completed, six inherited JavaScript alerts reviewed with no confirmed reachable issue. See [findings and exclusions](docs/V9-ACCEPTANCE.md). No publication.
+
 ## V9 retained version checks
 
 Shared standards, portfolio and isolation modules passed 21/21 with ordinary user permissions after two sandbox setup errors. The new sequence checks deferral of v3 with v2 active, adoption, restoration of v2 and a second rollback to the original baseline. Windows directory links passed 7/7. One file-link setup error and one skip require separate Linux evidence.

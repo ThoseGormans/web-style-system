@@ -8,13 +8,13 @@ Local base bbecac0ae466e2e777f80ce901cf77687c7c3c2a. The approved implementation
 | --- | --- | --- |
 | V9-01 | [Fixture generator](../examples/verify-v9/prepare.py), registry tests and [browser integration](../tests/portfolio_browser.py). Three independent inventories, histories, references and policies. | No real applications. |
 | V9-02 | [Independent audit](../tests/portfolio_audit.py). Five repeated opens, three identities and unchanged files. | Existing receipts only. |
-| V9-03 | Harbor changed the common table header. Three consumers corrected, one new primary receipt. Papertrail and Cedar hashes and times preserved. | Simulated events with actual rendering. Live delivery pending. |
-| V9-04 | Papertrail kept the same change in preview. Three raw Adjust views and one primary receipt. Harbor and Cedar unchanged. | Same native limitation. |
+| V9-03 | Harbor changed the common table header. Three consumers corrected, one new primary receipt. Papertrail and Cedar hashes and times preserved. | Separate live edit and browser simulation both verified. |
+| V9-04 | Papertrail kept the same change in preview. Three raw Adjust views and one primary receipt. Harbor and Cedar unchanged. | Live preview retained 14 px. No permission transfer. |
 | V9-05 | [Shared tests](../tests/shared_standards_test.py). Adopt, defer, reject, roll back, replace version, detect source drift, protect local variants. | Shared identity conveys no authority over nonparticipants. |
 | V9-06 | [Isolation tests](../tests/portfolio_isolation_test.py). Reject foreign receipt and wrong root. Switch during failed repair restores A alone. | Simulated renderer failure. |
-| V9-07 | [Registry tests](../tests/portfolio_registry_test.py). Refuse changed revisions, linked worktrees, duplicate history and nested roots. Reconcile physical identity. | Actual directory alias needs an authorized OS link test. |
+| V9-07 | [Registry tests](../tests/portfolio_registry_test.py). Refuse changed revisions, linked worktrees, duplicate history and nested roots. Reconcile physical identity. | Real Windows directory alias rejected. |
 | V9-08 | Audit substitutes a same-length image with original modification time in each application in turn. All three lost credit. The other two stayed current each time. | Original images restored. |
-| V9-09 | [Snapshot tests](../tests/portfolio_test.py) and registry contention checks. A held writer excludes conflicting publication. Failed replacement retains the prior snapshot. | Live client interruption and recovery pending. |
+| V9-09 | [Snapshot tests](../tests/portfolio_test.py) and registry contention checks. A held writer excludes conflicting publication. Failed replacement retains the prior snapshot. | Live interruption and recovery verified separately. |
 | V9-10 | Shared tests exercise immediately before, at and after exception expiry and application ownership. | Controlled clock. |
 | V9-11 | Archive, restore and unregister leave source and private records intact. A stale association cannot reopen the saved summary. | Unregister is local only. |
 | V9-12 | Harbor iOS and Papertrail Android lack verification. Cedar has one platform only. | Mobile denominators and coverage remain unknown. |
@@ -48,23 +48,36 @@ Built locally. Tested within the scopes above. No QA deployment, owner acceptanc
 | Medium | Presentation merged application freshness with stale or absent V8 cells. The mobile-platform filter could show the wrong subset. | Fixed. A controlled V8 projection preserved the original numerator and denominator while correctly labeling current web, stale iOS and never-verified Android. The combined platform and freshness browser check passed at all widths. |
 | Medium | Recorded simulated observations could be mistaken for live automatic delivery. | Fixed in reporting. Portfolio totals separately identify recorded events and independently confirmed native delivery. The latter is unknown until observed. |
 | Low | Long mobile rows and ambiguous unknown denominators reduced readability. Today’s oldest pending decision could collapse to unknown. | Compact labels, disclosure and explicit missing totals passed responsive checks. Zero-day and unknown-age controls passed. |
-| Test setup | The directory junction helper yields no path. An early test attempted to use that value as an alias. | Corrected the fixture path. Real Windows junction and offline Linux evidence remain pending. |
+| Test setup | The directory junction helper yields no path. An early test attempted to use that value as an alias. | Corrected the fixture path. Seven junction cases and two Linux link cases subsequently passed. |
 
 The local review covered registered identities, rule precedence, ownership, rollback, same-size artifact corruption, safe summary rendering and private output handling. Reviewed code uses text nodes, local identifiers, escaped JSON and a restricted content policy. Rejected malformed names and hostile link inputs in controlled fixtures. No confirmed unresolved serious security finding in the reviewed scope. These checks cannot certify all possible inputs or compromised storage.
 
-Local staged secret and private-path pattern checks ran before commits. The history review found six pattern hits in older negative test cases for unsafe URLs and credential formats. No secret values are reported. No new dependency manifests, workflow or release changes. Fresh Gitleaks, CodeQL, pip-audit and ClamAV results still require separate disposable tool authorization. Older V8 scans are historical only. Managed CodeQL settings remain unchanged.
+Local staged secret and private-path pattern checks ran before commits. The history review found six pattern hits in older negative test cases for unsafe URLs and credential formats. No secret values are reported. No new dependency manifests, workflow or release changes. See the authorized scanner follow-up below. Older V8 scans are historical only. Managed CodeQL settings remain unchanged.
 
 ## Remaining decisions
 
-1. Confirm scoped temporary project and hook trust and account starts if a live V9 trial is desired. [Native preflight](V9-NATIVE.md) records the exact barrier. Leave automatic client delivery and interruption recovery unverified until observed.
-2. Recheck directory and file links on an authorized host and run the separately approved disposable security tools when available. Windows file-link privilege and sandbox setup failures do not constitute protection evidence.
-3. David reviews actual desktop and mobile output, then separately decides whether any outstanding limitations are acceptable for functional closure. No release authorization is implied.
-4. Preserve [V8 limits](V8-CLOSURE-ASSESSMENT.md), including unavailable mobile runtimes, physical devices, speech, privileged diagnostics, native editor timing, token reduction and browser risks. No V9 regression is accepted by inheritance.
+1. David reviews actual desktop and mobile output, then separately decides whether any outstanding limitations are acceptable for functional closure. No release authorization is implied.
+2. Preserve [V8 limits](V8-CLOSURE-ASSESSMENT.md), including unavailable mobile runtimes, physical devices, speech, privileged diagnostics, native editor timing, token reduction and browser risks. No V9 regression is accepted by inheritance.
 
-## Final local regression record
+## Initial regression record at 1893f2e
 
-Node passed 139 of 139 under ordinary Windows permissions after sandbox link setup errors. Python discovery found 642 cases. Of 632 in the stable ordinary batch, 627 passed and five temporary Git fixtures errored on missing inherited configuration. All five passed in a separate process with the inherited empty helper value preserved. That 17-case recheck also covered the earlier source-change refusal, portfolio isolation and the additional zero-day test. Across runs, 633 distinct cases passed. Nine link cases remain unverified. This is not a single clean full-suite run.
+Node passed 139 of 139 under ordinary Windows permissions after sandbox link setup errors. Python discovery found 642 cases. Of 632 in the stable ordinary batch, 627 passed and five temporary Git fixtures errored on missing inherited configuration. All five passed in a separate process with the inherited empty helper value preserved. That 17-case recheck also covered the earlier source-change refusal, portfolio isolation and the additional zero-day test. Across runs, 633 distinct cases passed. Nine link cases were pending at this checkpoint. This is not a single clean full-suite run.
 
-The local history review covered 150 commits before this documentation checkpoint. Six pattern hits were test data or assertions. No new dependency or workflow was introduced. External scanners have no V9 result. The [performance record](V9-SCALE.md) includes misses and later isolated repeats. The final decision-age display correction postdates timing runs.
+The local history review covered 150 commits before this documentation checkpoint. Six pattern hits were test data or assertions. No new dependency or workflow was introduced. Scans were pending at this checkpoint. The [performance record](V9-SCALE.md) includes misses and later isolated repeats. The final decision-age display correction postdates timing runs.
 
 Built locally. Tested within the scope above. No QA deployment, owner acceptance, production release or formal closure.
+
+## Superseding local checks on 4f82a98
+
+The following evidence replaces the initial pending link and scanner statuses. The earlier attempts above are retained.
+
+* Seven Windows junction cases passed, including the corrected alias fixture. Windows returned one privilege error and one skip for file links. Both file cases passed unchanged under offline Linux 6.18.67 with Python 3.12.16, UID 65534 and no capabilities, with two matching controls and guest exit zero. Linux inputs were the 1893f2e export. These cases do not exercise Windows file-link privileges. Guest and temporary tools were removed.
+* Two related V9 defects were fixed. A later proposal could hide a retained shared version, and a second rollback could lose the original adoption identity. The focused suite passed 21/21 including one additional sequence. Independent review confirmed the change. In a synthetic Chromium check the restored v2 label and one active standard were visible at 320, 390 and 1280 px without horizontal overflow. Counts for active pins overlap latest decisions. The combined distinct Python test inventory is 643 across checkpoints, hosts and reruns. No single full-suite pass is claimed.
+* Gitleaks 8.30.1 checked the 519-file export and 150 ordinary commits plus two merges. No leaks reported. ClamAV 1.5.5 found no infected files in the export. pip-audit 2.10.1 reported no known vulnerabilities in ten documentation and four audio pins. Unpinned audio transitives were excluded. CodeQL 2.27.6 security-extended covered 143 Python files and two Actions files with zero alerts. The 56 JavaScript/TypeScript files were unchanged from the 1893f2e scan. Six alerts match the previous baseline.
+* Independent findings review traced three inherited dashboard alerts at verify_dashboard.mjs lines 51, 397 and 436 to constrained artifact paths, fixed links and validated run IDs. Three remaining alerts are negative assertions in list_metrics.test.mjs line 42 and catalog-preview.test.mjs lines 59 and 99. No reachable unsafe behavior confirmed in those generated reports. No alert suppression or workflow changes. Disposable tools removed. Later documentation edits receive the local precommit checks separately.
+
+## Functional closure recommendation
+
+Recommend owner acceptance with the documented V8 limitations carried forward. The [native follow-up](V9-NATIVE.md) verified both real editor paths and interruption recovery with 3/3 completed changed turns delivered, no duplicates or misses and one interrupted turn safely withheld. V9-01 through V9-15 have scoped supporting evidence. No confirmed unresolved V9 functional defect was found in the reviewed scope.
+
+Built locally and tested. No QA deployment or production release. David retains acceptance of the actual V9 visuals, usability and formal closure. Timing observations do not establish the inherited median or token target. No new native mobile, physical device, privileged tracing or screen reader speech evidence.

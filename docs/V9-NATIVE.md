@@ -1,6 +1,6 @@
 # V9 native editor evidence procedure
 
-**Status — separate permission required before changing trust or spending account starts.** This is a procedure for newly generated fictional projects only. Manual browser runs and simulated hook calls cannot establish native delivery. The earlier card-edit and conditional token measurements remain separate.
+**Status - authorized V9 trial completed. See the follow-up below. Future trials require their own scope.** This is a procedure for newly generated fictional projects only. Manual browser runs and simulated hook calls cannot establish native delivery. The earlier card-edit and conditional token measurements remain separate.
 
 ## Scope and preflight
 
@@ -24,8 +24,29 @@ python -B -c 'from pathlib import Path; import serve,sys; d=serve.fixture(Path(s
 * For each completed changed turn independently resolve the installed journal, exact source lineage and final evidence. Require exactly one primary receipt linked to the correct application and turn. Check for duplicate receipts, missed turns and any carry from unrelated projects. Record Interrupted separately. Confirm doctor reports current installation, no pending edit after recovery, watcher inactive and completion observed. Report automated delivery, misses, duplicates, interruptions and successful repairs separately with counts and denominators.
 * On any failure retain the result. Never convert manual recovery into automatic credit. After testing revoke only the newly approved project and hook trust through the client, verify removal and restore disposable policies to Verify. Stop only confirmed owned services, retain private evidence and clean temporary traces. No release or native mobile credit follows from this exercise.
 
-## Local preflight record
+## Initial preflight before authorization
 
 On the approved Windows host, the restricted setup stopped before the first adapter was usable. With ordinary user permissions the installer copies matched the packaged script bytes. Both manual listings from the first probe returned unavailable. A read-only initialization probe then received initialize and hooks/list responses after 0.44 and 5.09 seconds respectively. The follow-up loaded the installed hook checker in each disposable checkout with no session request. Each effective listing had one exact project and zero listing errors. Both returned **project trust required**. Watchers were inactive, Verify preferences enabled and the three commands exactly matched the generated arguments. No turn, ephemeral editor session, saved trust or account trial was used. The generated adapters and temporary checkout folders were removed. Local logs v9preflight.log, v9preflightUser.log and diagV9.log retain the outcomes. No automatic delivery credit.
 
-For a separately authorized repeat, bind the approvals to the exact fictional root names and installed commands before any trust operation. The generator's Harbor and Papertrail names are the default fixture identities. If different root names are authorized, use dedicated parents and confirm the exact leaf paths with the owner. Never substitute permission for a parent. Do not reuse the previous V8 trial authorization. The full trust-dependent session preflight, interrupted turn and ordinary editor turns remain pending.
+For a separately authorized repeat, bind the approvals to the exact fictional root names and installed commands before any trust operation. The generator's Harbor and Papertrail names are the default fixture identities. If different root names are authorized, use dedicated parents and confirm the exact leaf paths with the owner. Never substitute permission for a parent. Do not reuse the previous V8 trial authorization. The full trust-dependent session preflight, interrupted turn and ordinary editor turns were pending at the initial checkpoint.
+
+## Authorized V9 follow-up on the 4f82a98 script bytes
+
+David authorized six starts and temporary trust for the exact fictional wss-v9-harbor and wss-v9-papertrail roots. Four starts used. No parent, Cedar, real application or unrelated hook trust. The V8 trial allowances remain separate.
+
+Preflight corrections for reproduction
+
+* Map each exact renamed fixture leaf to its original Harbor or Papertrail pin for this disposable run only. Check the original fixture digest. Verify the installed Python bytes against the reviewed package, then load the installed verify module before importing serve. Loading the repository verifier first made the installation diagnostic reject Harbor despite three trusted commands. Trust was removed before retrying.
+* The initial full manual baseline deliberately returns exit 2 for About. Require the precise counts of three table matches and one unverified About, inspect the scope and retain that incomplete result. Harbor setup initially stopped at this exit, then resumed from the checked baseline. Neither preflight stop used an account turn. Both applications passed installed session and driver checks before edits.
+* Run an ephemeral workspace-write Codex thread per case. Keep independent time-stamped hashes outside the projects. Compare current registration and all other applications' file hashes and modification times around each turn. Match the client thread and turn digest against the event, edited bytes, Stop or Interrupt, doctor, primary receipt delta and local lookup. No manual verifier invocation observed during the turns. Individual editor command failures occurred before successful edits. They are included in the elapsed times.
+
+| Turn | Observed header sizes in px | End to end | Receipts | Outcome |
+| --- | --- | ---: | ---: | --- |
+| Harbor edit | 16 → 14 → 16 | 45.256 s | 1 | Automatic repair, three matches |
+| Papertrail edit | 16 → 14 | 96.291 s | 1 | Preview only, three adjustments. Stop feedback followed by another Stop, no duplicate |
+| Papertrail interrupted | 14 → 15 | 35.263 s | 0 | Interrupt acknowledged, pending retained, lookup unavailable |
+| Papertrail recovery | 15 → 16 | 41.835 s | 1 | New ordinary turn, pending cleared, three matches |
+
+All three completed changed turns had PostToolUse and Stop tied to the primary turn, one primary receipt each, zero misses and zero duplicates. Only orders, returns and shipments were affected. About was excluded. One of one eligible automatic repairs was verified. One deliberate interruption and one successful recovery. No cross-project file changes. Both watchers were inactive. These private observations do not convert prior simulated dashboard events into native events. The workloads differ from the inherited timing and equivalent-session token tests.
+
+After each project the client removed exactly three hook entries and its project entry. Independent inspection confirmed no matching trust. Verify mode was restored and generated adapters removed. All five primary files including two manual baselines kept their hashes and modification times. Private evidence includes the live9a, live9a2, live9a3 and live9b logs, per-turn doctor, lookup, correction and observer records. No credentials or raw client identifiers belong in the repository.
