@@ -1,5 +1,9 @@
 # Package validation
 
+## V9 fictional inventory
+
+Run examples/verify-v9/prepare.py with a new temporary directory name. Validated all three generated plans and standalone standards with verify_state.read_plan and standard. Four pages each and no source inventory gaps in snapshot. No native evidence or project grants created.
+
 ## V8 functional closure at f7321f0
 
 David accepted the [documented limitations](docs/V8-CLOSURE-ASSESSMENT.md). This documentation-only decision adds no test passes. Coverage remains 10/31 platform checks and 0/3 complete shared tasks. All failures, thresholds and deferrals remain recorded.

@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V9 foundation from bbecac0
+
+Optional local portfolio in progress. The three disposable applications use overlapping routes and identifiers, different brands and separate intended permissions. Registration and approval remain distinct. V8 closure and all carry-forwards stand.
+
 ## V8 functionally complete — owner accepted f7321f0
 
 David formally closed V8 for the local scope and accepted the dashboard visuals, usability and Chromium interruption risks. The [closure record](docs/V8-CLOSURE-ASSESSMENT.md) supersedes earlier pending decisions. Existing approvals and safeguards remain in force. No release authorized.
