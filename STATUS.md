@@ -1,5 +1,11 @@
 # Web Style System development status
 
+## V10 local review checkpoint
+
+Enterprise governance is opt-in. Built locally on feature/v10-enterprise-design-governance from 8c498411e9fc87edf938df2c4c99335809005271. [Operator guide](skills/web-style-system/references/enterprise.md), [acceptance evidence](docs/V10-ACCEPTANCE.md), [timing](docs/V10-SCALE.md) and [closure assessment](docs/V10-CLOSURE-ASSESSMENT.md). Local source checkpoint e800253. No QA, production release or owner acceptance.
+
+Keep V10 open for V10-19 through V10-21, link and independent scanner checks, timing misses and David's decisions. Existing approvals do not authorize new trial scopes or new risk acceptance. No real applications selected.
+
 ## V10 evidence coverage
 
 Known adopted obligations remain in the denominator when only their proof goes stale. An unavailable scope still withholds the rate.

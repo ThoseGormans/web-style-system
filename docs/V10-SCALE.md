@@ -109,3 +109,11 @@ Append `--lookup-only` to the same command after reducing startup imports and el
 | lookup | warm | 1513.16 [1370.78, 1732.71] | 1526.80 [1364.07, 1696.28] | 0.90% |
 
 The absolute 10- and 50-application snapshot budgets held. Both 50-application current validation comparisons and one-application cold snapshot met the relative limit. The remaining nine comparisons missed. Warm snapshot overhead fell in all three sizes but remains above 10%. No change to the original thresholds or inherited performance gates.
+
+## Integrated report diagnostic
+
+Six alternating cold process pairs on e800253 used three registered fictional apps and five primary receipts from Chromium 151. A separate archive first classified every history as stale, so that attempt could not be compared. The absolute installation paths differed, and 46 earlier script files differed only in checkout line endings. No bindings were rewritten. The subsequent diagnostic used the unchanged V9 portfolio.py validate entry point and enterprise.py lookup from the original installation. No previously tracked script changed relative to 8c49841. This diagnostic cannot replace the archived benchmark.
+
+The same two current applications and one stale application were required in every call. V9 median 1359.715 ms (1209.720–2524.012), V10 median 1610.474 ms (1389.003–2208.981), +18.44%. No completed pair failed. All 198 file hashes and modification times were unchanged. The relative target remains open. On the earlier three-app in-memory evidence set, 12 independent evaluation-only calls took a median 0.508 ms (0.488–0.634). This excludes receipt reads and process startup.
+
+Startup profiling identified optional imports and repeat journal parsing. The follow-up eliminated the dataclass import, a statistics import and a repeated policy file read. The retained snapshot still checks registration, policy continuity, current effective scope, ownership and snapshot integrity. In a 20-read diagnostic, 203 of 316 ms were spent resolving scope, including registry and policy checks. Investigate reusing already verified receipt bytes within one evaluation with explicit final ownership and source rechecks. Do not cache by timestamp or reuse unvalidated evidence across reads. Time observations do not establish token savings.

@@ -5,6 +5,8 @@ description: Guide an owner through visual standards, page audits and local fixe
 
 # Web Style System
 
+For explicitly requested [enterprise governance](references/enterprise.md), preserve the selected V9 registry, opt-outs and original evidence. Require separate adoption, report every missing proof and keep all role simulations fictional. Never infer release authority from any outcome.
+
 For several independent local applications, follow [optional portfolio management](references/portfolio.md). Use only explicitly selected projects. Display identity, checkout, branch, platform and scope before writing. Keep the original bound checkout through verification. Never transfer a decision or correction permission, grant trust from registration, or substitute a saved snapshot for current proof.
 
 For the same product on web, iOS and Android, follow the optional [cross-platform review](references/platforms.md). Retrieve affected consumers before an edit. Preserve web-only operation without mappings. Keep evidence and approvals scoped. Never extend web corrections to native code.

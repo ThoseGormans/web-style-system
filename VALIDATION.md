@@ -1,5 +1,13 @@
 # Package validation
 
+## V10 consolidated local validation
+
+On the approved Windows toolchain, node --test passed 139/139. Python discovery uses tests and *_test.py. The ordinary batch ran 662 in 389.541 seconds during development. Five temporary Git tests errored because their inherited empty Git configuration value was missing. All five passed with the original empty value preserved in the child, alongside 31 V10 tests. The final focused suite passed 32/32 in 10.171 seconds including known stale coverage. Across runs 666 distinct tests passed of 675. Nine separately exercised link tests reported two setup failures, six errors and one skip. No single complete clean suite is claimed.
+
+Reproduction and actual outcomes are in [the matrix](docs/V10-ACCEPTANCE.md). Private evidence includes v10ordinary.log, v10-links.log, gitV10.log, v10focused32.log, v10-node.log, v10full.log, v10reconcile.log, v10accept, v10Visual13Serial.log, v10legacyUI, preflight10.log, v10-scale-1.log and v10-scale-2.log. The final same-installation comparison is in v10history-same-install.log. The initial wrong helper filename and subsequent incomparable archive were not counted as successful measurements. A separate Python audit hook rejected process and network starts during actual folder lookup and snapshot, with 197 files unchanged at that observation.
+
+Local staged secret and path checks, syntax, historical indicators, Markdown targets and execution sink inspection ran. A fabricated home path was flagged before a commit and replaced with a clearly fictional root, retaining the redaction check. Existing six historical indicators were reviewed previously as test assertions. Independent scanners require separate authorization. No trust, account turns or privilege changes. Inactive adapters removed. Automatic approval review rejected deleting the dry-check fixtures, first failed fixture and V9 archive due to evidence preservation. They remain private outside Git.
+
 ## V10 coverage regression
 
 The stale fixture returned an unknown denominator before the correction. The new test requires all three known gaps with zero fresh credit and separately asserts Unknown for unavailable scope. All 32 focused tests passed, then the integrated three-application report gave 6/9 coverage, 3/6 raw conformance and three independent gaps. Chromium passed at 320, 390 and 1280 with the updated expectations. Earlier timing samples retain their own version and do not measure this change.

@@ -1,5 +1,7 @@
 # Web Style System
 
+[V10 enterprise governance](skills/web-style-system/references/enterprise.md) adds optional local policy reviews, separate application decisions, an executive dashboard and scoped offline exports. See [policy operations](docs/V10-POLICY.md), [measures](docs/V10-KPI.md) and [timing results](docs/V10-SCALE.md). Verified enterprise identity is unavailable. Fictional exercises grant no real authority.
+
 [V9 local application management](skills/web-style-system/references/portfolio.md) adds optional registration, isolated evidence summaries and a read-only portfolio. [Try three fictional applications](examples/verify-v9/README.md), [preview shared standards](docs/V9-STANDARDS.md) or [inspect acceptance evidence](docs/V9-ACCEPTANCE.md). Standalone workflows remain available without registration.
 
 [V7 usability review](docs/V7-USABILITY.md) adds optional task guidance, measured recommendations and owner decisions to the offline dashboard. Ask “Can these two lines safely fit on one?” or “Show the three most useful improvements.” [Enable the review on a disposable copy](skills/web-style-system/references/usability.md) or [replay the fictional study](examples/verify-v7/README.md). Suggestions never grant permission to change an application.
