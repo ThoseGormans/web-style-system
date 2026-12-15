@@ -1,6 +1,6 @@
 # V11 design preferences | functional closure assessment
 
-**Keep V11 open.** This follow-up to 664653e on feature/v11-design-preferences demonstrates 27 of 30 [acceptance cases](V11-ACCEPTANCE.md) in named fictional conditions. The remaining discovery miss is outside the approved performance and novice deferrals. David retains final visual, usability and closure decisions. No release is proposed.
+**Keep V11 open.** This follow-up to a15f3a5 on feature/v11-design-preferences demonstrates 27 of 30 [acceptance cases](V11-ACCEPTANCE.md) in named fictional conditions. The remaining discovery miss is outside the approved performance and novice deferrals. David retains final visual, usability and closure decisions. No release is proposed.
 
 ## Owner experience
 
@@ -12,14 +12,19 @@ Automatic enforcement requires an already configured host and a required decisio
 
 |Priority and scope|Everyday impact and evidence|Decision and next step|
 |---|---|---|
-|High, existing discovery gap, case 26|A suggestion can land under the wrong heading. Neither independent sample reached 95%. See [frozen results](V11-COVERAGE.md). Even after corrections 3 garden and 7 theater items disagree.|Open, blocks recommendation. Resolve overlapping categories and test on genuinely unseen examples. Never suppress unsupported coverage or use a hint to authorize a change.|
-|Medium, discovery regressions during development|CSS terms could displace an explicit role. Equivalent action labels could disagree. Parsing failures interrupted development checks.|Corrected for tested cases in preference_discovery.py. Five targeted cases now pass in preference_garden_test.py. This is not universal natural-language understanding.|
+|High, existing discovery gap, case 26|A suggestion can land under the wrong heading. All five additional independent pairs missed 95%. [Frozen results and per-family counts](V11-DISCOVERY-VALIDATION.md) retain earlier evidence. Beacon and Ochre reached 97/140 on first use and 116/140 after corrections.|Open, blocks recommendation. Resolve overlapping categories and test on genuinely unseen examples. Never suppress unsupported coverage or use a hint to authorize a change.|
+|Medium, discovery regressions during development|CSS terms could displace an explicit role. Equivalent action labels could disagree. Parsing failures interrupted development checks.|Corrected for tested cases in preference_discovery.py. Tested menu, email, required field, label and landmark regressions are covered by preference_context_test.py and prior tests. This is not universal natural-language understanding.|
+|Review warning regression, corrected|Context recognition could hide an unfamiliar control warning. Role and class markers are now retained separately from suggested purpose.|A deterministic comparison preserved all 1,309 previously triggered warnings across 3,200 combinations. No weakening of required checks.|
 |Medium, inherited verification and feedback|A browser interruption can leave checks incomplete. Editor prose can omit details. Additional platform exercises have stopped early.|Preserve the prior interruption record, inspect current receipts, rerun incomplete checks and keep unknowns visible. No extension of deadlines.|
-|Medium, current security coverage|Prior scanners predate these source changes. A local diff screen cannot exclude new issues.|Repeat the approved disposable suite on this revision before claiming fresh scanner coverage. Keep prior alerts and their dispositions in V11-NATIVE.|
+|Security refresh|No new confirmed issue in the scoped reviews. Six unchanged JavaScript alerts retain their prior disposition. Prior scanner gap closed for the 604-file candidate.|[Current scope](../VALIDATION.md) and [earlier dispositions](V11-NATIVE.md). Unpinned transitives are outside the audit.|
 |Human first use, case 19|An assistant or scripted operator may miss confusing steps.|Owner-authorized deferral. Run the unassisted observation protocol with a willing new user later. No human pass.|
 |Inherited platforms|Browser evidence cannot establish mobile native behavior or actual spoken feedback.|Keep Android acceleration and runtime, compatible Mac and iOS, physical devices, speech and privileged Windows diagnostics deferred. Use dedicated hardware or separate permissions later. No platform credit.|
 
-For case 26, agree how standalone tables, lists and grids should be distinguished from collections, search from filtering, a custom button from a standard action and generic progress from upload status. Prefer explicit relationships and purpose over guessing from content. Retain the original labels. Independently author a new inventory before running the next detector. Do not average away either miss.
+### Owner decision on overlapping categories
+
+Should one search field appear once with two purposes, only under a single heading, or twice as two separate choices? The recommended approach is one decision with secondary categories, preserving unique controls and checking each applicable obligation. No change to the approval or evidence schema has been made. A historical one-family view must remain readable. Before proceeding agree on counting supporting elements, primary purpose and displayed secondary roles. Keep the 95% target, prior grades and interaction gates intact.
+
+The independent reviewer verified that 16 single elements require two families in the latest inventory. A single-family entry cannot exceed 124/140 even with perfect recognition, while 133 are required. At 116 the implementation also misses eight beyond that constraint. Show missed and extra evidence separately. Re-evaluate new work against a predeclared independent set after resolving this product decision. The existing risk is incomplete or misplaced recommendations. It does not permit applying a preference automatically, bypassing inspection or suppressing unknowns.
 
 ## Performance carry-forward | case 28
 
@@ -27,6 +32,8 @@ For case 26, agree how standalone tables, lists and grids should be distinguishe
 - In a separate three-app, five manual receipt diagnostic the cold median was 638.903 ms and warm 421.088 ms over five calls each. Two older workspaces were stale. A clean disposable fixture succeeded after a restricted helper start failed. Three profiled warm calls averaged 598.39 ms. Inclusive time per call included snapshots 219.07 ms, path guards 186.11 ms, fingerprints 108.55 ms and preference histories 35.23 ms. Overlap prevents addition. No V10 control. Test worker reuse only within a fingerprint call if profiling warrants it, preserving every read, barrier and error. No cross-call cache.
 - Native edits previously measured 64.509 s median full turn and 8.751 s from observed change to receipt. Neither establishes the required below-20-second editor result. Preserve the original workload and timing boundaries.
 - Two additional scoped starts used both allowances. Final assistant messages at 284.12 and 245.61 seconds. Client totals 1,237,189 and 1,126,471 tokens including 1,150,744 and 1,041,009 cached input tokens. Two failed shell commands then one on restart were retained. These were different tasks with no equivalent baseline. No 60% reduction claim. Restart guidance now favors a validated scoped lookup. Savings remain unmeasured. Further paired trials require comparable client counters and authorization.
+
+- Incremental parser diagnostic on 252 fictional fragments (Quay / Kiln plus Harbor / Clay), twelve warm pairs, alternating order after one warm-up per version. A15f3a5 versus the landmark guard candidate measured 10.449 versus 15.612 ms median, a 5.163 ms increase across the batch. Earlier candidate 7.391 versus 11.516 ms. Warning preservation measured 8.326 versus 13.400 ms and final class protection 8.455 versus 13.498 ms. Concurrent scanner and regression activity was uncontrolled. Extra context has a measurable cost. This isolated observation cannot establish any lookup, editor or token pass.
 
 These limits may cost time or account usage. The owner permits carry-forward with all goals unchanged. Do not trade integrity checks for speed.
 

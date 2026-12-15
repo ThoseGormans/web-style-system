@@ -1,5 +1,11 @@
 # Web Style System development status
 
+## V11 contextual discovery follow-up from a15f3a5 | functional closure withheld
+
+[Independent results and failure register](docs/V11-DISCOVERY-VALIDATION.md) · [closure and owner decisions](docs/V11-CLOSURE-ASSESSMENT.md) · [validation](VALIDATION.md)
+
+27/30 demonstrated in scoped tests. Case 26 remains below the independent 95% gate. Final fresh score 97/140. Corrected recheck 116/140. One control can have several purposes. The current single-family inventory cannot satisfy all expected categories. Resolve how to present multiple purposes before changing that contract. No human observation, performance, platform or owner approval status has changed. Older checkpoint notes below are historical.
+
 ## V11 follow-up from 664653e | open
 
 [Functional closure assessment](docs/V11-CLOSURE-ASSESSMENT.md) · [acceptance](docs/V11-ACCEPTANCE.md) · [owner experience](docs/V11-FIRST-USE.md)

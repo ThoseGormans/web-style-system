@@ -1,5 +1,7 @@
 # V11 coverage and owner review
 
+**Current result:** [Independent contextual validation](V11-DISCOVERY-VALIDATION.md) supersedes earlier recheck summaries for closure. All historical denominators and failures below remain on record.
+
 ## What these numbers mean
 
 The source inventory recognized **80 of 80 expected HTML candidates** across two fictional sets after corrections. This meets the 95% discovery target for these examples only. A tag can suggest where to look. It cannot prove how a control works, whether a user can reach it, or whether a design decision was approved.

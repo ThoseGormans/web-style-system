@@ -1,5 +1,33 @@
 # Package validation
 
+## V11 discovery validation from a15f3a5
+
+[First measurements, corrections and disagreements](docs/V11-DISCOVERY-VALIDATION.md) · [acceptance status](docs/V11-ACCEPTANCE.md) · [recommendation](docs/V11-CLOSURE-ASSESSMENT.md)
+
+Five new independent inventories, ten fictional applications. None reached 95% on its first measurement. The final inventory requires 133 correct. First score 97 and corrected 116 out of 140. No new approval, human observation, metered editor turn, hook trust or platform claim. The source parser never grants permission.
+
+### Regression and findings
+
+Initial contextual tests caught three regressions affecting the earlier packing, transit and library sets. A later restricted helper run had three Node access failures. Corrected semantics and ordinary local execution with the existing Node helper passed. First full ordinary Windows run 735 tests in 348.361 s, 734 passed and one driver skip, Node 139/139. The second ordinary suite ran 737 in 492.404 s with 736 passes, one dedicated driver skip, zero failures and Node 139/139. The final stage below supersedes both intermediate sources.
+
+Independent reviewers confirmed and rechecked mistaken inheritance from a search container, CSS precedence over explicit signals, and the required-field safeguard. A further main/aside issue was confirmed. The final landmark guard protects nav, header, footer, main and aside. Retaining native roles changed one historical recheck from 139 to 136 correct. For 1,000 synthetic malformed combinations (seed 110, 24 fragments each) the pre-guard classifier returned only expected keys without exposing the marker. The focused tests cover CSS comments, quoted content, inert scripts, duplicate references, unknown targets and source boundary cases.
+
+The pre-guard browser run passed both compatibility tests, including the dedicated-driver skip. Scripted Chromium onboarding published Adjust 3722c92d7f524ba0843cab3c73b87f03 then Match 5fd0cd4740b74b128abebb8103accf69. The behavior script exited 0 with 12 Adjust and 12 Match. Retain server-side WinError 10054 connection resets. They did not fail assertions. Browser evidence is scoped to authorized examples and does not validate editor delivery in a new project. Nine platform-specific link cases remain separately scoped in the earlier record. Neither link handling nor the UI renderer changed.
+
+### Final warning retention
+
+Final Windows ordinary regression ran 739 tests in 392.967 s. 738 passed, zero failed, one dedicated driver skip (test_inherited_controls) covered by the separate two-case Chromium run. Node passed 139/139. Nine link cases retain the separate platform evidence below. The final staged paths, JSON, Python compilation, closure links and limited secret and machine-path screen were checked locally. Disposable scanner removal was confirmed.
+
+A caller review found a contextual family could suppress the original unknown-control flag. The first fix protected ARIA and custom tag signals. Independent review found the same issue for CSS classes. The corrected code also preserves widget, simulator and visualizer signals. All 1,309 historically flagged combinations in a 3,200-case comparison retained a review warning. The final behavior run exited 0 with 12 Adjust and 12 Match and no WinError 10054 in that log. Both dedicated compatibility tests passed. Simulated onboarding with watcher off produced Adjust 0c43435b87a244489bc6e416cec8dad6 and Match 37b31a3b4ee942b78f1cc047f42dcbb7. No additional account starts or trust changes.
+
+The earlier discovery gate and contextual gate exited 0 on the corrected sample sets. The assessment gate exited 1 because Beacon / Ochre remained at 116/140. This failure is separate from ordinary regression counts.
+
+### Disposable security refresh
+
+Two 603-file exports included the original contextual classifier and the landmark guard respectively. A partial refresh was abandoned before scanning when its digests did not match the later warning fix. A fresh 604-file export included the final warning source, tests and discovery report. Gitleaks and ClamAV also cleared all 604 files. CodeQL Python and Actions repeated with zero alerts on this export. JavaScript remained unchanged. Gitleaks 8.30.1 scanned the export and all 174 reachable commits through a15f3a5 including merges, no leaks reported. ClamAV 1.5.5 daily 28212 found zero infected files. pip-audit 2.10.1 found no known vulnerabilities for the same ten document and four audio pins. No claim about unpinned dependencies. CodeQL 2.27.6 covered 192 Python and two Actions files on both exports with no alerts. All 64 JavaScript files were unchanged between exports. Six JavaScript findings match the prior review in [V11 native validation](docs/V11-NATIVE.md). No new confirmed security issue in that scope. Later documentation and the new commit object are outside those exports.
+
+Final SHA-256 of production file 63272c7f0a29220162996398bb2f5b6edc7178de47a803a025ef24834e3aed67 and test ff1810aa19a03dad4cd2ac5b12f4029a3fee373388091b19d47c83349c1a952f. SHA-256 of intermediate guard source bytes 2ca6251dd434dc7887afe59eeb9f27eeb15168f51b358c7f1727e3af46d5331e, guard test e002c5ecd9ae524c1e5b9f48ad995d1b8403887a70cfa57f38be9ead6c10d95f. The first export used source 66e71f301159e69696854ce7dad263fed68d888fa421d67306146f39f6641420.
+
 ## V11 discovery and onboarding follow-up from 664653e
 
 [Closure review](docs/V11-CLOSURE-ASSESSMENT.md) · [independent scores](docs/V11-COVERAGE.md) · [rehearsal protocol](docs/V11-FIRST-USE.md)
