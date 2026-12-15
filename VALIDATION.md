@@ -1,4 +1,8 @@
 # Package validation
+## V8 navigation and shutdown diagnostics after 2962ba9
+
+See [driver and document correlation](docs/V8-PERFORMANCE.md). Two synthetic series passed 180 and 48 captures. Mixed run stopped at event 188 including its abort. Verified recovery to verification-only mode and no remaining sampled driver-tree processes. Temporary traces removed. No package or page changes. Full package regression and scanners were not repeated for this documentation-only change. The local harness cleanup variant has five simulation checks only.
+
 ## V8 deferred imports after 9337a9c
 
 * Windows passed 139/139 Node and 601/603 Python tests including 38 focused checks. Inventory symlink creation failed with WinError 1314 and the PDF link test skipped. Offline unprivileged Linux passed 33/33 including both link cases, seven bundle and 24 simulated capture tests. Both controls passed. All nine changed Python files matched among 92 guest inputs. No privilege changes.

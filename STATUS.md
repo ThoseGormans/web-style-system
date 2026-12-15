@@ -1,4 +1,8 @@
 # Web Style System development status
+## V8 Chromium diagnostics after 2962ba9
+
+[Correlated measurements](docs/V8-PERFORMANCE.md) matched 228 synthetic visits and 304 measured mixed requests. The mixed run failed during V7 enabled restore with two outstanding quit responses. No new lookup score. The last complete relative result remains -11.28%. Browser reliability, native median and token reduction remain open. No change to approvals, deferred platforms or trial balances.
+
 ## V8 offline lookup after 9337a9c
 
 Deferred browser and correction imports on the read-only path. The [complete five-cycle workload](docs/V8-PERFORMANCE.md) met the relative lookup ceiling this run, 349.533 ms V8 vs 393.980 ms V4 (-11.28%). The slower control matters. Against the previous V8 installation the new one won 23/24 cold pairs. Keep monitoring variability. [Validation](VALIDATION.md) covers bundle ownership, exports and dashboard checks.
