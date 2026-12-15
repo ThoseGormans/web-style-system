@@ -1,6 +1,8 @@
 # Set up my design standards
 
-The owner says **Set up my design standards**. The assistant handles the steps below. Designed for the guided skill, with a local review helper for controlled fictional disclosure exercises. Live editor invocation and first-time participant usability require separate evidence.
+The owner says **Set up my design standards**. The assistant handles the steps below. Designed for the guided skill, with a local review helper for controlled fictional disclosure exercises. Installed editor entry has been tried with a prepared scope. Human first use remains unverified.
+
+On restart, after checking scope and permissions, use the current validated guide and scoped review below. Compare the active version and fresh evidence before asking for decisions. A pending historical worksheet cannot override a recorded approval. When there are no new choices, summarize the active preference, verification limits and hook status. Avoid regenerating unchanged deliverables or loading entire journals and images into model context for a status lookup. Keep required visual comparisons, package checks and freshness checks. Stop on inconsistent evidence. Never enable hooks or change trust by implication.
 
 1. Identify the selected local project and existing permissions, opt-outs and prior approvals. Tell the owner which pages, roles, states and themes are accessible and what is excluded. Never infer access, source changes, browser interaction rights or hook trust. Do not ask the owner to edit a plan or supply rule IDs.
 2. Follow [guided review](guided.md) for the existing inventory, visual standards, stylesheet, references and approval process. Reuse an authorized Verify plan or prepare its mapping from that inventory. Never invent a reference to enable a check. A discovery-only plan can have empty page rules and no approved style. It cannot substantiate visual verification.

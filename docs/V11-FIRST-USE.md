@@ -2,7 +2,19 @@
 
 **Entry phrase** — “Set up my design standards.”
 
-This is a guided skill instruction. Installed client recognition and unassisted completion still need evidence. A local command that builds the sheet does not establish either.
+This is a guided skill instruction. The installed client recognized the phrase twice. Unassisted human completion is deferred by the owner.
+
+## Orders rehearsal at 664653e
+
+Only a fictional guest Orders page, default light state, 390 × 844, with local driver and discovery plan already prepared. The plan contained no design approval. Both client sessions started with exactly the phrase above. No new trust, hooks or watcher.
+
+1. The assistant explained the boundary, showed matching current and recommended views and offered Approve, Change or Defer. The recommendation retained inline delivery details. Private outputs included illustrated HTML, PDF, Markdown, CSS, audit prompt and worksheet. Opening the review made no decision.
+2. A test operator simulated one explicit approval of the reviewed digest beginning 510461f9. Version 1 saved a preferred pattern for Orders with guide, CSS and rules. This did not authorize repairs, make a preference mandatory or activate a separate legacy standard.
+3. On restart the assistant found zero new choices, reconciled an older pending worksheet with the active decision and reported automatic checks off. It repeated a visual comparison. The source matched the original and the approval journal retained SHA256 8bb4c9feacd30e520fa149bca68882eddd1eeb8b239664adade189a687f495f7. Opening and keyboard operation were outside the native page scope.
+
+## Separate automatic enforcement rehearsal
+
+Run `python -B tests/preference_onboarding_browser.py http://127.0.0.1:9596` against an approved dedicated driver. In one disposable project with a prior heading reference, a simulated owner chose a required rule once. Scripted editor events after removal and restoration produced one Adjust then one Match in Chromium, with unchanged decisions, zero new choices and inactive watcher. These are simulated events. See [native checks](V11-NATIVE.md) for separate real editor edits in other projects. No single native session demonstrates every stage. The onboarding scope did not include hook trust.
 
 ## What the owner should see
 

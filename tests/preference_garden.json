@@ -1,0 +1,422 @@
+[
+  [
+    "orchid-title",
+    "01",
+    "h1",
+    "<h1 id=\"orchid-title\">Orchid house</h1>"
+  ],
+  [
+    "visit-subtitle",
+    "01",
+    "h2",
+    "<h2 id=\"visit-subtitle\">Plan your visit</h2>"
+  ],
+  [
+    "trail-symbol",
+    "01",
+    "span",
+    "<span id=\"trail-symbol\" role=\"img\" aria-label=\"Accessible path\">♿</span>"
+  ],
+  [
+    "season-hue",
+    "01",
+    "i",
+    "<i id=\"season-hue\" class=\"swatch\" style=\"background-color:#548361\" aria-label=\"Spring green\"></i>"
+  ],
+  [
+    "permit-sample",
+    "01",
+    "small",
+    "<small id=\"permit-sample\" style=\"font:12px monospace\">Permit reference</small>"
+  ],
+  [
+    "park-masthead",
+    "02",
+    "header",
+    "<header id=\"park-masthead\">Alder Gardens</header>"
+  ],
+  [
+    "visitor-links",
+    "02",
+    "nav",
+    "<nav id=\"visitor-links\" aria-label=\"Visit\">Explore the gardens</nav>"
+  ],
+  [
+    "route-trail",
+    "02",
+    "nav",
+    "<nav id=\"route-trail\" aria-label=\"Breadcrumb\">Home / Tickets</nav>"
+  ],
+  [
+    "weekend-tab",
+    "02",
+    "button",
+    "<button id=\"weekend-tab\" role=\"tab\" aria-selected=\"true\">Weekend</button>"
+  ],
+  [
+    "return-map",
+    "02",
+    "a",
+    "<a id=\"return-map\" href=\"#map\">Back to map</a>"
+  ],
+  [
+    "fern-entry",
+    "03",
+    "article",
+    "<article id=\"fern-entry\" class=\"tour-card\">Fern walk with Nora</article>"
+  ],
+  [
+    "cactus-photo",
+    "03",
+    "img",
+    "<img id=\"cactus-photo\" alt=\"Cactus gallery\" src=\"/gallery.jpg\">"
+  ],
+  [
+    "bed-layout",
+    "03",
+    "div",
+    "<div id=\"bed-layout\" role=\"grid\" aria-label=\"Plot assignments\"></div>"
+  ],
+  [
+    "order-breakdown",
+    "03",
+    "section",
+    "<section id=\"order-breakdown\" class=\"summary\">Two admissions and one parking pass</section>"
+  ],
+  [
+    "lengthy-route",
+    "03",
+    "p",
+    "<p id=\"lengthy-route\" lang=\"de\" style=\"overflow:hidden;text-overflow:ellipsis;white-space:nowrap\">Gewächshausbesichtigungen für Familiengruppen</p>"
+  ],
+  [
+    "rules-toggle",
+    "04",
+    "button",
+    "<button id=\"rules-toggle\" aria-expanded=\"false\" aria-controls=\"rules\">Admission rules</button>"
+  ],
+  [
+    "guide-bio",
+    "04",
+    "details",
+    "<details id=\"guide-bio\" open>Nora has led walks since 2014.</details>"
+  ],
+  [
+    "scent-note",
+    "04",
+    "aside",
+    "<aside id=\"scent-note\" role=\"tooltip\">Evening blooms are fragrant</aside>"
+  ],
+  [
+    "species-link",
+    "04",
+    "a",
+    "<a id=\"species-link\" href=\"#species\" class=\"read-more\">Read more</a>"
+  ],
+  [
+    "trail-options",
+    "04",
+    "button",
+    "<button id=\"trail-options\" aria-haspopup=\"menu\">Trail options</button>"
+  ],
+  [
+    "reserve-pass",
+    "05",
+    "button",
+    "<button id=\"reserve-pass\">Reserve admission</button>"
+  ],
+  [
+    "void-pass",
+    "05",
+    "button",
+    "<button id=\"void-pass\" class=\"danger\">Cancel reservation</button>"
+  ],
+  [
+    "join-waitlist",
+    "05",
+    "button",
+    "<button id=\"join-waitlist\" disabled>Join waiting list</button>"
+  ],
+  [
+    "call-office",
+    "05",
+    "a",
+    "<a id=\"call-office\" href=\"tel:+12025550123\">Call visitor services</a>"
+  ],
+  [
+    "accept-fee",
+    "05",
+    "button",
+    "<button id=\"accept-fee\" type=\"button\">Confirm change</button>"
+  ],
+  [
+    "find-plant",
+    "06",
+    "input",
+    "<input id=\"find-plant\" type=\"search\" placeholder=\"Search plants\">"
+  ],
+  [
+    "shade-only",
+    "06",
+    "input",
+    "<input id=\"shade-only\" type=\"checkbox\" checked aria-label=\"Filter by shade\">"
+  ],
+  [
+    "order-walks",
+    "06",
+    "select",
+    "<select id=\"order-walks\" aria-label=\"Sort walks\"></select>"
+  ],
+  [
+    "next-beds",
+    "06",
+    "a",
+    "<a id=\"next-beds\" rel=\"next\" href=\"?page=2\">Next page</a>"
+  ],
+  [
+    "batch-size",
+    "06",
+    "select",
+    "<select id=\"batch-size\" aria-label=\"Results per page\"></select>"
+  ],
+  [
+    "guest-caption",
+    "07",
+    "label",
+    "<label id=\"guest-caption\" for=\"guest\">Guest name (required)</label>"
+  ],
+  [
+    "guest",
+    "07",
+    "input",
+    "<input id=\"guest\" required autocomplete=\"name\">"
+  ],
+  [
+    "arrival",
+    "07",
+    "input",
+    "<input id=\"arrival\" type=\"date\" required>"
+  ],
+  [
+    "party",
+    "07",
+    "input",
+    "<input id=\"party\" type=\"number\" min=\"1\" max=\"8\" aria-invalid=\"true\">"
+  ],
+  [
+    "access-notes",
+    "07",
+    "textarea",
+    "<textarea id=\"access-notes\" maxlength=\"240\" aria-label=\"Access needs\"></textarea>"
+  ],
+  [
+    "slots-wait",
+    "08",
+    "progress",
+    "<progress id=\"slots-wait\" aria-label=\"Loading available slots\"></progress>"
+  ],
+  [
+    "no-walks",
+    "08",
+    "p",
+    "<p id=\"no-walks\" class=\"empty-state\">No walks available</p>"
+  ],
+  [
+    "ticket-done",
+    "08",
+    "output",
+    "<output id=\"ticket-done\" role=\"status\">Reservation saved</output>"
+  ],
+  [
+    "closed-wing",
+    "08",
+    "div",
+    "<div id=\"closed-wing\" role=\"alert\">Access denied</div>"
+  ],
+  [
+    "offline-booking",
+    "08",
+    "span",
+    "<span id=\"offline-booking\" class=\"offline\" role=\"status\">Waiting to sync</span>"
+  ],
+  [
+    "fee-dialog",
+    "09",
+    "dialog",
+    "<dialog id=\"fee-dialog\" open>Change fee</dialog>"
+  ],
+  [
+    "exit-check",
+    "09",
+    "div",
+    "<div id=\"exit-check\" role=\"alertdialog\" aria-modal=\"true\">Discard edits?</div>"
+  ],
+  [
+    "map-sheet",
+    "09",
+    "aside",
+    "<aside id=\"map-sheet\" role=\"dialog\" class=\"bottom-sheet\">Garden map</aside>"
+  ],
+  [
+    "picker-popup",
+    "09",
+    "section",
+    "<section id=\"picker-popup\" role=\"dialog\" aria-label=\"Select entrance\">North entrance</section>"
+  ],
+  [
+    "lightbox-close",
+    "09",
+    "button",
+    "<button id=\"lightbox-close\" aria-label=\"Close dialog\" class=\"modal-close\">×</button>"
+  ],
+  [
+    "pass-upload",
+    "10",
+    "input",
+    "<input id=\"pass-upload\" type=\"file\" accept=\"image/*\">"
+  ],
+  [
+    "pass-preview",
+    "10",
+    "img",
+    "<img id=\"pass-preview\" class=\"preview\" src=\"/pass.png\" alt=\"Pass preview\">"
+  ],
+  [
+    "proof-meter",
+    "10",
+    "progress",
+    "<progress id=\"proof-meter\" max=\"100\" value=\"48\" aria-label=\"Upload progress\"></progress>"
+  ],
+  [
+    "proof-remove",
+    "10",
+    "button",
+    "<button id=\"proof-remove\" class=\"remove-file\">Remove attachment</button>"
+  ],
+  [
+    "tour-film",
+    "10",
+    "video",
+    "<video id=\"tour-film\" controls poster=\"/tour.jpg\" src=\"/tour.mp4\">Film unavailable</video>"
+  ],
+  [
+    "tour-start",
+    "11",
+    "time",
+    "<time id=\"tour-start\" datetime=\"09:30\">9:30 am</time>"
+  ],
+  [
+    "bloom-date",
+    "11",
+    "time",
+    "<time id=\"bloom-date\" datetime=\"2027-04-02\" lang=\"fr\">2 avril 2027</time>"
+  ],
+  [
+    "ticket-cost",
+    "11",
+    "data",
+    "<data id=\"ticket-cost\" value=\"12.50\" lang=\"de\">12,50 €</data>"
+  ],
+  [
+    "path-distance",
+    "11",
+    "span",
+    "<span id=\"path-distance\" class=\"distance\">1.2 km</span>"
+  ],
+  [
+    "group-name",
+    "11",
+    "bdi",
+    "<bdi id=\"group-name\" dir=\"rtl\">حديقة</bdi>"
+  ],
+  [
+    "skip-map",
+    "12",
+    "a",
+    "<a id=\"skip-map\" href=\"#schedule\" class=\"skip-link\">Skip to schedule</a>"
+  ],
+  [
+    "motion-choice",
+    "12",
+    "button",
+    "<button id=\"motion-choice\" role=\"switch\" aria-checked=\"true\">Reduce motion</button>"
+  ],
+  [
+    "night-choice",
+    "12",
+    "select",
+    "<select id=\"night-choice\" aria-label=\"Color theme\"></select>"
+  ],
+  [
+    "bigger-print",
+    "12",
+    "button",
+    "<button id=\"bigger-print\" aria-label=\"Increase text size\">A+</button>"
+  ],
+  [
+    "map-shortcut",
+    "12",
+    "kbd",
+    "<kbd id=\"map-shortcut\">Alt + M</kbd>"
+  ],
+  [
+    "paper-stub",
+    "13",
+    "section",
+    "<section id=\"paper-stub\" class=\"print-only\">Admit two</section>"
+  ],
+  [
+    "download-pass",
+    "13",
+    "a",
+    "<a id=\"download-pass\" download=\"ticket.pdf\" href=\"/ticket.pdf\">Download PDF</a>"
+  ],
+  [
+    "mail-receipt",
+    "13",
+    "button",
+    "<button id=\"mail-receipt\">Email receipt</button>"
+  ],
+  [
+    "export-list",
+    "13",
+    "a",
+    "<a id=\"export-list\" href=\"/plants.csv\" download>Export CSV</a>"
+  ],
+  [
+    "printer",
+    "13",
+    "button",
+    "<button id=\"printer\" onclick=\"window.print()\">Print itinerary</button>"
+  ],
+  [
+    "lily-dial",
+    "14",
+    "bloom-dial",
+    "<bloom-dial id=\"lily-dial\" phase=\"bud\">Water lily</bloom-dial>"
+  ],
+  [
+    "rose-dial",
+    "14",
+    "bloom-dial",
+    "<bloom-dial id=\"rose-dial\" phase=\"open\">Wild rose</bloom-dial>"
+  ],
+  [
+    "palm-canopy",
+    "14",
+    "canopy-lens",
+    "<canopy-lens id=\"palm-canopy\" zone=\"east\">Palm court</canopy-lens>"
+  ],
+  [
+    "bee-track",
+    "14",
+    "pollinator-trace",
+    "<pollinator-trace id=\"bee-track\">Bee movements</pollinator-trace>"
+  ],
+  [
+    "dew-profile",
+    "14",
+    "dew-ribbon",
+    "<dew-ribbon id=\"dew-profile\">Morning dew</dew-ribbon>"
+  ]
+]

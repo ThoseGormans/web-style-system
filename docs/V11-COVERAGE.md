@@ -110,3 +110,29 @@ The new [library inventory](../tests/preference_library_holdout_test.py) was fix
 | 12 | 3 | 3 | 3 |
 | 13 | 2 | 3 | 3 |
 | 14 | 3 | 4 | 4 |
+
+## Independent follow-up from 664653e
+
+Two separate authors worked from the catalog without reading the detector, earlier samples or results. These are synthetic assessments, not human studies. Each isolated snippet must yield exactly the expected tag and family. No pooling, relabeling or credit for merely finding the element. The frozen fixtures and SHA checks are in tests/preference_garden_test.py. Line endings in the garden source were normalized for Git. First assessment used the checkpoint, second used the intervening garden corrections (detector SHA256 e07a26a34d2cc01bf3ce3e09432934fa5b8abb3c39fae625d1fa0307627d772f).
+
+|Family|Garden first /5|Recheck /5|Theater first /6|Recheck /6|
+|---|---:|---:|---:|---:|
+|01|2|5|2|6|
+|02|3|5|4|6|
+|03|2|3|2|3|
+|04|1|5|2|6|
+|05|5|5|4|5|
+|06|0|4|1|4|
+|07|5|5|5|6|
+|08|4|5|2|6|
+|09|4|5|4|6|
+|10|2|5|4|5|
+|11|3|5|3|6|
+|12|0|5|2|6|
+|13|0|5|4|6|
+|14|5|5|5|6|
+|Total|36/70|67/70|44/84|77/84|
+
+First scores 51.43% and 52.38% both miss 95%. Rechecks 95.71% and 91.67% are regressions only. An initial console encoding failure required unchanged UTF-8 execution. Development included a parser exception, an indentation error and intermediate 66/70 and 76/84 results. Retain all earlier cohorts above.
+
+Run `python -B tests/preference_discovery_gate.py` separately. Exit 1 is a real acceptance miss. All 154 elements now appear, ten under a different family. For example a search box can be a form field or filter, a grid can be content or collection, and a progress bar need not identify an upload. Use surrounding controls and relationships where available. Define precedence for indistinguishable isolated cases with the owner before a new independent test. Preserve historical labels and misses. Do not infer interaction, absence or permission from classification.

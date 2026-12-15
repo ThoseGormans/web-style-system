@@ -1,5 +1,13 @@
 # Package validation
 
+## V11 discovery and onboarding follow-up from 664653e
+
+[Closure review](docs/V11-CLOSURE-ASSESSMENT.md) · [independent scores](docs/V11-COVERAGE.md) · [rehearsal protocol](docs/V11-FIRST-USE.md)
+
+Windows Python 3.12 ordinary suite 730 in 365.254 s, 729 passed, zero failures and one driver skip. Dedicated compatibility 2/2 including the skip. Focused 63 with the same skip. Node 139/139. Counts overlap. Nine link cases remain separately scoped below. No link code changed. Chromium 151 behavior exercises returned 12 expected Adjust and 12 Match. A server connection reset appeared in the log without a failed assertion. The scripted onboarding rehearsal produced Adjust f572443580504f24b7c16462990dbdd6 and Match 89995008eaba448c90a2c88f319107a9. Both native onboarding starts used the installed checkpoint before detector and restart guidance changes.
+
+Separate acceptance gate exited 1. First-run family classification 36/70 and 44/84. Regression scores 67/70 and 77/84. Preserve all previous misses. Staged additions passed a limited secret and machine-path pattern check. Five markup probes returned only expected inventory keys without leaking marker text. No current full scanner claim. Previous disposable tools were removed and their earlier results below apply only to the specified snapshots. No dependency change. The new parser processes hints locally and returns tag, family and occurrence rather than source text. This does not prove runtime behavior or grant permission.
+
 ## V11 follow-up from 738b7d7
 
 See [native trials and scan coverage](docs/V11-NATIVE.md), [acceptance boundaries](docs/V11-ACCEPTANCE.md) and [192 additional timing pairs](docs/V11-FOLLOWUP-PERFORMANCE.md). All six authorized starts were used. Windows junctions passed seven cases and offline Linux file links passed two with matched controls. Direct speech and native mobile validation remain deferred.

@@ -1,5 +1,11 @@
 # Web Style System development status
 
+## V11 follow-up from 664653e | open
+
+[Functional closure assessment](docs/V11-CLOSURE-ASSESSMENT.md) · [acceptance](docs/V11-ACCEPTANCE.md) · [owner experience](docs/V11-FIRST-USE.md)
+
+27/30 demonstrated within the stated scope. Both additional scoped starts were used. The installed phrase launched review and restart recognized the approval. No new hook trust. Human first use is explicitly deferred, performance carried forward and independent discovery below 95%. No closure recommendation until discovery is resolved. David retains all final decisions. Earlier entries are historical.
+
 ## V11 native and platform follow-up — still open
 
 [Acceptance matrix](docs/V11-ACCEPTANCE.md) · [native results and security](docs/V11-NATIVE.md) · [first-use protocol](docs/V11-FIRST-USE.md) · [paired measurements](docs/V11-FOLLOWUP-PERFORMANCE.md)

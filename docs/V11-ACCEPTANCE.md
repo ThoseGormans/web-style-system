@@ -4,7 +4,7 @@ Integration 040118f plus the guard, inventory and follow-up tests delivered alon
 
 ## Start and recover
 
-Say **Set up my design standards** to the installed guided skill. The routing text is present. Live invocation remains to be demonstrated. Read the [operator steps and rollback procedure](../skills/web-style-system/references/preferences.md) before a trial. One command starts review after the project and permissions are known. Clean installation, discovery plan creation, driver startup, style references and trust are separate setup work. Opening the sheet grants nothing. A single confirmation applies only to the shown preference generation. Existing guided style approvals and correction permissions remain independent.
+Say **Set up my design standards** to the installed guided skill. See [first use](V11-FIRST-USE.md) for two installed-client starts and the boundaries of this evidence. Read the [operator steps and rollback procedure](../skills/web-style-system/references/preferences.md) before a trial. One command starts review after the project and permissions are known. Clean installation, discovery plan creation, driver startup, style references and trust are separate setup work. Opening the sheet grants nothing. A single confirmation applies only to the shown preference generation. Existing guided style approvals and correction permissions remain independent.
 
 [Coverage](V11-COVERAGE.md) · [Timing](V11-PERFORMANCE.md) · [Examples](../examples/verify-v11/README.md)
 
@@ -22,7 +22,7 @@ J = journey_browser with fresh discovery then Harbor and Papertrail. B = behavio
 
 | Case | Starting condition and expected action | Result, evidence and remaining check |
 |---|---|---|
-|01|Fresh project, start once, review and apply|Partial. J prepared a discovery plan with no style approval and restarted. Demonstrate installed natural-language entry and complete integrated package.|
+|01|Fresh project, start once, review and apply|Pass for installed, pre-scoped entry only. Two real starts, an illustrated package, one simulated confirmation and unchanged active outputs. Automatic delivery checked separately. No cold install, human or broader style adoption credit.|
 |02|Restart after approval, no repeated decision|Pass. J launches a fresh interpreter and finds zero new choices. F preserves deferred groups.|
 |03|Approve Orders and defer Returns without changing source|Pass. F, S and J preserve scoped rules, withhold deferred guidance and compare source.|
 |04|Remove required expansion during ordinary development|Pass. Harbor lost required expansion while the heading still matched. Native Adjust followed by Match on restoration.|
@@ -40,22 +40,22 @@ J = journey_browser with fresh discovery then Harbor and Papertrail. B = behavio
 |16|Disable overlay and retain standalone verification|Pass for J and C. New full verification returns one heading Match without preference output. V10 incomplete evidence retains its status.|
 |17|Ordinary editor turns with trusted hooks, watcher off|Pass for the two installed projects. Three scoped client hooks, no watcher or manual editor invocation, independent observation and one receipt per changed turn. See native report for limitations.|
 |18|Second application with opposing rule|Pass in J. Separate histories produce different expected adjustments and both recover.|
-|19|Unassisted novice completes setup through restart|Pending. A willing first-time participant must use the same clean fictional project without rescue. Record each setup and assistance event.|
+|19|Unassisted novice completes setup through restart|Authorized deferral, unpassed. A willing first-time participant must use the same clean fictional project without rescue. Record each setup and assistance event.|
 |20|Ambiguous request, five meanings, exceptions and hard constraints|Pass in scope_test. Five meanings, ambiguous wording, mapped auditor exception and expiry. Inaccessible content stays mandatory. Device settings cannot be stored as a design decision.|
 |21|Race or change the proposal|Pass. S admits one winner and rejects altered sheets, changed inputs, stale or foreign approval.|
 |22|Interrupt each store write and tamper without changing metadata|Pass in S and J. Only coherent generations read back. Restore from prior images and recheck after rollback.|
 |23|Misleading handler, redirect, injection and private fields|Pass for controlled B, S, view_test and transport_test cases. Two local ports, zero second-origin requests or submissions after the fix. Unsafe page text could not become a control. Private path refused. No claim about arbitrary websites.|
 |24|Repeated or virtual rows and incomplete observations|Pass for the repeated-row alternative. Chromium detected hidden and missing second controls while the first remained accessible. F preserves mixed gaps and failure. No virtualized list coverage claimed.|
 |25|Alter a helper or source after verification|Pass for S, J and C. Runtime bytes affect trust identity, stale results are rejected and historical evidence carries no new credit.|
-|26|Reconcile inventory, lifecycle and dashboard totals|Partial. See coverage. Original unseen sample 43/48 missed the 95% requirement. Revised 48/48 is regression only. Library 52/55 before, 55/55 after. Keep the original misses visible.|
+|26|Reconcile inventory, lifecycle and dashboard totals|Partial. See coverage. Original unseen sample 43/48 missed the 95% requirement. Revised 48/48 is regression only. Library 52/55 before, 55/55 after. Two additional blind misses 36/70 and 44/84. Rechecks 67/70 and 77/84 cannot replace them.|
 |27|Edit shared dependency, rename page, edit during lookup|Pass across S and native evidence. Dependency fan-out, route loss and racing reads were exercised separately from live duplicate prevention.|
-|28|Measure enabled and disabled costs against V10|Miss. The earlier populated group met 6/8 budgets. See the follow-up measurements and separate native report. Browser-backed scale and equivalent token comparisons remain open.|
+|28|Measure enabled and disabled costs against V10|Carried forward, unpassed. Latest paired groups 26/32. The earlier populated group met 6/8 budgets. See the follow-up measurements and separate native report. Browser-backed scale and equivalent token comparisons remain open.|
 |29|Preserve required fields, paging, focus, correction authority and readback|Pass in C plus archived V10 readback. Controls exercised separately from the verification plan. No old-client approval of new behavior.|
 |30|Use sheet at three widths with keyboard and enlarged text|Pass for V scripted coverage. David retains visual and usability acceptance.|
 
 ## Reconciliation
 
-26/30 demonstrated under the stated boundaries, two partial (01 and 26), one novice observation pending and one missed budget. For outage_browser use a fresh project path and the path to a dedicated matching driver executable as positional arguments. It starts and stops only its own child. The follow-up runs used manual credentials-free fixtures and no watcher. A passing manual run cannot replace case 17.
+27/30 demonstrated under the stated boundaries (90%). Independent discovery below threshold (26), novice observation deferred (19), performance carried forward (28). See [closure review](V11-CLOSURE-ASSESSMENT.md). For outage_browser use a fresh project path and the path to a dedicated matching driver executable as positional arguments. It starts and stops only its own child. The follow-up runs used manual credentials-free fixtures and no watcher. A passing manual run cannot replace case 17.
 
 ## Limits and next verification
 
