@@ -21,7 +21,7 @@ ACTIONS = {
     'adopt':SCOPE,'defer':SCOPE|{'reason'},'withdraw':SCOPE|{'reason'},'rollback':SCOPE|{'reason'},
     'exception':SCOPE|{'condition','evidence','expiry','risk','mitigation','reason'},
     'revoke':SCOPE|{'target','reason'},'expire':SCOPE|{'target'},
-    'evaluate':SCOPE|{'evidence'}
+    'evaluate':SCOPE|{'evidence','scope','outcome'}
 }
 
 
@@ -152,7 +152,11 @@ def _summary(doc,now):
             apps[app]['policies'].append(current)
             bindings = {r['binding'] for r in apps[app]['policies']}
             apps[app]['binding'] = current['binding'] if len(bindings)==1 else None
+    grants = {}
     for x in exceptions.values():
+        key = (x['app'],x['adoption'],x['condition'],x['evidence'])
+        x['renewals'] = grants.get(key,0)
+        grants[key] = x['renewals']+1
         apps[x['app']]['exceptions'].append(x)
     for (name,version),item in catalog.items():
         rule = item['policy']
@@ -260,6 +264,9 @@ def _preflight(store,doc,action,p,now):
         affected.append(dict(app=app,platform=proposal['platform'],pages=proposal['pages'],
                              conflicts=conflicts,exceptions=[x['decision'] for x in view['exceptions']
                              if x['policy']==name and x['status']=='active'],renew=proposal['evidence']))
+    if action=='evaluate':
+        from enterprise import _review_payload
+        require(p==_review_payload(store,p['app'],name,version,now),'Review evidence changed.')
     details = dict(action=action,payload=p,before=previous,policy=rule,affected=affected,
                    bindings=bindings,adoption=adoption,head=digest(doc))
     return dict(details,reviewed=digest(details)),item

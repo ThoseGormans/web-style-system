@@ -5,7 +5,6 @@ checkout. This module never reads files, authorizes writes or authenticates acto
 """
 from copy import deepcopy
 from datetime import datetime, timedelta
-from statistics import median
 
 FIELDS = ('platform', 'policy', 'version', 'component', 'rule')
 AUTOMATION = ('eligible', 'receipts', 'misses', 'duplicates', 'recoveries', 'repairs')
@@ -137,7 +136,11 @@ def _median(apps, key=None):
         if values is None:
             return None
         samples.extend(values)
-    return median(samples) if samples else 'N/A'
+    if not samples:
+        return 'N/A'
+    samples.sort()
+    mid = len(samples)//2
+    return samples[mid] if len(samples)%2 else (samples[mid-1]+samples[mid])/2
 
 
 def _causes(apps):

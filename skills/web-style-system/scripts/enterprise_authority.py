@@ -1,5 +1,5 @@
 """Fictional exercise actors. This module cannot authenticate a human."""
-from dataclasses import dataclass
+from collections import namedtuple
 import re
 
 from verify_state import require
@@ -14,11 +14,7 @@ PERMISSIONS = {
 }
 
 
-@dataclass(frozen=True)
-class _Fixture:
-    role: str
-    alias: str
-    apps: tuple
+_Fixture = namedtuple('_Fixture','role alias apps')
 
 
 def fixture(role, alias, apps=()):

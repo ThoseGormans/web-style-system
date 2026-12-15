@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V10 evidence and export
+
+Live validation reopens registered V9 evidence. A separate offline dashboard presents simulated decisions. The selected-scope export requires an explicit preview and contains no screenshots. [Timing](docs/V10-SCALE.md) records nine relative misses in the repeat. No enterprise identity service or production approval.
+
 ## V10 executive dashboard
 
 A read-only executive view and application drill-down retain the existing V9 reports. David retains V10 visual and usability acceptance.

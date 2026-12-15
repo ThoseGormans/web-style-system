@@ -1,5 +1,9 @@
 # Package validation
 
+## V10 integration
+
+31 V10 tests passed across the focused suite after correcting journal and snapshot filename collision, stale publication, export selector ambiguity, invented review outcomes, missed shared-source grouping, renewal counting and stale derived data. Each was reproduced before correction. The no-trust preflight observed three exact inactive-project commands for Harbor and Papertrail, watcher off and host requiring trust. No editor delivery evidence. Chromium 151 measured three matches, three blocked checks and three gaps. The V10 browser harness reconciled the scoped bundle, HTML, source inventory and independent expected outcomes. First sandbox setup refused access, then ordinary Windows permissions succeeded. 468 development timings include the initial batch and follow-up. Later reporting changes did not earn additional performance credit.
+
 ## V10 dashboard validation
 
 Chromium 151.0.7922.34, offline, at 320, 390 and 1280 CSS pixels. Initial focus theft and unclear evidence freshness were caught and fixed. The dashboard harness checked eight selectors, keyboard focus, enlarged text, escaped input and no external requests. The integrated fictional review checked six actual comparison pairs per width, identity, UTC, revision, 22 KPI groups and summary links. No speech or native platform credit.
