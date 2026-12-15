@@ -1,4 +1,10 @@
 # Package validation
+## V8 supervisor assessment after cce8607
+
+[Supervisor observations](docs/V8-PERFORMANCE.md) and [closure assessment](docs/V8-CLOSURE-ASSESSMENT.md). Supplemental mixed run 37 OK, one failed correction, one abort. Retained ordinary events and policy restoration evidence. Removed all 14 temporary process and driver log files and checked absence. No kernel recording started.
+
+Focused regression passed 4 lifecycle, 25 capture, 32 V8 platform, 4 offline iOS exporter and 6 Node dashboard checks. No native platform execution, new page changes or release. No separate human review, full scanner rerun or full-suite acceptance claimed. The Windows-only test prototype remains outside the package.
+
 ## V8 Windows ownership trials after af6ce70
 
 [Performance notes](docs/V8-PERFORMANCE.md) separate the original lifecycle from the two instrumented variants. Across their event ledgers 67 OK, three failed reviews and three abort markers. Failure records retained. The verification policy returned to verify in every interrupted workload. No new performance acceptance. A separate stress check with 24 blocked in-flight admission probes and 16 fresh-driver jobs supports local diagnostics only.

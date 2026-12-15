@@ -1,4 +1,8 @@
 # Web Style System development status
+## V8 closure assessment after cce8607
+
+[Keep V8 open](docs/V8-CLOSURE-ASSESSMENT.md). The disposable supervisor rejected overlapping work but failed the mixed correction trial. No runtime change. K02 10/31, K03 0/3, local exercises and targets 16/19 including the prior scoped lookup result. Native timing, token reduction and sustained reliability remain open. No new authorization, platform credit or visual acceptance. Ten native and ten conditional starts retained.
+
 ## V8 Windows ownership trials after af6ce70
 
 [Driver tests and native timing](docs/V8-PERFORMANCE.md) reproduced a configuration timeout, incomplete shutdown and a blank navigation on earlier controls. Three incomplete workloads, no new five-cycle score. The corrected local harness restored verification-only mode after all three. No package changes or new approvals. Local criteria 16/19 including the prior lookup result, K02 platform checks 10/31 and K03 complete shared tasks 0/3. No weighted overall percentage defined. Sustained Chromium, native timing and token savings remain open. Android acceleration and iOS verification deferred. David retains final acceptance.
