@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V10 evidence coverage
+
+Known adopted obligations remain in the denominator when only their proof goes stale. An unavailable scope still withholds the rate.
+
 ## V10 mobile review order
 
 Blocked records lead with affected pages and the first corrective action. Full checkout and revision identifiers remain available below the obligations.

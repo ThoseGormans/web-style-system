@@ -38,14 +38,14 @@ function rate(name,r){
   return card
 }
 function summary(){
-  const cards=[['Blocked',count('Blocked'),'applications','blocked'],
-    ['Incomplete',count('Incomplete'),'applications','incomplete'],
+  const cards=[['Blocked',count('Blocked'),count('Blocked')===1?'application':'applications','blocked'],
+    ['Incomplete',count('Incomplete'),count('Incomplete')===1?'application':'applications','incomplete'],
     ['Decisions',k.pending,'awaiting review','decisions'],['Expiring',k.expiring,'exceptions','exceptions']]
   main.append(box('stats',...cards.map(([title,value,hint,id])=>
     el('article',link(el('div',title,el('strong',value),el('small',hint)),id)))),
     box('rates',rate('Policy adoption',k.adoption),rate('Verification coverage',k.coverage),
       rate('Raw conformance',k.conformance)),
-    el('small','Full snapshot · ',k.gaps,' evidence gaps in ',apps.filter(a=>a.counts.gaps||a.incomplete||a.unavailable).length,' apps · ',k.exceptions,' current exceptions · ',k.advisories,' advisory findings'))
+    el('small','Full snapshot · ',k.gaps,' evidence gaps · applications affected ',apps.filter(a=>a.counts.gaps||a.incomplete||a.unavailable).length,' · ',k.exceptions,' current exceptions · ',k.advisories,' advisory findings'))
 }
 function row(a){
   const checks=a.obligations.filter(o=>o.mandatory)

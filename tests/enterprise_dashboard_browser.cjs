@@ -92,7 +92,7 @@ function mock(detail){
  await check()
  assert.equal(await page.evaluate(()=>document.activeElement===document.querySelector('main')),false)
  assert.deepEqual(await page.locator('.stats strong').allTextContents(),live?['1','1','0','0']:['1','1','1','0'])
- assert.deepEqual(await page.locator('.rates strong').allTextContents(),live?['100%','Unknown','50%']:['100%','66.67%','50%'])
+ assert.deepEqual(await page.locator('.rates strong').allTextContents(),['100%','66.67%','50%'])
  for(const view of ['summary','detail']){
  if(view==='detail'){
  await page.locator('.app a').first().click()

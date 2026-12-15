@@ -1,5 +1,9 @@
 # Package validation
 
+## V10 coverage regression
+
+The stale fixture returned an unknown denominator before the correction. The new test requires all three known gaps with zero fresh credit and separately asserts Unknown for unavailable scope. All 32 focused tests passed, then the integrated three-application report gave 6/9 coverage, 3/6 raw conformance and three independent gaps. Chromium passed at 320, 390 and 1280 with the updated expectations. Earlier timing samples retain their own version and do not measure this change.
+
 ## V10 action priority
 
 An assertion on the integrated application screen failed because the action came after long technical IDs. Reordered the information and required the action and affected pages before the full revision. Rebuilt the same local report. Chromium 151 passed 320, 390 and 1280 CSS pixels, with keyboard and enlarged-text checks. This is a reconstructed wireframe comparison, not owner approval.

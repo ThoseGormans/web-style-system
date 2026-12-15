@@ -127,3 +127,16 @@ class Integration(unittest.TestCase):
             act('revoke',dict(base,target=decision['id']))
         act('exception',request)
         self.assertEqual(e.lookup(self.store,[key])['kpis']['renewed'],1)
+
+    def test_known_adopted_scope_survives_stale_evidence(self):
+        from enterprise_scale import configure
+        from unittest.mock import patch
+        ids=[row['id'] for row in self.entries]
+        configure(self.store,ids)
+        with patch('portfolio.inspect_app',return_value={'status':'stale'}):
+            result=e.lookup(self.store)
+        self.assertEqual(result['kpis']['coverage'],dict(numerator=0,denominator=3,rate=0))
+        self.assertEqual(result['kpis']['gaps'],3)
+        self.assertTrue(all(a['outcome']=='Incomplete' for a in result['apps']))
+        with patch('portfolio.inspect_app',return_value={'status':'unavailable'}):
+            self.assertEqual(e.lookup(self.store)['kpis']['coverage']['rate'],'Unknown')

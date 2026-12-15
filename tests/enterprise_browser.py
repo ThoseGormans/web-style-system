@@ -59,7 +59,7 @@ def audit(base):
     print([(a['status'],a['outcome'],a['counts']) for a in review['apps']],flush=True)
     assert [a['outcome'] for a in review['apps']]==['Meets policy','Blocked','Incomplete']
     assert inventory(base)==before
-    assert review['kpis']['coverage']['numerator']==6
+    assert review['kpis']['coverage']==dict(numerator=6,denominator=9,rate=66.67)
     assert review['kpis']['blockers']==3 and review['kpis']['gaps']==3
     assert review['kpis']['adoption']['numerator']==3
     e.refresh(store,('headers','v1'))

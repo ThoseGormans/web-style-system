@@ -80,7 +80,8 @@ def _read(store, entry, app, images):
     view = portfolio.inspect_app(store,entry,{})
     app['status'] = view['status']
     if view['status']!='current':
-        app['unavailable'] = True
+        # Missing proof does not erase an explicitly adopted, still-bound scope.
+        app['unavailable'] = view['status']=='unavailable' or any(o['conflict'] for o in app['obligations'])
         return
     home = local(Path(entry['root']),state.PRIVATE)
     saved = state.load(local(home,'state.json'))
