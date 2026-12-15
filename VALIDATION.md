@@ -1,5 +1,9 @@
 # Package validation
 
+## V11 working integration
+
+Chromium 151 exercise tests/preference_journey_browser.py used one clean discovery plan and two isolated inherited heading approvals. Opposite rules detected both violations despite matching CSS. Modified report bytes with preserved timestamps refused. Rollback preserved the original artifact, required new evidence and passed. Unknown routes, HTTP 503 and opt-out were rechecked on both projects. Simulated approvals and manual driver only. Flow and runtime tests passed 6 and 5 cases. Added tests for removed pages, changed scope, deferred choices, shared impacts, renamed routes, mixed failures and gaps. Compatibility checks independently preserved labels, focus, paging, permissions and a historical four-Unverified V10 report. Full regression reconciliation follows separately.
+
 ## V11 decision and owner-view checks
 
 19 store tests plus two independent publication cases. Competing confirmations produced one valid version. Simulated cuts at each of three writes exposed only complete versions. Rollback without images was refused, then succeeded with the saved comparisons. Seven view tests and Chromium fictional pairs at 320, 390 and 1280 px. Fixed a hidden mobile Defer action and retested. The proposal is reconstructed. Differences include larger controls and a separate authority warning. The lifecycle exercise covered 30 combinations. No human usability or speech credit.

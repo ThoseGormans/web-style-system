@@ -97,10 +97,10 @@ def rollback(change):
 
 def fingerprint():
     from fnmatch import fnmatch
-    patterns=("verify*","list_*.py","governance*.py","correction*.py","correct.py",
+    patterns=("verify*","preference*","list_*.py","governance*.py","correction*.py","correct.py",
               "usability*.py","worksheet_io.py","local-result.py","required_*.py","platform_*.py",
-              "shared_standards.py","portfolio_registry.py")
-    files = [p for p in HERE.iterdir() if p.suffix in {".py", ".mjs", ".css"}
+              "shared_standards.py","portfolio_registry.py","portfolio_dashboard.css")
+    files = [p for p in HERE.iterdir() if p.suffix in {".py", ".mjs", ".css", ".js"}
              and any(fnmatch(p.name, pattern) for pattern in patterns)]
     if os.name != "nt" or len(files) < 12:
         return digest({p.name: file_hash(p) for p in files})
@@ -236,6 +236,8 @@ def stop_guidance(result):
             or not all(type(n) is int and 0 <= n < 2**53 for n in counts.values())):
         return f"Check the current evidence before reporting. {dashboard}"
     summary = ", ".join(f"{label} {counts[label]}" for label in labels)
+    if result.get("preferenceReview"):
+        summary += ". Review preference outcomes in the saved PREFERENCES.html beside the report"
     return (f"{summary}. Report this scope and any gaps. "
             f"The ledger is {PRIVATE}/runs/{run}/page-verification.json. {dashboard}")
 

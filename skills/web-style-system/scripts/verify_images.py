@@ -15,6 +15,8 @@ LEDGER = "page-verification.json"
 def report_artifacts(folder, run):
     """Only declared outputs can become evidence, regardless of directory contents."""
     names = ["PAGE-VERIFICATION.md"]
+    if "preferences" in run:
+        names.append("PREFERENCES.html")
     if run["summary"]["pdf"] == "generated, inspection pending":
         names.append("PAGE-VERIFICATION.pdf")
     if any(check["outcome"] == "Adjust" for check in run["checks"]):
@@ -47,6 +49,9 @@ def members(run):
     for name, checksum in run["artifacts"].items():
         if name.endswith(".png"):
             add(name, checksum)
+        elif name=="PREFERENCES.html" and "preferences" in run:
+            require(re.fullmatch("[a-f0-9]{64}",checksum),"Invalid preference artifact.")
+            images[name]=checksum
         elif name in ("PAGE-VERIFICATION.md", "AI-FIX-PROMPT.md"):
             images[name] = checksum
         else:

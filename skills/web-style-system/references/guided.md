@@ -1,5 +1,7 @@
 # Guide an owner through the visual review
 
+For “Set up my design standards” and approved design preferences, use the [preference workflow](preferences.md). Retrieve relevant guidance before editing. Preserve existing opt-outs and verify actual hook delivery separately.
+
 Use this mode when someone asks for the complete process. “Phase 1 only”, “audit only”, “verify”, and “verify and fix” retain their existing limits. Treat a more restrictive instruction as binding even if a saved handoff offers a broader action. The owner can approve a rule for one page family while other families remain pending.
 
 ## Prepare before asking for choices

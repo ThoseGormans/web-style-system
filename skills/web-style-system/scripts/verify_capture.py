@@ -290,6 +290,8 @@ def capture(settings, ctx, revision, rules):
         else:
             dw,dh=execute("return [outerWidth-innerWidth,outerHeight-innerHeight]")
             request(driver,"POST",base+"/window/rect",{"width":w+dw,"height":h+dh})
+        if settings.get('_probe') and engine=='chrome':
+            request(driver,"POST",base+"/goog/cdp/execute",dict(cmd="Network.enable",params={}))
         request(driver,"POST",base+"/url",{"url":url})
         mapping=settings.get('_usability')
         measured=None
@@ -362,7 +364,12 @@ def capture(settings, ctx, revision, rules):
                         "Unstable visual capture. Wait for the page to settle.")
             images.append(base64.b64decode(frame,validate=True))
             require(measure(position)==result,"Measurements changed during capture.")
-        return dict(images=images,findings=first["findings"],covered=True,extent=extent,
+        extra={}
+        if settings.get('_probe') and engine=='chrome':
+            from preference_behavior import check
+            proof=check((driver,base),settings['_probe'])
+            extra['preferenceObservation']=proof['observations']
+        return dict(**extra,images=images,findings=first["findings"],covered=True,extent=extent,
                     **({"usability":measured} if measured else {}),
                     context=ctx,revision=revision,engineVersion=caps["browserVersion"],offsets=offsets)
     except Exception as exc:
@@ -428,7 +435,10 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None,captures=Non
         if 'accessibility' in rule['rule']:
             item['access']=verify_access.grade(rule['rule']['accessibility'],{})
         selected.append((rule,item))
-    if not selected:
+    if settings.get('_preferences'):
+        import preference_runtime
+        settings=preference_runtime.prepare(root,plan,page,settings,revision)
+    if not selected and not settings.get('_probe'):
         return finish()
     try:
         if 'usability' in plan:
@@ -458,6 +468,8 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None,captures=Non
             atomic(path,data)
             result["images"].append(dict(path=path.name,sha256=file_hash(path)))
         result.update(engineVersion=observed["engineVersion"],extent=observed["extent"],offsets=offsets)
+        if 'preferenceObservation' in observed:
+            result['preferenceObservation']=observed['preferenceObservation']
         if settings.get('_usability') and observed.get('usability'):
             result["usability"]=observed["usability"]
     except Exception as exc:
@@ -536,4 +548,3 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None,captures=Non
             item['access']=verify_access.grade(spec['accessibility'],facts.get('access'))
         verify_visual.combine(item)
     return finish()
-

@@ -59,3 +59,41 @@ class Publication(Fixture):
                         evidence=dict(name='Historical comparisons',comparisons=first['images'])))
                     self.assertEqual(recovered['rules'],first['rules'])
                     self.assertEqual(len(store.history(self.home)),3)
+
+    def test_approved_shared_consumers_and_route_loss(self):
+        import preference_runtime as runtime
+        draft=self.draft('required')
+        self.publish(draft)
+        def snapshot():
+            data=self.snapshot()
+            runtime.bind(self.home,data)
+            return data
+        original=snapshot()
+        self.edit()
+        changed=snapshot()
+        self.assertEqual(set(vs.impact(original,changed)['affected']),{'orders','returns','shipments'})
+        self.assertEqual(original['preferences'],changed['preferences'])
+        self.publish(self.draft('prohibited'))
+        revised=snapshot()
+        self.assertTrue(vs.impact(changed,revised)['invalidate'])
+        self.assertEqual(set(vs.impact(changed,revised)['affected']),set(changed['pages']))
+        (self.root/'site/orders.html').rename(self.root/'site/moved.html')
+        after=snapshot()
+        impact=vs.impact(revised,after)
+        self.assertIn('orders',impact['affected'])
+        self.assertTrue(impact['gaps'])
+        self.assertTrue(runtime.inputs(self.root,self.plan,after,self.home)['unknowns'])
+
+    def test_probe_and_interface_bytes_bound(self):
+        import verify_hooks
+        from pathlib import Path
+        folder=self.root/'installed'
+        folder.mkdir()
+        with patch.object(verify_hooks,'HERE',folder):
+            for name in ('preference_probe.js','preference_view.mjs','preference_view.css',
+                         'preference_runtime.py','preferences.py','portfolio_dashboard.css'):
+                path=folder/name
+                path.write_bytes(b'alpha')
+                before=verify_hooks.fingerprint()
+                path.write_bytes(b'bravo')
+                self.assertNotEqual(before,verify_hooks.fingerprint(),name)

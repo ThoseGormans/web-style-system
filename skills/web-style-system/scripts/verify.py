@@ -55,6 +55,11 @@ def snapshot(root,config):
             except (OSError,ValueError,KeyError,TypeError):
                 model=None
                 problem="Governance unknown. Check the project decision history and repeat verification."
+    home=root/state.PRIVATE
+    if any((home/name).exists() or (home/name).is_symlink()
+           for name in ('preferences.v11.json','preferences.v11.bound')):
+        import preference_runtime
+        preference_runtime.bind(home,current)
     return plan,current,model,problem
 
 
@@ -152,6 +157,8 @@ def inventory(root,home,config,trigger,full=False,observe=False,turn=None,recove
     plan,current,model,problem=snapshot(root,config)
     saved=read_state(home)
     previous=saved.get("source",current)
+    require("preferenceHead" not in previous or "preferenceHead" in current,
+            "Preference history disappeared. Recover the verified journal.")
     delta=state.impact(previous,current)
     if delta["invalidate"] and model and model.get("governance"):
         import shared_standards
@@ -286,7 +293,8 @@ def inventory(root,home,config,trigger,full=False,observe=False,turn=None,recove
 
 def brief(data):
     summary=data["summary"]
-    return dict(outcome=summary["outcome"],nextAction=summary["nextAction"],affected=data["impact"]["affected"],
+    return dict(**({"preferenceReview":("exports/" if "imageStore" in data else "runs/")+data["runId"]+"/PREFERENCES.html"} if "preferences" in data else {}),
+                outcome=summary["outcome"],nextAction=summary["nextAction"],affected=data["impact"]["affected"],
                 excluded=data["impact"]["excluded"],runId=data["runId"],trigger=data["trigger"],
                 observedBy=data["impact"].get("trigger",data["trigger"]),
                 ledger="runs/"+data["runId"]+"/page-verification.json",counts=summary["counts"])
@@ -404,6 +412,9 @@ def measure(root,home,config,trigger,full,start,plan,current,model,problem,edit,
     affected=[p for p in plan["pages"] if p["id"] in edit["affected"]]
     registry=(model or {}).get("governance")
     settings=dict(config,correction=True) if correction else config
+    if 'preferences' in current:
+        import preference_runtime
+        settings=dict(settings,_preferences=preference_runtime.inputs(root,plan,current,home))
     import verify_lists
     files = {p["id"]: p["file"] for p in affected}
     previous_images=None
@@ -482,13 +493,17 @@ def measure(root,home,config,trigger,full,start,plan,current,model,problem,edit,
             status["nextAction"]=data["governance"]["actions"][0]
     if correction:
         data["correctionSources"]=sources
+    if '_preferences' in settings:
+        preference_runtime.attach(data,settings['_preferences'],plan)
+        from preference_view import render_result
+        atomic(folder/'PREFERENCES.html',render_result(data['preferences']).encode())
     reports(folder,data)
     if packed:
         import verify_images
         data["artifacts"]=verify_images.report_artifacts(folder,data)
     else:
         data["artifacts"]={p.name:file_hash(p) for p in folder.iterdir()
-                           if p.suffix in {".md",".pdf"} or (('-v4-' in p.name or '-v5-' in p.name) and p.suffix=='.png')}
+                           if p.name=="PREFERENCES.html" or p.suffix in {".md",".pdf"} or (('-v4-' in p.name or '-v5-' in p.name) and p.suffix=='.png')}
     if snapshot(root,config)[1]!=current:
         raise ValueError("Source changed while writing the report. Rerun before reporting success.")
     status["elapsedMs"]=round(1000*(time.monotonic()-start),2)

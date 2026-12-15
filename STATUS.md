@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V11 guided review and verification integration
+
+The guided skill routes design setup to references/preferences.md. preferences.py and preference_runtime.py connect reviewed scope to Verify capture, state, hooks and artifact validation. Older style checks still apply. No new trust, editor delivery or source repair permission. Unsupported behavior remains unverified. Back up existing private evidence and check the installation fingerprint before any separately authorized hook trial.
+
 ## V11 scoped decisions and local views
 
 Added preference_choices.py, preference_store.py and preference_view assets for explicit illustrated approval, scoped guidance, token output, historical recovery and result review. Existing approval authority remains unchanged. See docs/V11-COVERAGE.md. David's acceptance is pending.
