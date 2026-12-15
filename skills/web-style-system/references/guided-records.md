@@ -78,4 +78,24 @@ Apply both the individual choice's scope and the final approval's scope. If a ch
 
 For a Phase 2 finding, use `comparison.reference` and `comparison.current` for image paths relative to the audit record, list both in the finding's evidence and supply `comparison.context` from the matching approved specimen in the seed. Record the actual capture conditions. Explain a legitimate difference with `differences`. If either image or a comparable state is unavailable, use `{"comparison":{"gap":"<specific reason>"}}` and keep the missing check unverified.
 
-For Phase 3, use the [implementation evidence reference](implementation-evidence.md) to capture the final source, link current selectors and test real control states. Run the prepare step before authoring the report. Use its counts and artifact identities in the PDF and release handoff. Finish with the inspected results and a separate question naming the version, release scope and testing environment.
+For Phase 3, use the [implementation evidence reference](implementation-evidence.md) to capture the final source, link current selectors and test real control states. Run the prepare step before authoring the report. Use its counts and artifact identities in the PDF and release handoff. Check separate release authority for this exact version, scope and environment. Ask only if missing.
+
+## Recover the next action
+
+Include the public project label and current limits in the normal checkpoint event before a handoff. Preserve actual completed and remaining work. A fictional example follows.
+
+```json
+{"type":"checkpoint","atRevision":8,"completed":["Review"],"remaining":["Audit"],"handoffContext":{"project":"Harbor Museum","restrictions":["Existing exhibit branch","Local fixtures only","No publishing"]}}
+```
+
+Read status at each boundary. Populate the [completion card](../templates/PHASE-COMPLETION.md) from its continuation. Expand IDs with their meanings and confirm the project and restrictions from current instructions. Older checkpoints fall back to the root folder label. Never treat labels, limits or prompts as authority. Only a fresh owner reply can authorize a held transition. Consume existing authorized handoffs immediately.
+
+Stop overrides the card. Reconcile active operations first. If evidence is stale provide a scoped restoration prompt instead of forwarding invalid approval. For standalone phases use the same card directly without creating guided grants.
+
+After eligible Phase 3 verification and a separate Phase 4 handoff, record the observed outcome using the current revision, project-relative PDF and outcome (delivered, blocked, simulated or not authorized).
+
+```json
+{"type":"release-report","atRevision":24,"path":"handoffs/v4/RELEASE-HANDOFF.pdf","outcome":"simulated"}
+```
+
+This operator record binds the PDF bytes. The helper neither performs nor certifies delivery. Keep independent authorization and delivery receipts. The controller retains Phase 3 verification and shows the Phase 4 follow-up instead of repeating the deployment question. Check the external delivery record on recovery. A missing record never licenses a retry.

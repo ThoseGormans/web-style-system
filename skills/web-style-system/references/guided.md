@@ -32,7 +32,7 @@ When the owner requests a batch, present independent choices together, each with
 
 > Do you approve this version and its stated scope as the visual standard, and approve proceeding directly to Phase 2?
 
-Explicit combined approval freezes the identified bytes, rules, exceptions and scope. Consume the audit handoff yourself and begin Phase 2 on that scope. If the owner accepts the standard only, record it and wait. If the owner narrows or changes the package, retain only the explicitly accepted subset. Reconcile altered terms before acting. Leave deferred items pending. If there are no accepted rules, record that outcome and await direction.
+Explicit combined approval freezes the identified bytes, rules, exceptions and scope. Consume the audit handoff yourself and begin Phase 2 on that scope. If the owner accepts the standard only, record it and offer the populated read-only Phase 2 request immediately. Keep the audit idle until authorized. If the owner narrows or changes the package, retain only the explicitly accepted subset. Reconcile altered terms before acting. Leave deferred items pending. If there are no accepted rules, record that outcome and await direction.
 
 **Phase 2.** Follow the [page audit](page-audit.md). Verify the actual stylesheet hash against the frozen approval and the build record before auditing. On disagreement, block dependent checks and report exactly which record or file differs. Reconcile the inventory with current source/navigation and start every page/component/state check as uninspected. Compare approved references with current local renders. Test semantic roles as well as appearance, including heading versus ordinary text, actions versus information, table structure, typed values and repeatable alignment. Inspect consumers individually. Keep loading, populated, permission and other relevant states distinct.
 
@@ -42,7 +42,7 @@ Rebuild the package and plan from the accepted corrections. Present the final ve
 
 > Do you approve these selected fixes and proceeding directly to Phase 3 implementation?
 
-Consume the implementation handoff and start local work immediately on explicit combined approval. Approval of a fix in isolation is one selection. If the owner approves the plan only, wait. If all fixes are deferred or the audit finds none, report the outcome and keep implementation idle.
+Consume the implementation handoff and start local work immediately on explicit combined approval. Approval of a fix in isolation is one selection. For plan-only approval, provide the scoped Phase 3 request immediately and hold edits. If all fixes are deferred or the audit finds none, report the outcome and keep implementation idle.
 
 **Phase 3.** Follow [local implementation](apply.md) on the selected findings. Preserve queued work, architecture, permissions, data behavior, wording and assets. Obey project branch, specialist, test and release rules. If a material choice falls outside scope, pause that part, explain the choice and continue independent authorized work. Compare approved references to actual local results at matching viewport, fixture, state and scroll. Correct in-scope differences, recapture and retest. Show both together and identify any missing comparison.
 
@@ -53,7 +53,9 @@ When verification is incomplete, lead with the missing evidence and the next cor
 3. Check the target project's QA, branch, release and access requirements.
 4. If a requirement remains open, record the reason and follow the [recheck procedure](guided-records.md#recover-a-blocked-report).
 5. For eligible work, show the exact version, full proposed release scope and named QA environment.
-6. Ask the separate deployment question from the checkpoint and wait for the owner's answer.
+6. Show the [owner handoff](workflow.md#owner-handoff). Ask the separate deployment question only if the exact current release lacks explicit permission. An eligible report alone grants none.
+
+**Phase 4.** Follow [release.md](release.md). Include the maintenance or recovery prompt alongside the final report. Record the actual outcome separately. On restart check that record before considering any delivery action.
 
 A completed report can describe blocked work. A passing test cannot establish visual acceptance. The deployment question grants no permission.
 

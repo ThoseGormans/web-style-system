@@ -40,7 +40,8 @@ Read [workflow.md](references/workflow.md). Use [guided review](references/guide
 1. Give the owner the whole package before asking for a choice.
 2. Present [1 visual decision](templates/GUIDED-DECISION.md) at a time unless the owner requests a batch. Keep the decision ID, recommendation and scope consistent across chat, reports and saved records.
 3. Rebuild the package with the recorded decisions for final approval.
-4. Use the internal handoff immediately when the owner approves the exact version, scope and next phase. Deployment requires separate authorization.
+4. At every phase boundary, including single-phase tasks and recovery, give the [owner handoff](references/workflow.md#owner-handoff) **in the same response** as the results. State what finished and was approved, the next phase, purpose, deliverables and recommendation. Include a ready-to-copy prompt with actual project, versions, decisions, exceptions and restrictions. Links alone are incomplete.
+5. Start already authorized work immediately. Never ask the owner to paste the prompt to unlock work they authorized. Otherwise explain the specific missing permission and offer the scoped request now. Respect stop or quit first. Deployment requires its own explicit grant.
 
 Stop or quit in chat or steering interrupts any mode. Save the checkpoint and wait for explicit resume. On resume, show the current phase, last decision and next allowed action. Reuse verified work and identify stale evidence before relying on it.
 
@@ -87,7 +88,7 @@ Phase 3 produces `IMPLEMENTATION-REVIEW.pdf`, a finding-status ledger and `AI-RE
 
 Keep the report available when QA is blocked. Lead with the missing evidence and next corrective step, including when 0 of 1 selected fixes are verified. Report completion gives no QA clearance or owner acceptance.
 
-Apply the target project’s QA rules. Only when eligible, show the exact version, full release scope and named QA environment. In guided review, then ask separately for deployment authorization.
+Apply the target project’s QA rules. Only when eligible, show the exact version, full release scope and named QA environment. Check separate release authority for this exact version, scope and environment. Ask only if missing.
 
 Phase 4 produces `RELEASE-HANDOFF.pdf` with observed source/deployment identity, permitted availability checks, exclusions and remaining owner review, plus `AI-CONTINUATION-PROMPT.md`. New handoffs use `AI-*` names; existing `CODEX-*` counterparts remain accepted as described in the compatibility guidance. A fictional release example must say **Simulated - not deployed**, with no invented deployment evidence. See the [phase templates](templates/START-STYLE-REVIEW.md).
 

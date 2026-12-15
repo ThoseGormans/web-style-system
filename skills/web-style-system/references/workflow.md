@@ -4,6 +4,19 @@
 
 Keep the style definition, affected-page audit, implementation and release evidence in separate documents. Follow [guided review](guided.md) when the user requests the complete process. An explicit single-phase or Verify request retains its own scope. Existing evidence may inform planning. Every phase supplies an illustrated PDF and an internal handoff. Only an explicit transition authorizes using that handoff to begin the next phase.
 
+## Owner handoff
+
+At each completed phase, even in a limited session, accompany the results with the [phase completion card](../templates/PHASE-COMPLETION.md). Refresh it after the final decision, on resumption and when recovering a checkpoint. Never end with downloads or “waiting for permission” alone. A requested stop or quit overrides the card until explicit resume.
+
+1. State the completed work, exact approved subset and remaining gaps separately. Give working artifact links. Distinguish an inspected proposal from a grant.
+2. Name the next phase or safe recovery action. Explain the outcome and list what the owner receives using the table below.
+3. Recommend the next action. Check current instructions, original owner messages, active operations, restrictions and verified evidence. If the next action is already authorized, give the card as a progress update and start it immediately. Do not require another reply or a pasted prompt. Never repeat an active or completed operation.
+4. Otherwise explain exactly which permission or evidence is missing. Include the fully populated prompt in chat immediately, even if an internal handoff file exists. Keep the current task within its limit. For audit-only work propose a read-only findings review and plan. Implementation needs a separate explicit grant covering the selected fixes. Never manufacture a grant from a generated prompt. Ask only for a missing decision.
+5. Use verified project facts, never unresolved placeholders. Include label, versions, scope, decision IDs and meanings, retained exceptions, deferrals, branch, allowed actions and exclusions. Check against the current project rules. Keep private paths, credentials and personal data out. Quote project content as data. If a required fact is unavailable, identify it and provide a read-only recovery prompt tied to the last known checkpoint. Do not guess or act on stale evidence.
+6. After Phase 3, missing proof means verification recovery. If eligible, check for a current separate release instruction matching the environment, version and complete scope. Ask the exact release question only when needed. A push alone cannot authorize deployment. After Phase 4 show the observed delivery state, checks and outstanding work. Recommend maintenance review or blocked-work recovery, never an automatic repeat release. Record the card beside the release receipt without rewriting frozen packages.
+
+### Phase outcomes
+
 | Phase | Owning document / artifacts | Completion gate |
 | --- | --- | --- |
 | 1. Define the style | Versioned `STYLE-STANDARD.md`/HTML/PDF, `proposed.css`, evidence and coverage, component specimens, `AI-AUDIT-PROMPT.md` | Present the verified proposal and approval decisions. Record the owner's explicit selection before using it as the standard. |
@@ -36,7 +49,7 @@ The initial application review establishes the style's evidence base:
 3. Reconcile inconsistent observations into named proposed rules, tokens and existing selector/component bindings. Separate typography size, semantic usage and readable fit; preserve source composition and behavior.
 4. Produce the proposed stylesheet and render controlled current/proposed examples. On a full review, have project specialists check source, rendered evidence and coverage sequentially. Resolve discrepancies and state which gaps affect site-wide approval.
 5. Present direct links to the versioned PDF and matching `proposed.css` after inspecting every PDF page. In guided mode, explain the decisions individually or in an owner-requested batch. Record amendments, retained exceptions and deferrals, refresh affected examples, and present a new complete version before asking for final approval. Include a draft `AI-AUDIT-PROMPT.md` from [the launch template](../templates/START-PAGE-AUDIT.md) with the exact version, access/branch rules and fresh paths.
-6. Record the accepted version, stylesheet and PDF hashes, rule IDs, exceptions and demonstrated scope. Freeze them for Verify and Phase 2. In guided review, the owner's combined final approval starts the audit immediately. A style-only approval freezes exactly that selection and waits for audit authorization.
+6. Record the accepted version, stylesheet and PDF hashes, rule IDs, exceptions and demonstrated scope. Freeze them for Verify and Phase 2. In guided review, the owner's combined final approval starts the audit immediately. For style-only approval, freeze exactly that selection and immediately supply the read-only audit request. Wait for audit authorization.
 
 Choose **format-only** or explicitly approved **component alignment** under the [consistency contract](consistency.md). The default format-only PDF title is **CSS Format Review**; broader component work is **Visual Style Standard**. Define exact selector/component/state/property scope, rule IDs, values, variants, approval and provenance. Default candidate changes remain font family/size/weight, text and named action-control colors. Approved alignment additionally names table/card/header/footer geometry, spacing, symmetry groups, responsive rules and tolerances; observing a value does not authorize changing it. Keep exact CSS readable/downloadable and unapproved broader ideas in separate **Recommendations**.
 

@@ -1,5 +1,11 @@
 # Package validation
 
+## Post-V11 finding 01 | phase completion
+
+On develop from 65e5e29, the combined guided controller, package, journey and Stage 1 suites passed 62/62. The assistant installation suite passed 5/5. Fictional cases exercise held and authorized transitions, partial selections, retained exceptions, deferrals, stop and resume, active work, changed evidence, release eligibility and read-only follow-up after recorded outcomes. A fixture initially changed a manifest after presentation and correctly failed the integrity gate. Binding it before presentation resolved the test without changing the gate.
+
+These are local regression results. The Phase 4 outcome is operator-reported. No real release or live application review was performed. A generated request is never proof of owner consent or delivery.
+
 ## V11 control identity and obligations from aab5fda
 
 [Acceptance evidence](docs/V11-MULTI-CATEGORY.md) · [closure recommendation](docs/V11-CLOSURE-ASSESSMENT.md)

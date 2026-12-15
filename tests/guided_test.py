@@ -132,6 +132,118 @@ class GuidedTests(unittest.TestCase):
         self.final()
         self.approve(["caption"])
 
+    def handoff(self, view, mode, phase, artifact):
+        card = view["continuation"]
+        self.assertEqual(card["mode"], mode)
+        self.assertIn(phase, card["nextPhase"])
+        self.assertIn(artifact, card["prompt"])
+        for key in ("completed", "purpose", "deliverables", "recommendation"):
+            self.assertTrue(card[key])
+        self.assertEqual(card, guided.status(self.path)["continuation"])
+        return card["prompt"]
+
+    def test_standards_only_offer_read_only_audit_then_resume_without_duplicate_approval(self):
+        self.apply("checkpoint", completed=[], remaining=["Review"], handoffContext={
+            "project":"Harbor Museum", "restrictions":["Existing exhibit branch", "No publishing"]})
+        self.present()
+        self.select(["body"])
+        self.choose("label", "defer", "Leave this for later", visualGap="Missing view")
+        self.final("approved-sheet-7")
+        held = self.approve(["body"], advance=False, reply="I approve the standard only")
+        prompt = self.handoff(held, "request", "Phase 2", "PAGE-AUDIT.pdf")
+        for value in ("Harbor Museum", "approved-sheet-7", "body", "label", "fictional exhibit",
+                      "Existing exhibit branch", "No publishing", "No application edits"):
+            self.assertIn(value, prompt)
+        with self.assertRaises(ValueError):
+            guided.active_approval(self.path, 1)
+        self.assertNotIn("continuation", guided.steering(self.path, "stop", "stop"))
+        self.assertNotIn("continuation", guided.status(self.path))
+        resumed = guided.steering(self.path, "resume", "Resume")
+        prompt = self.handoff(resumed, "request", "Phase 2", "AI-HANDOFF.md")
+        started = self.apply("proceed", reply=prompt, messageRef="owner-audit")
+        self.handoff(started, "continue", "Phase 2", "page-audit.json")
+        self.assertEqual(guided.active_approval(self.path, 1)[1]["ids"], ["body"])
+        self.assertNotIn("continuation", self.apply("operation-start", id="audit", description="Review"))
+        self.apply("operation-end", id="audit", outcome="done")
+        (self.root/"approved-sheet-7/brief.pdf").write_bytes(b"changed")
+        invalid = guided.status(self.path)
+        self.assertIn("evidenceIssue", invalid)
+        self.assertNotIn("continuation", invalid)
+        self.assertIn("Read only", invalid["recoveryPrompt"])
+
+    def test_direct_approval_and_legacy_recovery_use_the_verified_project(self):
+        self.present()
+        self.select(["body", "label"])
+        descriptor = self.package("gallery", ["body", "label"])
+        manifest = self.root/descriptor["manifest"]
+        document = json.loads(manifest.read_text())
+        document["project"] = {"name":"Lantern Hall"}
+        manifest.write_text(json.dumps(document))
+        self.bundles["gallery"]["artifacts"]["manifest"] = dict(
+            path=descriptor["manifest"], sha256=guided.file_hash(manifest))
+        self.apply("final", bundle=descriptor)
+        view = self.approve(["body"])
+        prompt = self.handoff(view, "continue", "Phase 2", "PAGE-AUDIT.pdf")
+        self.assertIn("Lantern Hall", prompt)
+        self.assertIn("body appearance", prompt)
+        self.assertNotIn("label appearance", prompt)
+        self.assertNotIn("question", view)
+
+    def test_plan_only_offer_and_selected_implementation(self):
+        self.to_audit()
+        self.present(("caption",))
+        self.select(["caption"])
+        self.final()
+        prompt = self.handoff(self.approve(["caption"], False, "I approve the plan only"),
+                              "request", "Phase 3", "IMPLEMENTATION-REVIEW.pdf")
+        self.assertIn("caption", prompt)
+        self.assertIn("final1", prompt)
+        self.assertIn("final2", prompt)
+        with self.assertRaises(ValueError):
+            guided.active_approval(self.path, 2)
+        self.handoff(self.apply("proceed", reply=prompt, messageRef="owner-fixes"),
+                     "continue", "Phase 3", "AI-RELEASE-PROMPT.md")
+
+    def test_release_report_recovers_without_repeating_release(self):
+        self.to_implementation()
+        report = self.apply("finish", bundle=self.report("delivery"))
+        prompt = self.handoff(report, "release-review", "Phase 4", "RELEASE-HANDOFF.pdf")
+        for text in ("Fictional test environment", "Fictional caption fix", "delivery", "Read only"):
+            self.assertIn(text, prompt)
+        self.assertIn("question", report)
+        pdf = self.root/"RELEASE-HANDOFF.pdf"
+        pdf.write_bytes(b"%PDF-fictional")
+        end = self.apply("release-report", path=pdf.name, outcome="simulated")
+        self.assertNotIn("question", end)
+        self.assertFalse(end["qa"]["eligible"])
+        self.handoff(end, "review", "Outstanding", "release check summary")
+        guided.steering(self.path, "stop", "stop")
+        recovered = guided.steering(self.path, "resume", "Resume")
+        self.assertIn("simulated", recovered["continuation"]["prompt"])
+        self.assertNotIn("question", recovered)
+        with self.assertRaises(ValueError):
+            self.apply("deploy")
+        pdf.write_bytes(b"changed")
+        self.assertNotIn("continuation", guided.status(self.path))
+
+    def test_operator_delivery_record_only_recommends_maintenance(self):
+        self.to_implementation()
+        self.apply("finish", bundle=self.report("delivery"))
+        with self.assertRaises(ValueError):
+            self.apply("release-report", path="../outside.pdf", outcome="delivered")
+        (self.root/"release.pdf").write_bytes(b"%PDF-test")
+        view = self.apply("release-report", path="release.pdf", outcome="delivered")
+        self.handoff(view, "review", "Maintenance", "prioritized remaining work")
+        self.assertNotIn("question", view)
+
+    def test_missing_verification_never_recommends_deployment(self):
+        self.to_implementation()
+        view = self.apply("finish", bundle=self.report("blocked", verified=False))
+        self.handoff(view, "recover", "Phase 3", "recheck results")
+        self.assertNotIn("question", view)
+        with self.assertRaises(ValueError):
+            self.apply("release-report", path="blocked/brief.pdf", outcome="delivered")
+
     def test_resume_reports_actual_decision_and_remaining_work(self):
         self.assertIsNone(guided.status(self.path)["progress"]["reviewedChecks"])
         self.assertIn("unknown", guided.status(self.path)["progress"]["summary"])
@@ -386,6 +498,7 @@ class GuidedTests(unittest.TestCase):
         self.present(("caption",))
         self.choose("caption", "defer", "Defer it", visualGap="Missing visual")
         self.assertEqual(self.final()["step"], "no-fixes")
+        self.handoff(guided.status(self.path), "review", "Phase 2", "coverage")
         with self.assertRaises(ValueError):
             self.approve(["caption"])
 
@@ -393,6 +506,7 @@ class GuidedTests(unittest.TestCase):
         self.present(("body",))
         self.choose("body", "defer", "Defer", visualGap="No comparable view")
         self.assertEqual(self.final()["step"], "no-rules")
+        self.handoff(guided.status(self.path), "review", "Phase 1", "coverage")
 
     def batch_cards(self, *ids):
         folder = self.state()["initial"]["descriptor"]["folder"]
@@ -464,6 +578,7 @@ class GuidedTests(unittest.TestCase):
         self.assertEqual(register(1, "caption", rule)["step"], "final")
         frozen = self.approve(["caption"])["approvals"]["1"]
         self.assertEqual(frozen["retainedExceptionIds"], ["caption"])
+        self.assertIn('"exceptions":["caption"]', guided.status(self.path)["continuation"]["prompt"])
         self.assertEqual(frozen["bundle"]["decisionHistory"]["items"][0]["choice"], "retained")
         audit = {"classification":"exception", "exceptionApproval":{"by":"Fictional owner","scope":"caption","at":"today"}}
         self.assertEqual(register(2, "caption", audit)["step"], "no-fixes")

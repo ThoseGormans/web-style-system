@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## Post-V11 finding 01 | phase completion
+
+An owner received final standards approval and download links but had to ask what came next. The guided hold preserved permission boundaries while omitting the actionable request. [Owner handoffs](skills/web-style-system/references/workflow.md#owner-handoff) now accompany results in all four phases. Recover from current evidence and approvals. Continue authorized work without another confirmation.
+
 ## V11 | functionally closed by David at 3ad8392
 
 [Closure review](docs/V11-CLOSURE-ASSESSMENT.md) · [independent measurements](docs/V11-MULTI-CATEGORY.md) · [acceptance matrix](docs/V11-ACCEPTANCE.md) · [regression and scanner scope](VALIDATION.md)

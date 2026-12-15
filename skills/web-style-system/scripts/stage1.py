@@ -378,7 +378,7 @@ def write_companions(folder, data, stats):
               f"[Decision register]({REGISTER})\n\n"
               "Use the owner's dated final decision for the exact version, hashes, rule IDs, exceptions and scope. "
               "In a guided run, consume this handoff as soon as the owner approves the revised package and proceeding "
-              "to Phase 2. For Phase 1 only, wait for a separate Phase 2 request. A separate Stage 2 request also works. "
+              "to Phase 2. For Phase 1 only, offer the populated audit request in chat and await separate permission. A separate Stage 2 request also works. "
               "Compare the delivered stylesheet hash with the approval and build records. Resolve a mismatch before auditing. "
               "Then use the installed START-PAGE-AUDIT.md template with those decisions, the coverage matrix, "
               "the existing branch and access instructions, and fresh reviewed and private output paths.\n")
