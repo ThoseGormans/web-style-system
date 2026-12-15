@@ -52,6 +52,16 @@ All applications ▾　 Platform ▾　 Severity ▾　 Status ▾　 Age ▾
     assert.equal(await rows.count(),n)
     await page.getByText('Reset',{exact:true}).click()
    }
+   if(live){
+    const choices=page.locator('select')
+    await choices.nth(1).selectOption('iOS')
+    assert.equal(await choices.nth(4).locator('option[value="never-verified"]').count(),1)
+    await choices.nth(4).selectOption('never-verified')
+    assert.equal(await rows.count(),1)
+    await choices.nth(4).selectOption('current')
+    assert.equal(await rows.count(),0)
+    await page.getByText('Reset',{exact:true}).click()
+   }
    await rows.first().locator('a').click()
    await page.waitForSelector('#detail h1:focus')
    await layout()
@@ -122,6 +132,12 @@ All applications ▾　 Platform ▾　 Severity ▾　 Status ▾　 Age ▾
     await page.locator('nav a[href="'+href+'"]').click()
     await page.waitForSelector('h1:focus')
     await layout()
+    if(live && href==='#measures'){
+     const metrics=await page.locator('#detail').innerText()
+     assert.match(metrics,/Independently confirmed native deliveries · Unknown/)
+     assert.match(metrics,/Eligible edits · 2/)
+     assert.match(metrics,/Fresh deliveries · 2/)
+    }
    }
    await page.close()
    const ref=await browser.newPage({viewport:{width,height},offline:true})

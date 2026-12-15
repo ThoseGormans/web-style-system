@@ -1,5 +1,9 @@
 # Package validation
 
+## V9 dashboard, timing and recovery
+
+Eight portfolio cases passed. Reproduced the stale native label and missing combined freshness option before fixing both. Final headless browser checks at 320, 390 and 1280 CSS px passed on the regenerated portfolio. Three identities, nine design comparisons, four finding links, five filters, scoped freshness, keyboard focus, anchored measures and no page errors at each width. Measured summary data and retained interrupted-cache timing appear in the [performance report](docs/V9-SCALE.md). Earlier layout, startup and assertion failures remain part of the local test history.
+
 ## V9 isolated verification and lookup
 
 Two independent fixture batches each completed 27 Chromium 151 sessions, peak three, all closed with no driver lifecycle errors. Rebuilt after the source-race fix. The simulated Stop in Harbor corrected three consumers. Papertrail reported three Adjust views in preview without modifying its CSS. Exactly one new primary receipt per changed simulated turn. Initial restricted setup failures retained. No native credit.

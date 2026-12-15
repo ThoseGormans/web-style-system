@@ -1,4 +1,4 @@
-const {apps, mode, generated, totals} = JSON.parse(document.querySelector('#snapshot').textContent)
+const {apps, mode, generated, totals, measures: overall} = JSON.parse(document.querySelector('#snapshot').textContent)
 const portfolio = document.querySelector('#portfolio')
 const detail = document.querySelector('#detail')
 function el(tag, ...items) {
@@ -54,7 +54,7 @@ const application = filter('Application',apps.map((a,i)=>a.name+' · '+(i+1)))
 const system = filter('Platform',apps.flatMap(a=>a.platforms.map(platform)))
 const severity = filter('Severity',['high','medium','low'])
 const outcome = filter('Verification',['Match','Adjust','Unverified'])
-const freshness = filter('Freshness',apps.map(a=>a.status))
+const freshness = filter('Freshness',apps.flatMap(a=>[a.status,...a.coverage.map(c=>c.status)]))
 const expand = el('button','Filters')
 expand.setAttribute('aria-expanded','false')
 expand.className = 'expand'
@@ -86,7 +86,8 @@ function refresh() {
   const issues = []
   apps.forEach((a,i) => {
     if (application.selectedIndex && application.selectedIndex!==i+1) return
-    if (freshness.value && freshness.value!==a.status) return
+    if (freshness.value && !(system.value==='' && freshness.value===a.status) &&
+        !a.coverage.some(c=>(!system.value || platform(c.platform)===system.value) && c.status===freshness.value)) return
     if (system.value && !a.platforms.map(platform).includes(system.value)) return
     const findings = a.findings.filter(matches)
     if (severity.value && !findings.length) return
@@ -125,9 +126,11 @@ function measures(app) {
     metrics('Governance', [
       ['Recurring defects',app.recurring],['Oldest decision (days)',app.decisionAgeDays],
       ['Scoped exceptions',app.exceptions]]),
-    metrics('Automatic verification', [
+    metrics('Recorded hook and watcher events', [
       ['Eligible edits',delivery?.eligible],['Fresh deliveries',delivery?.fresh],
-      ['Missed',delivery?.missed],['Duplicate receipts',delivery?.duplicateReceipts]]),
+      ['Missed',delivery?.missed],['Duplicate receipts',delivery?.duplicateReceipts],
+      ['Interruptions',delivery?.interrupted],['Manual reviews of edits',delivery?.manual],
+      ['Independently confirmed native deliveries',delivery?.nativeConfirmed]]),
     metrics('Corrections', [
       ['Attempted repairs',repairs?.attempted],['Verified',repairs?.verified],
       ['Failed',repairs?.failed],['Rollbacks',repairs?.rollbacks],['Interruptions',repairs?.interruptions]]))
@@ -165,7 +168,17 @@ function show() {
   portfolio.hidden = !!app || !!panel
   if (panel) {
     const [, [title,content]]=panel
-    detail.replaceChildren(el('h1',title),caption(),...apps.map(a=>
+    const summary = []
+    if (overall && panel[0]==='measures') {
+      summary.push(el('h2','Active portfolio'),el('p','Scoped journal through the snapshot date. Recorded events can include simulations.'),
+        measures(overall))
+    }
+    if (overall && panel[0]==='standards') {
+      const decisions = Object.entries(overall.adoption || {})
+      summary.push(el('p',overall.adoption == null ? 'Portfolio decisions unknown' :
+        decisions.map(([key,n])=>key+' · '+n).join(' / ') || 'No shared decisions'))
+    }
+    detail.replaceChildren(el('h1',title),caption(),...summary,...apps.map(a=>
       el('section',el('h2',link(a.name+' ›',destination(a))),el('small',a.status),content(a))))
   }
   if (app) {

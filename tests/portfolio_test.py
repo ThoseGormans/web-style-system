@@ -109,3 +109,39 @@ class Portfolio(unittest.TestCase):
             portfolio.snapshot(self.store)
         with self.assertRaises(ValueError):
             portfolio.dashboard(self.store)
+
+    def test_manual_and_hook_observations_do_not_establish_live_delivery(self):
+        rows = [
+            dict(eligible=True,observer='manual',origin='manual',run='first',duplicates=0),
+            dict(eligible=True,observer='PostToolUse',origin='Stop',run='second',duplicates=0),
+            dict(eligible=True,observer='PostToolUse',origin=None,outcome='Missing',duplicates=0),
+            dict(eligible=False,observer='Stop',origin='manual',run='second',duplicates=0)]
+        counts = portfolio.delivery(rows)
+        self.assertEqual(counts,dict(eligible=2,fresh=1,missed=1,duplicateReceipts=0,
+                                     nativeConfirmed=None,manual=1,interrupted=None))
+        app = dict(status='current',delivery=counts,repairs={},rules=[],exceptions=0,
+                   recurring=0,decisionAgeDays=None)
+        total = portfolio.measures([app,app,dict(status='archived')])
+        self.assertEqual(total['delivery']['eligible'],4)
+        self.assertIsNone(total['delivery']['nativeConfirmed'])
+        self.assertIsNone(total['repairs']['attempted'])
+
+
+    def test_missing_and_stale_v8_cells_never_labelled_current(self):
+        import v8_platform_test as native
+        from datetime import timedelta
+        r = native.Reader()
+        self.addCleanup(r.doCleanups)
+        r.setUp()
+        r.submit(r.bundle('web'))
+        r.time -= timedelta(days=90)
+        r.submit(r.bundle('ios'))
+        data = native.project(r.home,r.plan)
+        app = dict(id='fixture',platforms=['web','ios','android'],findings=[])
+        rows = portfolio.platform_rows(app,data)
+        self.assertEqual([c['status'] for c in rows],['current','stale','never-verified'])
+        self.assertEqual(sum(c['required'] for c in rows),data['metrics'][1]['denominator'])
+        self.assertEqual(sum(c['fresh'] for c in rows),data['metrics'][1]['numerator'])
+        for row in rows[1:]:
+            self.assertEqual(row['fresh'],0)
+            self.assertGreater(row['counts']['Unverified'],0)

@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V9 portfolio evidence and measurements
+
+[Performance record](docs/V9-SCALE.md). Both isolated V8 comparisons met the added 10% lookup budget. Earlier development misses remain recorded. Snapshot medians for 10 and 50 applications met their budgets. UI reports event observations separately from independent native delivery.
+
 ## V9 identity-bound lookup and correction isolation
 
 A portfolio open validates the same evidence as standalone lookup. Snapshot and fresh inspection remain separate. Rechecked the registered identity before the final source comparison. Local fictional trials preserved the existing correction policy for every project.

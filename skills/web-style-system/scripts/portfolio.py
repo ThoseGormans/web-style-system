@@ -67,7 +67,16 @@ def platform_rows(app, projection):
         counts = Counter(status for c in cells for status in c['checks'].values())
         require(set(counts) <= {'Match','Adjust','Unverified'}, 'Unknown platform status.')
         if counts:
-            rows.append(coverage(name,'current',dict.fromkeys(('Match','Adjust','Unverified'),0)|dict(counts)))
+            if all(c['availability']!='supported' for c in cells):
+                status = 'unsupported'
+            elif counts['Match'] or counts['Adjust']:
+                status = 'current'
+            elif any(c.get('captured') or any(f['message'].startswith('Mapping changed.')
+                      for f in c['findings']) for c in cells):
+                status = 'stale'
+            else:
+                status = 'never-verified'
+            rows.append(coverage(name,status,dict.fromkeys(('Match','Adjust','Unverified'),0)|dict(counts)))
         else:
             rows.append(coverage(name,'unsupported'))
     for f in projection['findings']:
@@ -100,6 +109,51 @@ def comparisons(run):
     return facts
 
 
+def delivery(rows, interrupted=None):
+    edits = [r for r in rows if r['eligible']]
+    hooks = [r for r in edits if r['observer'] in ('PostToolUse','Stop','watch')]
+    return dict(eligible=len(hooks),fresh=sum(bool(r.get('run')) and r.get('origin') in
+                ('PostToolUse','Stop','watch') for r in hooks),
+                missed=sum(r.get('outcome')=='Missing' for r in hooks),
+                duplicateReceipts=sum(r['duplicates'] for r in hooks),
+                manual=sum(r.get('origin')=='manual' for r in edits),
+                interrupted=interrupted,nativeConfirmed=None)
+
+
+def journal_metrics(root,home,saved):
+    from verify_metrics import records, INVENTORY_GAP
+    plan = state.read_plan(root,state.load(local(home,'config.json'))['plan'])
+    warnings = set()
+    rows = records(home,plan,saved,warnings,dashboard=False)
+    require(INVENTORY_GAP not in warnings,'Incomplete edit inventory.')
+    count = 0
+    for row in rows:
+        if not row['eligible'] or row['observer'] not in ('PostToolUse','Stop','watch'):
+            continue
+        marker = local(home,'interruptions/'+row['id']+'.json')
+        if marker.exists():
+            require(state.load(marker)['editId']==row['id'], 'Unbound interruption marker.')
+            count += 1
+    return delivery(rows,count)
+
+
+def measures(apps):
+    active = [a for a in apps if a['status']!='archived']
+    def sums(group, keys):
+        result = {}
+        for key in keys:
+            values = [a.get(group,{}).get(key) for a in active]
+            result[key] = sum(values) if values and None not in values else None
+        return result
+    rules = Counter(r['status'] for a in active for r in a.get('rules',[]))
+    return dict(delivery=sums('delivery',('eligible','fresh','missed','duplicateReceipts',
+                                         'manual','interrupted','nativeConfirmed')),
+                repairs=sums('repairs',('attempted','verified','failed','rollbacks','interruptions')),
+                recurring=total(active,'recurring'),exceptions=total(active,'exceptions'),
+                decisionAgeDays=max((a.get('decisionAgeDays') or 0 for a in active),default=0) or None,
+                adoption=dict(rules) if all(a.get('rules') is not None for a in active) else None)
+
+
 def project(store, entry, app):
     import correction_policy
     from shared_standards import summary
@@ -124,8 +178,9 @@ def project(store, entry, app):
                (' · recheck source' if r['changed'] is not False else '') for r in shared) or 'No recorded adoption')
     corrections = result.get('corrections',{}).get('metrics',{})
     app['repairs'] = {k:corrections.get(k) for k in ('attempted','verified','failed','rollbacks','interruptions')}
-    app['delivery'] = {k:m.get(k) for k in ('eligible','fresh','missed','duplicateReceipts')}
-    if result.get('platforms'):
+    app['delivery'] = journal_metrics(root,home,saved)
+    if 'platforms' in result:
+        require(result['platforms'],'Unverifiable platform history.')
         app['coverage'] = platform_rows(app,result['platforms'])
     else:
         counts = result['counts']
@@ -156,7 +211,7 @@ def project(store, entry, app):
 
 
 def total(rows, field):
-    return None if any(row[field] is None for row in rows) else sum(row[field] for row in rows)
+    return None if any(row.get(field) is None for row in rows) else sum(row[field] for row in rows)
 
 
 def inspect_app(store, entry, prior):
@@ -213,11 +268,13 @@ def check_snapshot(app):
         require(not app['findings'] and not app.get('receipt') and 'comparisons' not in app,invalid)
     for c in app['coverage']:
         require(c['required'] is None or number(c['required']),invalid)
-        if c['status']=='current':
+        if c['counts'] is not None:
             counts = c['counts']
+            require(c['status']=='current' or (c['status'] in ('unsupported','stale','never-verified')
+                    and c['fresh']==0),invalid)
             require(live and set(counts)=={'Match','Adjust','Unverified'} and
                     all(number(v) for v in counts.values()) and
-                    c==coverage(c['platform'],'current',counts),invalid)
+                    c==coverage(c['platform'],c['status'],counts),invalid)
         else:
             require(c['counts'] is None and c['fresh']==0 and
                     (c['status'] in ('unsupported','never-verified') if live else c['status']==app['status']),invalid)
@@ -238,7 +295,8 @@ def saved(store):
     for app in data['apps']:
         check_snapshot(app)
     require(data.get('bindings')==[state.digest(a) for a in data['apps']], 'Snapshot ownership changed.')
-    require(data['schema']=='portfolio/9' and data['totals']==aggregate(data['apps']),
+    require(data['schema']=='portfolio/9' and data['totals']==aggregate(data['apps'])
+            and data['measures']==measures(data['apps']),
             'Invalid portfolio summary.')
     return safe(data)
 
@@ -252,6 +310,7 @@ def snapshot(store, app_id=None):
         report['apps'] = [a for a in report['apps'] if a['id']==app_id]
         require(report['apps'], 'Unknown application.')
         report['totals'] = aggregate(report['apps'])
+        report['measures'] = measures(report['apps'])
         report['bindings'] = [state.digest(a) for a in report['apps']]
     report['mode'] = 'snapshot'
     return report
@@ -269,7 +328,7 @@ def validate(store, app_id=None):
     apps = [inspect_app(store,row,prior.get((row['id'],row['checkout']),{})) for row in selected]
     require(registry.entries(store)==rows,'Registration changed during review.')
     return safe(dict(schema='portfolio/9',mode='validated',generated=now(),registry=state.digest(rows),
-                     bindings=[state.digest(a) for a in apps],apps=apps,totals=aggregate(apps)))
+                     bindings=[state.digest(a) for a in apps],apps=apps,totals=aggregate(apps),measures=measures(apps)))
 
 
 def refresh(store):
