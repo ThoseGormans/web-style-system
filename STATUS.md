@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V10 executive dashboard
+
+A read-only executive view and application drill-down retain the existing V9 reports. David retains V10 visual and usability acceptance.
+
 ## V10 outcome evaluation
 
 Separate six review outcomes from raw measurements. [KPI definitions](docs/V10-KPI.md) describe the counting rules. Integration is in progress.

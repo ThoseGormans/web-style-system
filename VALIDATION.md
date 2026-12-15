@@ -1,5 +1,9 @@
 # Package validation
 
+## V10 dashboard validation
+
+Chromium 151.0.7922.34, offline, at 320, 390 and 1280 CSS pixels. Initial focus theft and unclear evidence freshness were caught and fixed. The dashboard harness checked eight selectors, keyboard focus, enlarged text, escaped input and no external requests. The integrated fictional review checked six actual comparison pairs per width, identity, UTC, revision, 22 KPI groups and summary links. No speech or native platform credit.
+
 ## V10 outcome tests
 
 From tests run python -B -m unittest enterprise_evaluation_test. Nine groups passed. Forty-six selected legacy typography, list and required-field regression checks passed separately. No native or speech credit.
