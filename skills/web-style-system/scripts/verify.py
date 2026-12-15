@@ -293,7 +293,18 @@ def inventory(root,home,config,trigger,full=False,observe=False,turn=None,recove
 
 def brief(data):
     summary=data["summary"]
-    return dict(**({"preferenceReview":("exports/" if "imageStore" in data else "runs/")+data["runId"]+"/PREFERENCES.html"} if "preferences" in data else {}),
+    extra={}
+    if "preferences" in data:
+        view=data["preferences"]
+        counts=dict(Match=0,mandatory=0,advisory=0,Unverified=0,unknowns=len(view["unknowns"]))
+        for check in view["checks"]:
+            label=check["outcome"]
+            if label=="Adjust":
+                label="advisory" if check["advisory"] else "mandatory"
+            counts[label]+=1
+        folder="exports/" if "imageStore" in data else "runs/"
+        extra=dict(preferenceReview=folder+data["runId"]+"/PREFERENCES.html",preferenceCounts=counts)
+    return dict(**extra,
                 outcome=summary["outcome"],nextAction=summary["nextAction"],affected=data["impact"]["affected"],
                 excluded=data["impact"]["excluded"],runId=data["runId"],trigger=data["trigger"],
                 observedBy=data["impact"].get("trigger",data["trigger"]),

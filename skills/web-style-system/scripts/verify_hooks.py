@@ -237,7 +237,17 @@ def stop_guidance(result):
         return f"Check the current evidence before reporting. {dashboard}"
     summary = ", ".join(f"{label} {counts[label]}" for label in labels)
     if result.get("preferenceReview"):
-        summary += ". Review preference outcomes in the saved PREFERENCES.html beside the report"
+        view=result["preferenceReview"]
+        totals=result.get("preferenceCounts")
+        if (view not in (f"runs/{run}/PREFERENCES.html",f"exports/{run}/PREFERENCES.html")
+                or not isinstance(totals,dict)
+                or set(totals)!={"Match","mandatory","advisory","Unverified","unknowns"}
+                or not all(type(n) is int and 0 <= n < 2**53 for n in totals.values())):
+            return f"Check the current preference evidence before reporting. {dashboard}"
+        summary=(f"Style checks: {summary}. Preference checks: Match {totals['Match']}, "
+                 f"mandatory Adjust {totals['mandatory']}, advisory Adjust {totals['advisory']}, "
+                 f"Unverified {totals['Unverified']}. Unmapped scope {totals['unknowns']}. "
+                 f"Preference report {PRIVATE}/{view}")
     return (f"{summary}. Report this scope and any gaps. "
             f"The ledger is {PRIVATE}/runs/{run}/page-verification.json. {dashboard}")
 

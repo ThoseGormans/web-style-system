@@ -1,5 +1,17 @@
 # Package validation
 
+## V11 follow-up from 738b7d7
+
+See [native trials and scan coverage](docs/V11-NATIVE.md), [acceptance boundaries](docs/V11-ACCEPTANCE.md) and [192 additional timing pairs](docs/V11-FOLLOWUP-PERFORMANCE.md). All six authorized starts were used. Windows junctions passed seven cases and offline Linux file links passed two with matched controls. Direct speech and native mobile validation remain deferred.
+
+The initial feedback regression exposed a missing behavior breakdown beside successful style counts. Separate labels now include mandatory and advisory adjustments and unknown coverage. Both targeted feedback tests passed including packed path and malformed-count cases. Chromium satisfied all 35 behavior harness expectations including two new second-row defects, with two logged connection resets. The scale rerun met 26/32 group ceilings with other local work active. Relative, editor latency and equivalent token targets remain open. No functional closure claim.
+
+Final Windows ordinary regression ran 725 cases in 434.357 seconds. 724 passed, none failed and the one dedicated-driver case skipped in discovery. The explicit compatibility run with Chromium 151 passed both tests including that skip. The second feedback guard test was added after full discovery and passed in the two-test focused run. Node passed 139/139. Nine link cases were assessed separately as above. Counts overlap.
+
+Installing the 138-file package into a new temporary folder took 0.212 s with preinstalled dependencies. The helper help command took 0.277 s. The installed entry phrase and preference helper bytes were checked. This does not establish natural-language invocation, first dependency installation, user comprehension or new trust. See [observation protocol](docs/V11-FIRST-USE.md).
+
+The 588-file follow-up candidate was scanned with Gitleaks and ClamAV, with no leaks reported or infections found. CodeQL rechecked all six changed Python files within 186 Python files. Unchanged JavaScript findings, exclusions and pinned dependency scope are in [V11 native validation](docs/V11-NATIVE.md). No hosted validation or publication.
+
 ## V11 regression and limits
 
 Windows ordinary suite initially ran 701 with nine failures and eight errors during edits and Git environment issues. All 17 passed isolated. A stable 709-case run had 704 passes and five Git setup errors. All five passed separately. The subsequent 719-case run put these five first before environment-patching cases, preserving the empty helper setting. 718 passed and one driver-only test skipped in 386.338 s. Nine link-dependent cases separately excluded pending junction/Linux authorization. The run began after navigation isolation and overlapped final header and decision-label fixes. The follow-up V11 discovery run covered the latest files including additions, 55 passed and one skipped of 56. The skipped browser test passed in the separate two-case Chromium compatibility run. Node 139/139. Counts overlap and are not additive.

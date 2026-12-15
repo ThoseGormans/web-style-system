@@ -1,5 +1,13 @@
 # Web Style System development status
 
+## V11 native and platform follow-up — still open
+
+[Acceptance matrix](docs/V11-ACCEPTANCE.md) · [native results and security](docs/V11-NATIVE.md) · [first-use protocol](docs/V11-FIRST-USE.md) · [paired measurements](docs/V11-FOLLOWUP-PERFORMANCE.md)
+
+26/30 demonstrated in the stated test scope. Installed one-command onboarding and discovery coverage are partial. Unassisted novice use is pending. Performance missed its budget. David retains visual, usability and closure acceptance. No new release or trust authorization is implied.
+
+Six ordinary editor edits produced one source-bound receipt each, with no watcher. Temporary trust removed. Feedback now separates style counts from behavioral failures and advice. Added hidden and missing second-row checks, a scoped exception test and feedback guard tests. Retain initial command failures, incomplete editor response compliance, Chromium interruption risk and all prior limitations. Earlier checkpoint sections below are historical.
+
 ## V11 local validation checkpoint — open
 
 [Acceptance and recovery](docs/V11-ACCEPTANCE.md) · [coverage](docs/V11-COVERAGE.md) · [performance](docs/V11-PERFORMANCE.md). On the V11 feature branch only. 18 of 30 demonstrated in the stated scope, nine partial, two pending and one missed budget. No formal closure. The onboarding driver covers bounded fictional comparisons. Installed assistant entry, novice use and live editor delivery remain unproved. Retain legacy controls, limitations, approvals and all outstanding targets.

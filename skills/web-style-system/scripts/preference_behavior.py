@@ -7,7 +7,7 @@ import re
 from verify_state import endpoint, require
 
 VARIANTS=("inline","navigation","visible","native","icon","unsafe","broken","partial",
-          "hidden","missing","keyboard","focus","accordion","rows","leak","expanded","nested")
+          "hidden","missing","keyboard","focus","accordion","rows","rows-hidden","rows-missing","leak","expanded","nested")
 
 VARIANTS+=tuple("slim-"+name for name in VARIANTS)
 
@@ -24,7 +24,7 @@ def fixture(kind,revision=None):
             '<html lang="en" data-wss-role="guest" data-wss-state="default" data-wss-theme="light" '
             f'data-wss-fixture="training"><head><meta name="wss-revision" content="{revision}">')
     items=[]
-    for index in range(2 if kind=="rows" else 1):
+    for index in range(2 if kind.startswith("rows") else 1):
         suffix=str(index) if index else ""
         trigger="trigger"+suffix
         panel="panel"+suffix
@@ -36,13 +36,15 @@ def fixture(kind,revision=None):
             body=content
         elif kind=="native":
             body=f'<details><summary id="trigger">Details</summary>{content}</details>'
-        elif kind=="missing":
+        elif kind=="missing" or (kind=="rows-missing" and index==1):
             body="<span>Unavailable</span>"
         elif kind=="unsafe":
             body='<form><button id="trigger">Details</button></form>'
         else:
             attrs={"icon":'aria-label="Details"', "hidden":"hidden"}.get(kind,"")
             text="▼" if kind=="icon" else "Details"
+            if kind=="rows-hidden" and index==1:
+                attrs="hidden"
             tag="span" if kind=="keyboard" else "button"
             if tag=="span":
                 attrs='role="button" tabindex="0"'
@@ -276,7 +278,7 @@ def check(session,plan):
                 dropdown:!!document.querySelector('select'),decoration:!!document.querySelector('nav span')};
             """,[])
         require(all(negatives.values()),"Unsettled control.")
-        rows=[_observe(read,key,pointer,i) for i in range(2 if kind.removeprefix("slim-")=="rows" else 1)]
+        rows=[_observe(read,key,pointer,i) for i in range(2 if kind.removeprefix("slim-").startswith("rows") else 1)]
         require(cdp("Page.getResourceTree")["frameTree"]["frame"]["loaderId"]==frame["loaderId"],
                 "Page replaced.")
         return evaluate(rule,dict(complete=True,rows=rows,controls=negatives,source=sha256(source.encode()).hexdigest()))

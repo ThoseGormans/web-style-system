@@ -13,7 +13,7 @@ from preference_store import applicable
 CASES={
     "inline":"inline","navigation":"navigation","native":"inline","visible":"visible",
     "keyboard":"inline","icon":"inline","accordion":"inline","expanded":"inline",
-    "nested":"inline","rows":"inline","broken":"invalid","hidden":"invalid",
+    "nested":"inline","rows":"inline","rows-hidden":"invalid","rows-missing":"invalid","broken":"invalid","hidden":"invalid",
     "leak":"invalid","focus":"invalid","missing":"invalid",
     "partial":"unknown","unsafe":"unknown","changed":"unknown",
     "interstitial":"unknown","dom":"unknown","malformed":"unknown","fake-action":"unknown",
@@ -151,6 +151,8 @@ def exercise(driver,server,case,origin,kind,revision):
             assert applicable(dict(scoped,exceptions=[]),"orders",before)
             assert probe.evaluate(scoped,observed)["outcome"]=="Adjust"
             assert not applicable(dict(scoped,decision="undecided"),"shipments",before)
+        if case in ("rows-hidden","rows-missing"):
+            assert [r["accessible"] for r in observed["rows"]]==[True,False],observed
         if expected=="invalid":
             assert probe.evaluate(dict(rule,decision="preferred"),observed)["mandatory"]
         if expected=="visible":
