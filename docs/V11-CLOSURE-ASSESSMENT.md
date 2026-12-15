@@ -1,6 +1,6 @@
 # V11 design preferences | functional closure assessment
 
-**Recommend functional closure with documented limitations, subject to David’s visual, usability and closure acceptance.** This local follow-up to aab5fda on feature/v11-design-preferences demonstrates 28/30 [acceptance cases](V11-ACCEPTANCE.md) in the stated scope. The two remaining cases are authorized carry-forwards. No publication is proposed.
+**Functionally closed by David.** The accepted implementation is 3ad8392e23fd155a0e144f16356f66626161738f on feature/v11-design-preferences. The [acceptance matrix](V11-ACCEPTANCE.md) remains at 28/30 demonstrated (93.33%). Human novice observation (19), unmet performance targets (28) and inherited platform validation remain open without pass credit. Previous approvals, controls and evidence stand. Closure grants no application-specific consent or release authority.
 
 ## Owner experience
 
@@ -48,10 +48,6 @@ The new paired case uses v11sheetdual/pair-dual images and dual.html. One compar
 
 Local evidence v11sheet664653e includes pair-review and pair-result images at 1280, 390 and 320 px. Eleven captures matched prior build captures byte for byte. The left panel reconstructs the proposal and the right shows Chromium 151. Larger controls, authority and freshness text, the evidence drawer and mobile scrolling are intentional differences. No original pixel reference or owner acceptance is inferred. The grouped renderer preserves those single-choice captures. The native Orders review-page image illustrates first use separately.
 
-## Owner checklist
+## Owner decision record
 
-- [ ] Review desktop and mobile sheets, results, status wording and touch controls.
-- [ ] Confirm the distinction between proposed, preferred and required, and whether setup and restart are understandable.
-- [ ] Review the new independent score, six first-run misses, extra hints and the distinction between detection and runtime proof.
-- [ ] Review current scanner evidence, known browser risks and unverified platforms.
-- [ ] Decide visual acceptance, usability and functional closure explicitly. None follows automatically from a local commit.
+David explicitly accepted the dashboard and approval sheet visuals, usability, documented classification limitations, validation results and functional closure recommendation. Missed categories and extra suggestions remain recorded. Discovery alone cannot prove behavior.

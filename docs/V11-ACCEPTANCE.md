@@ -51,7 +51,7 @@ J = journey_browser with fresh discovery then Harbor and Papertrail. B = behavio
 |27|Edit shared dependency, rename page, edit during lookup|Pass across S and native evidence. Dependency fan-out, route loss and racing reads were exercised separately from live duplicate prevention.|
 |28|Measure enabled and disabled costs against V10|Carried forward, unpassed. Latest paired groups 26/32. The earlier populated group met 6/8 budgets. See the follow-up measurements and separate native report. Browser-backed scale and equivalent token comparisons remain open.|
 |29|Preserve required fields, paging, focus, correction authority and readback|Pass in C plus archived V10 readback. Controls exercised separately from the verification plan. No old-client approval of new behavior.|
-|30|Use sheet at three widths with keyboard and enlarged text|Pass for V scripted coverage. David retains visual and usability acceptance.|
+|30|Use sheet at three widths with keyboard and enlarged text|Pass for V scripted coverage. David accepted visuals and usability at 3ad8392.|
 
 ## Reconciliation
 
@@ -81,4 +81,4 @@ One final Windows run of journey_browser with the approved local Chromium 151 an
 
 ## Validation gates
 
-The independent reviews were local and targeted. Pattern checks before commits do not replace repository history, malware, dependency and source scanning. The original manual checks used no native trust or metered sessions. See [native validation](V11-NATIVE.md) for subsequently authorized trials, scanner and platform results. Owner acceptance remains pending.
+The independent reviews were local and targeted. Pattern checks before commits do not replace repository history, malware, dependency and source scanning. The original manual checks used no native trust or metered sessions. See [native validation](V11-NATIVE.md) for subsequently authorized trials, scanner and platform results. David formally closed V11 at 3ad8392. Cases 19 and 28 remain open.
