@@ -1,4 +1,9 @@
 # Web Style System development status
+
+## V8 driver response checks after 7cbcdf1
+
+The verifier rejects incomplete or contradictory driver acknowledgements. Nine fresh Chromium 151 sessions closed cleanly. Sustained reliability remains open. No supervisor rollout or changes to automatic scheduling, storage, approvals or platform status.
+
 ## V8 follow-up after 7d7cde1
 
 [Keep V8 open](docs/V8-CLOSURE-ASSESSMENT.md). Chromium aborted a navigation before server receipt despite a successful driver acknowledgement. The supplemental supervisor completed 63 events in its second run but failed the exit check. No runtime changes or new acceptance. The approved recorder session awaits local administrator interaction. The last complete comparative lookup result remains -11.28%. K02 10/31, K03 0/3, local cases plus targets 16/19. Ten native and ten conditional starts unused.

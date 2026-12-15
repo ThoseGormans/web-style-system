@@ -1,4 +1,13 @@
 # Package validation
+
+## Driver response regression after 7cbcdf1
+
+The new negative tests exposed ambiguous HTTP 200 bodies and incomplete reads. All 27 capture tests passed after correction. Independent wire checks rejected 28 malformed inputs and accepted eight valid controls with redacted errors and connection cleanup. An unprivileged offline Linux guest passed those 27 capture tests, seven report bundle tests and both file-link cases plus two controls.
+
+Three fresh driver jobs each ran three concurrent fictional Chromium 151 captures. Exact screenshot digest and server start/end route checks passed. Each driver log showed three sessions started and closed, peak three, zero errors, slow starts, slow quits or outstanding sessions. The cleanup harness waited for every pinned handle and zero job members within the original deadline. Removed the three diagnostic logs and temporary host output after summarizing. Retained lifecycleClose7c.json locally. The original endpoint remains quarantined.
+
+Fresh Python CodeQL and final-file ClamAV and Gitleaks checks found no new issues. No evidence attributes earlier browser cancellations to malformed responses.
+
 ## V8 process and navigation diagnostics after 7d7cde1
 
 See [performance evidence](docs/V8-PERFORMANCE.md). Retained both mixed event ledgers, incomplete exits and the first endpoint quarantine. Verified both correction policies returned to verify mode. Removed and checked absence of 58 temporary trace files. WPR remained inactive. No kernel evidence collected.
@@ -3734,4 +3743,3 @@ David requested installation and check-in of all queued work. The canonical 35-f
 Fresh local verification: 79/79 Node tests pass, including the publication regeneration check, and 17/17 focused Python security tests pass. Generated demonstration files were restored to their exact original bytes after verifying that test regeneration changed line endings only. Gitleaks found no matches in the complete tracked and nonignored untracked text snapshot. Existing media and rendered-document evidence retains the scope described above; this check-in does not claim a new human listening or native-browser review.
 
 The complete change set includes security workflows and helpers, installation instructions, social images, the video source project, narration assets, both delivery videos and captions. Ignored private tooling, credentials/state, local dependencies, caches and the uncompressed intermediate music WAV are excluded. Protected-main publication requires a pull request; new-branch and merge authorization must be explicit. Automatic Dependabot branch authorization remains separately pending until David answers. No new version tag, release asset replacement or deployment is implied by this check-in.
-

@@ -36,6 +36,20 @@ def HTTPConnection(*args, **kwargs):
     return connection(*args, **kwargs)
 
 
+def valid_driver_value(value,depth=0):
+    # Bound downstream traversal independently of the interpreter recursion limit.
+    if depth>128:
+        return False
+    if isinstance(value,dict):
+        value=value.values()
+    elif isinstance(value,float):
+        from math import isfinite
+        return isfinite(value)
+    elif not isinstance(value,list):
+        return True
+    return all(valid_driver_value(item,depth+1) for item in value)
+
+
 def request(driver, method, path, data=None):
     from http.client import HTTPException
     stage=driver_stage(method,path)
@@ -48,10 +62,23 @@ def request(driver, method, path, data=None):
                      {"Content-Type":"application/json"})
         response=conn.getresponse()
         require(response.status==200,f"Local driver {stage} request rejected. Check the driver and application.")
-        payload=json.loads(response.read(32*1024*1024))
-        require(isinstance(payload,dict) and 'value' in payload,f"Local driver {stage} returned an invalid response.")
-        if method=='DELETE':
-            require(payload["value"] is None,"Local driver cleanup returned an invalid response.")
+        from worksheet_io import parse_json
+        invalid=f"Local driver {stage} returned an invalid response."
+        limit=32*1024*1024
+        body=response.read(limit+1)
+        # HTTPResponse.read(n) can return a short body without raising IncompleteRead.
+        remaining=response.length
+        require(len(body)<=limit and not (isinstance(remaining,int) and remaining),invalid)
+        try:
+            payload=parse_json(body)
+        except (ValueError,RecursionError):
+            raise ValueError(invalid) from None
+        require(isinstance(payload,dict) and 'value' in payload and 'error' not in payload,invalid)
+        require(valid_driver_value(payload),invalid)
+        if method=='DELETE' or (method=='POST' and path.endswith('/url')):
+            require(payload=={"value":None},invalid)
+        elif method=='POST' and path.endswith(('/goog/cdp/execute','/window/rect')):
+            require(isinstance(payload['value'],dict) and 'error' not in payload['value'],invalid)
         return payload["value"]
     except TimeoutError:
         raise ValueError(f"Local driver {stage} timed out. Check load and session capacity.") from None
@@ -59,8 +86,6 @@ def request(driver, method, path, data=None):
         raise ValueError(f"Local driver {stage} refused the connection. Check the dedicated driver.") from None
     except (OSError,HTTPException):
         raise ValueError(f"Local driver {stage} disconnected. Check the dedicated driver.") from None
-    except (json.JSONDecodeError,UnicodeError):
-        raise ValueError(f"Local driver {stage} returned an invalid response.") from None
     finally:
         conn.close()
 

@@ -63,6 +63,54 @@ class CaptureTests(Fixture):
                 conn.request.assert_called_once()
                 conn.close.assert_called_once()
 
+    def test_ambiguous_driver_responses_fail_without_disclosing_payloads(self):
+        cases = [
+            ('DELETE', b'{"value":{"error":"private"},"value":null}'),
+            ('DELETE', b'{"error":"private","value":null}'),
+            ('DELETE', b'{"value":null,"private":"one","private":"two"}'),
+            ('POST', b'{"value":{"private":1,"private":2}}'),
+            ('GET', b'{"error":"private","value":"expected"}'),
+            ('POST', b'{"value":{"height":NaN}}'),
+            ('GET', b'{"value":' + b'[' * 2000 + b'0' + b']' * 2000 + b'}'),
+        ]
+        for method, body in cases:
+            with self.subTest(method=method, size=len(body)), patch.object(vc,'HTTPConnection') as client:
+                response=client.return_value.getresponse.return_value
+                response.status=200
+                response.read.return_value=body
+                with self.assertRaisesRegex(ValueError,'returned an invalid response') as caught:
+                    vc.request('http://127.0.0.1:9515',method,'/session/private')
+                self.assertNotIn('private',str(caught.exception))
+                client.return_value.close.assert_called_once()
+
+    def test_navigation_and_configuration_reject_disguised_driver_errors(self):
+        for suffix in ('url','goog/cdp/execute','window/rect'):
+            with self.subTest(suffix=suffix), patch.object(vc,'HTTPConnection') as client:
+                response=client.return_value.getresponse.return_value
+                response.status=200
+                response.length=0
+                response.read.return_value=b'{"value":{"error":"private"}}'
+                with self.assertRaisesRegex(ValueError,'returned an invalid response') as caught:
+                    vc.request('http://127.0.0.1:9515','POST','/session/private/'+suffix)
+                self.assertNotIn('private',str(caught.exception))
+                client.return_value.close.assert_called_once()
+
+    def test_cleanup_requires_complete_bounded_body(self):
+        with patch.object(vc,'HTTPConnection') as client:
+            response=client.return_value.getresponse.return_value
+            response.status=200
+            body=b'{"value":null}'
+            response.read.side_effect=BytesIO(body.ljust(32*1024*1024)+b'x').read
+            with self.assertRaisesRegex(ValueError,'cleanup returned an invalid response'):
+                vc.request('http://127.0.0.1:9515','DELETE','/session/private')
+            response.read.side_effect=None
+            response.read.return_value=body
+            response.length=2
+            with self.assertRaisesRegex(ValueError,'cleanup returned an invalid response'):
+                vc.request('http://127.0.0.1:9515','DELETE','/session/private')
+            response.length=0
+            self.assertIsNone(vc.request('http://127.0.0.1:9515','DELETE','/session/private'))
+
     def test_cleanup_rejects_error_in_success_response(self):
         with patch.object(vc,'HTTPConnection') as client:
             response=client.return_value.getresponse.return_value
