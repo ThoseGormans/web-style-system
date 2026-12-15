@@ -153,6 +153,9 @@ def inventory(root,home,config,trigger,full=False,observe=False,turn=None,recove
     saved=read_state(home)
     previous=saved.get("source",current)
     delta=state.impact(previous,current)
+    if delta["invalidate"] and model and model.get("governance"):
+        import shared_standards
+        delta=shared_standards.narrow(previous,current,model["governance"],delta)
     last=receipt(home,saved.get("last"))
     pending=saved.get("pending")
     # A crash can leave an already verified repair awaiting publication.

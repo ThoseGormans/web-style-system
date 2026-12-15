@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V9 shared standards
+
+[Independent adoption and rollback](docs/V9-STANDARDS.md) reuse application governance. Narrowed impact requires proof of the prior rules. Unknown dependencies retain conservative coverage. A changed verifier installation needs normal revalidation and any required trust approval.
+
 ## V9 registration and switching
 
 Local association lifecycle implemented. Registration reads explicit roots only, with separate application and checkout identities. Linked Git worktrees, aliases and ambiguous reconciliations fail closed. No project mutation or correction grant on registration.

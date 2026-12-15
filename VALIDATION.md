@@ -1,5 +1,9 @@
 # Package validation
 
+## V9 shared rule validation
+
+11/11 shared tests passed. Verified independent adoption, deferral, rejection, scoped exceptions, source races, rollback and subsequent upgrade. Controlled replay reduced four candidate pages to one proven consumer while changed source dependencies remained included. Unknown digests and changed engine retained full scope. Two cases cover local 16/18 px designs and independent behavior and list preferences. These checks grant no CSS or markup permission.
+
 ## V9 registry checks
 
 13 ordinary cases passed in portfolio_registry_test.py, including malformed manifests, copied history, switched roots, changed revisions, worktrees, interruption and unregister preservation. The remaining real directory alias case hit sandbox WinError 5 before its assertion. No alias pass claimed. Recheck with authorized junction or offline Linux support. Shared-rule and live editor evidence separate.
