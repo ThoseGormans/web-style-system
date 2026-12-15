@@ -1,4 +1,5 @@
 """V11 bounded disclosure checks. Only exercise exact, self-contained fictional pages."""
+from contextlib import contextmanager
 from hashlib import sha256
 from pathlib import Path
 import re
@@ -167,6 +168,52 @@ def _observe(read,key,pointer,index):
     require(all(state["transition"] for state in states),"Unsettled.")
     return dict(pattern=actual,accessible=bool(valid and actual!="missing" and
                 not any(state["leak"] for state in states)),states=states)
+
+
+@contextmanager
+def pinned(plan):
+    """Check the authorized response once, without following redirects or serving a second read."""
+    from http.client import HTTPConnection, HTTPException
+    from urllib.parse import urlsplit
+    from preferences import specimen
+    path=plan['path']
+    require(re.fullmatch(r"/[A-Za-z0-9_/-]+[.]html",path) and "//" not in path,"Unsupported path.")
+    kind=plan['fixture']
+    revision=plan.get('revision')
+    expected=fixture(kind,revision).encode()
+    origin=endpoint(plan['origin'])
+    connection=HTTPConnection('127.0.0.1',urlsplit(origin).port,timeout=12)
+    try:
+        connection.request('GET',path,headers={'Host':urlsplit(origin).netloc})
+        response=connection.getresponse()
+        require(response.status==200 and response.headers.get_content_type()=='text/html'
+                and response.headers.get_content_charset('utf-8')=='utf-8'
+                and all(k.lower() in {'server','date','content-length','content-type','connection'}
+                        and len(response.headers.get_all(k))==1 for k in response.headers)
+                and response.headers.get('Content-Length',str(len(expected)))==str(len(expected))
+                and response.read(len(expected)+1)==expected,'Unverified fictional response.')
+    except HTTPException as exc:
+        raise ValueError('Incomplete fixture response.') from exc
+    finally:
+        connection.close()
+    # Immutable, self-contained fixtures only. No project headers, scripts or second origin fetch.
+    with specimen(kind,revision,path) as origin:
+        yield origin
+
+
+def guard(driver,base,url):
+    """Only the exact bounded fixture may load. Older CDP falls back to blocking all."""
+    from verify_capture import request
+    from urllib.parse import urlsplit
+    parts=urlsplit(url)
+    require(url==endpoint('http://'+parts.netloc)+parts.path and
+            re.fullmatch(r"/[A-Za-z0-9_/-]+[.]html",parts.path) and "//" not in parts.path,
+            "Unsupported fixture address.")
+    def cdp(cmd,**params):
+        request(driver,"POST",base+"/goog/cdp/execute",dict(cmd=cmd,params=params))
+    cdp("Network.enable")
+    cdp("Network.setBlockedURLs",urls=["*"],urlPatterns=[
+        dict(urlPattern=url,block=False)])
 
 
 def check(session,plan):

@@ -1,5 +1,11 @@
 # Web Style System development status
 
+## V11 local validation checkpoint — open
+
+[Acceptance and recovery](docs/V11-ACCEPTANCE.md) · [coverage](docs/V11-COVERAGE.md) · [performance](docs/V11-PERFORMANCE.md). On the V11 feature branch only. 18 of 30 demonstrated in the stated scope, nine partial, two pending and one missed budget. No formal closure. The onboarding driver covers bounded fictional comparisons. Installed assistant entry, novice use and live editor delivery remain unproved. Retain legacy controls, limitations, approvals and all outstanding targets.
+
+Updated preference_behavior, preferences and verify_capture to prevent a confirmed redirect hop before rendering a known fixture. Unknown response metadata is refused. Updated preference_discovery for three missed candidates and preference_runtime to distinguish separate deferrals. Added controlled response, adapter, shared adoption, driver recovery, inventory, benchmark and display tests. David retains visual, usability and closure decisions.
+
 ## V11 guided review and verification integration
 
 The guided skill routes design setup to references/preferences.md. preferences.py and preference_runtime.py connect reviewed scope to Verify capture, state, hooks and artifact validation. Older style checks still apply. No new trust, editor delivery or source repair permission. Unsupported behavior remains unverified. Back up existing private evidence and check the installation fingerprint before any separately authorized hook trial.

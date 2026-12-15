@@ -89,3 +89,24 @@ python -B -m unittest discover -s tests -p preference_view_test.py
 node tests/preference_view_browser.cjs NEW_PRIVATE_REPORT_FOLDER PYTHON
 node tests/preference_lifecycle_browser.cjs NEW_PRIVATE_RECORD_FOLDER
 ```
+
+## Subsequent library exercise
+
+The new [library inventory](../tests/preference_library_holdout_test.py) was fixed before its first run. The author had seen earlier detector versions. The test was not a fully blinded external audit. The raw Windows file hash before execution was 0fc997e3b0d6396f576b803d1ec0ba8c7bf04df52b8bcf23ad9c7a0745411c1e. The first run found 52/55 (94.55%), missing the grid, print receipt and slider. No wrong or duplicate classifications were observed. The detector now recognizes grid roles, print-prefixed frame titles and slider candidates. The same expectations then passed 55/55. Combined corrected examples are 135/135. Do not use this to erase either first-run shortfall or infer general website coverage.
+
+| Family | First found | Corrected | Applicable |
+|---|---:|---:|---:|
+| 01 | 4 | 4 | 4 |
+| 02 | 5 | 5 | 5 |
+| 03 | 3 | 3 | 3 |
+| 04 | 3 | 3 | 3 |
+| 05 | 4 | 4 | 4 |
+| 06 | 3 | 4 | 4 |
+| 07 | 7 | 7 | 7 |
+| 08 | 5 | 5 | 5 |
+| 09 | 3 | 3 | 3 |
+| 10 | 4 | 4 | 4 |
+| 11 | 3 | 3 | 3 |
+| 12 | 3 | 3 | 3 |
+| 13 | 2 | 3 | 3 |
+| 14 | 3 | 4 | 4 |

@@ -1,5 +1,11 @@
 # Package validation
 
+## V11 regression and limits
+
+Windows ordinary suite initially ran 701 with nine failures and eight errors during edits and Git environment issues. All 17 passed isolated. A stable 709-case run had 704 passes and five Git setup errors. All five passed separately. The subsequent 719-case run put these five first before environment-patching cases, preserving the empty helper setting. 718 passed and one driver-only test skipped in 386.338 s. Nine link-dependent cases separately excluded pending junction/Linux authorization. The run began after navigation isolation and overlapped final header and decision-label fixes. The follow-up V11 discovery run covered the latest files including additions, 55 passed and one skipped of 56. The skipped browser test passed in the separate two-case Chromium compatibility run. Node 139/139. Counts overlap and are not additive.
+
+See [the acceptance register](docs/V11-ACCEPTANCE.md) for original failures, corrections, retained limitations, controlled Chromium, response metadata, approval races, rollback and failed performance gates. No native V11 sessions, novice study, external security tooling or real application access. Local pattern checks do not constitute independent scanner clearance.
+
 ## V11 working integration
 
 Chromium 151 exercise tests/preference_journey_browser.py used one clean discovery plan and two isolated inherited heading approvals. Opposite rules detected both violations despite matching CSS. Modified report bytes with preserved timestamps refused. Rollback preserved the original artifact, required new evidence and passed. Unknown routes, HTTP 503 and opt-out were rechecked on both projects. Simulated approvals and manual driver only. Flow and runtime tests passed 6 and 5 cases. Added tests for removed pages, changed scope, deferred choices, shared impacts, renamed routes, mixed failures and gaps. Compatibility checks independently preserved labels, focus, paging, permissions and a historical four-Unverified V10 report. Full regression reconciliation follows separately.

@@ -232,6 +232,20 @@ def capture_reason(error):
 
 
 def capture(settings, ctx, revision, rules):
+    probe=settings.get('_probe')
+    if not probe:
+        return _capture(settings,ctx,revision,rules)
+    from preference_behavior import pinned
+    require(ctx["engine"]=="chrome" and probe["origin"]==settings["origin"] and
+            probe["path"]==ctx["page"] and probe["revision"]==revision,"Invalid fixture scope.")
+    with pinned(probe) as isolated:
+        result=_capture(dict(settings,origin=isolated,_probe=dict(probe,origin=isolated)),
+                        ctx,revision,rules)
+        result['preferenceObservation']['transport']='isolated exact response body'
+        return result
+
+
+def _capture(settings, ctx, revision, rules):
     import base64
     require(settings.get("driver") and settings.get("origin"),
             "No local browser configured. Connect the approved build and driver, then rerun.")
@@ -291,7 +305,8 @@ def capture(settings, ctx, revision, rules):
             dw,dh=execute("return [outerWidth-innerWidth,outerHeight-innerHeight]")
             request(driver,"POST",base+"/window/rect",{"width":w+dw,"height":h+dh})
         if settings.get('_probe') and engine=='chrome':
-            request(driver,"POST",base+"/goog/cdp/execute",dict(cmd="Network.enable",params={}))
+            from preference_behavior import guard
+            guard(driver,base,url)
         request(driver,"POST",base+"/url",{"url":url})
         mapping=settings.get('_usability')
         measured=None

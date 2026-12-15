@@ -33,15 +33,17 @@ class _Inventory(HTMLParser):
         family=TAGS.get(tag)
         if tag=='html' and (fields.get('lang') or fields.get('dir')):
             family='12'
-        elif tag=='iframe' and (fields.get('title') or '').strip().lower() in ('print','print preview'):
+        elif tag=='iframe' and (fields.get('title') or '').lower().split()[:1]==['print']:
             family='13'
         elif '-' in tag:
             family='14'
+        elif fields.get('role') in ('grid','treegrid'):
+            family='06'
         elif fields.get('role') in ('alert','status'):
             family='08'
         elif fields.get('role') in ('dialog','alertdialog') or 'popover' in fields:
             family='09'
-        elif not family and ('aria-expanded' in fields or fields.get('role') in ('button','tab','treeitem','switch','combobox','menuitem')):
+        elif not family and ('aria-expanded' in fields or fields.get('role') in ('button','tab','treeitem','switch','slider','combobox','menuitem')):
             family='14'
         if family:
             self.count[family]+=1

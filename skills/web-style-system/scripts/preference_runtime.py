@@ -35,7 +35,7 @@ def inputs(root, plan, current, home):
         if set(rule['pages'])-pages:
             unknown.append('Approved page missing from the plan.')
         if rule['decision']=='undecided':
-            pending.append(rule['task'])
+            pending.append(f"{rule['task']} · {', '.join(rule['pages'])} ({rule['id']})")
     return dict(version=active['version'],identity=current['preferences'],rules=active['rules'],
                 pending=sorted(set(pending)),unknowns=sorted(set(unknown)))
 

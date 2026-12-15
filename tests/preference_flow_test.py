@@ -73,3 +73,14 @@ class Flow(Fixture):
         self.assertFalse(preferences.guidance(self.home,['returns'])['rules'])
         self.assertEqual(preferences.guidance(self.home,['orders'])['rules'],first['rules'])
         self.assertEqual(len(store.history(self.home)),2)
+
+    def test_independent_deferred_choices_keep_scope(self):
+        import preference_runtime as runtime
+        for page in ('orders','returns'):
+            item=self.review('Defer',[page])
+            store.record(self.home,item,item['reviewed'])
+        current=vs.snapshot(self.root,self.plan)
+        runtime.bind(self.home,current)
+        pending=runtime.inputs(self.root,self.plan,current,self.home)['pending']
+        self.assertEqual(len(pending),2)
+        self.assertTrue(all(any(p in label for label in pending) for p in ('orders','returns')))

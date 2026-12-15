@@ -17,7 +17,7 @@ from verify_state import local, require, digest, save, load, atomic
 
 
 @contextmanager
-def specimen(kind,revision):
+def specimen(kind,revision,path='/orders.html'):
     """Serve only the exact built-in example on a fresh port, never a project directory."""
     body=behavior.fixture(kind,revision).encode()
     class Handler(BaseHTTPRequestHandler):
@@ -25,7 +25,7 @@ def specimen(kind,revision):
             pass
 
         def do_GET(self):
-            if self.path!='/orders.html':
+            if self.path!=path:
                 self.send_error(404)
                 return
             self.send_response(200)

@@ -17,7 +17,8 @@ CASES={
     "leak":"invalid","focus":"invalid","missing":"invalid",
     "partial":"unknown","unsafe":"unknown","changed":"unknown",
     "interstitial":"unknown","dom":"unknown","malformed":"unknown","fake-action":"unknown",
-    "wire-crlf":"unknown"
+    "wire-crlf":"unknown","redirect-action":"unknown","submit-action":"unknown",
+    "redirect-load":"unknown","guarded":"inline"
 }
 
 
@@ -27,6 +28,11 @@ class Page(BaseHTTPRequestHandler):
 
     def do_GET(self):
         self.server.requests.append(self.path)
+        if self.path=="/redirect" or (self.server.case=="redirect-load" and self.path=="/orders.html"):
+            self.send_response(302)
+            self.send_header("Location",self.server.other+"/orders.html")
+            self.end_headers()
+            return
         if self.server.case=="interstitial" and self.path=="/orders.html":
             self.send_response(302)
             self.send_header("Location","/interstitial.html")
@@ -49,7 +55,10 @@ def run(driver,server,case):
     origin=f"http://127.0.0.1:{server.server_port}"
     server.case=case
     server.requests=[]
-    kind="inline" if case in ("changed","interstitial","dom","malformed","fake-action","wire-crlf") else case
+    server.sink.requests=[]
+    server.sink.submitted=False
+    kind="inline" if case in ("changed","interstitial","dom","malformed","fake-action","wire-crlf",
+                              "redirect-action","submit-action","redirect-load","guarded") else case
     revision="a"*64
     page=probe.fixture(kind,revision)
     if case=="changed":
@@ -58,19 +67,53 @@ def run(driver,server,case):
         page=page.replace('aria-controls="panel"', 'aria-controls="unknown"')
     if case=="fake-action":
         page=page.replace('id="trigger"', '''id="trigger" onclick="location.href='/unapproved.html'"''')
+    if case=="redirect-action":
+        page=page.replace('id="trigger"', '''id="trigger" onclick="location.assign('/redirect')"''')
+    if case=="submit-action":
+        page=page.replace("form-action 'none'", "form-action "+server.other)
+        page=page.replace('<h1>',f'<form id="fake" method="post" action="{server.other}/submit"></form><h1>')
+        page=page.replace('id="trigger"', 'id="trigger" type="submit" form="fake"')
     if case=="wire-crlf":
         page=page.replace("\n","\r\n")
-    server.page=page.encode()
+    server.page=server.sink.page=page.encode()
+    plan=dict(origin=origin,path="/orders.html",fixture=kind,revision=revision)
+    if case=="redirect-load":
+        try:
+            with probe.pinned(plan):
+                raise AssertionError("Redirected source was admitted")
+        except ValueError:
+            assert server.requests==["/orders.html"],server.requests
+            assert not server.sink.requests and not server.sink.submitted
+            print(case,"refused before browser startup",flush=True)
+            return
+    if case=="guarded":
+        with probe.pinned(plan) as isolated_origin:
+            assert isolated_origin!=origin and isolated_origin!=server.other
+            exercise(driver,server,case,isolated_origin,kind,revision)
+        assert server.requests==["/orders.html"],server.requests
+    else:
+        exercise(driver,server,case,origin,kind,revision)
+    assert not server.sink.submitted and not server.sink.requests,server.sink.requests
+
+
+def exercise(driver,server,case,origin,kind,revision):
     options={"browserName":"chrome","goog:chromeOptions":{"binary":chromium_binary(),
              "args":["--headless","--disable-background-networking"]}}
     session=request(driver,"POST","/session",{"capabilities":{"alwaysMatch":options}})
     base="/session/"+session["sessionId"]
     try:
         assert session["capabilities"]["browserVersion"].startswith("151.")
-        request(driver,"POST",base+"/goog/cdp/execute",dict(cmd="Network.enable",params={}))
-        request(driver,"POST",base+"/url",dict(url=origin+"/orders.html"))
+        url=origin+"/orders.html"
+        if case=="guarded":
+            probe.guard(driver,base,url)
+        else:
+            request(driver,"POST",base+"/goog/cdp/execute",dict(cmd="Network.enable",params={}))
+        request(driver,"POST",base+"/url",dict(url=url))
         def script(code):
             return request(driver,"POST",base+"/execute/sync",dict(script=code,args=[]))
+        if case=="submit-action":
+            assert script("""const button=document.getElementById('trigger');
+                return [button.type,button.form.method,button.form.action]""")==["submit","post",server.other+"/submit"]
         if case=="dom":
             script("document.querySelector('#trigger').setAttribute('aria-controls','wrong')")
         if CASES.get(case)=="unknown":
@@ -132,9 +175,14 @@ def run(driver,server,case):
         request(driver,"DELETE",base)
 
 
+
 if __name__=="__main__":
     assert __debug__ and chromium_binary()
-    with ThreadingHTTPServer(("127.0.0.1",0),Page) as server:
+    with ThreadingHTTPServer(("127.0.0.1",0),Page) as server, ThreadingHTTPServer(("127.0.0.1",0),Page) as sink:
+        server.sink=sink
+        server.other=f"http://127.0.0.1:{sink.server_port}"
+        sink.case="destination"
+        Thread(target=sink.serve_forever,daemon=True).start()
         server.submitted=False
         Thread(target=server.serve_forever,daemon=True).start()
         try:
@@ -143,3 +191,4 @@ if __name__=="__main__":
                 run(sys.argv[1],server,case)
         finally:
             server.shutdown()
+            sink.shutdown()
