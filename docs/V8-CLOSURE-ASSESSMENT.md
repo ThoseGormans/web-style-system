@@ -1,6 +1,6 @@
 # V8 functional closure assessment
 
-**Recommendation — keep V8 open.** The web and offline comparison work can be retained. Full three-platform acceptance still needs real Android and iOS evidence, the shared task outcomes and David's review. A browser failure can still prevent verification of an ordinary edit. The new supervisor is a local experiment only. No change to existing approvals or release authority.
+**Recommendation — ready for David's scoped functional closure decision.** Accept the local web workflow, offline comparison, evidence protection, native handoffs and dashboard subject to the limitations below. V8 remains open pending David's decision. No full three-platform claim or release authority. See the [acceptance matrix, regression and security review](V8-ACCEPTANCE.md).
 
 ## Evidence and scope
 
@@ -33,42 +33,42 @@ A production candidate should meet these conditions before enabling it.
 4. Keep Windows-specific imports outside portable lookup. A Linux process group or macOS process snapshot alone cannot establish equivalent descendant ownership. Keep the current driver path on unsupported hosts. Require platform-specific lifecycle tests before claiming parity.
 5. Recheck overlapping callers, host loss, cancellation, stale identity, PID reuse, unrelated listeners, residual descendants and acknowledgement loss. Reproduce improvements across the original seven-arm benchmark and approved native workloads. Recheck security, compatibility, dashboard links and evidence integrity on the exact candidate.
 
-## External dependencies and sequence
+## Outstanding defects register
 
-* **Windows diagnostics.** The [separate recording proposal](#optional-windows-recording) has David's approval for one session and still needs an administrator present for Windows consent. Investigate blocked browser threads, disk waits and host scheduling on the same failed interval. A clean diagnostic run cannot prove reliability.
-* **Android.** Use a separately authorized, working accelerated disposable emulator host with the [approved Android build inputs](../examples/verify-v8/android/TOOLCHAIN.md). The two verified APKs do not prove execution. Keep acceleration and Windows settings unchanged pending authorization.
-* **iOS.** Use an authorized Mac with Xcode 16 or later, SwiftUI, XCTest, CryptoKit, iOS 17 or newer simulator, xcresulttool attachment export, Python 3.12 and the existing verifier environment. Follow the [iOS fixture procedure](../examples/verify-v8/ios/README.md). No physical device, account or signing change is required for the fictional simulator fixture.
-* **Efficiency.** Require an equivalent client configuration with counters and deferred context that leaves instructions, approvals, tools and skill resolution intact. The native path needs savings during rendering and evidence processing in addition to dispatch improvements. Preserve the ten native starts and ten conditional matched starts. Do not spend them on an unchanged design.
-* **Final review.** Reconcile build-bound evidence for all required platform checks, rerun three shared tasks, compare desktop and mobile references with the actual implementations and return the results to David. Only David can grant final visual and usability acceptance. Keep the remaining performance targets visible if a future scope decision defers them.
+No 🔴 critical closure blocker identified in the reviewed local scope. Neither issue below was shown to produce a false verified result. David must explicitly accept the interruption risk for scoped closure. A newly confirmed false pass, unauthorized edit or lost evidence blocks closure until corrected or separately accepted.
 
-## Optional Windows recording
+| Issue | Daily impact and remaining risk | Recovery and next proof |
+| --- | --- | --- |
+| 🔴 Unresolved functional defect — navigation or renderer failure | An ordinary edit can stop unverified. The browser sometimes cancels before the page reaches the server. The exact trigger is unknown. | Keep the failure. Start a fresh authorized review on a healthy dedicated driver. Correlate frame, request and process activity on a failing run, then repeat the original sustained workload. |
+| 🔴 Unresolved functional defect — shutdown under load | A browser can linger after quit and delay later work. Reusing uncertain capacity risks overlapping jobs. A short successful run cannot rule this out. | Keep the suspect endpoint quarantined. Verify process exit before reuse. Test the ownership design above against interrupted and competing jobs before enabling it. |
 
-**Approved for one session. No recording started.** Windows rejected the recorder-only elevation preflight with 0xc0000409. Both status checks showed no recording. No elevated browser, client or project code. The authorization remains unused. One local recording up to three minutes, ending earlier on a relevant failure. Only the recorder needs an approved elevated Windows session. The current token lacks the system profiling privilege (SeSystemProfilePrivilege). No change to policy, group membership, registry, service configuration or boot settings is proposed. If elevation requires a local UAC response or the policy still blocks the recorder, leave it pending. Never elevate the browser or project code.
+The isolated restart lookup error could temporarily hide a result. No incorrect approval observed. Four subsequent passes including three on stable code. Monitor and preserve the exact state if it recurs. No reproducible blocker identified.
 
-The installed WPR 10.0.26100 CPU profile lists CSwitch, ReadyThread, ProcessThread and SampledProfile. DiskIO adds disk request and initiation data. This could distinguish ready threads waiting for CPU from storage waits and delays after shutdown commands. These machine-wide profiles may capture other applications' process names, command lines, file paths and stacks, can add overhead and need local space. Treat timings as diagnostics only. See [Microsoft WPR command options](https://learn.microsoft.com/en-us/windows-hardware/test/wpt/wpr-command-line-options) and [system trace provider permissions](https://learn.microsoft.com/en-us/windows/win32/etw/configuring-and-starting-a-systemtraceprovider-session).
+## Performance carry-forward register
 
-Use a new private local directory outside Git and define $trace as its checked absolute path. Check for conflicting sessions first. Use the installed System32 recorder. Run each step separately, checking success before continuing. Never stop or cancel a session started by someone else.
+| Requirement | Evidence and impact | Resource and exit test |
+| --- | --- | --- |
+| ✅ Completed and verified — lookup ≤15% in last complete run | −11.28%. Later incomplete batches leave repeatability uncertain. Everyday local lookup remains available. | Repeat the unchanged matched V4 comparison after browser stabilization. No closure hold. |
+| 🟠 Performance target carried forward — editor median under 20 s | 27.191 s. Users wait longer for receipts. Shortening dispatch alone has insufficient demonstrated benefit. | Reduce browser work without dropping checks. Use the approved watcher-off card edits with unchanged timing and at least five alternating matched cycles. No closure hold. |
+| 🟠 Performance target carried forward — 60% fewer repeat tokens | 51,809 repeat vs 51,788 fresh. Initial context alone exceeds the repeat budget. No savings promised for everyday use. | Need client support for equivalent deferred context and independent counters. Prove identical workload and protections before five matched pairs. No closure hold. |
+| 🟠 Performance target carried forward — sustained Chromium 151 | Nine successful captures do not settle the failures above. Review availability remains uncertain under load. | Require clean original sustained runs including shutdown, without extending deadlines. Subject to the owner's defect decision above. |
 
-```powershell
-wpr.exe -status
-wpr.exe -status -instancename WSSV8CC
-wpr.exe -start CPU -start DiskIO -instancename WSSV8CC
-# Run the approved fictional workload separately without elevation.
-wpr.exe -stop "$trace\wss.etl" "WSS V8 disposable Chromium" -skipPdbGen -instancename WSSV8CC
-wpr.exe -status -instancename WSSV8CC
-```
+## Deferred validation register
 
-On interruption or failed save, if this trial's recording remains active, use the following commands.
+Every row is an 🟠 authorized deferral. None independently prevents scoped closure. None passes by deferral.
 
-```powershell
-wpr.exe -cancel -instancename WSSV8CC
-wpr.exe -status -instancename WSSV8CC
-```
+| Missing proof and reason | Daily impact and risk | Resource and later check |
+| --- | --- | --- |
+| Windows kernel trace and administrator consent unavailable while locked | No everyday dependency. Deep causes of stalls remain unknown. | Only in a later attended authorized session, elevate the recorder alone, correlate a failed interval and remove local traces. No policy changes. |
+| Android acceleration and runtime. Software emulation did not establish runtime success. | Web use unaffected. Compiled APKs cannot prove Android behavior. | Use a separately authorized accelerated emulator host and [approved toolchain](../examples/verify-v8/android/TOOLCHAIN.md). Run instrumentation and import build-bound results. |
+| iOS runtime requires Apple tools | Web use unaffected. Simulator behavior remains unknown. | [iOS procedure](../examples/verify-v8/ios/README.md) on a Mac with Xcode 16+, iOS 17+ simulator, XCTest and attachment export. Validate actual build and hashes. |
+| Physical devices unavailable | Hardware, touch and display differences may escape simulation. | Repeat shared tasks on authorized representative phones with recorded conditions. |
+| Screen reader speech previously deferred | Keyboard checks cannot establish spoken focus, errors or retry announcements. | Later use an attended screen reader session and record the actual sequence and any omissions. |
 
-Decode locally using the installed tracerpt utility from that private directory without elevation where possible. No symbol downloads, uploads or new analysis software. If data is missing or undecodable, record the gap.
+## Owner acceptance checklist
 
-```powershell
-tracerpt.exe "$trace\wss.etl" -of CSV -o "$trace\events.csv" -summary "$trace\summary.txt"
-```
+- [ ] Review the labeled desktop and phone pairs and dashboard usability. David retains final visual acceptance.
+- [ ] Accept the two interruption risks for scoped use or identify a blocking correction.
+- [ ] Authorize formal local functional closure with these limitations. This does not approve a release or certify native outcomes.
 
-Retain only redacted aggregate measurements. Delete the specific ETL, CSV, summary and any additional trial-created files after analysis. Verify removal and inactive recorder status, then close the elevated session. No system setting requires restoration.
+For future platform credit, supply approved per-platform task references under matching conditions. Current web captures lack a matching reference decision. This limits comparison confidence in normal use. Keep all three tasks unverified until references and missing native evidence are reconciled, then recompute K02 and K03. Dashboard approval alone does not approve task references. No physical interaction required for the scoped decision.

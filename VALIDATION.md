@@ -1,5 +1,9 @@
 # Package validation
 
+## V8 final local validation package after 24757cf
+
+[Final regression, security review and KPI reconciliation](docs/V8-ACCEPTANCE.md) · [owner decision](docs/V8-CLOSURE-ASSESSMENT.md) · [performance limits](docs/V8-PERFORMANCE.md). Node 139/139. Windows 597 passed, seven errors, one skip initially. Focused reruns bring distinct Windows passes to 603/605. Both remaining link tests passed on Linux. The original correction restart error remains recorded despite four subsequent passes. No clean single Windows run claimed. Real Chromium web evidence and controlled synthetic checks do not grant mobile runtime credit.
+
 ## Driver response regression after 7cbcdf1
 
 The new negative tests exposed ambiguous HTTP 200 bodies and incomplete reads. All 27 capture tests passed after correction. Independent wire checks rejected 28 malformed inputs and accepted eight valid controls with redacted errors and connection cleanup. An unprivileged offline Linux guest passed those 27 capture tests, seven report bundle tests and both file-link cases plus two controls.
