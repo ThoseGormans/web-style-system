@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V11 discovery checkpoint
+
+Local feature/v11-design-preferences from V10 closure 45f7700f87cd95efbf485d4d0fed42f101bd63ba. Structural coverage mapped across fourteen families in two fictional sets. See [controlled examples](examples/verify-v11/README.md). No product or platform acceptance implied.
+
 ## V10 functionally closed
 
 David accepted functional closure at fd5522e9a68099b4579b87efe6c013be386b489a, including dashboard visuals and usability, validation results and [documented limitations](docs/V10-CLOSURE-ASSESSMENT.md). Source 148d246. All 22 cases have evidence and explicit limits. The additional 10% lookup budget remains unmet in six of twelve groups and the integrated check. All inherited targets and deferrals retain their original criteria. No QA deployment, production release or publication.

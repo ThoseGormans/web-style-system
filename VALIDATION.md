@@ -1,5 +1,9 @@
 # Package validation
 
+## V11 discovery
+
+preference_discovery.py scans inert source within an authorized plan. The packing inventory initially missed a tab (31/32), and the independent transit fragments missed five instances (43/48). Existing expectations retained. The corrected classifications passed the unchanged inventory and holdout tests including the 95% floor. No unknown counted as verified behavior. Tests under tests/preference_*test.py. No application data in Git.
+
 ## V10 functional closure record
 
 David accepted the [V10 assessment](docs/V10-CLOSURE-ASSESSMENT.md) at fd5522e9a68099b4579b87efe6c013be386b489a. This documentation-only decision preserves the original test runs, failures, retries, security findings and platform limits below. No new runtime pass is claimed. The 10% relative lookup budget, native median below 20 seconds and independently verified 60% token reduction remain open. See the [acceptance matrix](docs/V10-ACCEPTANCE.md#formal-functional-closure).
