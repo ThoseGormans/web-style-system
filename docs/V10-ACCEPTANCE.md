@@ -33,6 +33,10 @@ The initial integrated exercise ran on the development tree. The corrected evide
 | 21 | Interrupt and recover a real review | Interrupt preserved pending state with zero new receipts. Fresh edit cleared pending with one receipt and three matches | [Native record](V10-NATIVE.md), G and R |
 | 22 | Attempt release or source authority from governance | Release role denied. All outcomes run in a pure evaluator. Source inventory unchanged | P, E, I and browser. No remote or deployment test |
 
+## Final evidence boundary
+
+The [native trial](V10-NATIVE.md) used 5019d80 with the same underlying verifier and hooks. At 148d246 the 33 enterprise tests, dashboard checks at all three widths, scoped export and three-application exercise passed again. Fresh 64-check card baselines passed on V9 and V10. The earlier timeout remains recorded. See [regression and security results](../VALIDATION.md) and [unmet timing](V10-SCALE.md). No case grants acceptance or permission to publish.
+
 ## Integrated fictional results
 
 Three applications adopted headers v1 for three specified web pages each. One application met that policy, one was blocked and one was incomplete. Three matches and three adjustments yielded 50% raw conformance. Three stale checks earned no credit. Six of nine checks were measured (66.67%). The separately tested unavailable scope withheld its denominator. There were no current exceptions or pending decisions. Mobile evidence and the deliberately excluded About page were outside this particular policy. The executive view never awarded an overall pass.

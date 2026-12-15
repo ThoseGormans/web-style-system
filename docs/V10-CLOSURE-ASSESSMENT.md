@@ -1,21 +1,27 @@
 # V10 local readiness
 
-**Keep V10 open.** The local implementation is ready for review. Neither a governance outcome nor this assessment confers approval to publish. See the [acceptance matrix](V10-ACCEPTANCE.md), [timing record](V10-SCALE.md) and [operator guide](../skills/web-style-system/references/enterprise.md).
+**Recommend functional closure with explicit limitations, subject to David’s acceptance.** The implementation remains local. The 10% relative performance gate is unmet. Neither a governance outcome nor this assessment confers approval to publish. See the [acceptance matrix](V10-ACCEPTANCE.md), [timing record](V10-SCALE.md) and [operator guide](../skills/web-style-system/references/enterprise.md).
 
 | Stage | State |
 | --- | --- |
 | Built | Local feature branch from V9 closure 8c498411e9fc87edf938df2c4c99335809005271 |
-| Tested | Functional and browser evidence, incomplete independent and native validation |
+| Tested | Local regression, native editor, scoped security review and rendered dashboard. See [validation](../VALIDATION.md) for limits |
 | Deployed to QA | No |
 | Accepted | Awaiting David's V10 visual, usability and formal decisions |
 | Production | No |
 
-## What would change the recommendation
+## Owner decision
 
-1. Observe native delivery. Both disposable adapters required project trust. With separately authorized temporary exact folder and hook trust, use the [V9 trial procedure](V9-NATIVE.md) in new V10 folders. Enable fictional V10 policy review before ordinary edits. Keep the watcher off. Require one primary receipt per completed changed turn across two projects, interruption with no success credit, recovery, isolation and verified removal of trust. The two simulated hooks in the browser exercise cannot answer whether the current editor will deliver these events.
-2. Complete filesystem and security validation. Windows sandbox setup denied link creation or fixture preparation. Rerun seven directory cases with authorized ordinary Windows junctions and two file links in the separately approved offline Linux guest. Repeat the four disposable security scans on the final tree and review findings. Existing V9 scans cover only V9. Managed CodeQL remains unchanged and excludes fork pull requests.
-3. Resolve or explicitly disposition the V10 relative timing misses. Absolute snapshot targets passed. Nine of twelve follow-up comparisons exceeded the approved overhead and the additional integrated diagnostic missed too. This can slow routine lookup. Keep the original budgets and require repeatable comparison after optimization. No earlier risk acceptance applies.
-4. Review the matching desktop and mobile reference/build pairs and confirm usability. Require David's explicit decision on every remaining limitation before formal closure.
+1. Review the reconstructed proposal and actual desktop and phone comparisons. The local dashboard adds working navigation, filters, freshness information, denominators and simulation labels. Counts come from three fictional applications. Accept or return the visuals and usability separately.
+2. Decide whether to carry forward the [relative performance misses](V10-SCALE.md). A current lookup may take longer than V9 because it checks applicable decisions and evidence. The saved summary is fast but represents a point in time. Use a fresh validated lookup for current decisions. Further work should profile shared registration and receipt costs with an explicit upgrade plan for any change that would invalidate installed hook fingerprints.
+3. Accept or return the browser and editor limitations below. Do not infer consent from an older version. Approving functional closure would leave the original performance goals, recovery obligations and deferred platform tests open. No security or evidence bypass is proposed.
+
+## Scope and limitations
+
+* [Native delivery](V10-NATIVE.md) was observed with the watcher off. One editor turn described the work as incomplete after a successful automatic repair and tried a command that was declined. Use the validated receipt to establish the actual outcome. The independent clean repeat succeeded. No duplicate or missing completed-turn receipt observed. This sample cannot establish behavior for all clients or workloads.
+* A Chromium timeout can interrupt a review. Treat missing evidence as unverified, preserve the attempt and retry when capacity is available. A serialized review and a fresh three-session comparison of V9 and V10 each returned 64/64 matches. No change to the underlying browser scripts relative to V9. These observations cannot exclude intermittent failures.
+* Seven Windows junction tests and two Linux file-link tests passed. Native Windows file-link creation still requires an unavailable privilege. Recheck on a suitably provisioned Windows host if Windows-specific file links matter. No Windows setting change required for ordinary use.
+* Fictional roles prove policy behavior only. This local feature does not establish real organizational identity, grant release authority or exercise a real application. Managed CodeQL remains unchanged and excludes fork pull requests.
 
 ## Findings review
 
@@ -23,7 +29,7 @@
 * Decision integrity, fixed locally. Scheduling, checkout and dependency tests exposed stale consent or dependency handling. A caller could also propose an invented evaluation. The writer now reconstructs the outcome and scoped digest. Fresh checks reject changes. Role simulations cannot authenticate a human.
 * Scope and metrics, fixed locally. Reject ambiguous policy-only export selection. Distinguish known stale checks from genuinely unavailable scope. Count repeated grants and group matching shared source measurements without reducing separate obligations. The KPI and archive checks passed after correction.
 * Presentation, fixed locally. Focus, freshness and mobile action priority were corrected and checked in Chromium. Speech remains unobserved.
-* Open. A concurrent card run reported eight unverified checks after renderer initialization timed out. Serialized recovery passed. The cause remains undetermined. Preserve the failure and investigate whether V10 adds any regression. No acceptance inferred from V8.
+* Open. A concurrent card run reported eight unverified checks after renderer initialization timed out. Serialized recovery passed. The cause remains undetermined. The fresh matched baseline did not reproduce it. No acceptance inferred from V8.
 
 ## Earlier requirements
 

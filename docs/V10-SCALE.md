@@ -146,3 +146,24 @@ Original archived V9 comparison with --lookup-only, six alternating pairs per ro
 | 50 | lookup | Warm | 1195.135 | 1207.807 | +1.06% |
 
 The separate same-installation five-receipt diagnostic retained all 198 file hashes and timestamps. V9 1299.451 ms and V10 1431.561 ms, +10.17%, previously +18.44%. This is still above 10%. Keep the slower cold results as well as the faster outcomes.
+
+### After regression jobs ended
+
+Same commands, six pairs per row at the source recorded in 148d246. An early completeness check refused partial output. The final 144 observations passed sample-count and median checks. Other host activity remains uncontrolled.
+
+| Apps | Operation | Start | V9 ms | V10 ms | Overhead |
+| ---: | --- | --- | ---: | ---: | ---: |
+| 1 | snapshot | Cold | 182.356 | 181.702 | -0.36% |
+| 1 | snapshot | Warm | 3.882 | 5.870 | +51.20% |
+| 1 | lookup | Cold | 179.894 | 217.881 | +21.12% |
+| 1 | lookup | Warm | 11.846 | 14.370 | +21.30% |
+| 10 | snapshot | Cold | 177.858 | 184.948 | +3.99% |
+| 10 | snapshot | Warm | 6.056 | 7.960 | +31.46% |
+| 10 | lookup | Cold | 254.486 | 290.207 | +14.04% |
+| 10 | lookup | Warm | 84.608 | 88.466 | +4.56% |
+| 50 | snapshot | Cold | 219.135 | 239.570 | +9.33% |
+| 50 | snapshot | Warm | 15.154 | 18.259 | +20.49% |
+| 50 | lookup | Cold | 938.634 | 963.908 | +2.69% |
+| 50 | lookup | Warm | 759.459 | 763.291 | +0.50% |
+
+Six groups again met 10%. All three warm snapshots missed, as did the single-application lookups and cold ten-application lookup. The largest percentage difference (+51.20%) added about 2 ms to a warm snapshot. The 10 and 50 application cold snapshots remained under 1 and 3 seconds respectively. A separate six-pair integrated check measured 849.031 ms vs 946.367 ms (+11.46%). All 198 files remained unchanged. Do not use absolute speed or isolated policy timings to declare the relative target passed. Further work should preserve the installation binding and complete end-of-read validation.

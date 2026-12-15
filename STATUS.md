@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V10 ready for owner review
+
+Recommend functional closure with [documented limitations](docs/V10-CLOSURE-ASSESSMENT.md) if David accepts the visuals, usability, editor and browser risks and outstanding timing. Source 148d246. All 22 cases have evidence and explicit limits. The additional 10% lookup budget remains unmet in six of twelve groups and the integrated check. Preserve inherited targets. No owner acceptance, QA, production or publication implied.
+
 ## V10 journal and regression recheck
 
 Lookup now verifies the exact original policy bytes again after reading evidence. A new regression rejects a same-size replacement even with the timestamp restored. All 676 distinct Python cases passed across environments and runs, with five Git fixture errors in the main Windows run retained in the record. Node 139/139. See [timing](docs/V10-SCALE.md) for the open relative budget.
@@ -16,11 +20,11 @@ The [native record](docs/V10-NATIVE.md) now covers V10-19 through V10-21. Five a
 
 All nine link cases at 5019d80 passed across Windows and offline Linux. Native validation, independent scanning and timing review continue. No privilege changes or release actions.
 
-## V10 local review checkpoint
+## Historical V10 checkpoint at 5019d80
 
 Enterprise governance is opt-in. Built locally on feature/v10-enterprise-design-governance from 8c498411e9fc87edf938df2c4c99335809005271. [Operator guide](skills/web-style-system/references/enterprise.md), [acceptance evidence](docs/V10-ACCEPTANCE.md), [timing](docs/V10-SCALE.md) and [closure assessment](docs/V10-CLOSURE-ASSESSMENT.md). Local source checkpoint e800253. No QA, production release or owner acceptance.
 
-Keep V10 open for V10-19 through V10-21, link and independent scanner checks, timing misses and David's decisions. Existing approvals do not authorize new trial scopes or new risk acceptance. No real applications selected.
+At that checkpoint V10-19 through V10-21, links, scans, performance and owner decisions were pending. Existing approvals do not authorize new trial scopes or new risk acceptance. No real applications selected.
 
 ## V10 evidence coverage
 

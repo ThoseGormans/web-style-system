@@ -1,5 +1,9 @@
 # Package validation
 
+## V10 closure evidence at 148d246
+
+Final isolated comparison after regression jobs finished, v10-scale-4.log and v10history4.log. See [all groups and prior attempts](docs/V10-SCALE.md). Recalculated all medians from six samples each. Six of twelve groups met the relative threshold. The five-receipt diagnostic measured +11.46%, unchanged inventory. The [acceptance matrix](docs/V10-ACCEPTANCE.md) records separate native and integration evidence. No updated lookup code ran inside a metered editor session.
+
 ## V10 final policy confirmation and regression
 
 enterprise_policy.py retains validated bytes for a single projection. enterprise.py repeats guarded byte and scope checks before returning. tests/enterprise_integration_test.py replaces policy bytes mid-read and restores size and timestamp. The first standalone candidate lacked its examples folder and errored on all ten setups. Restoring the fixture tree gave ten passes. Final focused enterprise discovery passed 33/33.
