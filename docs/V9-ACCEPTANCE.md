@@ -19,7 +19,7 @@ Local base bbecac0ae466e2e777f80ce901cf77687c7c3c2a. The approved implementation
 | V9-11 | Archive, restore and unregister leave source and private records intact. A stale association cannot reopen the saved summary. | Unregister is local only. |
 | V9-12 | Harbor iOS and Papertrail Android lack verification. Cedar has one platform only. | Mobile denominators and coverage remain unknown. |
 | V9-13 | Standalone verifier, guidance, reports, legacy lookup, evidence and V8 platform tests run without portfolio registration. | See regression and OS limits below. |
-| V9-14 | [Offline Chromium checks](../tests/portfolio_dashboard_browser.cjs). Three widths, five filters, four live finding links, nine comparisons per width, all source and receipt identities, keyboard focus, no horizontal overflow. | David retains visual acceptance. |
+| V9-14 | [Offline Chromium checks](../tests/portfolio_dashboard_browser.cjs). Three widths, five filters, four live finding links, nine comparisons per width, all source and receipt identities, keyboard focus, no horizontal overflow. | David accepted visuals and usability. |
 | V9-15 | Audit compared hashes and modification times of 189 application files across lookup and opening checks. No change. | Explicit refresh and dashboard write only in the store. |
 
 ## Counting rules and reproducibility
@@ -36,7 +36,7 @@ Use the [fixture guide](../examples/verify-v9/README.md), [operator guide](../sk
 
 ## Status
 
-Built locally. Tested within the scopes above. No QA deployment, owner acceptance of the delivered V9 interface, formal closure or production release is recorded. Outstanding authorizations and evidence are separate from the prior V8 decisions.
+Built locally. Tested within the scopes above. David accepted the delivered V9 interface and formally closed V9. No QA deployment or production release.
 
 ## Findings review
 
@@ -54,9 +54,9 @@ The local review covered registered identities, rule precedence, ownership, roll
 
 Local staged secret and private-path pattern checks ran before commits. The history review found six pattern hits in older negative test cases for unsafe URLs and credential formats. No secret values are reported. No new dependency manifests, workflow or release changes. See the authorized scanner follow-up below. Older V8 scans are historical only. Managed CodeQL settings remain unchanged.
 
-## Remaining decisions
+## Owner decision and carry-forward
 
-1. David reviews actual desktop and mobile output, then separately decides whether any outstanding limitations are acceptable for functional closure. No release authorization is implied.
+1. David accepted the dashboard visuals, usability, documented results and closure recommendation. No release authorization is implied.
 2. Preserve [V8 limits](V8-CLOSURE-ASSESSMENT.md), including unavailable mobile runtimes, physical devices, speech, privileged diagnostics, native editor timing, token reduction and browser risks. No V9 regression is accepted by inheritance.
 
 ## Initial regression record at 1893f2e
@@ -65,7 +65,7 @@ Node passed 139 of 139 under ordinary Windows permissions after sandbox link set
 
 The local history review covered 150 commits before this documentation checkpoint. Six pattern hits were test data or assertions. No new dependency or workflow was introduced. Scans were pending at this checkpoint. The [performance record](V9-SCALE.md) includes misses and later isolated repeats. The final decision-age display correction postdates timing runs.
 
-Built locally. Tested within the scope above. No QA deployment, owner acceptance, production release or formal closure.
+At the initial checkpoint the build was local and owner acceptance was pending.
 
 ## Superseding local checks on 4f82a98
 
@@ -76,8 +76,16 @@ The following evidence replaces the initial pending link and scanner statuses. T
 * Gitleaks 8.30.1 checked the 519-file export and 150 ordinary commits plus two merges. No leaks reported. ClamAV 1.5.5 found no infected files in the export. pip-audit 2.10.1 reported no known vulnerabilities in ten documentation and four audio pins. Unpinned audio transitives were excluded. CodeQL 2.27.6 security-extended covered 143 Python files and two Actions files with zero alerts. The 56 JavaScript/TypeScript files were unchanged from the 1893f2e scan. Six alerts match the previous baseline.
 * Independent findings review traced three inherited dashboard alerts at verify_dashboard.mjs lines 51, 397 and 436 to constrained artifact paths, fixed links and validated run IDs. Three remaining alerts are negative assertions in list_metrics.test.mjs line 42 and catalog-preview.test.mjs lines 59 and 99. No reachable unsafe behavior confirmed in those generated reports. No alert suppression or workflow changes. Disposable tools removed. Later documentation edits receive the local precommit checks separately.
 
-## Functional closure recommendation
+## Formal functional closure
 
-Recommend owner acceptance with the documented V8 limitations carried forward. The [native follow-up](V9-NATIVE.md) verified both real editor paths and interruption recovery with 3/3 completed changed turns delivered, no duplicates or misses and one interrupted turn safely withheld. V9-01 through V9-15 have scoped supporting evidence. No confirmed unresolved V9 functional defect was found in the reviewed scope.
+David formally closed V9 Multi-Application Management as functionally complete at verified local checkpoint f830fb86af7adf32b8d29f3b2f723ea9c8bb3ab9 on feature/v9-multi-application-management. He accepted the dashboard visuals and usability, documented results and closure recommendation. The [native follow-up](V9-NATIVE.md) verified both real editor paths and interruption recovery with 3/3 completed changed turns delivered, no duplicates or misses and one interrupted turn safely withheld. V9-01 through V9-15 have scoped supporting evidence. No confirmed unresolved V9 functional defect was found in the reviewed scope.
 
-Built locally and tested. No QA deployment or production release. David retains acceptance of the actual V9 visuals, usability and formal closure. Timing observations do not establish the inherited median or token target. No new native mobile, physical device, privileged tracing or screen reader speech evidence.
+Built locally and tested within the recorded scope. Owner acceptance is complete. No QA deployment or production release.
+
+The following remain open with their original criteria. Closure grants no new passes.
+
+* Native editor verification below 20 seconds at median and independently verified 60% token reduction require equivalent workload measurements. The mixed V9 trials do not qualify.
+* Chromium navigation, renderer and shutdown interruptions under sustained load remain accepted risks. Privileged Windows tracing remains deferred.
+* Android acceleration and native runtime checks, compatible Mac and iOS checks, physical devices and screen reader speech remain deferred. Web checks cannot establish those results.
+
+Prior lookup evidence, including earlier misses, and all V1 through V8 approvals remain unchanged.

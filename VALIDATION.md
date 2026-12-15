@@ -1,5 +1,9 @@
 # Package validation
 
+## V9 owner acceptance
+
+David accepted the scoped results at f830fb86af7adf32b8d29f3b2f723ea9c8bb3ab9 and formally closed V9. The [acceptance matrix](docs/V9-ACCEPTANCE.md#formal-functional-closure) records the decision and open requirements. This documentation-only update adds no test credit. Results below retain their original checkpoints, exclusions, failures and reruns.
+
 ## V9 authorized validation on 4f82a98
 
 Four scoped native starts with Chromium 151 and inactive watchers. Three completed changes, zero misses, zero duplicate receipts, one automatic repair, one preview and one separate interruption followed by successful recovery. Both trust scopes removed. See [procedure and measured results](docs/V9-NATIVE.md). The helper initially loaded the wrong verifier and later rejected the expected incomplete baseline. Both stopped before account use. A cleanup helper import was corrected and removal verified.
