@@ -26,7 +26,7 @@ The initial integrated exercise ran on the development tree. The corrected evide
 | 14 | Conditional and optional fields at 16, 17 and 18 px | Nine size/width combinations passed. Presentation and behavior 12/12 each | Chromium. Overall 11/12 because speech remains unobserved |
 | 15 | Mobile proof missing, incompatible or unsupported | No web result promoted to mobile evidence | E and V8 regression. Native platforms deferred |
 | 16 | Reconcile original reports, dashboard and scoped archive | Expected counts, selected identities, image pairs and manifest verified. Changed ZIP and stale export refused | X, browser and dashboard harnesses. Synthetic identities |
-| 17 | Keyboard, enlarged text, long values, hostile text | All three widths passed including navigation, six image pairs and review IDs | Chromium 320, 390, 1280. Owner acceptance pending |
+| 17 | Keyboard, enlarged text, long values, hostile text | All three widths passed including navigation, six image pairs and review IDs | Chromium 320, 390, 1280. Dashboard visuals and usability accepted by David |
 | 18 | Compare hashes and times around offline reads | No changes. Active time-dependent obligations checked | Baseline, I and browser |
 | 19 | Install disposable Codex adapters, no watcher | Both approved project folders loaded exactly three trusted commands with inactive watchers. Trust removed | [Native record](V10-NATIVE.md), 5019d80 |
 | 20 | Two ordinary changed turns | Four completed changed turns across both applications, four primary receipts. Repeat Stop produced no duplicate | [Native record](V10-NATIVE.md). One declined command flagged in A. Clean H repeat. Simulations excluded |
@@ -41,4 +41,8 @@ The [native trial](V10-NATIVE.md) used 5019d80 with the same underlying verifier
 
 Three applications adopted headers v1 for three specified web pages each. One application met that policy, one was blocked and one was incomplete. Three matches and three adjustments yielded 50% raw conformance. Three stale checks earned no credit. Six of nine checks were measured (66.67%). The separately tested unavailable scope withheld its denominator. There were no current exceptions or pending decisions. Mobile evidence and the deliberately excluded About page were outside this particular policy. The executive view never awarded an overall pass.
 
-The reference is a reconstruction of the approved text proposal. Actual counts reflect three selected applications instead of the illustrative five. The implementation includes local navigation, UTC, simulation labels, private image comparisons and revision details. David retains visual, usability and closure decisions.
+The reference is a reconstruction of the approved text proposal. Actual counts reflect three selected applications instead of the illustrative five. The implementation includes local navigation, UTC, simulation labels, private image comparisons and revision details. David accepted the visuals and usability.
+
+## Formal functional closure
+
+David accepted the documented validation results and functional closure recommendation for fd5522e9a68099b4579b87efe6c013be386b489a, including the Chromium interruption risks and editor feedback limitations. The [closure record](V10-CLOSURE-ASSESSMENT.md) preserves unresolved risks, performance targets and deferred checks. Acceptance changes no measured outcome, approval boundary or release permission.

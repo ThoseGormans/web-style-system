@@ -1,8 +1,8 @@
 # Web Style System development status
 
-## V10 ready for owner review
+## V10 functionally closed
 
-Recommend functional closure with [documented limitations](docs/V10-CLOSURE-ASSESSMENT.md) if David accepts the visuals, usability, editor and browser risks and outstanding timing. Source 148d246. All 22 cases have evidence and explicit limits. The additional 10% lookup budget remains unmet in six of twelve groups and the integrated check. Preserve inherited targets. No owner acceptance, QA, production or publication implied.
+David accepted functional closure at fd5522e9a68099b4579b87efe6c013be386b489a, including dashboard visuals and usability, validation results and [documented limitations](docs/V10-CLOSURE-ASSESSMENT.md). Source 148d246. All 22 cases have evidence and explicit limits. The additional 10% lookup budget remains unmet in six of twelve groups and the integrated check. All inherited targets and deferrals retain their original criteria. No QA deployment, production release or publication.
 
 ## V10 journal and regression recheck
 

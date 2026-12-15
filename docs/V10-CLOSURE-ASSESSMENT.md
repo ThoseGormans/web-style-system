@@ -1,20 +1,20 @@
-# V10 local readiness
+# V10 functional closure
 
-**Recommend functional closure with explicit limitations, subject to David’s acceptance.** The implementation remains local. The 10% relative performance gate is unmet. Neither a governance outcome nor this assessment confers approval to publish. See the [acceptance matrix](V10-ACCEPTANCE.md), [timing record](V10-SCALE.md) and [operator guide](../skills/web-style-system/references/enterprise.md).
+**Functionally closed by David at fd5522e9a68099b4579b87efe6c013be386b489a.** The implementation remains local. The 10% relative performance gate is unmet. Neither a governance outcome nor this assessment confers approval to publish. See the [acceptance matrix](V10-ACCEPTANCE.md), [timing record](V10-SCALE.md) and [operator guide](../skills/web-style-system/references/enterprise.md).
 
 | Stage | State |
 | --- | --- |
 | Built | Local feature branch from V9 closure 8c498411e9fc87edf938df2c4c99335809005271 |
 | Tested | Local regression, native editor, scoped security review and rendered dashboard. See [validation](../VALIDATION.md) for limits |
 | Deployed to QA | No |
-| Accepted | Awaiting David's V10 visual, usability and formal decisions |
+| Accepted | David accepted the dashboard visuals, usability, documented validation results and functional closure |
 | Production | No |
 
 ## Owner decision
 
-1. Review the reconstructed proposal and actual desktop and phone comparisons. The local dashboard adds working navigation, filters, freshness information, denominators and simulation labels. Counts come from three fictional applications. Accept or return the visuals and usability separately.
-2. Decide whether to carry forward the [relative performance misses](V10-SCALE.md). A current lookup may take longer than V9 because it checks applicable decisions and evidence. The saved summary is fast but represents a point in time. Use a fresh validated lookup for current decisions. Further work should profile shared registration and receipt costs with an explicit upgrade plan for any change that would invalidate installed hook fingerprints.
-3. Accept or return the browser and editor limitations below. Do not infer consent from an older version. Approving functional closure would leave the original performance goals, recovery obligations and deferred platform tests open. No security or evidence bypass is proposed.
+1. David accepted the desktop and phone dashboard designs and usability. The local dashboard adds working navigation, filters, freshness information, denominators and simulation labels. Counts come from three fictional applications.
+2. The [relative performance misses](V10-SCALE.md) remain open. Six of twelve groups exceeded 10%. The final integrated result was +11.46%. A current lookup may take longer than V9 because it checks applicable decisions and evidence. The saved summary is fast but represents a point in time. Use a fresh validated lookup for current decisions. Further work should profile shared registration and receipt costs with an explicit upgrade plan for any change that would invalidate installed hook fingerprints.
+3. David explicitly accepted the Chromium interruption risks and editor feedback limitations below for V10. Both remain unresolved. All performance goals, recovery obligations and deferred platform tests retain their original requirements. Closure grants no additional pass or exception to security or evidence checks.
 
 ## Scope and limitations
 
@@ -29,7 +29,7 @@
 * Decision integrity, fixed locally. Scheduling, checkout and dependency tests exposed stale consent or dependency handling. A caller could also propose an invented evaluation. The writer now reconstructs the outcome and scoped digest. Fresh checks reject changes. Role simulations cannot authenticate a human.
 * Scope and metrics, fixed locally. Reject ambiguous policy-only export selection. Distinguish known stale checks from genuinely unavailable scope. Count repeated grants and group matching shared source measurements without reducing separate obligations. The KPI and archive checks passed after correction.
 * Presentation, fixed locally. Focus, freshness and mobile action priority were corrected and checked in Chromium. Speech remains unobserved.
-* Open. A concurrent card run reported eight unverified checks after renderer initialization timed out. Serialized recovery passed. The cause remains undetermined. The fresh matched baseline did not reproduce it. No acceptance inferred from V8.
+* Open. A concurrent card run reported eight unverified checks after renderer initialization timed out. Serialized recovery passed. The cause remains undetermined. The fresh matched baseline did not reproduce it. David accepted this risk separately for V10.
 
 ## Earlier requirements
 

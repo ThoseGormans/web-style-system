@@ -1,5 +1,9 @@
 # Package validation
 
+## V10 functional closure record
+
+David accepted the [V10 assessment](docs/V10-CLOSURE-ASSESSMENT.md) at fd5522e9a68099b4579b87efe6c013be386b489a. This documentation-only decision preserves the original test runs, failures, retries, security findings and platform limits below. No new runtime pass is claimed. The 10% relative lookup budget, native median below 20 seconds and independently verified 60% token reduction remain open. See the [acceptance matrix](docs/V10-ACCEPTANCE.md#formal-functional-closure).
+
 ## V10 closure evidence at 148d246
 
 Final isolated comparison after regression jobs finished, v10-scale-4.log and v10history4.log. See [all groups and prior attempts](docs/V10-SCALE.md). Recalculated all medians from six samples each. Six of twelve groups met the relative threshold. The five-receipt diagnostic measured +11.46%, unchanged inventory. The [acceptance matrix](docs/V10-ACCEPTANCE.md) records separate native and integration evidence. No updated lookup code ran inside a metered editor session.
