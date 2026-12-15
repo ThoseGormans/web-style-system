@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V10 filesystem recheck
+
+All nine link cases at 5019d80 passed across Windows and offline Linux. Native validation, independent scanning and timing review continue. No privilege changes or release actions.
+
 ## V10 local review checkpoint
 
 Enterprise governance is opt-in. Built locally on feature/v10-enterprise-design-governance from 8c498411e9fc87edf938df2c4c99335809005271. [Operator guide](skills/web-style-system/references/enterprise.md), [acceptance evidence](docs/V10-ACCEPTANCE.md), [timing](docs/V10-SCALE.md) and [closure assessment](docs/V10-CLOSURE-ASSESSMENT.md). Local source checkpoint e800253. No QA, production release or owner acceptance.

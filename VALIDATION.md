@@ -1,5 +1,9 @@
 # Package validation
 
+## V10 link and Node reruns at 5019d80
+
+Repeated node --test under ordinary Windows permissions, 139 passed, zero failed or skipped. The seven directory junction cases passed. File links still gave one Windows privilege error (1314) and one skip. Both unchanged file-link tests and both controls passed under offline Alpine Linux 6.18.67, Python 3.12.16, UID 65534, zero capabilities. The primary package index had advanced. A matching signed mirror passed the original version and signature checks. The guest exited zero and the disposable VM and downloads were removed. Private evidence in v10node2.log, v10links.txt and linux10/guest.log. With the earlier 666 distinct Python passes this covers all 675 across runs and platforms. No Windows file-symlink pass inferred.
+
 ## V10 consolidated local validation
 
 On the approved Windows toolchain, node --test passed 139/139. Python discovery uses tests and *_test.py. The ordinary batch ran 662 in 389.541 seconds during development. Five temporary Git tests errored because their inherited empty Git configuration value was missing. All five passed with the original empty value preserved in the child, alongside 31 V10 tests. The final focused suite passed 32/32 in 10.171 seconds including known stale coverage. Across runs 666 distinct tests passed of 675. Nine separately exercised link tests reported two setup failures, six errors and one skip. No single complete clean suite is claimed.
