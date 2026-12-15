@@ -146,6 +146,8 @@ def measures(apps):
             result[key] = sum(values) if values and None not in values else None
         return result
     rules = Counter(r['status'] for a in active for r in a.get('rules',[]))
+    if rules:
+        rules['currently pinned'] = sum(bool(r['pinnedVersions']) for a in active for r in a.get('rules',[]))
     ages = [a.get('decisionAgeDays') for a in active if a.get('decisions')!=0]
     return dict(delivery=sums('delivery',('eligible','fresh','missed','duplicateReceipts',
                                          'manual','interrupted','nativeConfirmed')),
@@ -176,6 +178,7 @@ def project(store, entry, app):
                receipt=result['runId'], comparisons=comparisons(run), decisions=m.get('pending'), decisionAgeDays=m.get('oldestDays'),
                recurring=m.get('recurring'), exceptions=len(gov['exceptions']) if 'exceptions' in gov else None,
                rules=shared,shared=', '.join(f"{r['standard']} {r['version']} · {r['status']}" +
+               (' · pinned ' + ' / '.join(r['pinnedVersions']) if r['pinnedVersions'] else ' · no shared pin') +
                (' · recheck source' if r['changed'] is not False else '') for r in shared) or 'No recorded adoption')
     corrections = result.get('corrections',{}).get('metrics',{})
     app['repairs'] = {k:corrections.get(k) for k in ('attempted','verified','failed','rollbacks','interruptions')}

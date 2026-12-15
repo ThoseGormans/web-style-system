@@ -1,5 +1,9 @@
 # Package validation
 
+## V9 retained version checks
+
+Shared standards, portfolio and isolation modules passed 21/21 with ordinary user permissions after two sandbox setup errors. The new sequence checks deferral of v3 with v2 active, adoption, restoration of v2 and a second rollback to the original baseline. Windows directory links passed 7/7. One file-link setup error and one skip require separate Linux evidence.
+
 ## V9 regression summary
 
 Run node --test and discover *_test.py under tests with the approved Python environment and Chromium 151. Node passed 139/139. The stable Python batch ran 632 in 385.985 s with five Git environment errors. All five passed with empty inherited Git configuration preserved in the child. The focused rerun passed 17/17 including the additional same-day decision case. Total distinct passes across runs 633/642. Seven directory and two file link cases still require authorized validation. Earlier failures and setup limits are retained in the [matrix](docs/V9-ACCEPTANCE.md).

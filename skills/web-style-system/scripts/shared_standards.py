@@ -50,6 +50,15 @@ def _history(reg, entry):
             yield event, p, mark
 
 
+def _origins(reg,entry):
+    # V5 assigns the rollback its own decision ID even when restoring a shared pin.
+    origins = {}
+    for event,p,_ in _history(reg,entry):
+        if event['disposition']=='recorded' and p['kind']=='rollback':
+            origins[event['id']] = origins.get(p['target'],p['target'])
+    return origins
+
+
 def summary(store, entry):
     """Report only explicit decisions. Never infer conformance or mutate a pin."""
     root = Path(entry['root'])
@@ -59,18 +68,26 @@ def summary(store, entry):
         return []
     reg = decisions.execute(root,home,SimpleNamespace(action='inspect'))
     rows = {}
+    active = {}
+    origins = _origins(reg,entry)
     for event,p,mark in _history(reg,entry):
         name,version,_,fingerprint = mark.groups()
+        # A later proposal can have a different scope or leave an older pin in force.
+        pins = active.setdefault(name,set())
+        if event['disposition']=='recorded' and p['kind'] in ('adopt','replace'):
+            for page in p['pages']:
+                binding = reg['rules'].get(page,{}).get(p['rule'],{})
+                decision = binding.get('decision')
+                if binding.get('status')=='active' and origins.get(decision,decision)==event['id']:
+                    pins.add(binding['version'])
         try:
             changed = digest(_candidate(store,entry['id'],name)) != fingerprint
         except INVALID:
             changed = None
         status = 'rejected' if event['disposition']=='rejected' else {
             'adopt':'adopted','replace':'adopted','defer':'deferred','reject':'rejected','rollback':'rolled-back'}[p['kind']]
-        pins = {page:r[p['rule']]['version'] for page,r in reg['rules'].items()
-                if page in p['pages'] and p['rule'] in r and r[p['rule']]['status']=='active'}
         rows[name] = dict(standard=name,version=version,status=status,changed=changed,consumers=len(p['pages']),
-                          at=event['at'],pinnedVersions=sorted(set(pins.values())))
+                          at=event['at'],pinnedVersions=sorted(pins))
     return list(rows.values())
 
 
@@ -87,9 +104,13 @@ def _prepare(store, entry, name, action):
     now = datetime.now(timezone.utc)
     if action=='rollback':
         # Restore the prior pin even if the shared source has disappeared.
+        origins = _origins(reg,entry)
+        def current(page,key):
+            decision = reg['rules'].get(page,{}).get(key,{}).get('decision')
+            return origins.get(decision,decision)
         prior = next(((event,p,mark) for event,p,mark in reversed(list(_history(reg,entry)))
                       if mark[1]==name and event['disposition']=='recorded' and p['kind'] in ('adopt','replace')
-                      and all(reg['rules'].get(page,{}).get(p['rule'],{}).get('decision')==event['id']
+                      and all(current(page,p['rule'])==event['id']
                               for page in p['pages'])),None)
         require(prior, 'Select a current adoption.')
         event,p,mark = prior

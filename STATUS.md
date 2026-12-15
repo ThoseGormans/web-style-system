@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V9 shared decisions
+
+A deferred or rolled-back proposal now shows the retained pin separately. Repeated rollback follows recorded decision lineage. The approved Windows junction regression passed all seven directory cases. Live validation is underway.
+
 ## V9 local validation handoff
 
 The local portfolio, independent shared-standard decisions, read-only dashboard, fictional applications and evidence checks are implemented on feature/v9-multi-application-management from bbecac0. See [acceptance matrix](docs/V9-ACCEPTANCE.md), [performance](docs/V9-SCALE.md) and [live trial requirements](docs/V9-NATIVE.md). A same-day pending decision now shows zero days and incomplete age coverage remains unknown.

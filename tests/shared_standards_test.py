@@ -8,6 +8,7 @@ import verify_governance as gov
 import verify_state as vs
 import shared_standards as shared
 import portfolio_registry as registry
+import portfolio
 from types import SimpleNamespace
 
 
@@ -66,6 +67,24 @@ class Shared(unittest.TestCase):
         self.assertEqual(len(a['history']),2)
         self.assertEqual(self.inspect(self.b),b)
         self.assertEqual(self.inspect(self.c),before[2])
+
+    def test_active_pin_is_separate_from_latest_proposal(self):
+        def check(status,pins):
+            rows=shared.summary(self.store,self.a)
+            self.assertEqual(rows[0]['pinnedVersions'],pins)
+            self.assertEqual(portfolio.measures([dict(status='current',rules=rows)])['adoption'],
+                             {status:1,'currently pinned':int(bool(pins))})
+        self.record(self.a)
+        self.source['version']='v3'
+        self.publish()
+        self.record(self.a,'defer')
+        check('deferred',['v2'])
+        self.record(self.a)
+        check('adopted',['v3'])
+        self.record(self.a,'rollback')
+        check('rolled-back',['v2'])
+        self.record(self.a,'rollback')
+        check('rolled-back',[])
 
     def test_source_and_identity_bound(self):
         view=self.preview(self.a)
