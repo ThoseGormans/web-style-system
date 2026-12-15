@@ -1,5 +1,13 @@
 # Web Style System development status
 
+## V10 journal and regression recheck
+
+Lookup now verifies the exact original policy bytes again after reading evidence. A new regression rejects a same-size replacement even with the timestamp restored. All 676 distinct Python cases passed across environments and runs, with five Git fixture errors in the main Windows run retained in the record. Node 139/139. See [timing](docs/V10-SCALE.md) for the open relative budget.
+
+## V10 final source review
+
+Fresh Chromium checked the executive dashboard at 320, 390 and 1280 pixels. The three-app integration retained six measured checks, three blockers and three gaps. Both archived V9 and current V10 completed 64 concurrent card checks. Earlier renderer timeouts remain open. Security review found no new confirmed issue in the scanned scope.
+
 ## V10 native and dashboard evidence
 
 The [native record](docs/V10-NATIVE.md) now covers V10-19 through V10-21. Five authorized starts, one left unused. Exact trust removed. The three-application dashboard was checked again after the policy confirmation change. Performance and owner decisions remain separate.

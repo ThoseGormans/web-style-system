@@ -19,6 +19,30 @@ class Integration(unittest.TestCase):
         self.assertEqual(inventory(self.store)[Path(ep.FILE)],before[Path(ep.FILE)])
         self.assertEqual(len(e.snapshot(self.store)['apps']),3)
 
+    def test_same_size_policy_replacement_during_lookup(self):
+        import os
+        from unittest.mock import patch
+        import enterprise_evidence
+        journal=self.store/ep.FILE
+        original=journal.read_bytes()
+        stamp=journal.stat()
+        project=enterprise_evidence.application
+
+        def replace(*args):
+            app=project(*args)
+            changed=original.replace(b'enterprise/10',b'enterprise/11')
+            self.assertNotEqual(changed,original)
+            journal.write_bytes(changed)
+            os.utime(journal,ns=(stamp.st_atime_ns,stamp.st_mtime_ns))
+            return app
+
+        with patch.object(enterprise_evidence,'application',replace),self.assertRaises(ValueError):
+            e.lookup(self.store,[self.entries[0]['id']])
+        self.assertEqual(journal.stat().st_size,stamp.st_size)
+        self.assertEqual(journal.stat().st_mtime_ns,stamp.st_mtime_ns)
+        with self.assertRaises(ValueError):
+            e.lookup(self.store)
+
     def test_checkout_changes_after_first_observation(self):
         from unittest.mock import patch
         build=e._build

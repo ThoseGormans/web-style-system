@@ -8,7 +8,7 @@ import re
 import portfolio_registry as registry
 from enterprise_authority import fixture, require_role, PERMISSIONS
 from verify_metrics import safe
-from verify_state import local, require, digest, save, load, lock, read_json
+from verify_state import local, require, digest, save, load_snapshot, state_bytes, lock, read_json
 
 FILE = 'enterprise.v10.json'
 ERROR = 'Invalid enterprise journal. Preserve and inspect the last complete backup.'
@@ -40,10 +40,14 @@ def _path(store):
 
 
 def _read(store):
+    return _read_with_bytes(store)[0]
+
+
+def _read_with_bytes(store):
     path = _path(store)
     if not path.exists():
-        return None
-    doc = load(path)
+        return None, None
+    doc, raw = load_snapshot(path)
     require(isinstance(doc,dict) and doc.get('schema')=='enterprise/10' and
             all(type(doc.get(k)) is bool for k in ('enabled','simulated','independent'))
             and isinstance(doc.get('events'),list),ERROR)
@@ -54,7 +58,7 @@ def _read(store):
                 event.get('action') in ACTIONS and doc['simulated'] and
                 event.get('actor',{}).get('simulated') is True, ERROR)
         last = event['id']
-    return doc
+    return doc, raw
 
 
 def enable(store, *, fictional=False, independent=True):
@@ -173,12 +177,22 @@ def _summary(doc,now):
 
 
 def snapshot(store, now=None):
-    doc = _read(store)
+    return snapshot_with_bytes(store, now)[0]
+
+
+def confirm_snapshot(store, raw):
+    """Confirm the same validated journal within one evaluation, even on timestamp reuse."""
+    path = _path(store)
+    require(path.exists() and state_bytes(path) == raw, 'Policy changed during evaluation.')
+
+
+def snapshot_with_bytes(store, now):
+    doc, raw = _read_with_bytes(store)
     if not doc or not doc['enabled']:
-        return dict(enabled=False,simulated=False,events=[],apps={})
+        return dict(enabled=False,simulated=False,events=[],apps={}), raw
     now = utc(now)
     require(not doc['events'] or now>=doc['events'][-1]['at'], 'Clock precedes recorded history.')
-    return dict(enabled=True,simulated=doc['simulated'],events=doc['events'],apps=_summary(doc,now)[1])
+    return dict(enabled=True,simulated=doc['simulated'],events=doc['events'],apps=_summary(doc,now)[1]), raw
 
 
 def _preflight(store,doc,action,p,now):

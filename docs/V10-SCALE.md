@@ -117,3 +117,32 @@ Six alternating cold process pairs on e800253 used three registered fictional ap
 The same two current applications and one stale application were required in every call. V9 median 1359.715 ms (1209.720–2524.012), V10 median 1610.474 ms (1389.003–2208.981), +18.44%. No completed pair failed. All 198 file hashes and modification times were unchanged. The relative target remains open. On the earlier three-app in-memory evidence set, 12 independent evaluation-only calls took a median 0.508 ms (0.488–0.634). This excludes receipt reads and process startup.
 
 Startup profiling identified optional imports and repeat journal parsing. The follow-up eliminated the dataclass import, a statistics import and a repeated policy file read. The retained snapshot still checks registration, policy continuity, current effective scope, ownership and snapshot integrity. In a 20-read diagnostic, 203 of 316 ms were spent resolving scope, including registry and policy checks. Investigate reusing already verified receipt bytes within one evaluation with explicit final ownership and source rechecks. Do not cache by timestamp or reuse unvalidated evidence across reads. Time observations do not establish token savings.
+
+## Same-evaluation journal confirmation
+
+The first read verifies the journal envelope, decision chain, dates and active scope. Keep its exact bytes in memory for this operation only. After projecting the evidence, resolve the registry and guarded policy path again, compare every byte and verify the complete scope digest. No trust in dates or size. No cache between requests. Snapshots and evidence ownership checks remain independent. A test replaces the journal during lookup, preserves length and timestamp, and requires rejection both during and after that call.
+
+Two discarded private candidates also informed this change. A faster common directory comparison met eight of twelve groups in one experiment but would alter a fingerprinted V9 installation component. Avoiding a copy preserved 72 paired outputs but showed mixed times at 10 and 50 applications. Neither was promoted.
+
+For the policy experiment, 36 paired complete reports agreed. Two six-pair warm 10-app lookup batches dropped from 182.465 to 173.495 and 234.011 to 221.848 ms. At 50 apps results were mixed, 1575.097 to 1823.517 and 1562.470 to 1506.055 ms. The isolated confirmation step for 53 events improved from 11.112 to 8.339 and 11.500 to 9.153 ms in two 48-pair alternating batches. Repeating with the integrated helper gave 17.336 to 11.820 and 11.836 to 9.179 ms. These compare two full policy reads with one full read and a byte confirmation, with equivalent returned summaries. They exclude application and registry work and cannot establish end-to-end acceptance.
+
+### During other local tests
+
+Original archived V9 comparison with --lookup-only, six alternating pairs per row. 144 observations. Six of twelve groups met the relative budget versus three in the previous batch. The absolute snapshot budgets held. Changes in host load prevent attribution of the full difference to code.
+
+| Apps | Operation | Start | V9 ms | V10 ms | Overhead |
+| ---: | --- | --- | ---: | ---: | ---: |
+| 1 | snapshot | Cold | 298.291 | 317.746 | +6.52% |
+| 1 | snapshot | Warm | 6.210 | 8.610 | +38.65% |
+| 1 | lookup | Cold | 275.204 | 305.355 | +10.96% |
+| 1 | lookup | Warm | 23.683 | 28.797 | +21.59% |
+| 10 | snapshot | Cold | 339.744 | 342.923 | +0.94% |
+| 10 | snapshot | Warm | 11.655 | 15.412 | +32.23% |
+| 10 | lookup | Cold | 362.331 | 448.436 | +23.76% |
+| 10 | lookup | Warm | 129.219 | 139.200 | +7.72% |
+| 50 | snapshot | Cold | 255.763 | 263.512 | +3.03% |
+| 50 | snapshot | Warm | 27.263 | 30.107 | +10.43% |
+| 50 | lookup | Cold | 1392.808 | 1431.870 | +2.80% |
+| 50 | lookup | Warm | 1195.135 | 1207.807 | +1.06% |
+
+The separate same-installation five-receipt diagnostic retained all 198 file hashes and timestamps. V9 1299.451 ms and V10 1431.561 ms, +10.17%, previously +18.44%. This is still above 10%. Keep the slower cold results as well as the faster outcomes.

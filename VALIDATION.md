@@ -1,5 +1,21 @@
 # Package validation
 
+## V10 final policy confirmation and regression
+
+enterprise_policy.py retains validated bytes for a single projection. enterprise.py repeats guarded byte and scope checks before returning. tests/enterprise_integration_test.py replaces policy bytes mid-read and restores size and timestamp. The first standalone candidate lacked its examples folder and errored on all ten setups. Restoring the fixture tree gave ten passes. Final focused enterprise discovery passed 33/33.
+
+Full current discovery with python -B -m unittest discover -s tests -p "*_test.py" split by platform. The ordinary 667 ran in 398.622 seconds. 662 passed with five temporary Git errors in verify_cli_test, verify_demo_test and verify_state_test. Windows dropped the empty GIT_CONFIG_VALUE_0. The identical five names matched the isolated 38/38 rerun including the 33 enterprise tests, preserving the original empty credential helper value in the child only. Nine unchanged link cases were exercised separately at 5019d80. Thus 676 distinct passes across runs with no single clean Windows run. Node 139/139. Private logs v10ordinary2, v10GitRetry and v10node2. The new policy test accounts for the increase from 675.
+
+Fresh enterprise_browser.py and enterprise_dashboard_browser.cjs exercised three fictional applications, stale evidence, isolation, scoped export, six image comparisons, keyboard navigation, eight controls, hostile text and enlarged text at 320, 390 and 1280 CSS pixels. Chromium 151.0.7922.34 passed all three widths. See v10closure.log and v10pairs. Separate V9 and V10 fresh card baselines with three sessions passed 64/64 each (cards16-control9 and cards16-current10). Earlier failure preserved. No V9 browser script changed. Source syntax and local Markdown targets checked. Timing logs v10actual50, v10-scale-3 and v10history3 separate policy-only and end-to-end observations.
+
+## V10 final security and independent review
+
+Local Gitleaks 8.30.1 on the original 543-file export and all 162 commits including merges, then 543 files with the three updated Python files and 163 commits, reported no leaks. The initial merge-only command scanned zero and was excluded. Separate staged checks precede commits. ClamAV 1.5.5 daily 28212 scanned 543 files in each source export, zero infected. pip-audit 2.10.1 found no known vulnerability in the audited pinned documentation and audio sets. No global package or deployed service assessment.
+
+CodeQL 2.27.6 security-extended local review covered 158 Python, 58 JavaScript/TypeScript and two Actions files, with Python and Actions repeated for the updated sources. The initial sandboxed JS extraction failed and the ordinary local run succeeded. No Python or Actions alerts. All six JS alerts match unchanged V9 locations. In tests/list_metrics.test.mjs line 42 and tests/catalog-preview.test.mjs lines 59 and 99 the flagged expressions are negative test assertions. In verify_dashboard.mjs lines 51, 397 and 436 the generated local report and image names are constrained upstream. Retain invalid URL, name and ID regressions. No confirmed new vulnerability in this scope. Managed GitHub setup unchanged and excludes fork pull requests. Private scan records in scanv10.
+
+An independent read-only review checked both policy reads, ownership, callers, scope comparison and mutation testing. No confirmed findings in the three changed files. Manual security review and focused tests cover synthetic authority, changed evidence, stale consent and scoped exports. No real identity provider or hosted test.
+
 ## V10 actual delivery and recovery
 
 See [per-turn outcomes](docs/V10-NATIVE.md) and the updated [acceptance matrix](docs/V10-ACCEPTANCE.md). Tested the runtime from 5019d80. The initial Harbor observer failed its strict command assertion on a declined request after automatic repair. No manual verification ran. A separately observed clean repeat and the three Papertrail cases passed. Across four completed edits the primary receipt count was four. The interruption retained pending state with zero receipts. Confirmed zero active hooks, verify mode, adapter removal and six unchanged primary files after testing.

@@ -15,11 +15,11 @@ SNAPSHOT = 'enterprise-snapshot.v10.json'
 
 def _scope(store, ids, now):
     rows = registry.entries(store)
-    doc = policy.snapshot(store,now)
+    doc,raw = policy.snapshot_with_bytes(store,now)
     require(doc['enabled'],'Enterprise governance disabled.')
     chosen = [e for e in rows if ids is None or e['id'] in ids]
     require(chosen and (ids is None or len(chosen)==len(ids)),'Select registered applications once.')
-    return chosen,doc,digest([rows,doc['events'],doc['simulated']])
+    return chosen,doc,digest([rows,doc['events'],doc['simulated']]),raw
 
 
 def _durations(events, app):
@@ -57,7 +57,7 @@ def review(store,key,name,version,reviewed=None,actor=None):
 
 def _build(store, ids, selected, now, images):
     from enterprise_evidence import application
-    rows,doc,anchor=_scope(store,ids,now)
+    rows,doc,anchor,raw=_scope(store,ids,now)
     apps=[]
     for entry in rows:
         key=entry['id']
@@ -70,7 +70,9 @@ def _build(store, ids, selected, now, images):
                 app['previousReview']=event['at']
                 break
         apps.append(app)
-    require(anchor==_scope(store,ids,now)[2],'Selection changed during evaluation.')
+    entries=registry.entries(store)
+    policy.confirm_snapshot(store,raw)
+    require(anchor==digest([entries,doc['events'],doc['simulated']]),'Selection changed during evaluation.')
     return dict(schema='governance/10',anchor=anchor,apps=apps,selected=selected,
                 simulated=doc['simulated'],observed=now)
 
@@ -90,7 +92,7 @@ def lookup(store,ids=None,selected=None,*,now=None):
 def snapshot(store,*,now=None):
     at=policy.utc(now)
     data=load(local(store,SNAPSHOT,must_exist=True))
-    rows,doc,anchor=_scope(store,None,at)
+    rows,doc,anchor,_=_scope(store,None,at)
     require(data['schema']=='governance/10' and data['anchor']==anchor and data['observed']<=at
             and [a['id'] for a in data['apps']]==[r['id'] for r in rows]
             and data['simulated']==doc['simulated']
