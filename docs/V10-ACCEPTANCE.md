@@ -19,7 +19,7 @@ The initial integrated exercise ran on the development tree. The corrected evide
 | 07 | Simulated waiver before, at and after UTC expiry, then revoke | Raw failure retained. Expiry at equality. Explicit repeated grants counted | P, E, I |
 | 08 | Conflicting adoption, variant and dependency changes | No implicit override. Explicit resolution required | P |
 | 09 | Roll back one application | Existing scope and sibling decisions retained | P |
-| 10 | Switch checkout or application and reject foreign evidence | Stale publication refused. Prior snapshot preserved | P, E, I and V9 registry regression. Real directory alias rerun pending |
+| 10 | Switch checkout or application and reject foreign evidence | Stale publication refused. Prior snapshot preserved | P, E, I and V9 registry regression. Seven Windows junction cases and two offline Linux file-link cases passed. Windows file-link privilege unavailable |
 | 11 | Corrupt snapshot or history, interrupt writes and contend for a decision | Refusal, independent recovery and preserved earlier records | P, I, X. Live interruption separate |
 | 12 | Recurrence after resolution, shared input | One common source group retains separate obligations | E, I. Only when source provenance matches |
 | 13 | Change synchronized document text, dialog order and list controls | Dialog 9/9. Cards 56 matches and 8 unverified under load. Serial retry 64/64, 16 adjusted after mutation, 64/64 restored. Eleven controls and 23 negative tests passed | Chromium. Preserve renderer risk |
@@ -28,9 +28,9 @@ The initial integrated exercise ran on the development tree. The corrected evide
 | 16 | Reconcile original reports, dashboard and scoped archive | Expected counts, selected identities, image pairs and manifest verified. Changed ZIP and stale export refused | X, browser and dashboard harnesses. Synthetic identities |
 | 17 | Keyboard, enlarged text, long values, hostile text | All three widths passed including navigation, six image pairs and review IDs | Chromium 320, 390, 1280. Owner acceptance pending |
 | 18 | Compare hashes and times around offline reads | No changes. Active time-dependent obligations checked | Baseline, I and browser |
-| 19 | Install disposable Codex adapters, no watcher | Three commands each, watcher inactive. Client requires project trust | Partial, no trusted session |
-| 20 | Two ordinary changed turns | One primary receipt required per turn | Pending. Simulations excluded |
-| 21 | Interrupt and recover a real review | Preserve pending state and verify fresh recovery | Pending. No V9 credit transferred |
+| 19 | Install disposable Codex adapters, no watcher | Both approved project folders loaded exactly three trusted commands with inactive watchers. Trust removed | [Native record](V10-NATIVE.md), 5019d80 |
+| 20 | Two ordinary changed turns | Four completed changed turns across both applications, four primary receipts. Repeat Stop produced no duplicate | [Native record](V10-NATIVE.md). One declined command flagged in A. Clean H repeat. Simulations excluded |
+| 21 | Interrupt and recover a real review | Interrupt preserved pending state with zero new receipts. Fresh edit cleared pending with one receipt and three matches | [Native record](V10-NATIVE.md), G and R |
 | 22 | Attempt release or source authority from governance | Release role denied. All outcomes run in a pure evaluator. Source inventory unchanged | P, E, I and browser. No remote or deployment test |
 
 ## Integrated fictional results

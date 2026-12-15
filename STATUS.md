@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V10 native and dashboard evidence
+
+The [native record](docs/V10-NATIVE.md) now covers V10-19 through V10-21. Five authorized starts, one left unused. Exact trust removed. The three-application dashboard was checked again after the policy confirmation change. Performance and owner decisions remain separate.
+
 ## V10 filesystem recheck
 
 All nine link cases at 5019d80 passed across Windows and offline Linux. Native validation, independent scanning and timing review continue. No privilege changes or release actions.
