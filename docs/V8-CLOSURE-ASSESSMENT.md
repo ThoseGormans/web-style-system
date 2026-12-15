@@ -1,6 +1,6 @@
 # V8 functional closure assessment
 
-**Recommendation — ready for David's scoped functional closure decision.** Accept the local web workflow, offline comparison, evidence protection, native handoffs and dashboard subject to the limitations below. V8 remains open pending David's decision. No full three-platform claim or release authority. See the [acceptance matrix, regression and security review](V8-ACCEPTANCE.md).
+**V8 formally closed as functionally complete at f7321f0.** David accepted the local web workflow, offline comparison, evidence protection, native handoffs and dashboard with the limitations below. No full three-platform claim or release authority. See the [acceptance matrix, regression and security review](V8-ACCEPTANCE.md).
 
 ## Evidence and scope
 
@@ -35,7 +35,7 @@ A production candidate should meet these conditions before enabling it.
 
 ## Outstanding defects register
 
-No 🔴 critical closure blocker identified in the reviewed local scope. Neither issue below was shown to produce a false verified result. David must explicitly accept the interruption risk for scoped closure. A newly confirmed false pass, unauthorized edit or lost evidence blocks closure until corrected or separately accepted.
+No 🔴 critical closure blocker identified in the reviewed local scope. Neither issue below was shown to produce a false verified result. David explicitly accepted both interruption risks for scoped closure. Both defects remain open. A newly confirmed false pass, unauthorized edit or lost evidence blocks closure until corrected or separately accepted.
 
 | Issue | Daily impact and remaining risk | Recovery and next proof |
 | --- | --- | --- |
@@ -51,7 +51,7 @@ The isolated restart lookup error could temporarily hide a result. No incorrect 
 | ✅ Completed and verified — lookup ≤15% in last complete run | −11.28%. Later incomplete batches leave repeatability uncertain. Everyday local lookup remains available. | Repeat the unchanged matched V4 comparison after browser stabilization. No closure hold. |
 | 🟠 Performance target carried forward — editor median under 20 s | 27.191 s. Users wait longer for receipts. Shortening dispatch alone has insufficient demonstrated benefit. | Reduce browser work without dropping checks. Use the approved watcher-off card edits with unchanged timing and at least five alternating matched cycles. No closure hold. |
 | 🟠 Performance target carried forward — 60% fewer repeat tokens | 51,809 repeat vs 51,788 fresh. Initial context alone exceeds the repeat budget. No savings promised for everyday use. | Need client support for equivalent deferred context and independent counters. Prove identical workload and protections before five matched pairs. No closure hold. |
-| 🟠 Performance target carried forward — sustained Chromium 151 | Nine successful captures do not settle the failures above. Review availability remains uncertain under load. | Require clean original sustained runs including shutdown, without extending deadlines. Subject to the owner's defect decision above. |
+| 🟠 Performance target carried forward — sustained Chromium 151 | Nine successful captures do not settle the failures above. Review availability remains uncertain under load. | Require clean original sustained runs including shutdown, without extending deadlines. Risk accepted for closure only. |
 
 ## Deferred validation register
 
@@ -67,8 +67,8 @@ Every row is an 🟠 authorized deferral. None independently prevents scoped clo
 
 ## Owner acceptance checklist
 
-- [ ] Review the labeled desktop and phone pairs and dashboard usability. David retains final visual acceptance.
-- [ ] Accept the two interruption risks for scoped use or identify a blocking correction.
-- [ ] Authorize formal local functional closure with these limitations. This does not approve a release or certify native outcomes.
+- [x] David accepted desktop and mobile dashboard visuals and usability.
+- [x] David accepted navigation and shutdown interruption risks for scoped use.
+- [x] David authorized formal local functional closure with these limitations. This does not approve a release or certify native outcomes.
 
 For future platform credit, supply approved per-platform task references under matching conditions. Current web captures lack a matching reference decision. This limits comparison confidence in normal use. Keep all three tasks unverified until references and missing native evidence are reconciled, then recompute K02 and K03. Dashboard approval alone does not approve task references. No physical interaction required for the scoped decision.

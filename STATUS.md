@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V8 functionally complete — owner accepted f7321f0
+
+David formally closed V8 for the local scope and accepted the dashboard visuals, usability and Chromium interruption risks. The [closure record](docs/V8-CLOSURE-ASSESSMENT.md) supersedes earlier pending decisions. Existing approvals and safeguards remain in force. No release authorized.
+
 ## V8 prepared for David's functional closure decision after 24757cf
 
 [Owner checklist, deferred validation, defects and performance](docs/V8-CLOSURE-ASSESSMENT.md) · [acceptance matrix and findings](docs/V8-ACCEPTANCE.md). This decision scope supersedes earlier open-work recommendations. Local exercises 15/15, platform coverage 10/31, shared outcomes 0/3. Desktop and mobile dashboard review and acceptance of browser interruption risk remain David's decisions. No formal closure, release, new trust or platform approval. Both ten-start allowances remain unused in this cycle.

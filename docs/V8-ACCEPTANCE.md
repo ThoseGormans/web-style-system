@@ -1,6 +1,6 @@
 # V8 acceptance matrix and final regression summary
 
-Decision scope after 24757cf. See [owner decision and registers](V8-CLOSURE-ASSESSMENT.md) and [validation history](../VALIDATION.md). The approved plan and designs authorize implementation. David retains acceptance of the delivered experience.
+Decision scope after 24757cf. See [owner decision and registers](V8-CLOSURE-ASSESSMENT.md) and [validation history](../VALIDATION.md). The approved plan and designs authorize implementation. David granted scoped functional acceptance at f7321f0.
 
 ## What the percentages mean
 
@@ -10,13 +10,13 @@ The frozen [A–O expectations](../examples/verify-v8/EXPECTATIONS.md) define 15
 
 | Specification | Local result and boundary |
 | --- | --- |
-| 01–02 scope, design and planning | ✅ Completed and verified for implementation authorization. Delivery acceptance pending David. |
+| 01–02 scope, design and planning | ✅ Completed and verified for implementation authorization. David authorized functional closure. |
 | 03 shared design | ✅ Completed and verified for nine mappings, shared rules, platform variations and stable task identities in the fictional fixture. |
 | 04 impact and review | ✅ Completed and verified with guidance, scoped impact, invalidation, recovery, recurrence and unchanged review controls. No cross-platform edit authority inferred. |
 | 05 evidence | ✅ Completed and verified for web collection, provenance checks, import, native handoffs and offline export checks. 🟠 Authorized deferral for native runtime proof. |
 | 06 comparisons | ✅ Completed and verified for local comparison and withholding incomplete claims. 🟠 Authorized deferral for genuine matched mobile outcomes. |
 | 07 decisions | ✅ Completed and verified for decision scope, history, expiry, withdrawal and rechecks. No new reference approved by automation. |
-| 08 dashboard | ✅ Completed and verified for calculation and browser interaction below. David decides appearance and usability. |
+| 08 dashboard | ✅ Completed and verified for calculation and browser interaction below. David accepted desktop and mobile visuals and usability. |
 | 09 exercises | ✅ Completed and verified in the local scopes below. 🟠 Authorized deferral of mobile execution. |
 | 10 regression and handoff | ✅ Completed and verified for the scoped checks below. See [performance](V8-PERFORMANCE.md) for retained failures and separate timings. 🟠 Performance targets carried forward. |
 

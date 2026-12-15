@@ -1,5 +1,9 @@
 # Package validation
 
+## V8 functional closure at f7321f0
+
+David accepted the [documented limitations](docs/V8-CLOSURE-ASSESSMENT.md). This documentation-only decision adds no test passes. Coverage remains 10/31 platform checks and 0/3 complete shared tasks. All failures, thresholds and deferrals remain recorded.
+
 ## V8 final local validation package after 24757cf
 
 [Final regression, security review and KPI reconciliation](docs/V8-ACCEPTANCE.md) · [owner decision](docs/V8-CLOSURE-ASSESSMENT.md) · [performance limits](docs/V8-PERFORMANCE.md). Node 139/139. Windows 597 passed, seven errors, one skip initially. Focused reruns bring distinct Windows passes to 603/605. Both remaining link tests passed on Linux. The original correction restart error remains recorded despite four subsequent passes. No clean single Windows run claimed. Real Chromium web evidence and controlled synthetic checks do not grant mobile runtime credit.
