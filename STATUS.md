@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V10 policy and authority
+
+Optional catalog and scoped fictional role checks implemented. Real identity-dependent decisions remain unavailable. No V9 approval grants enterprise consent. See [policy decisions](docs/V10-POLICY.md).
+
 ## V10 baseline
 
 Local branch feature/v10-enterprise-design-governance starts at V9 closure 8c498411e9fc87edf938df2c4c99335809005271. Enterprise participation must be explicit. All V9 approvals and inherited limits stand. No release authority.

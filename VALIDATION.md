@@ -1,5 +1,9 @@
 # Package validation
 
+## V10 policy checks
+
+From tests run python -B -m unittest enterprise_policy_test. Eight groups passed. Three initially failing controls for mixed bindings, changed checkout and dependency withdrawal before activation now pass. No implicit source, correction or publication access.
+
 ## V10 baseline
 
 An isolated archive of 519 V9 files was checked against its Git archive. Run python -B -m unittest discover -s tests -p enterprise_baseline_test.py. One test passed on Windows across Harbor web and iOS, Papertrail web and Android and Cedar web. No source or approval write on refresh. Both offline reads preserved file hashes and modification times and gave no fresh credit. This baseline alone does not prove enable or disable.
