@@ -14,6 +14,9 @@ def run_evidence(home, run_id, edit_id, branch):
         run = verify.correction_evidence(home, run_id)
         if not run or run['editId'] != edit_id or run['runId'] != run_id or run['candidate']['branch'] != branch:
             return None
+        if 'imageStore' in run:
+            import verify_images
+            verify_images.check_export(state.local(home,'exports/'+run_id,must_exist=True),run)
         result = metrics.evidence(home, run['impact'], run, dashboard=False)
         grouped = {}
         for key, targets in groups(run).items():

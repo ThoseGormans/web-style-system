@@ -693,7 +693,7 @@ paint();
 
 function correctionFigure(label,url,note,caution=false){
   let tile='Image unavailable';
-  if(/^runs\/[a-f0-9]{32}\/[\w-]+\.(?:png|jpe?g|webp)$/i.test(url)){
+  if(/^(?:runs|exports)\/[a-f0-9]{32}\/[\w-]+\.(?:png|jpe?g|webp)$/i.test(url)){
     const img=h('img','');
     img.src=url;
     img.alt=label+' · '+note;
@@ -717,7 +717,7 @@ function correctionProof(v,event){
   const exact=v.matched&&Object.keys(v.expected||{}).every(k=>v.expected[k]===v.actual?.[k]);
   const label=event.status==='verified'&&!event.evidenceGap?'Corrected render':event.attempted?'Attempted render':'Recheck';
   const original=correctionFigure('01　Original defect',v.original,describe(v.observed)+' · '+(v.status||'Unknown')+change,true);
-  if(v.highlight&&/^runs\/[a-f0-9]{32}\/[\w-]+\.png$/i.test(v.highlight)){
+  if(v.highlight&&/^(?:runs|exports)\/[a-f0-9]{32}\/[\w-]+\.png$/i.test(v.highlight)){
     const preview=h('img','');
     preview.src=v.highlight;
     preview.alt='';

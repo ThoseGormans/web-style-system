@@ -73,6 +73,13 @@ def _ledger(home,entry):
 
 
 def _artifacts(folder,data):
+    if "imageStore" in data:
+        from verify_images import read
+        read(folder,data,verify_only=True)
+        for name,checksum in data["artifacts"].items():
+            if name=="PAGE-VERIFICATION.pdf":
+                require(file_hash(local(folder,name,must_exist=True))==checksum,"Report artifact changed.")
+        return
     for path,sha in data["artifacts"].items():
         require(file_hash(local(folder,path,must_exist=True))==sha,"Report artifact changed.")
     for page in data["pages"]:
@@ -376,7 +383,10 @@ def run(root,home,config,trigger,full=False,observe=False,turn=None,continuation
 def measure(root,home,config,trigger,full,start,plan,current,model,problem,edit,last,correction=False):
     """Write immutable evidence only. The caller publishes one final receipt."""
     run_id=state.new_id()
-    folder=local(home,"runs/"+run_id)
+    packed=bool(plan.get("platforms"))
+    if packed:
+        local(home,"exports").mkdir(mode=0o700,exist_ok=True)
+    folder=local(home,("exports/.pending-" if packed else "runs/")+run_id)
     folder.mkdir(mode=0o700)
     pages=[]
     sources={}
@@ -387,6 +397,7 @@ def measure(root,home,config,trigger,full,start,plan,current,model,problem,edit,
     settings=dict(config,correction=True) if correction else config
     import verify_lists
     files = {p["id"]: p["file"] for p in affected}
+    previous_images=None
     for row in browser.inspect_pages(root,folder,plan,affected,model,revision,settings):
         key=row["page"]
         verify_lists.inventory(root, files[key], row)
@@ -396,7 +407,11 @@ def measure(root,home,config,trigger,full,start,plan,current,model,problem,edit,
             before=next((p for p in last["pages"] if p["page"]==key and p["context"]==row["context"]
                            and p["images"] and p.get("engineVersion")==row.get("engineVersion",p.get("engineVersion"))),None)
             if before:
-                raw=local(home,"runs/"+last["runId"]+"/"+before["images"][0]["path"]).read_bytes()
+                import verify_images
+                prior=local(home,"runs/"+last["runId"],must_exist=True)
+                if "imageStore" in last and previous_images is None:
+                    previous_images=verify_images.read(prior,last)
+                raw=verify_images.image(prior,last,before["images"][0],previous_images)
                 path=folder/(row.get("artifactStem",key)+"-before.png")
                 atomic(path,raw)
                 row.update(before=dict(path=path.name,sha256=file_hash(path),revision=before["revision"]),beforeReason=None)
@@ -458,11 +473,18 @@ def measure(root,home,config,trigger,full,start,plan,current,model,problem,edit,
     if correction:
         data["correctionSources"]=sources
     reports(folder,data)
-    data["artifacts"]={p.name:file_hash(p) for p in folder.iterdir()
-                       if p.suffix in {".md",".pdf"} or (('-v4-' in p.name or '-v5-' in p.name) and p.suffix=='.png')}
+    if packed:
+        import verify_images
+        data["artifacts"]=verify_images.report_artifacts(folder,data)
+    else:
+        data["artifacts"]={p.name:file_hash(p) for p in folder.iterdir()
+                           if p.suffix in {".md",".pdf"} or (('-v4-' in p.name or '-v5-' in p.name) and p.suffix=='.png')}
     if snapshot(root,config)[1]!=current:
         raise ValueError("Source changed while writing the report. Rerun before reporting success.")
     status["elapsedMs"]=round(1000*(time.monotonic()-start),2)
+    if packed:
+        folder=verify_images.publish(home,folder,data,start)
+        require(snapshot(root,config)[1]==current,"Source changed during publication.")
     ledger=folder/"page-verification.json"
     atomic(ledger,json.dumps(data,indent=2,ensure_ascii=False).encode())
     record=dict(runId=run_id,sha256=file_hash(ledger))

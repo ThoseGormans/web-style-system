@@ -688,3 +688,30 @@ Revised layout used an eight-byte length before every member. Each reader valida
 A separate reader rebuilt 50 disposable report directories including 440 PNGs. The original artifact validator rejected all 50 before image restoration, then accepted every report after extraction. Directory filename and byte digest inventories matched the originals. This was same-host Windows round-trip validation. A portable format would need explicit canonical name ordering independent of host path comparison, a versioned receipt binding the bundle and names, bounded reads, mixed-version support and compatible standalone exports. The prototype used expected identities in memory and does not establish that contract.
 
 Keeping both extracted files and a bundle authoritative would still require reading both, because each existing named file is independently mutable. Replacing the files breaks existing direct readers. The experiment therefore remains outside runtime. No relative lookup credit. Local experiment records use packed447, bound447 and export447 prefixes.
+
+## Versioned bundle integration after 311a0f4
+
+Both runs used the original seven arms, five alternating cycles, fresh processes, three-session maximum and Chromium 151 with the watcher off. Same fictional input and outcome checks. Both returned 263 successful records with 449 complete five-phase sessions each. No retries, new native turns or model calls. The first build preceded exact directory inventory, shadow-file checks and deriving the permitted output list from the report. Keep its result separate.
+
+| Build | V4 lookup median ms | V8 enabled ms | V8 disabled ms | Enabled overhead | Limit ms |
+|---|---:|---:|---:|---:|---:|
+| Initial | 299.760 | 321.957 | 364.700 | +7.40% | 344.724 |
+| Corrected | 285.833 | 356.474 | 355.721 | +24.71% | 328.708 |
+
+Corrected V4 samples 282.338, 285.833, 281.239, 303.181 and 292.325 ms. V8 samples 275.632, 342.102, 357.956, 356.474 and 394.752 ms. All under 500 ms. Relative budget missed by 27.766 ms. Previous +25.23%. Changes in controls, load and validation prevent attributing the difference between the runs to one check.
+
+Corrected process medians in milliseconds were full 3603.564, copy 2833.198, shared 3713.954, unchanged passing 621.848, guidance 171.799. Unchanged passing reduction 83.28%. A7 local repair 6246.633 ms excludes editor delivery. Driver medians 771 startup, 33 viewport configuration, 209 navigation, 366 screenshot and 129 shutdown. No earlier sustained-load failures are erased.
+
+Independent reconciliation on each build compared 25 receipts, their edit owners, archive and ledger hashes, 255 members and 280 exported artifacts against directory inventories, dashboard counts and paths. The 30 rows included five reuses and 15 eligible recorded edits. No warnings. Chromium loaded all 130 exported image elements on Findings at each of 1280 by 900, 390 by 844 and 320 by 710 without horizontal overflow. No visual redesign or owner acceptance inferred.
+
+### Retention decision
+
+A separate 24-pair comparison alternated the installed cold CLI on v8B95FinalBench and v8PackCRun with 25 receipts each. Verified three matches, stable normalized output per installation, unchanged file hashes and modification times. Previous median 485.992 ms, corrected 425.371 ms. By starting order 488.522 to 424.115 and 485.361 to 426.476 ms. Faster in all 24 pairs. Differences include installation and receipt identities. This supports retaining the new storage implementation and does not replace the V4 baseline.
+
+Replacing stream positions with explicit remaining-byte arithmetic preserved integrity checks but moved internal medians 266.953 to 269.361 ms on the corrected history and 238.995 to 236.295 ms on the first build in 12 pairs each. Rejected. One instrumented corrected lookup spent 12.772 ms summed over 26 concurrent run-directory listings, not additive wall time. Keep shadow checks. Further gains must also address cold initialization or the remaining journal and receipt I/O, including required owner rereads. No metadata trust or migration.
+
+### Remaining limits
+
+The latest ten retained native delivery intervals have median 27190.538 ms. Scaling just the union of browser intervals to 60% while keeping each edit's remainder fixed still yields 20112.339 ms. Break-even requires about 40.635% less occupied browser time under that model. Removing delivery minus internal time alone would still leave 21992 ms. These are sensitivities only. The authorized card workload uses the individual-file plan. No reason to spend account starts to measure a platform-only writer on that workload.
+
+Offline prompt previews retained the original request. Deferred tool world state and omitted skill descriptions produced identical text and tools (70462 and 29283 serialized characters). Per-environment context increased them to 70738 and 29519 and changed the tool definitions. No equivalent smaller workload. No token credit. A viable client still needs lower initial and repeated context without losing instructions, tools or the original two-call evidence. No account or trust changes.

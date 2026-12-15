@@ -56,8 +56,9 @@ def inventory(plan, source):
     return safe(tasks)
 
 
-def picture(home, folder, image):
-    raw = local(folder,image['path'],must_exist=True).read_bytes()
+def picture(home, folder, image, packed=None):
+    raw = (local(folder,image['path'],must_exist=True).read_bytes() if packed is None
+           else bytes(packed[image['path']]))
     checksum = sha256(raw).hexdigest()
     require(checksum==image['sha256'], 'Changed image.')
     if not raw.startswith(b'\x89PNG\r\n\x1a\n'):
@@ -73,6 +74,8 @@ def picture(home, folder, image):
 
 def observations(home, data, tasks):
     folder = local(home,'runs/'+data['runId'],must_exist=True)
+    import verify_images
+    packed = verify_images.read(folder,data) if 'imageStore' in data else None
     pages = {p['page']:p for p in data['pages']}
     for task in tasks:
         page = pages.get(task['page'])
@@ -83,8 +86,8 @@ def observations(home, data, tasks):
             continue
         ref = next((x['reference'] for x in page['comparisons'] if x['check']==check['id']),None)
         yield dict(task,metrics=page['usability'][task['id']],style=check['outcome'],
-                   evidence=picture(home,folder,page['images'][0]),
-                   reference=picture(home,folder,ref) if ref else None)
+                   evidence=picture(home,folder,page['images'][0],packed),
+                   reference=picture(home,folder,ref,packed) if ref else None)
 
 
 def history(home):

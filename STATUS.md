@@ -1,4 +1,12 @@
 # Web Style System development status
+## V8 versioned report bundles after 311a0f4
+
+New V8 platform reports use [versioned local bundles and portable exports](docs/V8-REPORT-STORAGE.md). Existing runs remain unchanged. [Validation](VALIDATION.md) includes corruption, interruption, mixed histories and dashboard links. Local feature branch only.
+
+[Corrected five-cycle benchmark](docs/V8-PERFORMANCE.md) 356.474 ms V8 vs 285.833 ms V4, +24.71% against a 15% ceiling. The initial +7.40% preceded inventory hardening and does not establish acceptance. The new installation was faster in all 24 cold pairs against the previous 25-receipt installation. Full review, shared edit, copy and unchanged passing medians were within limits.
+
+All four goals remain open. Native median 27.191 s, 60% token reduction unverified and prior Chromium failures under sustained load unresolved. No new metered trials or trust changes. Ten native and ten conditional starts unused. K02 10/31, K03 0/3, local cases plus targets 15/19. Android acceleration, iOS runtime and owner acceptance remain separate.
+
 ## V8 cross-batch accounting after 4476ae0
 
 Added a local driver log diagnostic. [Performance evidence](docs/V8-PERFORMANCE.md) covers 192 matching captures, a simulated lost acknowledgement, rejected scheduling and storage experiments and the matched input budget. No production runtime or baseline changes. All four targets remain open. Relative lookup +25.23%, native median 27.191 s, 60% token reduction unverified and earlier intermittent browser failures unresolved. Ten native and ten conditional token starts remain unused.

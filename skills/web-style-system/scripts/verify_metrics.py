@@ -204,9 +204,14 @@ def evidence(home, edit, run, *, dashboard=True):
     require(re.fullmatch('[0-9a-f]{32}',rid) and run['editId']==edit['id'] and run['impact']==edit,
             'Invalid receipt owner.')
     prefix='runs/'+rid+'/'
+    if 'imageStore' in run:
+        prefix='exports/'+rid+'/'
+        if dashboard:
+            import verify_images
+            verify_images.check_export(local(home,'exports/'+rid,must_exist=True),run)
     folder=home/'runs'/rid
     links={FILES[k]:prefix+k for k in run['artifacts'] if k in FILES}
-    links['Evidence']=prefix+'page-verification.json'
+    links['Evidence']='runs/'+rid+'/page-verification.json'
     checks=check_rows(run,prefix)
     summary=run['summary']
     count=Counter(c['status'] for c in checks)
