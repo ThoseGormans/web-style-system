@@ -1,4 +1,8 @@
 # Package validation
+## V8 standalone report compatibility after 2cb691e
+
+Two disposable histories, 50 reconstructed reports and 440 PNGs. Existing artifact validation refused all 50 incomplete folders and accepted all 50 complete folders with byte-identical inventories. The initial page-only inventory omitted V5 artifacts. The final check included both sources. See the independent report bundle experiment in docs/V8-PERFORMANCE.md. No production change or acceptance credit.
+
 ## V8 diagnostic after 4476ae0
 
 * Node 139/139. Targeted Python 107/107 across driver lifecycle, session coordination, capture, local results, governance lookup and V7 review. No full Python suite or new Linux run for this standalone log utility. Restored the generated example line endings against the original file hashes.
