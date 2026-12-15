@@ -12,6 +12,7 @@ import implementation_evidence as implementation
 from specialist_reviews import ordered_roles, review_specialists
 import stage1
 from worksheet_evidence import _image_receipt, audit_capture_check
+import phase1_inventory as discovery
 from worksheet_io import file_hash, read_json, safe_local_path, scan_private, write_json
 from worksheet_rules import _resolve
 
@@ -97,6 +98,15 @@ def inspect_style(root, descriptor, folder, files):
         for side in (sheet, sheet.get("reference") or {}):
             if side.get("image"):
                 specimens.append(path_in(root, manifest.parent, side["image"]))
+    coverage = worksheet["coverage"]
+    if stats.get("inventory"):
+        files["discovery"] = artifact(root, path_in(root, manifest.parent, coverage["discovery"]["path"]))
+        specimens.extend(path_in(root, manifest.parent, c["image"]) for c in coverage.get("captures", []))
+        ledger = read_json(root / files["discovery"]["path"])
+        for entry in [*ledger["inputs"].values(), *ledger["history"]]:
+            if entry.get("evidence"):
+                specimens.append(path_in(root, manifest.parent, entry["evidence"]["path"]))
+        specimens.extend(path_in(root, manifest.parent, item["path"]) for item in ledger["priorRules"])
     for row in worksheet["coverage"]["rows"]:
         if row.get("sourceEvidence"):
             specimens.append(path_in(root, manifest.parent, row["sourceEvidence"]["path"]))
@@ -151,6 +161,14 @@ def verify_frozen(root, approval):
         require(file_hash(path) == saved["sha256"], f"Frozen {key} changed. Stop dependent work.")
     if bundle["phase"] == 1:
         files = bundle["artifacts"]
+        if "discovery" in files:
+            manifest = path_in(root, root, files["manifest"]["path"])
+            data = read_json(manifest)
+            coverage = data["worksheet"]["coverage"]
+            require(coverage["rows"] == bundle["inventory"] and
+                    coverage["discovery"]["sha256"] == files["discovery"]["sha256"] and
+                    discovery.reconcile(data, manifest.parent, coverage) == bundle["coverage"]["inventory"],
+                    "Frozen discovery, consumer inventory or approvals changed.")
         build = read_json(path_in(root, root, files["build"]["path"]))
         require(build.get("version") == bundle["version"] and build.get("manifestSha256") == files["manifest"]["sha256"],
                 "The frozen version or source worksheet differs from its build record.")
@@ -213,12 +231,35 @@ def approved_style(root, approval):
 def audit_seed(root, approval):
     style, references = approved_style(root, approval)
     bundle = approval["bundle"]
+    info = bundle["coverage"].get("inventory")
     conditions = ("id", "system", "page", "component", "state", "role", "fixture", "viewport")
-    inventory = [{**{k: row[k] for k in conditions if k in row}, "disposition": "not-inspected"}
-                 for row in bundle["inventory"]]
-    return dict(style=style, inventory=inventory, references=references, handoff=bundle["artifacts"]["handoff"],
+    inventory = []
+    for row in bundle["inventory"]:
+        item = {k:row[k] for k in conditions if k in row}
+        if info:
+            item.update({k:row[k] for k in ("consumer", "surface", "theme", "scroll")})
+            item["phase1"] = {k:row[k] for k in ("disposition", "source", "sourceEvidence", "sheet",
+                              "reason", "approvalImpact", "resume", "ownerDecision", "assessment") if k in row}
+        inventory.append(dict(item, disposition="not-inspected"))
+    if info:
+        eligible = {r["id"] for r in bundle["inventory"] if r["disposition"] == "reviewed"}
+        for rule in style["rules"]:
+            allowed = approval.get("conditions", {}).get(rule["id"], [])
+            require(allowed and set(allowed) <= eligible, "Missing or unreviewed approved condition bindings.")
+            rule["conditions"] = allowed
+        for prior in info["priorRules"]:
+            key = prior["id"]
+            require(key not in references, "Resolve conflicting approved IDs explicitly. Preserve both versions.")
+            style["rules"].append(dict(id=key, description=prior["decision"], expected=prior["expected"],
+                conditions=prior["conditions"], scope=prior["scope"], exceptions=prior["exceptions"],
+                version=prior["version"], rule={"useWhen":prior["scope"]}, priorApproval=prior))
+            references[key] = []
+    coverage = dict(discovery=info, status="reconciled" if info else "legacy, independent inventory unverified",
+                    siteWide=bool(info and bundle["coverage"].get("siteWide")), editAuthorized=False)
+    return dict(style=style, inventory=inventory, phase1=coverage, references=references, handoff=bundle["artifacts"]["handoff"],
                 instructions="Apply each rule only where its individual AND final scope both apply. Reconcile every "
-                             "seed with current navigation and source. Begin every check uninspected.")
+                             "seed with current navigation and source. Begin every check uninspected. Respect condition IDs, "
+                             "owner exclusions and exceptions. Empty applicability grants nothing. Audit only.")
 
 
 def implementation_seed(root, approval):
@@ -252,6 +293,15 @@ def validate_audit(root, path, seed, *, with_counts=False):
     require(audit["run"]["kind"] == "audit-results", "A prepared brief cannot serve as the audit results.")
     require(audit["style"] == seed["style"], "Audit rules, values, hashes or approval scope differ from the frozen style.")
     reconcile_inventory(audit, seed["inventory"])
+    if seed.get("phase1", {}).get("discovery"):
+        by_id = {r["id"]:set(r["conditions"]) for r in seed["style"]["rules"]}
+        linked = {}
+        for entry in audit["inventoryReconciliation"]:
+            for check in entry["checkIds"]:
+                linked.setdefault(check, set()).add(entry["id"])
+        for finding in audit["findings"]:
+            require(all(linked.get(cid) and linked[cid] <= by_id[finding["ruleId"]]
+                        for cid in finding["checkIds"]), "Finding outside approved condition scope.")
     expected = {rule["id"]: rule["expected"] for rule in seed["style"]["rules"]}
     for finding in audit["findings"]:
         values = finding["expected"].get("styles", {})
@@ -294,6 +344,11 @@ def reconcile_inventory(audit, inventory):
             page, check = checks[key]
             same = (row["page"] == page["route"] and row["state"] == check["state"] and row["role"] == check["role"]
                     and (not row.get("viewport") or row["viewport"] == check["viewport"]))
+            if "consumer" in row:
+                same = same and all(check.get(k) == row[k] for k in
+                                    ("system", "component", "consumer", "theme", "scroll", "fixture"))
+                if row["phase1"]["disposition"] == "excluded":
+                    require(check["disposition"] == "excluded", "Preserve inherited owner exclusions.")
             require(same or nonempty(entry.get("reason")), "Explain the changed route or context of a mapped condition.")
             require(same or audit["run"]["status"] != "complete",
                     "A changed context cannot establish complete coverage of its inherited condition.")

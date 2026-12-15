@@ -12,6 +12,7 @@ import re
 import struct
 import zlib
 
+from phase1_inventory import reconcile
 from worksheet_io import file_hash, safe_local_path, scan_private
 
 
@@ -307,6 +308,18 @@ def _inspect_sheets(data, root, mode, css_hash):
             raise ValueError("Label the baseline side of a worksheet pair Current")
         current_views[sid] = (ref, current)
         comparisons[sid] = None
+    # Inventory-only renders are not proposals or PDF specimens.
+    for capture in data["worksheet"]["coverage"].get("captures", []):
+        sid = _text(capture.get("id"), "inventory capture ID")
+        if sid in comparisons or sid in current_views:
+            raise ValueError("Duplicate inventory capture ID")
+        page = _text(capture.get("page"), "inventory capture page")
+        receipt, ctx, digest = _receipt(capture, page, False, mode, root, css_hash, hashes, measured=True)
+        if digest in image_contexts and image_contexts[digest] != ctx:
+            raise ValueError("Identical capture bytes cannot be relabeled for another context")
+        image_contexts[digest] = ctx
+        (browser if receipt["kind"] == "browser-capture" else native).add(digest)
+        current_views[sid] = (capture, receipt)
     return current_views, comparisons, browser, native, preservation_gaps
 
 
@@ -359,6 +372,9 @@ def validate_evidence(data, root, css_hash):
     if set(source_systems) != set(CHANNELS):
         raise ValueError("Inventory all six presentation systems, with explicit reasons for absent or unknown systems")
     root = Path(root).resolve()
+    inventory = reconcile(data, root, coverage) if "discovery" in coverage else None
+    if inventory and worksheet.get("captureProtocol") != "measured/1":
+        raise ValueError("Inventory reviews require measured/1 capture receipts.")
     currents, comparisons, browser, native, preservation_gaps = _inspect_sheets(data, root, mode, css_hash)
     systems, unknown, gaps = {}, [], []
     excluded_systems = False
@@ -400,6 +416,9 @@ def validate_evidence(data, root, css_hash):
                 _source_receipt(root, row["sourceEvidence"], sources)
                 if disposition != "excluded":
                     source_receipts += 1
+            elif inventory and disposition != "excluded":
+                source_gaps += 1
+                gaps.append(f"{key}: missing verified local source receipt.")
         else:
             if "sourceEvidence" in row:
                 raise ValueError("A source gap cannot claim a verified source excerpt")
@@ -414,7 +433,10 @@ def validate_evidence(data, root, css_hash):
         context = row
         if disposition == "reviewed":
             _, context = _current_for_row(row, currents)
-            used_current_objects.add((context["imageSha256"], row["component"]))
+            obj = (context["imageSha256"], row["component"])
+            if inventory and obj in used_current_objects:
+                _text(row.get("equivalence"), "equivalence basis for shared consumer evidence")
+            used_current_objects.add(obj)
             target["reviewed"] += 1
         else:
             if row.get("sheet"):
@@ -433,6 +455,8 @@ def validate_evidence(data, root, css_hash):
                      context.get("theme"), _dimensions(scroll, ("x", "y"), "scroll") if scroll is not None else None,
                      scroll.get("container", "viewport") if scroll is not None else None,
                      context.get("fixtureRevision"), context.get("rendererRevision"))
+        if inventory:
+            condition += (row["consumer"],)
         if condition in conditions:
             raise ValueError("Duplicate coverage condition; list each page/component/state and context once")
         conditions.add(condition)
@@ -460,9 +484,21 @@ def validate_evidence(data, root, css_hash):
     paired = len(comparisons) - len(gap_details)
     gaps.extend(preservation_gaps)
     complete = total > 0 and reviewed == total and not unknown and source_gaps == 0
+    if inventory:
+        gaps.extend(inventory["unknownTotals"])
+        complete = complete and not inventory["unknownTotals"] and source_receipts == total
+    elif mode == "application":
+        complete = False
+        gaps.append("Legacy or unbound worksheet. Independent discovery required.")
+    whole = bool(inventory and complete and scope == "full" and not excluded_systems and not excluded)
+    if coverage.get("claimSiteWide") and not (whole and mode == "application"):
+        raise ValueError("Site-wide claim rejected. Reconcile discovery, scope, source and rendered evidence.")
     return dict(mode=mode, scope=scope, reviewed=reviewed, total=total, excluded=excluded,
+                inventory=inventory, inventoryComplete=whole,
+                dispositions={d:sum(r["disposition"] == d for r in rows)
+                              for d in ("reviewed","blocked","uninspected","deferred","excluded")},
                 unknownSystems=unknown, complete=complete,
-                siteWide=complete and mode == "application" and scope == "full" and not excluded_systems and not excluded,
+                siteWide=whole and mode == "application",
                 systems=systems, sourceGaps=source_gaps, sourceReceipts=source_receipts,
                 comparisonGaps=len(gap_details),
                 comparisonGapDetails=gap_details, matchedPairs=paired, preservationTotal=paired,

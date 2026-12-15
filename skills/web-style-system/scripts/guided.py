@@ -14,6 +14,8 @@ import subprocess
 import sys
 import tempfile
 
+import phase1_inventory as discovery
+import stage1
 from guided_packages import (archived_audit, archived_progress, bind_selection, inspect_bundle,
                              recover_test_counts, verify_evidence, verify_frozen)
 from worksheet_io import file_hash, read_json, safe_local_path, scan_private
@@ -157,7 +159,16 @@ def progress(state, audit_counts=None):
         if "inventory" in package:
             for name in ("blocked", "uninspected", "deferred"):
                 result[name + "Checks"] = sum(r["disposition"] == name for r in package["inventory"])
-            result["discoveryComplete"] = not checks.get("unknownSystems")
+            info = checks.get("inventory")
+            result.update(discoveryComplete=bool(info and not checks.get("unknownSystems") and not info["unknownTotals"]),
+                          siteWide=bool(info and checks.get("siteWide")), matchedPairs=checks.get("matchedPairs"),
+                          sourceReceipts=checks.get("sourceReceipts"), sourceFiles=info and info["sourceFiles"])
+        plan = state.get("discovery")
+        if plan and package.get("artifacts", {}).get("discovery") != plan["receipt"]:
+            result.update(reviewedChecks=0, requiredChecks=len(plan["ids"]), uninspectedChecks=len(plan["ids"]),
+                          discoveryComplete=False, siteWide=False, sourceFiles=plan["sourceFiles"])
+            if "batchCounts" in plan:
+                result.update(plan["batchCounts"])
     decisions = state["decisions"].values()
     result["openDecisions"] = (sum(d["choice"] in ("pending", "adjust") for d in decisions)
                                if package or phase == 3 else None)
@@ -178,6 +189,12 @@ def progress(state, audit_counts=None):
         f"Fixes verified {show(result['verifiedFixes'])} of {show(selected)} selected. "
         f"Tests passed {show(tests['passed'])}, failed {show(tests['failed'])}, skipped {show(tests['skipped'])}. "
         f"PDF pages inspected {show(result['inspectedPdfPages'])}. Owner acceptance {result['ownerAcceptance']}.")
+    if phase == 1:
+        result["summary"] += (f" Uninspected {show(result.get('uninspectedChecks'))}. "
+                              f"Deferred {show(result.get('deferredChecks'))}. Excluded {show(result.get('excludedChecks'))}."
+                              f" Source files {show(result.get('sourceFiles'))}. Matched proposals "
+                              f"{show(result.get('matchedPairs'))}. Whole application "
+                              + ("supported." if result.get("siteWide") else "unverified or outside scope."))
     return result
 
 
@@ -202,12 +219,16 @@ def qa_blockers(bundle, selected):
     return blockers + bundle.get("qaBlockers", [])
 
 
+def audit_only(state):
+    return bool(state.get("handoffContext", {}).get("auditOnly") or state.get("discovery", {}).get("auditOnly"))
+
+
 def handoff_scope(approval):
     bundle = approval["bundle"]
     history = bundle.get("decisionHistory") or {}
     rows = history.get("items", []) if isinstance(history, dict) else []
     selected = set(approval["ids"])
-    return dict(version=bundle["version"], approved=approval["ids"], scope=approval["scope"],
+    return dict(conditions=approval.get("conditions", {}), version=bundle["version"], approved=approval["ids"], scope=approval["scope"],
                 decisions=[dict(ids=[k for k in row["members"] if k in selected], terms=row["terms"])
                            for row in rows if selected.intersection(row["members"])],
                 individualScopes=approval.get("decisionScopes", {}),
@@ -244,7 +265,7 @@ def continuation(state, view, project_name):
         advice = ("Authorize this phase separately." if mode == "request" else
                   "Continue now within the existing permission. Recheck the checkpoint first.")
         request = f"Please start {target}. {limit}"
-        if phase == 2 and context.get("auditOnly"):
+        if phase == 2 and audit_only(state):
             target = "Phase 2 findings review"
             goal = "Select fixes by finding ID. Authorize implementation separately outside this read-only review."
             outputs = ["selected fixes and exclusions", "verification plan"]
@@ -331,7 +352,15 @@ def save_handoff(path, root, state, card, project_name, short):
     receipt = private_copy(path, "DECISIONS", record + "\n")
     details = dict(project=project_name, branch=branch,
                    revision=state["revision"], remaining=state["remaining"],
-                   restrictions=context["restrictions"], auditOnly=context.get("auditOnly", False))
+                   restrictions=context["restrictions"], auditOnly=audit_only(state))
+    style = state["approvals"].get("1", {}).get("bundle", {})
+    coverage = style.get("coverage", {})
+    details["phase1"] = dict(coverage=coverage.get("dispositions"), discovery=coverage.get("inventory"),
+                             wholeApplication=bool(coverage.get("inventory") and coverage.get("siteWide")),
+                             gaps=coverage.get("gaps", []),
+                             remaining=[{k:row[k] for k in ("id","consumer","disposition","reason","approvalImpact","resume")
+                                         if k in row} for row in style.get("inventory", [])
+                                        if row.get("disposition") != "reviewed"])
     body = (
         "Saved project handoff. This file alone grants no authority.\n"
         f"Checkout: {root}\nCheckpoint: {path.absolute()}\n"
@@ -367,6 +396,13 @@ def render_boundary(path, root, state, view, project_name):
         approval = state["approvals"][str(number)]
         intro += f"{len(approval['ids'])} approved items in {approval['scope']}. "
         if number == 1:
+            coverage = approval["bundle"].get("coverage", {})
+            if coverage.get("inventory"):
+                intro += (f"Inspected {coverage['reviewed']}/{coverage['total']} known conditions. "
+                          f"Excluded {coverage['excluded']}. ")
+                intro += f"Unresolved totals {len(coverage['inventory']['unknownTotals']) + len(coverage['unknownSystems'])}. "
+            if not (coverage.get("inventory") and coverage.get("siteWide")):
+                intro += "Whole-application coverage remains unverified. "
             intro += "The application stays unchanged. "
         elif mode == "review":
             intro += "The application stays unchanged. "
@@ -439,7 +475,7 @@ def summary(state, issue=None, frozen=False, audit_counts=None):
         if state["current"] is not None:
             view["item"] = item
         if step == "final":
-            if phase == 2 and state.get("handoffContext", {}).get("auditOnly"):
+            if phase == 2 and audit_only(state):
                 view["question"] = "Do you approve only the selected plan? Implementation requires separate permission."
             else:
                 view["question"] = QUESTIONS[phase]
@@ -465,6 +501,16 @@ def status(path):
     project_name = state.get("handoffContext", {}).get("project")
     try:
         root = project(state, path)
+        if state.get("discovery"):
+            saved = state["discovery"]
+            ledger_path = discovery.receipt(root, saved["receipt"])
+            _, expected, _, _ = discovery.load_inventory(ledger_path.parent, dict(
+                path=ledger_path.name, sha256=saved["receipt"]["sha256"]))
+            checked(sorted(expected) == saved["ids"], "Checkpoint inventory differs from discovery.")
+            if saved.get("batch"):
+                batch = discovery.receipt(root, saved["batch"])
+                checked(batch_counts(batch, ledger_path) == saved["batchCounts"],
+                        "Batch evidence changed. Recheck the affected conditions.")
         for approval in state["approvals"].values():
             verify_frozen(root, approval)
         if not project_name:
@@ -505,6 +551,8 @@ def status(path):
     checked(load(path)["revision"] == state["revision"], "Checkpoint changed during verification. Read status again.")
     view = summary(state, issue, frozen, counts)
     if issue:
+        view["progress"].update(siteWide=False, discoveryComplete=False, reviewedChecks=None)
+        view["progress"]["summary"] = "Evidence unavailable. Previous counts are not current. " + issue
         view["recoveryPrompt"] = (
             f"Please inspect the evidence issue at Phase {state['phase']}, revision {state['revision']} "
             f"for {json.dumps(project_name or 'the current project')}. Identify the missing or changed records "
@@ -738,6 +786,9 @@ def inspect(root, state, descriptor):
     recorded = saved if archived_audit(saved) and saved["descriptor"] == descriptor else None
     bundle = inspect_bundle(root, state["phase"], descriptor, approvals.get("1"), approvals.get("2"), recorded)
     if state["phase"] == 1:
+        if state.get("discovery") or "discovery" in bundle["artifacts"]:
+            checked(state.get("discovery", {}).get("receipt") == bundle["artifacts"].get("discovery"),
+                    "Bind the same independent inventory in the checkpoint before presenting.")
         checked(bundle["owner"] == state["owner"], "Worksheet owner differs from the checkpoint owner.")
     return bundle
 
@@ -904,11 +955,47 @@ def batch_choices(state, event, root):
     pick_current(state)
 
 
+def batch_counts(manifest, ledger):
+    stats = stage1.batch_progress(manifest)
+    info = stats["inventory"]
+    checked(discovery.receipt(manifest.parent, info["discovery"]) == ledger,
+            "Batch and checkpoint use different discovery records.")
+    return dict(reviewedChecks=stats["reviewed"], requiredChecks=stats["total"], excludedChecks=stats["excluded"],
+                sourceReceipts=stats["sourceReceipts"], matchedPairs=stats["matchedPairs"],
+                blockedChecks=stats["dispositions"]["blocked"], deferredChecks=stats["dispositions"]["deferred"],
+                uninspectedChecks=stats["dispositions"]["uninspected"])
+
+
 def process(state, event, root):
     action = event["type"]
     phase, step = state["phase"], state["step"]
     if state["stopped"]:
         checked(action in ("checkpoint", "operation-end"), "Workflow stopped. Only checkpoint notes, safe cleanup and explicit resume are allowed.")
+    if action == "inventory-batch":
+        checked(phase == 1 and step == "prepare" and state.get("discovery"), "Bind discovery before a batch.")
+        plan = state["discovery"]
+        batch = discovery.receipt(root, event["receipt"])
+        counts = batch_counts(batch, discovery.receipt(root, plan["receipt"]))
+        plan.update(batch=event["receipt"], batchCounts=counts)
+        return
+    if action == "inventory":
+        checked(phase == 1 and not state["approvals"] and not state["operations"],
+                "Refresh discovery before approval. Keep frozen approvals in their original checkpoint.")
+        ref = event["receipt"]
+        ledger_path = discovery.receipt(root, ref)
+        ledger, rows, unknown, _ = discovery.load_inventory(ledger_path.parent,
+                                         dict(path=ledger_path.name, sha256=ref["sha256"]))
+        previous = state.get("discovery")
+        if previous:
+            checked(previous["project"] == ledger["project"] and previous["scope"] == ledger["scope"]
+                    and set(previous["ids"]) <= rows.keys(), "Do not drop checkpoint conditions.")
+        state["discovery"] = dict(receipt=ref, ids=sorted(rows), project=ledger["project"],
+                                  scope=ledger["scope"], sourceFiles=ledger["sourceFiles"], unknowns=unknown,
+                                  auditOnly=bool(ledger.get("auditOnly") or audit_only(state)))
+        if state["final"]:
+            state["final"] = None
+            pick_current(state)
+        return
     if action == "release-report":
         checked(phase == 3 and step == "deployment-question" and not state["operations"],
                 "Record a separate release report only after eligible local verification.")
@@ -975,6 +1062,9 @@ def process(state, event, root):
     if action == "present":
         checked(step in ("prepare", "audit") and not state["operations"], "Initial presentation must follow completed preparation.")
         bundle = inspect(root, state, event["bundle"])
+        if phase == 1 and state.get("discovery"):
+            state["discovery"].pop("batch", None)
+            state["discovery"].pop("batchCounts", None)
         state["decisions"] = review_items(event["items"], bundle)
         state["initial"] = bundle
         pick_current(state)
@@ -1073,7 +1163,7 @@ def process(state, event, root):
         checked(not re.search(r"\b(?:maybe|perhaps|possibly|unsure|undecided)\b", answer, re.I),
                 "Clarify the requested next action.")
         if phase == 2:
-            checked(not state.get("handoffContext", {}).get("auditOnly"),
+            checked(not audit_only(state),
                     "Audit only. Obtain separate implementation authority outside this limited run.")
             checked(not re.search(r"\b(?:audit[- ]only|read[- ]only|no (?:edits|changes|implementation)|"
                                   r"(?:phase|stage)\s*2)\b", answer, re.I),
@@ -1097,6 +1187,13 @@ def process(state, event, root):
                     decisionScopes={m:accepted[m]["scope"] for m in ids}, bundle=state["final"],
                     retainedExceptionIds=[m for m in ids if accepted[m]["choice"] == "retained"],
                     selection=selection, advance=advance, reply=reply, messageRef=event["messageRef"])
+        if phase == 1 and state.get("discovery"):
+            conditions = event.get("conditions")
+            eligible_rows = {r["id"] for r in state["final"]["inventory"] if r["disposition"] == "reviewed"}
+            checked(isinstance(conditions, dict) and set(conditions) == set(ids)
+                    and all(isinstance(v,list) and v and len(set(v)) == len(v) and set(v) <= eligible_rows
+                            for v in conditions.values()), "Name reviewed condition IDs for each approved rule.")
+            state["approvals"]["1"]["conditions"] = conditions
         if advance:
             go(state)
         else:

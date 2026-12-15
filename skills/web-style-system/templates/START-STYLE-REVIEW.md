@@ -2,6 +2,8 @@ Use the web-style-system skill for Phase 1: define a visual style standard from 
 
 Load the complete skill using the current assistant's supported invocation or explicit file access. Follow its [assistant compatibility guidance](../references/assistant-compatibility.md), including the capability check and portable handoff rules.
 
+Default to full source and rendered discovery, including audit-only requests. Use the [independent ledger](../references/discovery-ledger.md) before selecting examples. Complete all accessible conditions. Preserve late discoveries, explicit owner scope, unknown totals, gaps, measured evidence and approval limits in every batch. Keep source, render, example, PDF and approval counts separate. Pass --audit-only when changes are prohibited.
+
 ## Inputs
 
 - Project/repository and permitted origins/paths: <PROJECT_AND_SCOPE>
@@ -16,7 +18,7 @@ Load the complete skill using the current assistant's supported invocation or ex
 
 Read the project's current instructions and this skill's workflow, design, consistency and privacy guidance. Preserve existing work and use the designated branch; do not create a branch or change application source during this definition stage.
 
-Follow the [Phase 1 startup command](../references/phase-one-source-and-visual.md#build-and-check-the-worksheet) to initialize the [worksheet record](STAGE1-WORKSHEET.json) and set up Verify in the project instructions. Do this for standalone and guided reviews. Tell the owner the saved setting or any setup limitation. Honor opt-outs and limits on instruction writes. Extend the worksheet's rules, capture sheets and coverage rows to match the agreed scope. Give every required topic a demonstrated example or a specific evidence gap. Use its six presentation systems when reconciling the source inventory with rendered coverage.
+Follow the [Phase 1 startup command](../references/phase-one-source-and-visual.md#build-and-check-the-worksheet) to initialize the [worksheet record](STAGE1-WORKSHEET.json) and, only where authorized, set up Verify in project instructions. Do this for standalone and guided reviews. Tell the owner the saved setting or any setup limitation. Honor opt-outs and limits on instruction writes. Extend the worksheet's rules, capture sheets and coverage rows to match the agreed scope. Give every required topic a demonstrated example or a specific evidence gap. Use its six presentation systems when reconciling the source inventory with rendered coverage.
 
 Use a fresh version. Follow the full review's page, state, device and scroll checks, retaining the owner's scope and any unknowns. Exercise state-changing paths only with authorized disposable local fixtures and external side effects disabled. Apply the [property and symmetry scope](../references/consistency.md) and retain the existing content, colored icons, meaningful backgrounds, compact metadata and workflows.
 

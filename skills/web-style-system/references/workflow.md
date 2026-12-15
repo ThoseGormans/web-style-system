@@ -4,6 +4,10 @@
 
 Keep the style definition, affected-page audit, implementation and release evidence in separate documents. Follow [guided review](guided.md) when the user requests the complete process. An explicit single-phase or Verify request retains its own scope. Existing evidence may inform planning. Every phase supplies an illustrated PDF and an internal handoff. Only an explicit transition authorizes using that handoff to begin the next phase.
 
+## Discovery before approval
+
+Phase 1 owns the complete [source and rendered inventory](discovery-ledger.md). Audit-only does not imply sampling. A few selected rules can coexist with full inspection. Carry every consumer, open condition, approval and exception forward independently of the example set. Phase 2 identifies repairs against applicable frozen standards, without granting edits.
+
 ## Owner handoff
 
 At each completed phase, even in a limited session, accompany the results with the [phase completion card](../templates/PHASE-COMPLETION.md). Refresh it after the final decision, on resumption and when recovering a checkpoint. Never end with downloads or “waiting for permission” alone. A requested stop, pause or quit overrides the card until explicit resume.

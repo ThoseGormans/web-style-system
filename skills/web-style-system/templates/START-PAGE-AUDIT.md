@@ -4,6 +4,8 @@ Load the complete skill using the current assistant's supported invocation or ex
 
 Load the selected [component and formatting decisions](../references/component-standard.md) from the site pack. Compare each in-scope consumer with its approved variant, including the complete table/pager, value formatting and states. Identify the observations or test evidence behind each result.
 
+Read the complete discovery ledger, inherited condition IDs and current scoped approvals including exceptions. Reconcile each role, consumer, scroll region, fixture, theme and breakpoint with current navigation. Count every check afresh. A narrow decision or an illustration never shrinks the inventory or authorizes changes.
+
 ## Run inputs
 
 - Project/repository: <PROJECT_AND_REPOSITORY>

@@ -103,3 +103,11 @@ After eligible Phase 3 verification and a separate Phase 4 handoff, record the o
 ```
 
 This operator record binds the PDF bytes. The helper neither performs nor certifies delivery. Keep independent authorization and delivery receipts. The controller retains Phase 3 verification and shows the Phase 4 follow-up instead of repeating the deployment question. Check the external delivery record on recovery. A missing record never licenses a retry.
+
+## Phase 1 discovery checkpoint
+
+Before presenting, submit an inventory event with atRevision and receipt (project-relative path and sha256 of the independent ledger). During preparation, use inventory-batch events with the same event fields for each fresh measured worksheet snapshot. Status rechecks the ledger and batch. Changed evidence suspends coverage credit. On pause retain the latest version. On explicit resume verify it and work through all uninspected and recoverable conditions.
+
+For late discoveries before approval submit an expanded inventory under a new version. Preserve earlier IDs and update the worksheet. Reconcile and rebuild without replaying settled choices. After approval preserve the frozen record and reconcile new routes in the current audit or a fresh review. Never edit historical evidence.
+
+For a ledger-backed Phase 1 approve event supply conditions, a map from each selected rule ID to its explicit reviewed condition IDs within both approved scopes. Keep inherited approvals and exceptions from the ledger. Review the mapping with the owner. Do not infer applicability from examples. The Phase 2 inventory carries phase1 observations alongside the new uninspected state. Include system, component, consumer, theme, scroll and fixture on mapped checks, as well as route, role, viewport and state. Preserve excluded dispositions. Each finding must be within its approved conditions. A missing reference remains a comparison gap.

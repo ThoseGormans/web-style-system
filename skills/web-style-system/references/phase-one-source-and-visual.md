@@ -6,9 +6,11 @@ Use this procedure when defining a site-wide theme with access to the applicatio
 
 Read the project's instructions, designated branch, approved brand references and prior decisions. Record the revision and any queued work relevant to the render. Preserve the working tree, index and previous runs. Give this proposal a fresh version and run ID. Use the project's document paths or `docs/web-style-system/style-packs/<version>/` for reviewed artifacts and ignored `.local/web-style-system/<run-id>/` for private evidence.
 
-At kickoff, initialize the worksheet using the [project command below](#build-and-check-the-worksheet). It saves the [Verify after edits setting](verify.md#turn-on-verify-after-edits) before review begins and honors a prior opt-out. Report the actual setting or the reason it could not be saved. The owner can start either a standalone or guided Phase 1 with a single request.
+At kickoff, initialize the worksheet using the [project command below](#build-and-check-the-worksheet). In audit-only mode pass --audit-only and keep application files untouched. Otherwise, where authorized, it saves the [Verify after edits setting](verify.md#turn-on-verify-after-edits) before review begins and honors a prior opt-out. Report the actual setting or the reason it could not be saved. The owner can start either a standalone or guided Phase 1 with a single request.
 
 Record the requested breadth separately from the permitted CSS properties. Full discovery can support a typography-only proposal. An explicitly scoped review or URL-only starter can cover representative views. For a full request with missing source, roles, fixtures or renderer access, keep the original scope and record the gaps. Never silently apply a page cap from an earlier run.
+
+Reconcile the [independent ledger](discovery-ledger.md) first. Scan-and-recommend requests default to full scope including read-only reviews. Make no inference about completeness from historic totals or illustrated choices.
 
 ### 2. Map the presentation source
 
@@ -62,7 +64,11 @@ For Phase 1 only, present the standard for explicit selection and finish at the 
 Run these commands from the installed skill folder with Python 3.11 or later. Replace `PROJECT_ROOT` with the target repository path, `WORK` with its ignored working directory and `PACKS` with its reviewed style-pack directory. Choose the actual owner, project name, version and scope. Supply the project-relative instruction file the assistant reads. The example uses Codex's `AGENTS.md`. For the complete guided process add `--guided`. Omit both project setup flags for URL-only reviews, requests prohibiting instruction writes, or an existing instruction requiring manual checks. For a disposable demonstration also pass `--mode fictional`. The helper reads local evidence supplied by the reviewer.
 
 ```text
-python scripts/stage1.py init --project "Example project" --project-root PROJECT_ROOT --instruction-file AGENTS.md --owner "Design owner" --version v1 --scope full --out WORK/worksheet.json
+python scripts/stage1.py init --project "Example project" --project-root PROJECT_ROOT --instruction-file AGENTS.md --owner "Design owner" --version v1 --scope full --out WORK/start.json
+# Complete start.discovery.json independently. For audit-only add --audit-only to init.
+python scripts/stage1.py inventory WORK/start.json --ledger start.discovery.json --out WORK/worksheet.json
+# Save measurements in fresh private snapshots. Recheck each completed batch.
+python scripts/stage1.py progress WORK/worksheet.json
 python scripts/stage1.py css WORK/worksheet.json --out WORK/preview.css
 python scripts/stage1.py check WORK/worksheet.json
 python scripts/stage1.py build WORK/worksheet.json --packs PACKS

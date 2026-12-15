@@ -28,10 +28,23 @@ class GuidedJourneyTests(unittest.TestCase):
     def test_fresh_assistant_reads_current_handoff_and_verifies_frozen_draft(self):
         self.journey(held=True)
 
-    def journey(self, archived=False, held=False):
-        fixture = stage1_test.Stage1Tests()
-        fixture.setUp()
-        self.addCleanup(fixture.doCleanups)
+    def test_independent_ledger_reaches_the_new_chat_and_scoped_seed(self):
+        self.journey(held=True, inventory=True)
+
+    def journey(self, archived=False, held=False, inventory=False):
+        if inventory:
+            from phase1_inventory_test import Discovery
+            scenario = Discovery()
+            scenario.setUp()
+            self.addCleanup(scenario.doCleanups)
+            scenario.add_surface("other","/other")
+            scenario.bind()
+            scenario.review(0)
+            fixture = scenario.f
+        else:
+            fixture = stage1_test.Stage1Tests()
+            fixture.setUp()
+            self.addCleanup(fixture.doCleanups)
         root = fixture.root
         checkpoint = root / "private" / "review.json"
         owner = fixture.data["worksheet"]["owner"]
@@ -78,6 +91,8 @@ class GuidedJourneyTests(unittest.TestCase):
                         inspection=inspection.relative_to(root).as_posix())
 
         guided("init", "--root", root, "--owner", owner)
+        if inventory:
+            event("inventory", receipt=scenario.ref)
         first = build("fiction-1")
         group = dict(id="D-01", name="Action label size", members=["action"], scope=scope, terms="16px label")
         event("present", bundle=first, items=[group])
@@ -103,7 +118,8 @@ class GuidedJourneyTests(unittest.TestCase):
             draft = root/final["folder"]/"AI-AUDIT-PROMPT.md"
             original = draft.read_bytes()
             response = event("approve", reply="I approve the exact standard only", messageRef="approved",
-                             ids=["action"], scope=scope, advance=False)
+                             ids=["action"], scope=scope, advance=False,
+                             **({"conditions":{"action":[scenario.rows[0]["id"]]}} if inventory else {}))
             card = response["continuation"]
             self.assertIn("Continue in this chat", card["ownerReply"])
             self.assertIn("Start a new chat or switch assistants", card["ownerReply"])
@@ -116,6 +132,10 @@ class GuidedJourneyTests(unittest.TestCase):
             for value in ("AI-AUDIT-PROMPT.md", "STYLE-STANDARD.pdf", "proposed.css", "DECISION-REGISTER.json",
                           scope, "action", "Audit this exhibit", "museum", "Existing checkout only"):
                 self.assertIn(value, body)
+            if inventory:
+                self.assertIn("1/2", card["ownerReply"])
+                self.assertIn("inventory.json", body)
+                self.assertIn(scenario.rows[1]["resume"], body)
             self.assertEqual(draft.read_bytes(), original)
             cli("guided_packages.py", "seed", checkpoint, "--phase", 2, "--out", root/"denied.json", succeeds=False)
             selection = event("proceed", reply=card["shortReply"], messageRef="owner-audit")
@@ -144,3 +164,8 @@ class GuidedJourneyTests(unittest.TestCase):
         seed = json.loads(seed_path.read_text(encoding="utf-8"))
         self.assertEqual([rule["id"] for rule in seed["style"]["rules"]], ["action"])
         self.assertEqual({row["disposition"] for row in seed["inventory"]}, {"not-inspected"})
+        if inventory:
+            self.assertEqual(len(seed["inventory"]),2)
+            self.assertEqual(seed["inventory"][1]["consumer"],"other")
+            self.assertEqual(seed["style"]["rules"][0]["conditions"], [scenario.rows[0]["id"]])
+            self.assertFalse(seed["phase1"]["editAuthorized"])

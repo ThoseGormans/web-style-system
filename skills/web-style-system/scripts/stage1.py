@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 
+import phase1_inventory as discovery
 from worksheet_evidence import SYSTEMS, mark_inspection_raster, validate_evidence
 from worksheet_io import file_hash, read_json, safe_local_path, scan_private, write_json
 from worksheet_rules import GUIDED_TOPICS, REQUIRED_TOPICS, build_stylesheet, measured_topics, validate_rules
@@ -69,7 +70,17 @@ def initialize(args):
     topics = (*REQUIRED_TOPICS, *GUIDED_TOPICS) if args.guided else REQUIRED_TOPICS
     ws["topicGaps"] = {topic: "Evidence pending." for topic in topics}
     metadata(data)
+    ledger = args.out.with_suffix(".discovery.json")
+    plan = discovery.draft(args.project, args.version, ws["coverage"]["systems"], args.scope,
+                           args.owner_scope, args.access)
+    plan["auditOnly"] = ws["coverage"]["auditOnly"] = args.audit_only
+    if args.out.exists() or ledger.exists():
+        raise ValueError("Choose a fresh worksheet and discovery path. Existing records are preserved.")
+    ws["coverage"]["discovery"] = {"path":ledger.name, "sha256":""}
+    write_json(ledger, plan)
     write_json(args.out, data)
+    if args.audit_only or args.access != "repository":
+        return
     if args.project_root is None or args.mode == "fictional":
         return
 
@@ -83,9 +94,22 @@ def initialize(args):
               "After resolving the issue, retry project-verify.mjs activate for this project.", file=sys.stderr)
 
 
+def batch_progress(manifest):
+    data = read_json(manifest)
+    scan_private(data)
+    if not data["worksheet"]["coverage"].get("discovery"):
+        raise ValueError("Bind the independent ledger before saving a batch.")
+    if data.get("sheets"):
+        return checked(manifest)[2]
+    return validate_evidence(data, manifest.parent, hashlib.sha256(b"").hexdigest())
+
+
 def checked(manifest):
     data = read_json(manifest)
     metadata(data)
+    ws = data["worksheet"]
+    if ws["evidenceMode"] == "application" and not ws["coverage"].get("discovery"):
+        raise ValueError("New application reviews require independent discovery. Keep archived packs unchanged.")
     return _checked_data(manifest, data, legacy=False)
 
 
@@ -102,6 +126,17 @@ def _checked_data(manifest, data, *, legacy):
     return data, css, stats
 
 
+def discovery_text(stats):
+    inv = stats.get("inventory")
+    if not inv:
+        return "Legacy or unbound inventory. Whole-application coverage unverified."
+    state = "supported" if stats["siteWide"] else "unverified or outside scope"
+    counts = ", ".join(f"{k} {v}" for k,v in stats["dispositions"].items())
+    return (f"Inventory {inv['inventoryVersion']} ({inv['access']}). {inv['sourceFiles']} source files, "
+            f"{inv['surfaces']} surface groups, {stats['sourceReceipts']} source receipts. {counts}. "
+            f"Unknown totals {len(inv['unknownTotals']) + len(stats['unknownSystems'])}. Whole application {state}.")
+
+
 def coverage_text(stats):
     unknown = ", ".join(stats["unknownSystems"]) or "none"
     prefix = "Fictional fixture" if stats["mode"] == "fictional" else "Application"
@@ -110,7 +145,7 @@ def coverage_text(stats):
             f"Actual application screenshots: {stats['applicationScreenshots']}. "
             f"Application output captures: {stats['outputCaptures']}. Fictional captures: {stats['fictionalCaptures']}. "
             f"Matched pairs: {stats['matchedPairs']}. Protected presentation fingerprints reviewed: "
-            f"{stats['preservationReviewed']}/{stats['preservationTotal']} pairs.")
+            f"{stats['preservationReviewed']}/{stats['preservationTotal']} pairs. {discovery_text(stats)}")
 
 
 def approval_label(data):
@@ -260,7 +295,7 @@ def coverage_row(row):
     if view:
         details.append(f"Viewport {view['width']} × {view['height']}")
     fields = (("source", "Source"), ("sourceGap", "Source gap"), ("sheet", "Evidence"),
-              ("reason", "Reason"), ("approvalImpact", "Impact"), ("ownerDecision", "Owner decision"))
+              ("reason", "Reason"), ("approvalImpact", "Impact"), ("ownerDecision", "Owner decision"), ("consumer", "Consumer"), ("resume", "Resume"))
     details.extend(f"{label} — {row[key]}" for key, label in fields if row.get(key))
     return row["id"], " · ".join(details)
 
@@ -270,6 +305,7 @@ def review_summary(ws, stats):
     rows = [
         ("Requested scope", f"{scope.capitalize()} review · {ws.get('changeScope', 'format-only')}"),
         ("Coverage", f"{stats['reviewed']} of {stats['total']} known conditions reviewed · {stats['excluded']} excluded")]
+    rows.append(("Discovery", discovery_text(stats)))
     if stats["unknownSystems"]:
         rows.append(("Inventory", "Count unknown for " + ", ".join(stats["unknownSystems"])))
     open_rows = [r for r in ws["coverage"]["rows"] if r["disposition"] not in ("reviewed", "excluded")]
@@ -384,6 +420,10 @@ def write_companions(folder, data, stats):
               "the existing branch and access instructions, and fresh reviewed and private output paths.\n")
     prompt += "\n" + "\n".join(audit_lines) + "\n\n## Scope discussed with the owner\n\n"
     prompt += "\n".join(decision_lines) or "Individual choices are pending."
+    prompt += "\n" + markdown_text(discovery_text(stats)) + "\n"
+    if stats.get("inventory"):
+        prompt += ("Keep every consumer and gap from " + markdown_text(stats["inventory"]["discovery"]["path"])
+                   + ". Recheck earlier approvals, individual condition IDs and exceptions. No application edits.\n")
     prompt += "\n\nAudit only rules and scope covered by the final approval. Preserve deferrals in the coverage and decision records.\n"
     (folder / "AI-AUDIT-PROMPT.md").write_text(prompt, encoding="utf-8")
 
@@ -619,9 +659,18 @@ def main():
     start.add_argument("--project-root",
                        help="Target application checkout for Verify setup. Omit for a worksheet-only run.")
     start.add_argument("--instruction-file", help="Project-relative assistant instructions (default: AGENTS.md)")
+    start.add_argument("--owner-scope", help="Owner instruction required for a scoped review")
+    start.add_argument("--access", choices=("repository","url-only","source-unavailable"), default="repository")
+    start.add_argument("--audit-only", action="store_true", help="Keep application and project instructions read-only")
     start.add_argument("--guided", action="store_true", help="Include the complete guided review's additional topics")
     start.add_argument("--scope", choices=("full", "scoped"), default="full")
     start.add_argument("--out", type=Path, required=True)
+    inventory = commands.add_parser("inventory", help="Bind discovery and resume into a fresh worksheet")
+    inventory.add_argument("manifest", type=Path)
+    inventory.add_argument("--ledger", required=True)
+    inventory.add_argument("--out", type=Path, required=True)
+    progress = commands.add_parser("progress", help="Verify a private inventory batch before making proposals")
+    progress.add_argument("manifest", type=Path)
     for name in ("css", "check", "build", "render-pages", "verify"):
         sub = commands.add_parser(name)
         sub.add_argument("manifest", type=Path)
@@ -637,6 +686,26 @@ def main():
     args = parser.parse_args()
     if args.command == "init":
         initialize(args)
+    elif args.command == "progress":
+        print(json.dumps(batch_progress(args.manifest), indent=2))
+    elif args.command == "inventory":
+        root = args.manifest.parent.resolve()
+        if args.out.parent.resolve() != root:
+            raise ValueError("Keep the new worksheet beside its source evidence.")
+        data = read_json(args.manifest)
+        cov = data["worksheet"]["coverage"]
+        ref = dict(path=args.ledger, sha256=file_hash(safe_local_path(root, args.ledger)))
+        if cov.get("discovery", {}).get("sha256"):
+            discovery.reconcile(data, root, cov)
+        bound = discovery.scaffold(root, ref, cov["rows"])
+        ledger = read_json(root / args.ledger)
+        if ledger["project"] != data["project"]["name"] or cov["scope"] != bound["scope"]:
+            raise ValueError("Preserve the project and requested scope.")
+        if cov.get("auditOnly") and not bound.get("auditOnly"):
+            raise ValueError("Preserve the audit-only request.")
+        cov.update(bound)
+        write_json(args.out, data)
+        print(json.dumps(dict(conditions=len(cov["rows"]), discovery=ref)))
     elif args.command == "css":
         data = read_json(args.manifest)
         metadata(data)
