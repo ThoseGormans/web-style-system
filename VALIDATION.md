@@ -1,4 +1,10 @@
 # Package validation
+## V8 Windows ownership trials after af6ce70
+
+[Performance notes](docs/V8-PERFORMANCE.md) separate the original lifecycle from the two instrumented variants. Across their event ledgers 67 OK, three failed reviews and three abort markers. Failure records retained. The verification policy returned to verify in every interrupted workload. No new performance acceptance. A separate stress check with 24 blocked in-flight admission probes and 16 fresh-driver jobs supports local diagnostics only.
+
+Focused checks passed 4 driver lifecycle, 25 capture, 32 V8 platform and 6 Node dashboard tests. The package and pages are unchanged. No new full-suite run, independent external review, kernel trace, platform acceptance or full scanner rerun claimed. All 76 identified temporary diagnostic files were removed and their absence checked. No new trust or metered starts.
+
 ## V8 navigation and shutdown diagnostics after 2962ba9
 
 See [driver and document correlation](docs/V8-PERFORMANCE.md). Two synthetic series passed 180 and 48 captures. Mixed run stopped at event 188 including its abort. Verified recovery to verification-only mode and no remaining sampled driver-tree processes. Temporary traces removed. No package or page changes. Full package regression and scanners were not repeated for this documentation-only change. The local harness cleanup variant has five simulation checks only.

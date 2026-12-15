@@ -1,4 +1,8 @@
 # Web Style System development status
+## V8 Windows ownership trials after af6ce70
+
+[Driver tests and native timing](docs/V8-PERFORMANCE.md) reproduced a configuration timeout, incomplete shutdown and a blank navigation on earlier controls. Three incomplete workloads, no new five-cycle score. The corrected local harness restored verification-only mode after all three. No package changes or new approvals. Local criteria 16/19 including the prior lookup result, K02 platform checks 10/31 and K03 complete shared tasks 0/3. No weighted overall percentage defined. Sustained Chromium, native timing and token savings remain open. Android acceleration and iOS verification deferred. David retains final acceptance.
+
 ## V8 Chromium diagnostics after 2962ba9
 
 [Correlated measurements](docs/V8-PERFORMANCE.md) matched 228 synthetic visits and 304 measured mixed requests. The mixed run failed during V7 enabled restore with two outstanding quit responses. No new lookup score. The last complete relative result remains -11.28%. Browser reliability, native median and token reduction remain open. No change to approvals, deferred platforms or trial balances.
