@@ -1,5 +1,11 @@
 # Package validation
 
+## V9 isolated verification and lookup
+
+Two independent fixture batches each completed 27 Chromium 151 sessions, peak three, all closed with no driver lifecycle errors. Rebuilt after the source-race fix. The simulated Stop in Harbor corrected three consumers. Papertrail reported three Adjust views in preview without modifying its CSS. Exactly one new primary receipt per changed simulated turn. Initial restricted setup failures retained. No native credit.
+
+The second inventory audit compared 189 file hashes and times across five opens and the project checks. All three equal-length timestamp-preserving image substitutions invalidated only the affected application. Both focused isolation tests passed after reproducing and fixing the race. Six snapshot tests passed including interruption, unknown association and inconsistent data with recomputed wrapper. Directory alias test now passes the intended path to registration. Real link validation still pending.
+
 ## V9 shared rule validation
 
 11/11 shared tests passed. Verified independent adoption, deferral, rejection, scoped exceptions, source races, rollback and subsequent upgrade. Controlled replay reduced four candidate pages to one proven consumer while changed source dependencies remained included. Unknown digests and changed engine retained full scope. Two cases cover local 16/18 px designs and independent behavior and list preferences. These checks grant no CSS or markup permission.

@@ -103,7 +103,8 @@ class Registry(unittest.TestCase):
 
     def test_linked_alias_refused(self):
         self.add(self.a)
-        with directory_link(self.a.parent / 'alias', self.a) as alias:
+        alias = self.a.parent / 'alias'
+        with directory_link(alias, self.a):
             with self.assertRaises(ValueError):
                 self.add(alias)
 

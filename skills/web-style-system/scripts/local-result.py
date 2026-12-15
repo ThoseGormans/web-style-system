@@ -12,7 +12,7 @@ import verify_state as state
 from verify_state import corrections_configured as configured
 
 
-def current_result(root, home):
+def current_result(root, home, *, check_binding=None):
     # Match storage()'s protection without creating or repairing any files.
     if state.local(home, '.gitignore').read_text().strip() != '*':
         return None
@@ -56,6 +56,8 @@ def current_result(root, home):
         platforms = projection(home, plan["platforms"])
     # Never contend for the hook writer lock. Revalidate the source, evidence
     # and checkpoint in case a writer or editor changed them during the scan.
+    if check_binding is not None:
+        check_binding()
     _, final, _, problem = verify.snapshot(root, config)
     if problem and config.get('governance'):
         return dict(outcome='Unavailable',governance=dict(schema='governance/5',status='Unknown'),

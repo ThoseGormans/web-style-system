@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V9 identity-bound lookup and correction isolation
+
+A portfolio open validates the same evidence as standalone lookup. Snapshot and fresh inspection remain separate. Rechecked the registered identity before the final source comparison. Local fictional trials preserved the existing correction policy for every project.
+
 ## V9 shared standards
 
 [Independent adoption and rollback](docs/V9-STANDARDS.md) reuse application governance. Narrowed impact requires proof of the prior rules. Unknown dependencies retain conservative coverage. A changed verifier installation needs normal revalidation and any required trust approval.
