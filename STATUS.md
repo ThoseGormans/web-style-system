@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V11 interaction checks
+
+Added preference_behavior.py and preference_probe.js with dedicated fictional browser and boundary tests. Only recognized isolated content qualifies for interactions. Unsupported behavior remains unverified. No application writes or hook approval.
+
 ## V11 discovery checkpoint
 
 Local feature/v11-design-preferences from V10 closure 45f7700f87cd95efbf485d4d0fed42f101bd63ba. Structural coverage mapped across fourteen families in two fictional sets. See [controlled examples](examples/verify-v11/README.md). No product or platform acceptance implied.

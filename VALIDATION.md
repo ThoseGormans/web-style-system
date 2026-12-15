@@ -1,5 +1,9 @@
 # Package validation
 
+## V11 disclosure measurements
+
+Chromium 151 fictional browser harness recorded 29 sessions and 116 classifications, including eight negative controls. Separate routed harness passed 15/15. Two socket resets before request parsing during teardown were observed. No general website, speech or native hook claim. Focused Python discovery passed 42 tests including the interaction and boundary checks.
+
 ## V11 discovery
 
 preference_discovery.py scans inert source within an authorized plan. The packing inventory initially missed a tab (31/32), and the independent transit fragments missed five instances (43/48). Existing expectations retained. The corrected classifications passed the unchanged inventory and holdout tests including the 95% floor. No unknown counted as verified behavior. Tests under tests/preference_*test.py. No application data in Git.
