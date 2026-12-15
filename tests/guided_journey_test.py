@@ -4,6 +4,7 @@ from hashlib import sha256
 from io import StringIO
 import json
 from pathlib import Path
+from pathlib import Path
 import subprocess
 import sys
 import unittest
@@ -24,7 +25,10 @@ class GuidedJourneyTests(unittest.TestCase):
     def test_earlier_guided_build_can_resume_and_freeze_unchanged_artifacts(self):
         self.journey(archived=True)
 
-    def journey(self, archived=False):
+    def test_fresh_assistant_reads_current_handoff_and_verifies_frozen_draft(self):
+        self.journey(held=True)
+
+    def journey(self, archived=False, held=False):
         fixture = stage1_test.Stage1Tests()
         fixture.setUp()
         self.addCleanup(fixture.doCleanups)
@@ -92,8 +96,35 @@ class GuidedJourneyTests(unittest.TestCase):
         if archived:
             guided("stop", "--message", "Stop")
             self.assertEqual(guided("resume", "--message", "Resume")["package"], result["package"])
-        selection = event("approve", reply="Yes", messageRef="fictional-message-2",
-                          ids=["action"], scope=scope, advance=True)
+        if held:
+            event("checkpoint", completed=["Decisions"], remaining=["Audit this exhibit"],
+                  handoffContext=dict(project=fixture.data["project"]["name"], branch="museum",
+                                      auditOnly=True, restrictions=["Existing checkout only"]))
+            draft = root/final["folder"]/"AI-AUDIT-PROMPT.md"
+            original = draft.read_bytes()
+            response = event("approve", reply="I approve the exact standard only", messageRef="approved",
+                             ids=["action"], scope=scope, advance=False)
+            card = response["continuation"]
+            self.assertIn("Continue in this chat", card["ownerReply"])
+            self.assertIn("Start a new chat or switch assistants", card["ownerReply"])
+            self.assertIn("Proceed to Phase 2, audit only.", card["ownerReply"])
+            self.assertEqual(card, guided("status")["continuation"])
+            full = Path(card["handoffPath"])
+            body = full.read_text(encoding="utf-8")
+            self.assertIn(full.as_uri(), card["ownerReply"])
+            self.assertIn(sha256(original).hexdigest(), body)
+            for value in ("AI-AUDIT-PROMPT.md", "STYLE-STANDARD.pdf", "proposed.css", "DECISION-REGISTER.json",
+                          scope, "action", "Audit this exhibit", "museum", "Existing checkout only"):
+                self.assertIn(value, body)
+            self.assertEqual(draft.read_bytes(), original)
+            cli("guided_packages.py", "seed", checkpoint, "--phase", 2, "--out", root/"denied.json", succeeds=False)
+            selection = event("proceed", reply=card["shortReply"], messageRef="owner-audit")
+        else:
+            selection = event("approve", reply="Yes", messageRef="fictional-message-2",
+                              ids=["action"], scope=scope, advance=True)
+        self.assertEqual(selection["continuation"]["mode"], "continue")
+        self.assertNotIn("shortReply", selection["continuation"])
+        self.assertNotIn("handoffPath", selection["continuation"])
         self.assertEqual((selection["phase"], selection["step"]), (2, "audit"))
         approval = guided("approval", 1)
         self.assertEqual(approval["bundle"], result["package"])

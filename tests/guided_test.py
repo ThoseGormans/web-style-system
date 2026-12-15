@@ -142,6 +142,102 @@ class GuidedTests(unittest.TestCase):
         self.assertEqual(card, guided.status(self.path)["continuation"])
         return card["prompt"]
 
+    def four_choice_review(self):
+        ids = ["body", "label", "title", "caption"]
+        self.present(ids)
+        self.select(ids)
+        desc = self.package("standard-4", ids)
+        draft = self.root/"standard-4/AI-AUDIT-PROMPT.md"
+        draft.write_text("Frozen draft. Approval pending.")
+        self.bundles["standard-4"]["artifacts"]["handoff"] = dict(
+            path="standard-4/AI-AUDIT-PROMPT.md", sha256=guided.file_hash(draft))
+        self.apply("final", bundle=desc)
+        return ids, draft
+
+    def test_four_choices_two_routes_one_scope(self):
+        self.apply("checkpoint", completed=[], remaining=["Compare visitor pages"],
+                   handoffContext={"project":"Harbor Museum", "branch":"exhibit",
+                                   "auditOnly":True, "restrictions":["Local fixtures only"]})
+        ids, draft = self.four_choice_review()
+        digest = guided.file_hash(draft)
+        held = self.approve(ids, False, "I approve this exact standard only")
+        card = held["continuation"]
+        reply = card["ownerReply"]
+        self.assertEqual(card["shortReply"], "Proceed to Phase 2, audit only.")
+        for phrase in ("Continue in this chat", "recommended", "Start a new chat or switch assistants",
+                       "Proceed to Phase 2, audit only.", "one option", "Harbor Museum", "standard-4",
+                       "4 approved", "unchanged", "mismatches", "PAGE-AUDIT.pdf"):
+            self.assertIn(phrase, reply)
+        full = Path(card["handoffPath"])
+        self.assertIn(full.as_uri(), reply)
+        receipt = Path(card["approvalPath"])
+        self.assertIn(receipt.as_uri(), reply)
+        self.assertIn(held["approvals"]["1"]["at"], receipt.read_text(encoding="utf-8"))
+        body = full.read_text(encoding="utf-8")
+        for value in (str(self.root), str(self.path), "exhibit", "standard-4", "Local fixtures only",
+                      "Compare visitor pages", "Harbor Museum", "No application edits", "PAGE-AUDIT.pdf",
+                      "standard-4/brief.pdf", "AI-AUDIT-PROMPT.md", digest, receipt.name, *ids):
+            self.assertIn(value, body)
+        self.assertEqual(guided.file_hash(draft), digest)
+        self.assertEqual(guided.status(self.path)["continuation"], card)
+        self.assertNotIn("continuation", self.apply("pause"))
+        self.assertNotIn("continuation", guided.status(self.path))
+        resumed = guided.steering(self.path, "resume", "Resume")
+        self.assertEqual(resumed["continuation"]["shortReply"], card["shortReply"])
+        self.assertEqual(full.read_text(encoding="utf-8"), body)
+        with self.assertRaises(ValueError):
+            self.apply("proceed", reply=body, messageRef="artifact")
+        with self.assertRaises(ValueError):
+            self.apply("proceed", reply="Proceed to Phase 2?", messageRef="maybe")
+        started = self.apply("proceed", reply=card["shortReply"], messageRef="real-owner-message")
+        self.assertEqual(started["step"], "audit")
+        self.assertNotIn("shortReply", started["continuation"])
+        self.assertNotIn("Continue in this chat", started["continuation"]["ownerReply"])
+        self.assertEqual(guided.active_approval(self.path, 1)[1]["ids"], ids)
+        self.present(("caption",))
+        self.select(["caption"])
+        self.assertNotIn("implementation?", self.final()["question"])
+        with self.assertRaises(ValueError):
+            self.approve(["caption"], True)
+        plan = self.approve(["caption"], False, "I approve the plan only")
+        self.assertIn("separately", plan["continuation"]["ownerReply"])
+        self.assertNotIn("start Phase 3", plan["continuation"]["shortReply"])
+        with self.assertRaises(ValueError):
+            self.apply("proceed", reply="Proceed to Phase 3", messageRef="limited")
+
+    def test_audit_only_reply_is_never_implementation_permission(self):
+        self.to_audit()
+        self.present(("caption",))
+        self.select(["caption"])
+        self.final()
+        self.approve(["caption"], False, "I approve the plan only")
+        with self.assertRaises(ValueError):
+            self.apply("proceed", reply="Proceed to Phase 2, audit only.", messageRef="audit")
+        self.assertEqual(self.state()["step"], "held")
+
+    def test_partial_scope_corrupt_handoff_and_ambiguous_continuation(self):
+        self.apply("checkpoint", completed=[], remaining=["Review"], handoffContext={
+            "branch":"test-review", "project":"Sample", "restrictions":["Read only"], "auditOnly":True})
+        ids, draft = self.four_choice_review()
+        result = self.approve(ids[:2], False, "I approve the selected rules")
+        card = result["continuation"]
+        file = Path(card["handoffPath"])
+        body = file.read_text(encoding="utf-8")
+        self.assertIn("body appearance", body)
+        self.assertNotIn("title appearance", body)
+        self.assertIn("2 approved", card["ownerReply"])
+        with self.assertRaises(ValueError):
+            self.apply("proceed", reply="Proceed maybe", messageRef="ambiguous")
+        file.write_text("changed", encoding="utf-8")
+        retry = guided.status(self.path)["continuation"]
+        self.assertNotIn("handoffPath", retry)
+        self.assertIn("Restore", retry["handoffIssue"])
+        self.assertEqual(file.read_text(), "changed")
+        draft.write_text("changed frozen evidence")
+        self.assertIn("evidenceIssue", guided.status(self.path))
+        with self.assertRaises(ValueError):
+            self.apply("proceed", reply=card["shortReply"], messageRef="stale")
+
     def test_standards_only_offer_read_only_audit_then_resume_without_duplicate_approval(self):
         self.apply("checkpoint", completed=[], remaining=["Review"], handoffContext={
             "project":"Harbor Museum", "restrictions":["Existing exhibit branch", "No publishing"]})

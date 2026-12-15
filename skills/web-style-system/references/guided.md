@@ -4,6 +4,10 @@ For “Set up my design standards” and approved design preferences, use the [p
 
 Use this mode when someone asks for the complete process. “Phase 1 only”, “audit only”, “verify”, and “verify and fix” retain their existing limits. Treat a more restrictive instruction as binding even if a saved handoff offers a broader action. The owner can approve a rule for one page family while other families remain pending.
 
+## Workflow issue · silent pause after approval
+
+In an audit-only review, four choices and the exact revised standard were accepted. Returning downloads alone left the owner unsure whether the audit was running or which prompt to use. A recorded approval plus links is an incomplete reply. Report the actual next action from the checkpoint, including after recovery. For a held audit, explain that it compares the unchanged application with the approved standard and reports mismatches. Offer one short reply for this chat and link the full request for a new session. Use only one route. For combined approval, start the authorized work instead.
+
 ## Prepare before asking for choices
 
 Read project instructions, approved references, previous decisions and queued work. Preserve them. Create a fresh version and an ignored, project-private checkpoint. For a long review, tell the owner what you have seen, what remains and what is blocking evidence. Write links that work in their client. Keep private fixtures, credentials and session data out of shareable packages and checkpoints.
@@ -32,7 +36,7 @@ When the owner requests a batch, present independent choices together, each with
 
 > Do you approve this version and its stated scope as the visual standard, and approve proceeding directly to Phase 2?
 
-Explicit combined approval freezes the identified bytes, rules, exceptions and scope. Consume the audit handoff yourself and begin Phase 2 on that scope. If the owner accepts the standard only, record it and offer the populated read-only Phase 2 request immediately. Keep the audit idle until authorized. If the owner narrows or changes the package, retain only the explicitly accepted subset. Reconcile altered terms before acting. Leave deferred items pending. If there are no accepted rules, record that outcome and await direction.
+Explicit combined approval freezes the identified bytes, rules, exceptions and scope. Consume the audit handoff yourself and begin Phase 2 on that scope. If the owner accepts the standard only, record it and offer the populated read-only Phase 2 request immediately. Keep the audit idle until authorized. Use the [completion card](../templates/PHASE-COMPLETION.md) immediately. In the current chat offer “Proceed to Phase 2, audit only.” Link the dated decision record and the full prompt for another assistant. The latter needs access to the project checkout, existing branch, private checkpoint and listed evidence. Preserve the frozen draft and its hashes. If the owner narrows or changes the package, retain only the explicitly accepted subset. Reconcile altered terms before acting. Leave deferred items pending. If there are no accepted rules, record that outcome and await direction.
 
 **Phase 2.** Follow the [page audit](page-audit.md). Verify the actual stylesheet hash against the frozen approval and the build record before auditing. On disagreement, block dependent checks and report exactly which record or file differs. Reconcile the inventory with current source/navigation and start every page/component/state check as uninspected. Compare approved references with current local renders. Test semantic roles as well as appearance, including heading versus ordinary text, actions versus information, table structure, typed values and repeatable alignment. Inspect consumers individually. Keep loading, populated, permission and other relevant states distinct.
 
@@ -42,7 +46,7 @@ Rebuild the package and plan from the accepted corrections. Present the final ve
 
 > Do you approve these selected fixes and proceeding directly to Phase 3 implementation?
 
-Consume the implementation handoff and start local work immediately on explicit combined approval. Approval of a fix in isolation is one selection. For plan-only approval, provide the scoped Phase 3 request immediately and hold edits. If all fixes are deferred or the audit finds none, report the outcome and keep implementation idle.
+Consume the implementation handoff and start local work immediately on explicit combined approval. Approval of a fix in isolation is one selection. For plan-only approval, provide the scoped Phase 3 request immediately and hold edits. For audit-only scope ask for selection by finding ID and plan approval only. Implementation needs a separate instruction outside that read-only scope. If all fixes are deferred or the audit finds none, report the outcome and keep implementation idle.
 
 **Phase 3.** Follow [local implementation](apply.md) on the selected findings. Preserve queued work, architecture, permissions, data behavior, wording and assets. Obey project branch, specialist, test and release rules. If a material choice falls outside scope, pause that part, explain the choice and continue independent authorized work. Compare approved references to actual local results at matching viewport, fixture, state and scroll. Correct in-scope differences, recapture and retest. Show both together and identify any missing comparison.
 
@@ -61,7 +65,7 @@ A completed report can describe blocked work. A passing test cannot establish vi
 
 ## Stop and recover
 
-An instruction to **stop** or **quit**, in chat or in a steering message, takes priority even during long operations. Stop queueing or launching work immediately. Cancel owned workers, tests or other active operations when safely possible. If one cannot be interrupted, report its actual state. Perform only safe cleanup and the brief resumable checkpoint. Acknowledge the stop without offering the next decision or launching another check. A status question can be answered from the checkpoint while stopped. Only an explicit resume instruction re-enables the previously authorized work.
+An instruction to **stop**, **pause** or **quit**, in chat or in a steering message, takes priority even during long operations. Stop queueing or launching work immediately. Cancel owned workers, tests or other active operations when safely possible. If one cannot be interrupted, report its actual state. Perform only safe cleanup and the brief resumable checkpoint. Acknowledge the stop without offering the next decision or launching another check. A status question can be answered from the checkpoint while stopped. Only an explicit resume instruction re-enables the previously authorized work.
 
 On explicit resume, show the phase, last owner decision, current item and next permitted action. Use `progress.summary` for the counts. Name the last approved subset when approval was partial. Keep a deferred choice closed unless the owner reopens it. Address `evidenceIssue` before requesting a choice.
 

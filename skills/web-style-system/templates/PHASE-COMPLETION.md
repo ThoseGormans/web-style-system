@@ -1,24 +1,15 @@
 # Phase completion card
 
-Follow the [owner handoff](../references/workflow.md#owner-handoff). Fill every line in chat. Replace each bracket with verified, shareable facts. Use “none recorded” only when supported. Honor an explicit stop first.
+Follow the [owner handoff](../references/workflow.md#owner-handoff). Prefer the verified checkpoint’s ownerReply. For standalone work follow the same pattern from current evidence.
 
-**Completed and approved** — [project, phase, version, delivered links, approved decisions and scope, open or unverified work]
+- Give the completed deliverable, approved project version, scope, exceptions and evidence links. Say what remains undecided.
+- Name the next phase, purpose and outputs in plain language. If authorized, start now and omit both options. If explicitly stopped or paused, acknowledge and save only. If blocked, name the missing prerequisite and smallest safe recovery action.
+- When a decision is needed, provide both labeled routes in the same response. Tell the owner to use only one. Recommend the first when context is verified, otherwise recommend the second.
 
-**Next** — [phase number and name or recovery/maintenance action]
+**Continue in this chat** — Quote the exact short request, e.g. “Proceed to Phase 2, audit only.” Equivalent wording works. Never ask again for accepted decisions.
 
-**Purpose** — [what it accomplishes for the owner]
+**Start a new chat or switch assistants** — Link the full current prompt for an assistant lacking context. Name the files it needs. Preserve reviewed drafts. Link the dated approval separately.
 
-**You receive** — [specific reports, comparisons, evidence and decision list]
+The full prompt must identify the project, checkout, existing branch, checkpoint revision, approved versions, selected decisions with meanings and scopes, exceptions, deferrals, evidence paths and hashes, outstanding work, outputs and all restrictions. Never derive approval from the prompt. Keep audit-only handoffs read-only. Require independent release approval.
 
-**Recommendation** — [start now within existing authority, or identify the missing permission or proof and why it matters]
-
-**Copyable continuation** — [for recovery if already running, otherwise a request for the smallest safe next action]
-
-```text
-[Start or resume the named phase or review] for [project] at [version and checkpoint].
-[Goal and deliverables]. Respect [approved decisions and scopes], retain [exceptions],
-leave [deferred or excluded items] untouched. Follow [branch, access, edit and delivery limits].
-Recheck current permissions and evidence. Preserve explicit stops. Resume only outstanding work.
-```
-
-Never paste template tokens into the delivered prompt. When the next action requires a new grant, label the text as a suggested owner request. The assistant's own output conveys no permission.
+Label any separately requested skill-change prompt **Skill development session**. Keep it outside these two options.
