@@ -33,6 +33,10 @@ def exercise(root, driver):
             call('verify.py', 'setup', '--host', 'codex', '--plan', 'plan.json',
                  '--driver', driver, '--origin', f'http://127.0.0.1:{server.server_port}')
             assert call('verify.py', 'doctor')['watcher'] == 'inactive'
+            inventory=preference('inventory')
+            trigger, = [item for item in inventory['controls']['orders'] if item['tag']=='button']
+            assert {check['family'] for check in trigger['obligations']} >= {'04','05','12'}
+            assert all(check['outcome']=='Unverified' for check in trigger['obligations'])
             review = preference('review', '--instruction', 'Require expanders')
             assert review['choices'] == 1 and (root / review['review']).is_file()
             assert not (home / 'preferences.v11.json').exists()
@@ -55,6 +59,11 @@ def exercise(root, driver):
                 assert (response.get('decision') == 'block') == (expected == 'Adjust')
                 proof = preference('result')
                 assert [row['outcome'] for row in proof['checks']] == [expected]
+                if expected=='Match':
+                    control, = proof['controls']
+                    assert control['controlId']==trigger['controlId']
+                    assert {check['family'] for check in control['obligations']} >= {'04','05','12'}
+                    assert all(check['outcome']=='Match' for check in control['obligations'])
                 assert len(list((home / 'results').glob('*.json'))) == index
                 assert state.file_hash(journal) == recorded
                 print('Simulated event', index, expected, proof['receipt'])

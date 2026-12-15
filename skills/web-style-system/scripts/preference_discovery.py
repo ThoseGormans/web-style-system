@@ -505,8 +505,321 @@ class _Inventory(HTMLParser):
             self.action=row
 
 
-def inventory(html, *, unknowns=None):
-    parser=_Inventory()
+def control_id(page_id, tag, html_id, ordinal):
+    """Source-local identity, never a selector, permission or cross-revision approval."""
+    key=['id',html_id] if html_id else ['position',tag,ordinal]
+    return state.digest(['preference-control-v1',page_id,key])
+
+
+# These are reasons to check a subject. No source attribute proves behavior.
+OBLIGATIONS = {
+    '01':'presentation', '02':'structure', '03':'content', '04':'disclosure',
+    '05':'action', '06':'collection', '07':'form', '08':'feedback',
+    '09':'overlay', '10':'media', '11':'format', '12':'adaptation',
+    '13':'output', '14':'unmapped',
+}
+
+
+def _facets(tag, fields):
+    role=(fields.get('role') or '').casefold()
+    kind=(fields.get('type') or '').casefold()
+    names=(fields.get('class') or '').casefold()
+    words=set(re.split(r'[\s_-]+',names))
+    label=(fields.get('aria-label') or fields.get('title') or '').casefold()
+    families=set()
+    native=TAGS.get(tag)
+    if native and tag not in ('table','ul','ol'):
+        families.add(native)
+    if tag in ('table','figure','figcaption','article','section','dl') or role in ('grid','table','treegrid','article') or words & {'card','grid','truncate','ellipsis'}:
+        families.add('03')
+    if tag in ('a','button','summary') or role in ('button','link','menuitem','tab') or kind in ('button','submit','reset','image'):
+        families.add('05')
+    if ('tabindex' in fields and '-' in tag) or ('aria-expanded' in fields and 'aria-controls' in fields):
+        families.add('12')
+    if role in ('row','cell','gridcell','columnheader','rowheader'):
+        families.add('03')
+    if kind in ('date','time','month','week','number','datetime-local') or ('lang' in fields or 'dir' in fields) and tag!='html':
+        families.add('11')
+    if fields.get('aria-haspopup')=='dialog':
+        families.add('09')
+    if tag=='dialog' or role in ('dialog','alertdialog'):
+        if re.search(r'\b(help|info|details|instructions)\b',label):
+            families.add('04')
+    if role=='alertdialog':
+        families.add('05')
+    if kind=='checkbox' and re.search(r'\bselect\b',label):
+        families.add('06')
+    if role in ('navigation','tab','tablist','banner','main','contentinfo','complementary') or words & {'breadcrumb','navbar'}:
+        families.add('02')
+    if role in ('menu','menuitem','tooltip','menubar','treeitem') or 'aria-expanded' in fields or 'popovertarget' in fields:
+        families.add('04')
+    if tag in ('input','select') and any(re.search(
+            r'(?:^|[-_])(search|sort|filter|pagesize|limit)(?:$|[-_])',(fields.get(k) or '').casefold())
+            for k in ('id','name')):
+        families.add('06')
+    if (kind=='search' or role in ('search','searchbox','option','listbox','grid','treegrid')
+            or 'aria-sort' in fields or 'aria-selected' in fields and role!='tab'
+            or words & {'pagination','pager','sort','filter','range'}
+            or tag in ('select','input','button') and re.search(r'\b(search|filter|sort|per page|page size|select all)\b',label)):
+        families.add('06')
+    if (role in ('textbox','searchbox','combobox','checkbox','radio','slider')
+            or 'aria-invalid' in fields or 'required' in fields or 'aria-required' in fields
+            or words & {'field','validation','invalid','required'}
+            or tag=='button' and kind in ('submit','reset')):
+        families.add('07')
+    if role in ('alert','status','progressbar','log') or 'aria-busy' in fields or words & {'empty','error','loading','offline','skeleton','toast'}:
+        families.add('08')
+    if role in ('dialog','alertdialog') or 'aria-modal' in fields or 'popover' in fields or fields.get('data-dismiss')=='dialog':
+        families.add('09')
+    if kind=='file' or words & {'upload','attachment','thumbnail'} or re.search(r'\b(upload|uploading|attachment|file preview)\b',label):
+        families.add('10')
+    if tag in ('bdi','bdo') or words & {'currency','amount','unit','date','duration'}:
+        families.add('11')
+    if ('aria-keyshortcuts' in fields or 'accesskey' in fields or 'data-theme' in fields
+            or re.search(r'\b(zoom|theme|high contrast|motion|text size|font size)\b',label)):
+        families.add('12')
+    if tag=='a' and (fields.get('href') or '').startswith('#') and 'details' in label:
+        families.update(('02','04'))
+    if tag=='img':
+        families.add('03')
+    if tag=='a' and re.search(r'\.(pdf|csv|xlsx?|docx?)(?:[?#]|$)',fields.get('href') or '',re.I):
+        families.add('13')
+    if 'download' in fields or kind=='application/pdf' or words & {'pdf','export','print','email'}:
+        families.add('13')
+    if '-' in tag or words & CUSTOM_HINTS:
+        families.add('14')
+    return families
+
+
+class _Controls(_Inventory):
+    """Keep the legacy primary classification. Bind other signals to the same source node."""
+    def __init__(self):
+        super().__init__()
+        self.nodes=[]
+        self.ids_seen=Counter()
+        self.ordinals=Counter()
+        self.current=None
+        self.contexts=[]
+        self.open_contexts=Counter()
+        self.style_groups={}
+        self.described=set()
+        self.document={}
+        self.disclosures=set()
+
+    def handle_starttag(self,tag,attrs):
+        fields=dict(attrs)
+        keys=[v for k,v in attrs if k=='id']
+        key=keys[0] if keys else None
+        if len(keys)>1:
+            self.unmapped.add(tag)
+        for value in keys:
+            if value:
+                self.ids_seen[value]+=1
+        ordinal=self.ordinals[tag]
+        self.ordinals[tag]+=1
+        before=len(self.items)
+        super().handle_starttag(tag,attrs)
+        row=self.items[before] if len(self.items)>before else None
+        families=_facets(tag,fields)
+        role=(fields.get('role') or '').casefold()
+        kind=(fields.get('type') or '').casefold()
+        if fields.get('aria-describedby') and (tag in ('input','textarea','select') or 'aria-invalid' in fields):
+            self.described.update(fields['aria-describedby'].split())
+        if self.contexts:
+            scope=self.contexts[-1]
+            if scope['form'] and (tag=='button' or role=='switch'):
+                families.add('07')
+            if scope['nav'] and tag=='a':
+                families.add('02')
+            if scope['figure'] and tag in ('img','video','audio'):
+                scope['figure']['families'].add('10')
+            if scope['dialog'] and tag in ('button','a'):
+                families.add('09')
+            if scope['collection'] and tag in ('button','input','select','summary'):
+                families.add('06')
+            if scope['record'] and tag=='div' and key and 'hidden' not in fields and not role:
+                families.update(('03','04'))
+            if scope['content'] and tag=='img':
+                families.add('03')
+            if scope['dialog'] and tag=='button' and kind=='submit':
+                scope['dialog']['families'].add('05')
+        style=fields.get('style')
+        if style:
+            family=_style_family('x{'+_CSS_NOISE.sub(' ',style[:65536])+'}')
+            if family:
+                families.add(family)
+        selectors=[tag,'#'+(key or '')]
+        selectors.extend('.'+s for s in (fields.get('class') or '').split())
+        for selector in selectors:
+            if selector in self.style_groups:
+                hint,groups=self.style_groups[selector]
+                families.update(groups)
+                hint['associated']=True
+        if tag in ('tr','td','th') and (role or fields.get('style') or key or fields.get('class')):
+            families.add('03')
+        if tag in ('meta','link','script','style') and not row:
+            families.clear()
+        self.current=dict(tag=tag, key=key, malformed=len(keys)>1, ordinal=ordinal, row=row, families=families)
+        self.nodes.append(self.current)
+        if fields.get('aria-controls') and 'aria-expanded' in fields:
+            self.disclosures.update(fields['aria-controls'].split())
+        container=self.contexts[-1] if self.contexts else self.document
+        previous=container.get('previous')
+        if tag=='progress' and previous and '10' in previous['families']:
+            families.add('10')
+        container['previous']=self.current
+        if self.contexts:
+            scope=self.contexts[-1]
+            if scope['form'] and '06' in families:
+                scope['form']['families'].add('06')
+            if scope['details'] and '13' in families:
+                scope['details']['families'].add('13')
+        if tag in self.containers or tag in ('details','main','aside','footer','header','body','li','p','a','button'):
+            parent=self.contexts[-1] if self.contexts else {}
+            self.open_contexts[tag]+=1
+            self.contexts.append(dict(tag=tag,
+                dialog=self.current if tag=='dialog' or role in ('dialog','alertdialog') else parent.get('dialog'),
+                form=self.current if tag=='form' else parent.get('form'),
+                nav=tag=='nav' or role=='navigation' or parent.get('nav'),
+                figure=self.current if tag=='figure' else parent.get('figure'),
+                record='data-row' in fields or role=='row',
+                content=tag in ('article','figure') or parent.get('content'),
+                collection=tag=='search' or role=='search' or parent.get('collection'),
+                details=self.current if tag=='details' else parent.get('details')))
+
+    def handle_endtag(self,tag):
+        super().handle_endtag(tag)
+        if self.open_contexts.get(tag):
+            while self.contexts:
+                removed=self.contexts.pop()['tag']
+                self.open_contexts[removed]-=1
+                if removed==tag:
+                    break
+        self.current=None
+
+    def handle_data(self,data):
+        before=len(self.items)
+        super().handle_data(data)
+        if not self.current:
+            return
+        if len(self.items)>before:
+            self.current['row']=self.items[before]
+        tag=self.current['tag']
+        if tag=='script':
+            return
+        if tag=='style':
+            css=_CSS_NOISE.sub(' ',data[:65536])
+            selectors=re.findall(r'(?:^|[{}])\s*([.#]?[a-zA-Z][\w-]*)\s*(?=\{)',css)
+            if len(set(selectors))==1 and self.current['row'] and css.count('{')==css.count('@media')+len(selectors):
+                self._style_target(selectors[0],css)
+            elif self.current['row'] and '@' not in css:
+                # Parse only a complete sequence of flat single-selector rules.
+                rules=[]
+                rule=re.compile(r'\s*([.#]?[a-zA-Z][\w-]*)\s*(\{[^{}]*\})\s*')
+                cursor=0
+                while cursor<len(css):
+                    match=rule.match(css,cursor)
+                    if not match:
+                        return
+                    rules.append(match.groups())
+                    cursor=match.end()
+                for selector,block in rules:
+                    self._style_target(selector,block)
+            return
+        text=' '.join(data[:256].casefold().split())
+        if not text:
+            return
+        families=self.current['families']
+        if re.search(r'[$€£¥]\s*\d|\d\s*(?:cm|mm|km|m|kg|g|ml|l|oz|lb|°[cf]|%)(?!\w)|\d+\s*[-–]\s*\d+ of \d+',text):
+            families.add('11')
+        if re.search(r'\b(upload|attachment|photo|image|file)s?\b',text) and tag in ('button','div','p','span','aside'):
+            families.add('10')
+        if tag in ('button','a','summary','p','div','span','output','aside'):
+            if re.search(r'\b(pdf|export|print|csv|email)\b',text):
+                families.add('13')
+                if self.contexts and self.contexts[-1]['details']:
+                    self.contexts[-1]['details']['families'].add('13')
+            if re.search(r'\b(permission denied|access denied|unable to|could not|unavailable|failed|no results)\b',text):
+                families.add('08')
+            if re.search(r'\bno (matching|results)\b',text):
+                families.add('06')
+            if re.search(r'\b(retry download|download failed|uploading)\b',text):
+                families.add('10')
+        if tag=='label' and re.search(r'\((?:mm|cm|m|km|kg|ml|l|oz|lb|°[cf]|%)\)',text):
+            families.add('11')
+        if tag in ('button','summary','a') and re.search(r'\b(filters?|sort|search|selected|select all|choose this)\b',text):
+            families.add('06')
+            if self.contexts and self.contexts[-1]['form']:
+                self.contexts[-1]['form']['families'].add('06')
+            if tag=='summary' and self.contexts and self.contexts[-1]['details']:
+                scope=self.contexts[-1]
+                scope['collection']=True
+                scope['details']['families'].add('06')
+        if self.contexts and self.contexts[-1]['dialog'] and re.search(r'\b(confirm|cancel|delete)\b',text):
+            self.contexts[-1]['dialog']['families'].add('05')
+        if tag=='a' and re.search(r'\bdetails\b',text):
+            families.add('04')
+        if self.current['tag'] in ('button','a','summary') and data.strip():
+            purpose=_action_family(' '.join(data[:160].casefold().split()))
+            if purpose!='05':
+                self.current['families'].add(purpose)
+
+    def _style_target(self,selector,css):
+        selector=selector if selector[0] in '.#' else selector.casefold()
+        groups={_style_family(css) or self.current['row']['family']}
+        if re.search(r'\b(color|background|padding|margin|border|font|animation|transition|box-shadow)\b',css,re.I):
+            groups.add('01')
+        if 'safe-area-inset' in css:
+            groups.add('12')
+        if re.search(r'position\s*:\s*(sticky|fixed)',css):
+            groups.add('02')
+        # Coalesce once, even if many blocks match many elements.
+        previous=self.style_groups.get(selector)
+        if previous:
+            previous[0]['associated']=True
+            groups.update(previous[1])
+        self.style_groups[selector]=(self.current['row'],groups)
+
+    def controls(self,page_id):
+        result=[]
+        for node in self.nodes:
+            row=node['row'] or {}
+            if row.get('associated') or row.get('linked'):
+                continue
+            families=set(node['families'])
+            primary=row.get('family')
+            # Rows and headers with no intrinsic signal belong to the table's
+            # content review. Interactive and explicitly styled ones stay separate.
+            if primary=='03' and node['tag'] in ('tr','th') and not families:
+                continue
+            if primary:
+                families.add(primary)
+            if node['key'] in self.disclosures and self.ids_seen[node['key']]==1:
+                families.add('04')
+            if node['key'] in self.described and self.ids_seen[node['key']]==1:
+                families.add('07')
+            if not families:
+                continue
+            if primary=='06' and node['tag']=='p':
+                families.add('11')
+            key=node['key']
+            duplicate=node['malformed'] or bool(key and self.ids_seen[key]!=1)
+            identity=control_id(page_id,node['tag'],None if duplicate else key,node['ordinal'])
+            result.append(dict(controlId=identity,tag=node['tag'],ordinal=node['ordinal'],primary=primary or min(families),
+                               duplicateId=duplicate,obligations=[
+                                   dict(family=f,check=OBLIGATIONS[f],outcome='Unverified')
+                                   for f in sorted(families)]))
+        return result
+
+
+def controls(html,page_id):
+    parser=_Controls()
+    parser.feed(html)
+    parser.close()
+    return parser.controls(page_id)
+
+def inventory(html, *, unknowns=None, pages=None):
+    parser=_Controls() if pages else _Inventory()
     parser.feed(html)
     parser.close()
     counts=Counter()
@@ -517,6 +830,13 @@ def inventory(html, *, unknowns=None):
             parser.unmapped.add(item['tag'])
     if unknowns is not None:
         unknowns.update('Unmapped control '+state.digest(tag)[:12] for tag in parser.unmapped)
+    if pages:
+        for page in pages:
+            pages[page]=parser.controls(page)
+            if unknowns is not None and any(item['duplicateId'] for item in pages[page]):
+                unknowns.add('Duplicate control IDs require review.')
+        for item in parser.items:
+            item.pop('associated',None)
     return parser.items
 
 
@@ -525,6 +845,7 @@ def discover(root,plan):
     snapshot=state.snapshot(root,plan)
     mapped={page['file'] for page in plan['pages']}
     candidates=[]
+    by_page={}
     unknowns=set()
     for path in snapshot['files']:
         ext=Path(path).suffix.lower()
@@ -538,7 +859,9 @@ def discover(root,plan):
         if source.stat().st_size>2_000_000:
             unknowns.add('Large source needs review')
             continue
-        items=inventory(source.read_text(encoding='utf8'),unknowns=unknowns)
+        pages={page['id']:[] for page in plan['pages'] if page['file']==path}
+        items=inventory(source.read_text(encoding='utf8'),unknowns=unknowns,pages=pages)
+        by_page.update(pages)
         candidates.extend(items)
-    return dict(candidates=candidates,unknowns=sorted(unknowns),
+    return dict(candidates=candidates,controls=by_page,unknowns=sorted(unknowns),
                 contexts=[state.context(plan,p) for p in plan['pages']])

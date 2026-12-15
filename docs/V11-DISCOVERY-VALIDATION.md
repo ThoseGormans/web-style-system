@@ -1,6 +1,6 @@
 # V11 discovery classification validation
 
-**Case 26 remains open.** Success means at least 95% of the independent inventory classified correctly at first use. Do not combine cohorts or substitute later rechecks. Start at a15f3a5 on the existing V11 branch. All sources are fictional. The five authors worked separately from the implementation, results and each other, using the coverage catalog. They are agents, not observed human participants.
+**Historical single-category assessment at aab5fda.** Case 26 was open at this checkpoint. The owner subsequently approved multiple categories per control. See [new evidence](V11-MULTI-CATEGORY.md). Success means at least 95% of the independent inventory classified correctly at first use. Do not combine cohorts or substitute later rechecks. Start at a15f3a5 on the existing V11 branch. All sources are fictional. The five authors worked separately from the implementation, results and each other, using the coverage catalog. They are agents, not observed human participants.
 
 ## Independent measurements
 

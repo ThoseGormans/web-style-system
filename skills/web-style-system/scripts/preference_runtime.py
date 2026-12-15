@@ -56,15 +56,114 @@ def prepare(root,plan,page,settings,revision):
                                      rule=rules[0],revision=revision))
 
 
+def _checks(row):
+    """Read the ordered trace produced by preference_behavior._observe."""
+    states=row.get('states',[])
+    pattern=row.get('pattern')
+    def check(family,category,passed,reason):
+        return dict(family=family,category=category,advisory=False,reason=reason,
+                    outcome='Unverified' if passed is None else 'Match' if passed else 'Adjust')
+    unavailable=check('04','state',None,'Capture the complete interaction sequence.')
+    flags=('panel','trigger','focus','named','linked','route','transition','leak')
+    if not states or not all(isinstance(s,dict) and all(type(s.get(k)) is bool for k in flags)
+                             and s['transition'] and 'expanded' in s and 'role' in s for s in states):
+        return [unavailable]
+    start=states[0]
+    if not start['trigger']:
+        return [check('04','state',start['panel'] and pattern=='visible','Details must be reachable.')]
+    nav=pattern=='navigation'
+    roles=('a',) if nav else ('button','summary')
+    checks=[check('05','role',start['role'] in roles and start['named'] and start['linked'],
+                  'Use a named control linked to the details.'),
+            check('12','focus',not any(s['leak'] for s in states),'Keep hidden details out of focus.')]
+    if nav and len(states)==4:
+        _,visit,back,click=states
+        checks.extend([
+            check('12','keyboard',start['focus'] and visit['route'] and visit['panel'],
+                  'Enter must open the details view.'),
+            check('02','navigation',not start['route'] and not back['route'] and back['trigger']
+                  and not back['panel'],'Back must restore the list.'),
+            check('05','action',click['route'] and click['panel'] and not click['trigger'],
+                  'Pointer activation must open details.'),
+            check('04','state',not start['panel'] and not visit['trigger'],
+                  'Show one view at a time.')])
+    elif pattern=='inline' and len(states)==7:
+        toggles=[a['panel']!=b['panel'] for a,b in zip(states,states[1:])]
+        checks.extend([
+            check('12','keyboard',all(s['focus'] for s in states[:5]) and all(toggles[:4]),
+                  'Enter and Space must toggle details and retain focus.'),
+            check('04','state',all(s['expanded']==str(s['panel']).lower() for s in states),
+                  'Expanded state must track panel visibility.')])
+        if not start.get('keyboardOnly'):
+            checks.append(check('05','action',all(toggles[4:]),'Pointer activation must toggle details.'))
+    else:
+        checks.append(unavailable)
+    return checks
+
+
+def _observed(page,proof):
+    """Only the bounded fixture provides a known mapping from trace index to HTML ID."""
+    from hashlib import sha256
+    from preference_behavior import VARIANTS,fixture
+    from preference_discovery import control_id
+    if not proof.get('complete') or not proof.get('source') or not page.get('revision'):
+        return []
+    kind=next((k for k in VARIANTS if sha256(fixture(k,page['revision']).encode()).hexdigest()
+               ==proof['source']),None)
+    if not kind:
+        return []
+    kind=kind.removeprefix('slim-')
+    rows=proof.get('rows',[])
+    if len(rows)!=(2 if kind.startswith('rows') else 1):
+        return []
+    observations=[]
+    for i,row in enumerate(rows):
+        if kind=='missing' or (kind=='rows-missing' and i==1):
+            continue
+        tag={'navigation':'a','keyboard':'span','native':'summary','visible':'div'}.get(kind,'button')
+        html_id='panel' if kind=='visible' else 'trigger'+(str(i) if i else '')
+        observations.append((control_id(page['page'],tag,html_id,i),row,_checks(row)))
+    return observations
+
+
+def controls(pages,rules):
+    from preference_behavior import evaluate
+    groups=[]
+    for page in pages:
+        applicable=[r for r in rules if r['task']=='secondary details' and store.applicable(r,page['page'])]
+        if not applicable or not page['images']:
+            continue
+        proof=page.get('preferenceObservation',{})
+        for key,row,checks in _observed(page,proof):
+            for rule in applicable:
+                result=evaluate(rule,dict(proof,rows=[row]))
+                if result['outcome']=='Match' and any(c['outcome']=='Unverified' for c in checks):
+                    result=dict(outcome='Unverified',reason='Capture complete control evidence.')
+                checks.append(dict(category='pattern',family='04',rule=rule['id'],
+                                   advisory=not result.get('mandatory') and rule['decision'] in ('allowed','preferred'),
+                                   outcome=result['outcome'],reason=result['reason']))
+            groups.append(dict(page=page['page'],controlId=key,obligations=checks))
+    return groups
+
+
+
 def project(rows,rules,pending,unknowns):
     from preference_behavior import evaluate
     checks=[]
     for page in rows:
+        proof=page.get('preferenceObservation',{}) if page['images'] else {}
+        observed=_observed(page,proof) if proof and page.get('revision') else []
+        issues=[c for _,_,items in observed for c in items if c['outcome']!='Match']
         for rule in rules:
             if not store.applicable(rule,page['page']):
                 continue
-            proof=page.get('preferenceObservation',{}) if page['images'] else {}
             result=evaluate(rule,proof)
+            if rule['task']=='secondary details' and page.get('revision'):
+                failure=next((c for c in issues if c['outcome']=='Adjust'),None)
+                if failure:
+                    result=dict(failure,mandatory=True)
+                elif (issues or not observed) and result['outcome']=='Match':
+                    result=dict(outcome='Unverified',reason='Capture complete control evidence.')
             checks.append(dict(page=page['page'],rule=rule['id'],task=rule['task'],
                                outcome=result['outcome'],reason=result['reason'],
                                advisory=not result.get("mandatory") and rule['decision'] in ('allowed','preferred'),

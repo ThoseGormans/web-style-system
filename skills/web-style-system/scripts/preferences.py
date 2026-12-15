@@ -11,7 +11,7 @@ import preference_behavior as behavior
 import preference_store as store
 from preference_choices import interpret
 from preference_discovery import discover
-from preference_view import render_review, render_result
+from preference_view import render_review, render_result, _recommendations
 import verify_state as state
 from verify_state import local, require, digest, save, load, atomic
 
@@ -167,19 +167,22 @@ def current_result(root,home):
     require(saved.get('last') and not saved.get('pending') and candidate==saved['source'],'No fresh result.')
     latest=import_module('local-result').current_result(root,home)
     data=verify.receipt(home,saved['last'])
+    active=store.active(home)
     require(latest and data and latest.get('runId')==data['runId']
+            and active and store.identity_for(active)==candidate.get('preferences')
             and data['candidate']['revision']==digest(candidate) and data.get('preferences')
             and data['preferences']['receipt']==data['runId']
             and candidate.get('preferences')==data['preferences']['identity']
             and verify.snapshot(root,config)[1]==candidate
             and verify.read_state(home)==saved and load(local(home,'config.json'))==config,
             'Preference evidence unavailable.')
-    return data['preferences']
+    from preference_runtime import controls
+    return dict(data['preferences'],controls=controls(data['pages'],active['rules']))
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=['review','confirm','guide','result','disable','rollback'])
+    parser.add_argument('action',choices=['inventory','review','confirm','guide','result','disable','rollback'])
     parser.add_argument('--driver')
     parser.add_argument('--instruction')
     parser.add_argument('--page',action='append')
@@ -189,6 +192,11 @@ def main():
     root=Path.cwd().resolve()
     home=state.storage(root) if args.action=='review' else local(root,state.PRIVATE,must_exist=True)
     pending=local(home,'preference-proposal.json')
+    if args.action=='inventory':
+        source,plan=store._source(home)
+        result=discover(root,plan)
+        require(source==store._source(home)[0],'Source changed during inventory.')
+        return dict(controls=result['controls'],unknowns=result['unknowns'],authority='Discovery only')
     if args.action=='guide':
         require(args.page,'Choose affected pages.')
         return guidance(home,args.page)
@@ -219,7 +227,10 @@ def main():
         require(load(pending)==ticket,'Newer review started.')
         atomic(local(home,'preferences.html'),html.encode())
         save(pending,view)
-    return dict(action=args.action,reviewed=view['reviewed'],choices=len(view['changes']),
+    choices=len(view['changes'])
+    if args.action=='review':
+        choices=len(_recommendations(view['changes'],view['evidence']['comparisons']))
+    return dict(action=args.action,reviewed=view['reviewed'],choices=choices,ruleCount=len(view['changes']),
                 review=state.PRIVATE+'/preferences.html',automatic='Check doctor and live hook evidence separately.')
 
 

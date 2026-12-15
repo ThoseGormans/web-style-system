@@ -1,5 +1,11 @@
 # Web Style System development status
 
+## V11 multiple-category follow-up to aab5fda | owner acceptance pending
+
+[Closure review](docs/V11-CLOSURE-ASSESSMENT.md) · [independent measurements](docs/V11-MULTI-CATEGORY.md) · [acceptance matrix](docs/V11-ACCEPTANCE.md) · [regression and scanner scope](VALIDATION.md)
+
+28 of 30 cases demonstrated within the declared conditions. The owner approved one control identity with multiple responsibilities. The independent post-context assessment detected 173/179 expected assignments (96.65%) across 96 elements in two fictional applications. Keep all misses and extra classifications. Case 19 remains deferred and case 28 is carried forward without credit. David retains visual, usability and formal closure authorization. No publication. Earlier entries are historical.
+
 ## V11 contextual discovery follow-up from a15f3a5 | functional closure withheld
 
 [Independent results and failure register](docs/V11-DISCOVERY-VALIDATION.md) · [closure and owner decisions](docs/V11-CLOSURE-ASSESSMENT.md) · [validation](VALIDATION.md)

@@ -16,6 +16,14 @@ On restart, after checking scope and permissions, use the current validated guid
 
 Run `preferences.py rollback --version v1` with the desired previous version, or `preferences.py disable` for the overlay alone. Show the resulting review and obtain explicit consent using the same confirmation process. Reverify before relying on any status. Retain the journal, marker, earlier receipts and V10 opt-outs. If the store is damaged, stop, preserve it and restore the complete last known good private backup for this project with permission. Never reset a digest, remove a marker or roll back application code to claim success.
 
+## One subject, several responsibilities
+
+Use `preferences.py inventory` in the authorized project for scoped source hints. Keep the resulting index private. A control can be both a field and a filter. Show it once. Never count a hint as verified behavior. A unique HTML ID maps the subject within its page. An ordinal fallback is local to that source order and is not approval evidence. Duplicate IDs require review.
+
+When one proposal prohibits a disclosure pattern and requires its alternative in the identical scope, show both rules together on the same complete comparison. Explain the effect, scope and exceptions. Use the single reviewed digest. A change or deferral applies to the pair. Never remove an obligation to simplify the presentation.
+
+After an edit, use `preferences.py result` for the current receipt. Check the individual obligations in controls and the overall rule checks. A missing trace cannot certify a control. Match for one rule cannot clear another failure, pending decision or coverage gap. Only the previously authorized fictional fixtures support automatic activation here. Route unsupported purposes through guided verification.
+
 ## Boundaries
 
 Automatic interaction is limited to approved, recognizable fictional fixture bytes. Other pages use the existing guided evidence procedure and remain unverified for unsupported interaction checks. A CSS match cannot clear missing behavior. No preference authorizes repairs, migration across projects or changes to shared policy. Use existing shared review and explicit consumer adoption separately.

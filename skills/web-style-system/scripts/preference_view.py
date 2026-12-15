@@ -35,13 +35,51 @@ def _png(value):
     if not isinstance(value,str) or not value.startswith('data:image/png;base64,'):
         return False
     try:
-        return b64decode(value.partition(',')[2],validate=True).startswith(b'\x89PNG\r\n\x1a\n')
-    except ValueError:
+        from platform_evidence import validate_png
+        if len(value)>16000000:
+            return False
+        raw=b64decode(value.partition(',')[2],validate=True)
+        validate_png(raw,sha256(raw).hexdigest())
+        return True
+    except (ValueError,OSError,SyntaxError):
         return False
 
 
-def _choice(rule, proof, *, editable=True, visual=True):
+def _recommendations(changes, comparisons):
+    """Pair only a ban and its required alternative with the same complete proof."""
+    scopes={}
+    for rule in changes:
+        if rule['family']=='disclosure':
+            scopes.setdefault((rule['task'],tuple(rule['pages'])),[]).append(rule)
+    partners={}
+    for group in scopes.values():
+        if len(group)!=2 or {r['decision'] for r in group}!={'required','prohibited'}:
+            continue
+        first,second=group
+        proof=comparisons.get(first['id'])
+        if (first['pattern']==second['pattern'] or first['id']==second['id']
+                or not proof or proof!=comparisons.get(second['id'])):
+            continue
+        if not all(_png(proof.get(side)) for side in ('current','proposed')):
+            continue
+        partners[first['id']]=second
+    paired={partner['id'] for partner in partners.values()}
+    return [(r,partners.get(r['id'])) for r in changes if r['id'] not in paired]
+
+
+def _terms(rule):
     title=f"{text(rule['decision'].capitalize())} · {text(rule['pattern'])}"
+    variants=_list(rule.get('variants',[]))
+    tokens=_list([f"{key} · {value}" for key,value in rule.get('tokens',{}).items()])
+    exceptions=_list([f"{r['page']} · {r['reason']} · expires {r['expires']}" for r in rule.get('exceptions',[])])
+    return f"""<h3>{title}</h3>{'<p>'+text(rule['purpose'])+'</p>' if rule.get('purpose') else ''}<p>{text(rule['reason'])}</p>
+{('<strong>Permitted variants</strong>'+variants) if variants else ''}
+{('<strong>Proposed values</strong>'+tokens) if tokens else ''}
+{('<strong>Exceptions</strong>'+exceptions) if exceptions else ''}
+"""
+
+
+def _choice(rule, proof, *, editable=True, visual=True, partner=None):
     pages=' · '.join(map(text,rule['pages']))
     visuals=''
     complete=True
@@ -54,24 +92,24 @@ def _choice(rule, proof, *, editable=True, visual=True):
             complete=False
             content='Comparison unavailable · Unverified'
         visuals+=f'<figure><figcaption>{label}</figcaption>{content}</figure>'
-    variants=_list(rule.get('variants',[]))
-    tokens=_list([f"{key} · {value}" for key,value in rule.get('tokens',{}).items()])
-    exceptions=_list([f"{r['page']} · {r['reason']} · expires {r['expires']}" for r in rule.get('exceptions',[])])
     controls = ''
     if editable:
         controls = f"""<div class="controls expanded"><button data-action="change">Change a choice</button>
 <button data-action="defer">Defer</button><strong>{'Included' if complete else 'Review needed'}</strong></div>"""
     if not visual:
         visuals=''
-    attribute=f' data-choice="{text(rule["id"])}"' if editable else ''
+    choice_id=text(rule['id'])
+    obligations=_terms(rule)
+    if partner:
+        partner_id=text(partner['id'])
+        choice_id+=' and '+partner_id
+        obligations+=f'<small>{text(partner["family"])} · {partner_id}</small>'+_terms(partner)
+        obligations+='<p>Change or defer both rules together.</p>'
+    attribute=f' data-choice="{choice_id}"' if editable else ''
     return f"""<article{attribute}><small>{text(rule['family'])} · {text(rule['id'])}</small>
 <h2>{text(rule['task'])}</h2><p>Applies to {pages}</p>
 <div class="pair">{visuals}</div><small>{text(proof.get('description',''))}</small>
-<h3>{title}</h3>{'<p>'+text(rule['purpose'])+'</p>' if rule.get('purpose') else ''}<p>{text(rule['reason'])}</p>
-{('<strong>Permitted variants</strong>'+variants) if variants else ''}
-{('<strong>Proposed values</strong>'+tokens) if tokens else ''}
-{('<strong>Exceptions</strong>'+exceptions) if exceptions else ''}
-{controls}</article>""",complete
+{obligations}{controls}</article>""",complete
 
 
 def render_review(preview):
@@ -127,8 +165,10 @@ def render_review(preview):
         for rule in preview['revised']:
             body+=_choice(rule,{},editable=False,visual=False)[0]
         body+='<h2>Proposed revisions</h2>'
-    for rule in changes:
-        card,complete=_choice(rule,evidence.get('comparisons',{}).get(rule['id'],{}),editable=editable)
+    comparisons=evidence.get('comparisons',{})
+    cards=_recommendations(changes,comparisons) if editable else [(rule,None) for rule in changes]
+    for rule,partner in cards:
+        card,complete=_choice(rule,comparisons.get(rule['id'],{}),editable=editable,partner=partner)
         body+=card
         allowed=allowed and complete
     changed={c['id'] for c in changes}
@@ -139,6 +179,8 @@ def render_review(preview):
             body+=_choice(rule,{},editable=False,visual=False)[0]
     if changes or not editable:
         count=f'Proposed choices · {len(changes)}.' if editable else 'Separate management decision.'
+        if len(cards)!=len(changes):
+            count=f'Proposed choices · {len(cards)} covering {len(changes)} rules.'
         body+=f'<p id="count">{count} No consent is recorded by opening this sheet. A stale proposal must be reviewed again.</p>'
         if allowed:
             body+=f'<button id="approve" data-review="{reviewed}">{label}</button>'

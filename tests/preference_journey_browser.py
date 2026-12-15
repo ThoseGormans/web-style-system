@@ -89,7 +89,12 @@ def exercise(root,driver,initial,instruction,changed):
                  '--origin',f'http://127.0.0.1:{server.server_port}')
             css=state.file_hash(root/'site/orders.html')
             review=command('review','--instruction',instruction)
-            assert review['choices']>=1
+            assert review['choices']==1
+            if 'instead' in instruction:
+                assert review['ruleCount']==2
+                rendered=(root/review['review']).read_text(encoding='utf8')
+                assert rendered.count('<article data-choice=')==1
+                assert rendered.count('<figure>')==2
             assert command('confirm','--reviewed',review['reviewed'])['active']
             assert command('review')['newChoices']==0
             assert state.file_hash(root/'site/orders.html')==css

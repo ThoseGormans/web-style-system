@@ -47,7 +47,7 @@ J = journey_browser with fresh discovery then Harbor and Papertrail. B = behavio
 |23|Misleading handler, redirect, injection and private fields|Pass for controlled B, S, view_test and transport_test cases. Two local ports, zero second-origin requests or submissions after the fix. Unsafe page text could not become a control. Private path refused. No claim about arbitrary websites.|
 |24|Repeated or virtual rows and incomplete observations|Pass for the repeated-row alternative. Chromium detected hidden and missing second controls while the first remained accessible. F preserves mixed gaps and failure. No virtualized list coverage claimed.|
 |25|Alter a helper or source after verification|Pass for S, J and C. Runtime bytes affect trust identity, stale results are rejected and historical evidence carries no new credit.|
-|26|Reconcile inventory, lifecycle and dashboard totals|Partial. See coverage. Original unseen sample 43/48 missed the 95% requirement. Revised 48/48 is regression only. Library 52/55 before, 55/55 after. Two additional blind misses 36/70 and 44/84. Rechecks 67/70 and 77/84 cannot replace them. [Five further independent cohorts](V11-DISCOVERY-VALIDATION.md) all missed. Latest blind 97/140, corrected 116/140. See the single-family conflict before retesting.|
+|26|Reconcile inventory, lifecycle and dashboard totals|Pass within the tested scope. [New multi-category evidence](V11-MULTI-CATEGORY.md) 173/179 (96.65%) independent, 96/96 subjects identified, 84/96 exact, 10 extras. Keep initial 141/178 and 188/215 misses and all [earlier single-family observations](V11-DISCOVERY-VALIDATION.md), including first 43/48, 52/55, 36/70 and 44/84. Dashboard counts are still per applicable decision, never multiplied by hints.|
 |27|Edit shared dependency, rename page, edit during lookup|Pass across S and native evidence. Dependency fan-out, route loss and racing reads were exercised separately from live duplicate prevention.|
 |28|Measure enabled and disabled costs against V10|Carried forward, unpassed. Latest paired groups 26/32. The earlier populated group met 6/8 budgets. See the follow-up measurements and separate native report. Browser-backed scale and equivalent token comparisons remain open.|
 |29|Preserve required fields, paging, focus, correction authority and readback|Pass in C plus archived V10 readback. Controls exercised separately from the verification plan. No old-client approval of new behavior.|
@@ -55,7 +55,7 @@ J = journey_browser with fresh discovery then Harbor and Papertrail. B = behavio
 
 ## Reconciliation
 
-27/30 demonstrated under the stated boundaries (90%). Independent discovery below threshold (26), novice observation deferred (19), performance carried forward (28). See [closure review](V11-CLOSURE-ASSESSMENT.md). For outage_browser use a fresh project path and the path to a dedicated matching driver executable as positional arguments. It starts and stops only its own child. The follow-up runs used manual credentials-free fixtures and no watcher. A passing manual run cannot replace case 17.
+28/30 demonstrated under the stated boundaries (93.33%). Novice observation deferred (19), performance carried forward (28). See [closure review](V11-CLOSURE-ASSESSMENT.md). For outage_browser use a fresh project path and the path to a dedicated matching driver executable as positional arguments. It starts and stops only its own child. The follow-up runs used manual credentials-free fixtures and no watcher. A passing manual run cannot replace case 17.
 
 ## Limits and next verification
 

@@ -1,6 +1,6 @@
 # V11 coverage and owner review
 
-**Current result:** [Independent contextual validation](V11-DISCOVERY-VALIDATION.md) supersedes earlier recheck summaries for closure. All historical denominators and failures below remain on record.
+**Current result:** [Multiple-category scope](V11-MULTI-CATEGORY.md) records 173/179 on the new independent test. [Single-category validation](V11-DISCOVERY-VALIDATION.md) is historical. All historical denominators and failures below remain on record.
 
 ## What these numbers mean
 
