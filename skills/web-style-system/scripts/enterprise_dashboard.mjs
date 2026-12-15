@@ -133,9 +133,19 @@ function obligation(o){
 
 function detail(a){
   main.append(link('‹ Applications','applications'),el('h1',a.name),caption(),
-    el('h2',a.outcome),el('p',a.counts),el('small','Checkout · ',a.checkout,' · Revision · ',a.revision),
-    el('p','Evidence status · ',a.status),el('p','Change · ',a.change),el('p','Correction permission · ',a.mode),
-    el('h2','Obligations'),box('stack',...a.obligations.map(obligation)))
+    el('h2',a.outcome),el('p',a.counts.failures,' mandatory failures · ',a.counts.gaps,
+      ' evidence gaps · ',a.counts.pending,' pending decisions'))
+  const blocked=a.obligations.filter(o=>o.blocked)
+  if(blocked.length){
+    main.append(el('article',el('strong','Affected pages'),
+      el('p',[...new Set(blocked.map(o=>o.component))].join(' · ')),
+      el('strong','Next action'),el('p',blocked[0].remedy),
+      el('small','Responsible · ',blocked[0].role)))
+  }
+  main.append(el('p','Evidence status · ',a.status,' · Correction permission · ',a.mode),
+    el('p','Change · ',a.change),el('h2','Obligations'),box('stack',...a.obligations.map(obligation)),
+    el('h2','Review record'),el('small','Checkout · ',a.checkout,' · Revision · ',a.revision),
+    el('p',a.counts))
   for(const key of ['decisions','exceptions','comparisons']){
     if(a[key]?.length)main.append(el('h2',key[0].toUpperCase()+key.slice(1)),...a[key].map(item=>el('article',item)))
   }

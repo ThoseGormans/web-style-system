@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V10 mobile review order
+
+Blocked records lead with affected pages and the first corrective action. Full checkout and revision identifiers remain available below the obligations.
+
 ## V10 evidence and export
 
 Live validation reopens registered V9 evidence. A separate offline dashboard presents simulated decisions. The selected-scope export requires an explicit preview and contains no screenshots. [Timing](docs/V10-SCALE.md) records nine relative misses in the repeat. No enterprise identity service or production approval.

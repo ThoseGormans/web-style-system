@@ -24,6 +24,10 @@ async function inspect(page,check,width){
   assert.equal(await page.locator('h1').innerText(),a.name)
   const body=await page.locator('main').innerText()
   assert.ok(body.includes(a.outcome)&&body.includes(a.revision))
+  if(a.outcome==='Blocked'){
+   assert.ok(body.indexOf('Next action')>=0 && body.indexOf('Next action')<body.indexOf(a.revision),'Prioritize action above technical identifiers')
+   assert.ok(body.includes('Affected pages'))
+  }
   for(const [j,o] of a.obligations.entries()){
    const proof=page.locator('.stack article').nth(j)
    assert.ok((await proof.innerText()).includes(o.raw))
