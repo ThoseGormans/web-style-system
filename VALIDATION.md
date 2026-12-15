@@ -1,4 +1,11 @@
 # Package validation
+## V8 deferred imports after 9337a9c
+
+* Windows passed 139/139 Node and 601/603 Python tests including 38 focused checks. Inventory symlink creation failed with WinError 1314 and the PDF link test skipped. Offline unprivileged Linux passed 33/33 including both link cases, seven bundle and 24 simulated capture tests. Both controls passed. All nine changed Python files matched among 92 guest inputs. No privilege changes.
+* Independent review checked deferred loading, reexports, capture mocking and loopback restrictions. No confirmed defect. External tests replacing verify.browser wholesale or patching verify_capture.chromium_binary for session_limit should patch verify_state.chromium_binary where the helper now resolves it.
+* Before documentation edits, 492 files matched the scanned snapshot. Gitleaks 8.30.1 found no leaks in the export or 132 commits. ClamAV 1.5.5 found zero infected files. Strict pip-audit 2.10.1 found no known vulnerabilities in ten documentation and four audio pins. Unpinned audio transitives excluded. CodeQL 2.27.6 analyzed 127 Python, two Actions and 54 JS/TS files. Zero Python or Actions alerts and six unchanged JS/TS alerts by rule, file and line. Disposable tools removed.
+* v8Cold933Run independently checked 25 receipts, 255 bundled members, 280 exported files, 15 eligible entries and 30 rows. Chromium 151 Findings loaded 130/130 images at each of 1280, 390 and 320 px. No visual changes or new acceptance claimed.
+
 ## V8 production storage after 311a0f4
 
 See [report storage](docs/V8-REPORT-STORAGE.md) for the format, compatible export and interruption handling. No migration of existing receipts. New readers independently validate every historical run against its own format. No change to the approved workload, source fingerprint enforcement, browser deadlines, session cap or token accounting.

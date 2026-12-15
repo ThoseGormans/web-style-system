@@ -400,3 +400,45 @@ def impact(old,new):
     return dict(changes=delta,indexChanges=staged,affected=affected,excluded=sorted(set(new["pages"])-set(affected)),
                 gaps=sorted(gaps),invalidate=invalidate)
 
+
+def endpoint(value):
+    from urllib.parse import urlsplit
+    require(isinstance(value,str) and re.fullmatch(r"http://(?:127\.0\.0\.1|localhost):[1-9]\d{0,4}",value)
+            and urlsplit(value).port, "Specify a dedicated loopback HTTP port.")
+    return value
+
+
+def chromium_binary():
+    # Only the operator's environment may select an executable. Never use the page plan.
+    return os.environ.get("WSS_CHROMIUM_BINARY")
+
+
+def overlapping_ids(pages):
+    prefixes=sorted(p['id'].lower()+'-' for p in pages)
+    return any(b.startswith(a) for a,b in zip(prefixes,prefixes[1:]))
+
+
+def session_limit(plan,settings):
+    limit=os.environ.get('WSS_CHROMIUM_SESSIONS')
+    if limit not in ('2','3') or not chromium_binary() or not settings.get('driver'):
+        return 1
+    if any(context(plan,p)['engine']!='chrome' for p in plan['pages']):
+        return 1
+    # A page owns files starting with its ID and a dash. Never overlap writes
+    # to potentially shared filenames, including on case-insensitive volumes.
+    if overlapping_ids(plan['pages']):
+        return 1
+    return int(limit)
+
+
+def comparable(ref,ctx):
+    actual=ref.get("context",{})
+    bounds=actual.get("imageCssBounds")
+    if bounds and bounds!={"x":0,"y":0,**ctx["viewport"]}:
+        return False
+    return all(actual.get(k)==ctx[k] for k in ("page","role","state","theme","fixture","viewport","scroll","engine")
+               ) and all(actual.get(k,1)==ctx[k] for k in ("scale","zoom"))
+
+
+def corrections_configured(home):
+    return any((home/name).exists() for name in ('policy.v6.json','corrections.v6.json','corrections-head.v6.json'))

@@ -23,7 +23,7 @@ def utc(value):
 
 def bindings(plan, model):
     """Each plan ID is a single exact consumer, including any locale or state override."""
-    from verify_capture import comparable
+    from verify_state import comparable
     style = model['style']
     index = {r['id']: r for r in style['rules']}
     result = {}

@@ -94,8 +94,6 @@ def picture(img, prefix):
 
 
 def check_rows(run, prefix):
-    import verify_layout
-    import verify_access
     style=run.get('standard') or {}
     impact=run['impact']
     standard=impact['standard'] if 'standard' in impact else digest(style)
@@ -134,6 +132,7 @@ def check_rows(run, prefix):
             if 'actionGroup' in rule.get('rule',{}):
                 layout=c.get('layout')
                 if layout:
+                    import verify_layout
                     require(layout==verify_layout.evaluate(rule['rule']['actionGroup'],layout['facts'])
                             and (not layout['problems'] or status=='Adjust'),'Invalid action pair.')
                     if layout['problems']:
@@ -162,6 +161,7 @@ def check_rows(run, prefix):
             if 'baseOutcome' in c:
                 row['baseOutcome']=c['baseOutcome']
             if 'accessibility' in spec and expected:
+                import verify_access
                 access=c['access']
                 require(access==verify_access.grade(spec['accessibility'],{a['check']:a['observed'] for a in access}),
                         'Invalid accessibility evidence.')

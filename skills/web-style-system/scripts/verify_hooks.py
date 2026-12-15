@@ -3,14 +3,13 @@ import json
 import os
 from pathlib import Path
 import re
-import shlex
 import subprocess
 import threading
 import sys
 from datetime import datetime, timezone
 
 from verify_state import HERE, PRIVATE, VERSION, atomic, digest, file_hash, load, local, read_batch, read_json, read_plan, require, save
-from verify_capture import endpoint
+from verify_state import endpoint
 
 CONFIG={"codex":".codex/hooks.json","claude":".claude/settings.local.json"}
 SCRIPT=HERE/"verify.py"
@@ -26,6 +25,7 @@ def command(*args):
     if os.name=="nt":
         require(not any(set(w)&set('"%!&|<>^$()') for w in words),"Use simple paths for Windows hooks.")
         return subprocess.list2cmdline(words)
+    import shlex
     return shlex.join(words)
 
 

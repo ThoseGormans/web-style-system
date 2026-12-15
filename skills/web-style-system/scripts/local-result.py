@@ -9,7 +9,7 @@ import subprocess
 import verify
 import verify_metrics as metrics
 import verify_state as state
-from correction_metrics import configured
+from verify_state import corrections_configured as configured
 
 
 def current_result(root, home):

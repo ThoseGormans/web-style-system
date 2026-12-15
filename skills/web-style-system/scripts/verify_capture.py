@@ -9,16 +9,11 @@ import re
 import time
 from urllib.parse import urlsplit
 
+from verify_state import endpoint, chromium_binary, overlapping_ids, session_limit, comparable
 from verify_state import context, local, require, file_hash, atomic
 import verify_layout
 import verify_access
 import list_controls
-
-
-def endpoint(value):
-    require(isinstance(value,str) and re.fullmatch(r"http://(?:127\.0\.0\.1|localhost):[1-9]\d{0,4}",value)
-            and urlsplit(value).port, "Specify a dedicated loopback HTTP port.")
-    return value
 
 
 def driver_stage(method,path):
@@ -157,29 +152,6 @@ def scroll_offsets(ctx,extent):
     last=max(0,extent-height)
     require(0<=y<=last,"Initial scroll position is outside this page.")
     return list(dict.fromkeys([y,*range(0,last,height),last]))
-
-
-def chromium_binary():
-    # Only the operator's environment may select an executable. Never use the page plan.
-    return os.environ.get("WSS_CHROMIUM_BINARY")
-
-
-def overlapping_ids(pages):
-    prefixes=sorted(p['id'].lower()+'-' for p in pages)
-    return any(b.startswith(a) for a,b in zip(prefixes,prefixes[1:]))
-
-
-def session_limit(plan,settings):
-    limit=os.environ.get('WSS_CHROMIUM_SESSIONS')
-    if limit not in ('2','3') or not chromium_binary() or not settings.get('driver'):
-        return 1
-    if any(context(plan,p)['engine']!='chrome' for p in plan['pages']):
-        return 1
-    # A page owns files starting with its ID and a dash. Never overlap writes
-    # to potentially shared filenames, including on case-insensitive volumes.
-    if overlapping_ids(plan['pages']):
-        return 1
-    return int(limit)
 
 
 def inspect_pages(root,folder,plan,pages,model,revision,settings):
@@ -390,15 +362,6 @@ def matches(value, expected, tolerance):
         return False
     a,b=[re.fullmatch(r"(-?\d+(?:\.\d+)?)(px|em|rem|%)?",str(v)) for v in (value,expected)]
     return bool(a and b and a[2]==b[2] and abs(float(a[1])-float(b[1]))<=tolerance)
-
-
-def comparable(ref,ctx):
-    actual=ref.get("context",{})
-    bounds=actual.get("imageCssBounds")
-    if bounds and bounds!={"x":0,"y":0,**ctx["viewport"]}:
-        return False
-    return all(actual.get(k)==ctx[k] for k in ("page","role","state","theme","fixture","viewport","scroll","engine")
-               ) and all(actual.get(k,1)==ctx[k] for k in ("scale","zoom"))
 
 
 def inspect(root,folder,plan,page,model,revision,settings,stem=None,captures=None):

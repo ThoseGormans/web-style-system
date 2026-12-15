@@ -4,6 +4,7 @@ import subprocess
 
 import verify_metrics as metrics
 import verify_state as state
+from verify_state import corrections_configured as configured
 
 
 def run_evidence(home, run_id, edit_id, branch):
@@ -290,7 +291,3 @@ def project(home, config, rows, saved, governance=None):
     except metrics.INVALID + (RuntimeError, subprocess.SubprocessError):
         return dict(schema='corrections/6',status='Unknown',mode='Unknown',
                     nextAction='Check the correction policy and history. Refresh the dashboard.')
-
-
-def configured(home):
-    return any((home/name).exists() for name in ('policy.v6.json','corrections.v6.json','corrections-head.v6.json'))

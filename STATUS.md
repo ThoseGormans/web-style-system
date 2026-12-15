@@ -1,4 +1,10 @@
 # Web Style System development status
+## V8 offline lookup after 9337a9c
+
+Deferred browser and correction imports on the read-only path. The [complete five-cycle workload](docs/V8-PERFORMANCE.md) met the relative lookup ceiling this run, 349.533 ms V8 vs 393.980 ms V4 (-11.28%). The slower control matters. Against the previous V8 installation the new one won 23/24 cold pairs. Keep monitoring variability. [Validation](VALIDATION.md) covers bundle ownership, exports and dashboard checks.
+
+K02 platform coverage 10/31, K03 shared tasks 0/3. Local cases plus targets 16/19 counting this scoped lookup result. Five slow shutdowns, 27.191 s native median and unverified 60% token savings remain open. Ten native and ten conditional starts unused. Android acceleration and iOS verification deferred. David retains final visual and usability acceptance.
+
 ## V8 versioned report bundles after 311a0f4
 
 New V8 platform reports use [versioned local bundles and portable exports](docs/V8-REPORT-STORAGE.md). Existing runs remain unchanged. [Validation](VALIDATION.md) includes corruption, interruption, mixed histories and dashboard links. Local feature branch only.

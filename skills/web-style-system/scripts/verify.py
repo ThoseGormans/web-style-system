@@ -9,7 +9,6 @@ import subprocess
 import re
 import time
 
-import verify_capture as browser
 import verify_hooks as hooks
 import verify_state as state
 from verify_state import atomic, digest, file_hash, load, local, require, save
@@ -18,6 +17,13 @@ from worksheet_io import parse_json
 PASS="Verified for the recorded scope"
 ADJUST="Needs adjustment"
 GAP="Incomplete"
+
+
+def __getattr__(name):
+    if name == "browser":
+        import verify_capture
+        return verify_capture
+    raise AttributeError(name)
 
 
 def snapshot(root,config):
@@ -33,8 +39,8 @@ def snapshot(root,config):
         problem=(str(exc) if type(exc) is ValueError else "Missing or stale Phase 1 approval. Restore the approved standard.")
     engine=[config.get("driver"),config.get("origin")]
     if config.get("driver") and any(state.context(plan,p)["engine"]=="chrome" for p in plan["pages"]):
-        engine.append(browser.chromium_binary())
-        limit=browser.session_limit(plan,config)
+        engine.append(state.chromium_binary())
+        limit=state.session_limit(plan,config)
         if limit>1:
             engine.append(limit)
     current.update(standard=digest(model),version=hooks.fingerprint(),engine=digest(engine))
@@ -398,6 +404,7 @@ def measure(root,home,config,trigger,full,start,plan,current,model,problem,edit,
     import verify_lists
     files = {p["id"]: p["file"] for p in affected}
     previous_images=None
+    import verify_capture as browser
     for row in browser.inspect_pages(root,folder,plan,affected,model,revision,settings):
         key=row["page"]
         verify_lists.inventory(root, files[key], row)
@@ -558,6 +565,7 @@ def perform(root,home,args,payload):
             info["browser"]="unavailable"
             if config["driver"]:
                 try:
+                    import verify_capture as browser
                     probe=browser.request(config["driver"],"GET","/status")
                     if probe["ready"] is True:
                         info["browser"]="driver ready, render unverified"

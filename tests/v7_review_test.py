@@ -326,7 +326,8 @@ import runpy, sys
 from pathlib import Path
 sys.path.insert(0,str(Path(sys.argv[1]).parent))
 def offline(event,args):
-    if event=='import' and args[0] in ('argparse','statistics','usability_metrics','usability_review','usability_measure','uuid'):
+    if event=='import' and args[0] in ('argparse','statistics','usability_metrics','usability_review','usability_measure','uuid',
+            'verify_capture','verify_layout','verify_access','list_controls','correction_metrics'):
         raise AssertionError('unexpected import: '+args[0])
 sys.addaudithook(offline)
 runpy.run_path(sys.argv.pop(),run_name='__main__')
