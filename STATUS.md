@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V10 outcome evaluation
+
+Separate six review outcomes from raw measurements. [KPI definitions](docs/V10-KPI.md) describe the counting rules. Integration is in progress.
+
 ## V10 policy and authority
 
 Optional catalog and scoped fictional role checks implemented. Real identity-dependent decisions remain unavailable. No V9 approval grants enterprise consent. See [policy decisions](docs/V10-POLICY.md).

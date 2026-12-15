@@ -1,5 +1,9 @@
 # Package validation
 
+## V10 outcome tests
+
+From tests run python -B -m unittest enterprise_evaluation_test. Nine groups passed. Forty-six selected legacy typography, list and required-field regression checks passed separately. No native or speech credit.
+
 ## V10 policy checks
 
 From tests run python -B -m unittest enterprise_policy_test. Eight groups passed. Three initially failing controls for mixed bindings, changed checkout and dependency withdrawal before activation now pass. No implicit source, correction or publication access.
