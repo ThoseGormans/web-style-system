@@ -1,4 +1,10 @@
 # Package validation
+## V8 process and navigation diagnostics after 7d7cde1
+
+See [performance evidence](docs/V8-PERFORMANCE.md). Retained both mixed event ledgers, incomplete exits and the first endpoint quarantine. Verified both correction policies returned to verify mode. Removed and checked absence of 58 temporary trace files. WPR remained inactive. No kernel evidence collected.
+
+Passed 4 lifecycle, 25 capture, 32 platform, 4 offline iOS exporter and 6 Node dashboard checks. No native mobile execution. Compared the prior scanner inventory with the checkpoint. Nine Python file SHA-256 values matched and only four documentation paths differed otherwise. This is a provenance recheck. No new full-suite, external scanner or independent human review result. Disposable supervisor changes are outside the package.
+
 ## V8 supervisor assessment after cce8607
 
 [Supervisor observations](docs/V8-PERFORMANCE.md) and [closure assessment](docs/V8-CLOSURE-ASSESSMENT.md). Supplemental mixed run 37 OK, one failed correction, one abort. Retained ordinary events and policy restoration evidence. Removed all 14 temporary process and driver log files and checked absence. No kernel recording started.

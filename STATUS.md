@@ -1,4 +1,8 @@
 # Web Style System development status
+## V8 follow-up after 7d7cde1
+
+[Keep V8 open](docs/V8-CLOSURE-ASSESSMENT.md). Chromium aborted a navigation before server receipt despite a successful driver acknowledgement. The supplemental supervisor completed 63 events in its second run but failed the exit check. No runtime changes or new acceptance. The approved recorder session awaits local administrator interaction. The last complete comparative lookup result remains -11.28%. K02 10/31, K03 0/3, local cases plus targets 16/19. Ten native and ten conditional starts unused.
+
 ## V8 closure assessment after cce8607
 
 [Keep V8 open](docs/V8-CLOSURE-ASSESSMENT.md). The disposable supervisor rejected overlapping work but failed the mixed correction trial. No runtime change. K02 10/31, K03 0/3, local exercises and targets 16/19 including the prior scoped lookup result. Native timing, token reduction and sustained reliability remain open. No new authorization, platform credit or visual acceptance. Ten native and ten conditional starts retained.
