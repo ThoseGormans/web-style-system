@@ -636,3 +636,45 @@ Reversed BAAB comparison under further load stopped early. The first 159 batch p
 ### Historical validation
 
 Tested assigning one disjoint validation lane to the calling thread while keeping the same total concurrency, ordered publication, full reads and joins. Initial attempts without the recorded browser environment failed the result guard. Restoring the recorded 151 binary and three-session configuration enabled two alternating 16-pair series on separate 25-receipt histories in opposite starting orders. Normalized result digests, three matches and complete fixture inventories including modification times stayed stable within each history. Internal median ms 331.755 to 332.423 and 337.764 to 341.418. Rejected. No new official lookup, editor or token measurements.
+
+## Driver accounting and image identity after 4476ae0
+
+### Guarded load
+
+Use a single capacity event for the lifetime of a dedicated driver in a load trial. Pass it through every batch. Once startup or cleanup is uncertain, stop sending requests to that driver. Keep the original failure recorded. Reconcile outstanding sessions independently before retiring the driver. Do not use a fresh event to resume on the same uncertain driver. The experiment does not share state across native client processes.
+
+With Chromium 151 and two synthetic CPU workers, 40 consecutive batches of three produced 120 matching image hashes and 120 exact route visits. Median batch 2345.222 ms. All sessions closed, peak three. Median startup 858 ms, viewport 26.5, navigation 173, screenshot 346.5 and shutdown 147. In a separate test the local wrapper withheld one real successful shutdown acknowledgement. The original capture failed and all three later requests sharing the event were refused before any new HTTP call. This tests the refusal path, not a real delayed driver.
+
+Six ABBA blocks compared one startup frame with two consecutive visible frames at the requested viewport. Same single navigation and deadlines. All 72 captures and route counts matched. Batch medians 2229.441 vs 2310.283 ms. No demonstrated benefit. Keep the existing check. Neither clean run resolves the earlier blank URLs, viewport timeout or slow cleanup under different load.
+
+### Offline lifecycle diagnostic
+
+For a dedicated three-slot ChromeDriver INFO log, run from the repository in a shell supporting input redirection:
+
+```sh
+python -B tools/driver_lifecycle.py < driver.log
+```
+
+Use original complete logs locally. The tool counts from InitSession command to successful Quit response, including outstanding shutdowns when new batches start. Exit 1 flags more than three concurrent sessions, unresolved capacity, driver lifecycle errors or logged startup/shutdown durations at least 12/24 seconds. Exit 2 signals rejected input. Exit 0 indicates no such lifecycle flags in the supplied records. Driver timestamps cannot certify client deadlines or complete logs. Always check client errors, URLs, rendered hashes and receipt ownership independently. The two retained blank navigation trials correctly have no lifecycle flags despite rejected captures.
+
+The reversed comparison logs each reached six simultaneous sessions. The auditor counted six slow quits for 151 and three for 159 even though all returned. These remain failures. A truncated response initially looked successful. Strict record suffix and newline checks now reject it.
+
+### Historical image storage diagnostics
+
+Counted opens inside private evidence during verified lookup on two retained 25-receipt projects. Each read had 516 opens across 432 distinct paths, including 305 files under runs. Both returned three matches with unchanged file hashes and modification times. Extra edit and result reads include intentional owner rechecks. Keep them.
+
+Each history contained 220 separately named PNGs with 16 distinct digests, or 188 distinct run/digest pairs. Twenty alternating pairs per history compared just path resolution and hash checks, using disposable copies for shared objects. Times below are milliseconds within each separate series under variable host load. They exclude interpreter startup, full ownership validation, other assets, report readers and migration. Never subtract these values from the official benchmark.
+
+| Diagnostic | First baseline | First candidate | Second baseline | Second candidate |
+|---|---:|---:|---:|---:|
+| Serial, shared across runs | 220.835 | 15.886 | 218.109 | 15.638 |
+| Parallel, shared across runs | 143.169 | 16.886 | 158.397 | 26.984 |
+| Parallel, shared only within run | 109.300 | 99.484 | 105.215 | 99.193 |
+
+Separate 20-read prototype bound all 220 logical names to 16 objects using an in-memory pinned manifest digest, checked every object and reread the manifest after validation. Medians 10.579 and 10.910 ms. Both rejected same-size, restored-mtime mutations to the mapping and content, and a missing object. Clean reads recovered after restoration. This models a different storage contract. A process-local pin from fixture creation is unavailable to a subsequent cold lookup. Existing named artifacts remain independently mutable and must all be verified.
+
+A future shared store needs immutable object identity bound to each receipt, safe atomic publication and retention across rollback, handling for concurrent removal, and verified portable export for independent report readers. Keep old ledgers on full verification. A manifest beside mutable originals cannot certify those originals. No change to the current evidence layout or lookup baseline.
+
+### Matched context limit
+
+Reconciled ten retained completed records against per-call counters. Fresh and repeat median first inputs were 25752 tokens each. Second inputs were 25990 and 26011. Both included 25728 cached tokens on call two and 46 total output tokens across the calls. Actual totals 51788 and 51809. Even hypothetically omitting the entire cached prefix only on repeat leaves 26081, exceeding 20715 by 5366. A viable equivalent client must also reduce initial context or carry it differently while preserving the same available tools, instructions, verification call and response. No discount applied and no conditional starts spent.

@@ -1,4 +1,11 @@
 # Package validation
+## V8 diagnostic after 4476ae0
+
+* Node 139/139. Targeted Python 107/107 across driver lifecycle, session coordination, capture, local results, governance lookup and V7 review. No full Python suite or new Linux run for this standalone log utility. Restored the generated example line endings against the original file hashes.
+* Independently verified nine driver summaries, 192 image digests and 384 route events. Fixed a new diagnostic bug treating truncated shutdown errors as success. Added malformed response and missing newline cases. A separate simulated acknowledgement loss blocked all three later attempts before new HTTP commands. No watcher, application change or production hook modification.
+* Pre-documentation scan of 4476ae0 and both new Python files. Gitleaks 8.30.1 clean on 489 files and 129 existing commits. ClamAV 1.5.5 zero infected. pip-audit 2.10.1 no known vulnerabilities in 14 pins, unpinned audio transitives excluded. CodeQL 2.27.6 extended Python 125/125 with zero alerts, JS/TS 54/54 with six previously reviewed unchanged alerts, Actions 2/2. No new confirmed security issue in scope.
+* Local evidence under scanc447, v8PhasesGuard447, v8PhasesStable447, v8PhasesLost447, audit447.log, graph447 logs, cas447, parallel447 and folder447 histories, token447.log, related447.log, history447.log and node447.log. Performance details and limitations in docs/V8-PERFORMANCE.md.
+
 ## V8 browser comparison after 0c8bd1f
 
 Fictional loopback only. See docs/V8-PERFORMANCE.md. Initial comparison 120/120 matching images and routes. Separate shutdown coordination 96/96. Two startup coordination attempts stopped on blank control URLs (16/18 captures matched). Reversed comparison stopped with three successful captures, nine cleanup failures and three interrupted sessions. All 15 driver Quit commands eventually returned. No retries credited. History diagnostic 64 verified reads. No product code, acceptance test or baseline change. Prior suite and scanner results remain historical. Local logs pair159, joint159, start159, start159B, reverse159, corresponding v8Phases directories and matched159 logs remain outside Git.

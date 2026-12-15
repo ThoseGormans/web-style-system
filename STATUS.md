@@ -1,4 +1,10 @@
 # Web Style System development status
+## V8 cross-batch accounting after 4476ae0
+
+Added a local driver log diagnostic. [Performance evidence](docs/V8-PERFORMANCE.md) covers 192 matching captures, a simulated lost acknowledgement, rejected scheduling and storage experiments and the matched input budget. No production runtime or baseline changes. All four targets remain open. Relative lookup +25.23%, native median 27.191 s, 60% token reduction unverified and earlier intermittent browser failures unresolved. Ten native and ten conditional token starts remain unused.
+
+Measured platform coverage 10/31, shared tasks 0/3 and local exercises plus open goals 15/19. Android acceleration and iOS verification deferred. Owner acceptance pending.
+
 ## V8 browser comparison after 0c8bd1f
 
 Keep 151. The approved 159 comparison was 13.10% slower by median three-page batch. Both drivers exceeded cleanup deadlines in the separate reversed trial. No runtime change. Lookup +25.23%, native 27.191 s, token savings unverified and sustained reliability open. Coverage 10/31 and local exercises plus targets 15/19 unchanged. Both sets of ten starts unused. Android acceleration and iOS deferred.
