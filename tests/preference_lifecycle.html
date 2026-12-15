@@ -1,0 +1,82 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harbor · Order 142 fixture</title>
+<style>
+*{box-sizing:border-box}
+body{font:1rem/1.5 "Segoe UI",sans-serif;margin:auto;max-width:54rem;padding:1rem;overflow-wrap:anywhere;color:#112e40;background:#f2f5f5}
+section,dialog{padding:1rem;background:white;border:1px solid #66848a;border-radius:.6rem}
+h1{font-size:1.3rem}label{display:block}button,input,select{font:inherit;min-height:44px;max-width:100%}
+button{color:white;background:#005e54;border:0;border-radius:.4rem;padding:.5rem .75rem}
+button:disabled{background:#425c65}button:focus-visible{outline:3px solid #af3700;outline-offset:2px}
+nav,footer{display:flex;gap:.6rem;flex-wrap:wrap}footer{justify-content:end;margin-top:1rem}
+dialog{max-width:calc(100% - 1rem)}section{margin-block:1rem}
+@media(prefers-color-scheme:dark){body,section,dialog{background:#112e40;color:white}a{color:#bceee7}}
+@media print{nav,footer,dialog,#attachment{display:none}}
+</style>
+<nav><a href="#order">Orders</a> / Order 142</nav>
+<main id="order">
+<h1>Order 142 · Lieferbestätigungsinformationen</h1>
+<p role="status" aria-live="polite">Draft</p>
+<section><label for="recipient">Recipient <span>(required)</span></label>
+<input id="recipient" required aria-describedby="hint"><p id="hint"></p>
+<p>Total · <bdi>1.234,50 €</bdi></p>
+<div id="attachment"><label for="upload">Attachment</label>
+<input type="file" id="upload"><p id="preview">No attachment</p></div>
+</section>
+<section><label for="size">Items per page</label>
+<select id="size"><option>5</option><option>10</option></select>
+<p id="range"></p><button id="review">Review order</button>
+<footer><button id="save">Save</button><button id="sync" disabled>Sync</button></footer></section>
+</main>
+<dialog aria-labelledby="confirm"><h2 id="confirm">Confirm order</h2>
+<footer><button id="cancel" autofocus>Cancel</button><button id="ok">Confirm</button></footer></dialog>
+<script>
+const get=id=>document.getElementById(id)
+const statusLine=document.querySelector('[role=status]')
+const dialog=document.querySelector('dialog')
+const size=get('size'), recipient=get('recipient')
+function refresh(){
+  sessionStorage.size=size.value
+  get('range').textContent='1–'+size.value+' of 12'
+}
+size.value=sessionStorage.size||'5'
+refresh()
+size.onchange=refresh
+get('upload').onchange=()=>get('preview').textContent=get('upload').files.length?'Attachment selected':'No attachment'
+get('review').onclick=()=>dialog.showModal()
+get('cancel').onclick=()=>dialog.close()
+get('ok').onclick=()=>dialog.close()
+get('save').onclick=()=>{
+  if(!recipient.value.trim()){
+    get('hint').textContent='Enter a recipient'
+    recipient.setAttribute('aria-invalid','true')
+    recipient.focus()
+    return
+  }
+  recipient.removeAttribute('aria-invalid')
+  get('hint').textContent=''
+  sessionStorage.recipient=recipient.value
+  statusLine.textContent='Saved locally'
+  get('save').disabled=true
+  get('sync').disabled=false
+}
+get('sync').onclick=()=>{
+  statusLine.textContent='Pending sync'
+  get('sync').disabled=true
+  const finish=document.createElement('button')
+  finish.textContent='Simulate completion'
+  finish.onclick=()=>{
+    sessionStorage.synced='yes'
+    statusLine.textContent='Synced'
+    finish.remove()
+    get('review').focus()
+  }
+  document.querySelector('main').append(finish)
+}
+if(sessionStorage.synced){
+  recipient.value=sessionStorage.recipient
+  get('save').disabled=true
+  statusLine.textContent='Synced'
+}
+</script></html>

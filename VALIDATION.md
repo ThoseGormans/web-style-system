@@ -1,5 +1,9 @@
 # Package validation
 
+## V11 decision and owner-view checks
+
+19 store tests plus two independent publication cases. Competing confirmations produced one valid version. Simulated cuts at each of three writes exposed only complete versions. Rollback without images was refused, then succeeded with the saved comparisons. Seven view tests and Chromium fictional pairs at 320, 390 and 1280 px. Fixed a hidden mobile Defer action and retested. The proposal is reconstructed. Differences include larger controls and a separate authority warning. The lifecycle exercise covered 30 combinations. No human usability or speech credit.
+
 ## V11 disclosure measurements
 
 Chromium 151 fictional browser harness recorded 29 sessions and 116 classifications, including eight negative controls. Separate routed harness passed 15/15. Two socket resets before request parsing during teardown were observed. No general website, speech or native hook claim. Focused Python discovery passed 42 tests including the interaction and boundary checks.

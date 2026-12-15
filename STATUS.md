@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V11 scoped decisions and local views
+
+Added preference_choices.py, preference_store.py and preference_view assets for explicit illustrated approval, scoped guidance, token output, historical recovery and result review. Existing approval authority remains unchanged. See docs/V11-COVERAGE.md. David's acceptance is pending.
+
 ## V11 interaction checks
 
 Added preference_behavior.py and preference_probe.js with dedicated fictional browser and boundary tests. Only recognized isolated content qualifies for interactions. Unsupported behavior remains unverified. No application writes or hook approval.
