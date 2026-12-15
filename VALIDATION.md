@@ -1,5 +1,9 @@
 # Package validation
 
+## V9 registry checks
+
+13 ordinary cases passed in portfolio_registry_test.py, including malformed manifests, copied history, switched roots, changed revisions, worktrees, interruption and unregister preservation. The remaining real directory alias case hit sandbox WinError 5 before its assertion. No alias pass claimed. Recheck with authorized junction or offline Linux support. Shared-rule and live editor evidence separate.
+
 ## V9 fictional inventory
 
 Run examples/verify-v9/prepare.py with a new temporary directory name. Validated all three generated plans and standalone standards with verify_state.read_plan and standard. Four pages each and no source inventory gaps in snapshot. No native evidence or project grants created.

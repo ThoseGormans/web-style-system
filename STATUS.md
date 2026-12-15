@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V9 registration and switching
+
+Local association lifecycle implemented. Registration reads explicit roots only, with separate application and checkout identities. Linked Git worktrees, aliases and ambiguous reconciliations fail closed. No project mutation or correction grant on registration.
+
 ## V9 foundation from bbecac0
 
 Optional local portfolio in progress. The three disposable applications use overlapping routes and identifiers, different brands and separate intended permissions. Registration and approval remain distinct. V8 closure and all carry-forwards stand.
