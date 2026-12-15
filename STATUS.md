@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V10 baseline
+
+Local branch feature/v10-enterprise-design-governance starts at V9 closure 8c498411e9fc87edf938df2c4c99335809005271. Enterprise participation must be explicit. All V9 approvals and inherited limits stand. No release authority.
+
 ## V9 functionally complete and formally closed
 
 David accepted the dashboard visuals and usability, documented validation results and functional closure recommendation at f830fb86af7adf32b8d29f3b2f723ea9c8bb3ab9. See the [formal decision and outstanding requirements](docs/V9-ACCEPTANCE.md#formal-functional-closure). This local decision grants no publication or deployment authority. Earlier entries below record the history before acceptance.

@@ -1,5 +1,9 @@
 # Package validation
 
+## V10 baseline
+
+An isolated archive of 519 V9 files was checked against its Git archive. Run python -B -m unittest discover -s tests -p enterprise_baseline_test.py. One test passed on Windows across Harbor web and iOS, Papertrail web and Android and Cedar web. No source or approval write on refresh. Both offline reads preserved file hashes and modification times and gave no fresh credit. This baseline alone does not prove enable or disable.
+
 ## V9 owner acceptance
 
 David accepted the scoped results at f830fb86af7adf32b8d29f3b2f723ea9c8bb3ab9 and formally closed V9. The [acceptance matrix](docs/V9-ACCEPTANCE.md#formal-functional-closure) records the decision and open requirements. This documentation-only update adds no test credit. Results below retain their original checkpoints, exclusions, failures and reruns.
