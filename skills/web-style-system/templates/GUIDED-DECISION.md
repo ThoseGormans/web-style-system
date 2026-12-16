@@ -14,9 +14,25 @@ Use one [form record](../references/required-fields.md#rule-sources) per conditi
 | Permissions | Presentation … · copy … · markup and accessibility … · behavior, including focus, validation, server and queue … |
 | Limits and acceptance | Authorized files and properties … · exclusions … · prior approval ID … · owner acceptance status … |
 
+## Phase 1 opening
+
+For multiple choices, begin the first decision message with these two lines, filling the count and actual IDs from the register. Use “so far” for incomplete discovery. Omit the pace question if already selected.
+
+> I’ll ask you a few questions about the styles in your app. For each one, I’ll show you how it looks now, what needs fixing and a preview of the fix.
+>
+> I have <count> style decisions for your approval <so far if needed> (<IDs>). Would you like to review one at a time or five at a time?
+
+**<ID> · <plain name>**
+**Current** <matched image> | **Proposed** <matched image>
+<Problem and exact change in one or two sentences.>
+<Linked PDF, printed page and what to compare, when supplied.>
+**Reply here** — <approve ID and value> / <keep current value> / <suggest an alternative>.
+
+Include this first card and package in the same message. Allow both answers together. One choice goes straight to the card. Zero goes straight to the outcome and next step. See [worked examples](../examples/review-pace.md). Use the details below in the linked package to keep chat brief.
+
 ## Decision card
 
-Link the full report first. Use the saved ID, terms and scope. Show the current phase, version and gaps.
+Link the full report in this response. Use the saved ID, terms and scope. Show the current phase, version and gaps.
 
 **<Stable ID> · <What the person will see or do>**
 

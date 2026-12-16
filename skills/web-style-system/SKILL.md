@@ -5,6 +5,14 @@ description: Guide an owner through visual standards, page audits and local fixe
 
 # Web Style System
 
+When an owner asks “How does this work?” or “How do I start?”, explain only. Do not start a review or change a checkpoint. Give one short example in the current assistant's syntax. For Codex:
+
+> I’ll review your app, show you where designs differ and recommend changes for your approval. Your app stays unchanged. To start, say:
+>
+> Use $web-style-system to review my entire app from scratch. Keep my approved decisions. Show me your visual recommendations. Audit only.
+
+When the owner actually requests that review, begin Phase 1 only. “From scratch”, “start over” and “ignore the last run” mean create a new version and checkpoint. Preserve previous packages, hashes and applicable approvals. Reconcile old inventories as leads, give no current coverage credit for past checks, and do not inherit permission to edit or release. Follow the full discovery procedure below without asking for technical setup details already available. Honor explicit scope limits and report inaccessible areas.
+
 For “Set up my design standards” and approved design preferences, use the [preference workflow](references/preferences.md). Retrieve relevant guidance before editing. Preserve existing opt-outs and verify actual hook delivery separately.
 
 For explicitly requested [enterprise governance](references/enterprise.md), preserve the selected V9 registry, opt-outs and original evidence. Require separate adoption, report every missing proof and keep all role simulations fictional. Never infer release authority from any outcome.
@@ -38,7 +46,7 @@ For a repository-backed request to scan an application and recommend standards, 
 Read [workflow.md](references/workflow.md). Use [guided review](references/guided.md) for the complete process. An explicit phase limit or Verify request takes precedence.
 
 1. Give the owner the whole package before asking for a choice.
-2. Present [1 visual decision](templates/GUIDED-DECISION.md) at a time unless the owner requests a batch. Keep the decision ID, recommendation and scope consistent across chat, reports and saved records.
+2. For Phase 1, group repeated issues into distinct choices after discovery. Open with the [plain-language introduction and first visual](templates/GUIDED-DECISION.md#phase-1-opening) together. Offer one or five at a time when there are multiple choices. Default to one, remember the pace, and immediately show the next undecided choice or group after each answer. Keep the decision ID, recommendation and scope consistent across chat, reports and saved records.
 3. Rebuild the package with the recorded decisions for final approval.
 4. At every phase boundary, including single-phase tasks and recovery, give the [owner handoff](references/workflow.md#owner-handoff) **in the same response** as the results. State what finished and was approved, the next phase, purpose, deliverables and recommendation. Use the verified checkpoint’s ownerReply. When permission is missing, show **Continue in this chat** with the exact short reply and **Start a new chat or switch assistants** with the linked current full prompt. Recommend one route and explain that either suffices. Do not paste both prompts or offer either on an authorized transition. Links alone are incomplete.
 5. Start already authorized work immediately. Never ask the owner to paste the prompt to unlock work they authorized. Otherwise explain the specific missing permission and offer the scoped request now. Respect stop or quit first. Deployment requires its own explicit grant.

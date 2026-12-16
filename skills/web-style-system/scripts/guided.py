@@ -472,6 +472,10 @@ def summary(state, issue=None, frozen=False, audit_counts=None):
                 lastDecision=last_decision(state), progress=progress(state, audit_counts),
                 reviewFormat=state.get("reviewFormat", "single"))
     if not state["stopped"] and not issue:
+        if phase == 1 and step in ("review", "rebuild"):
+            queue = view["decisionQueue"] = decision_queue(state, view["progress"])
+            if len(queue["display"]) > 1 and not state.get("batch"):
+                view["nextAction"] = "show together: " + ", ".join(queue["display"])
         if state["current"] is not None:
             view["item"] = item
         if step == "final":
@@ -685,6 +689,34 @@ def review_items(specs, bundle):
     return result
 
 
+def decision_queue(state, progress):
+    register = state["decisions"]
+    pending = [k for k, d in register.items() if d["choice"] in ("adjust", "pending")]
+    unresolved = set(pending)
+    ready = [k for k in pending if unresolved.isdisjoint(register[k]["dependsOn"])]
+    size = state.get("groupSize", 5) if state.get("reviewFormat") == "batch" else 1
+    current = state["current"]
+    if state.get("batch"):
+        display = list(state["batch"])
+    elif current and (state["shown"] or register[current]["choice"] == "adjust"):
+        display = [current]
+    else:
+        display = ready[:size]
+    total = len(register)
+    ids = list(register)
+    label = f"R1–R{total}" if total > 1 and ids == [f"R{i+1}" for i in range(total)] else ", ".join(ids)
+    provisional = not progress.get("discoveryComplete") or any(progress.get(k) for k in
+                  ("blockedChecks", "uninspectedChecks", "deferredChecks"))
+    ask = (total > 1 and len(pending) == total and not state.get("reviewFormat")
+           and not any(r["event"]["type"] == "show" for r in state["journal"]))
+    intro = f"I have {total} style decision{'s' if total != 1 else ''} for your approval"
+    intro += (" so far" if provisional else "") + (f" ({label})." if ids else ".")
+    if ask:
+        intro += " Would you like to review one at a time or five at a time?"
+    return dict(total=total, remaining=len(pending), display=display, provisional=provisional,
+                askPace=ask, opening=intro, groupSize=size)
+
+
 def pick_current(state):
     state["shown"] = None
     state.pop("batch", None)
@@ -824,6 +856,7 @@ def go(state):
     state.update(phase=state["phase"] + 1, decisions={}, current=None, initial=None, final=None, shown=None)
     if state.get("reviewFormatScope") != "workflow":
         state.pop("reviewFormat", None)
+        state.pop("groupSize", None)
     state["step"] = "audit" if state["phase"] == 2 else "implement"
 
 
@@ -877,6 +910,10 @@ def choose_item(root, state, event, shown, reply):
                 and not re.search(r"\b(?:not|never|don.t|cannot|can.t)\s+(?:defer|skip|postpone|park)\b", reply, re.I),
                 "Record the owner's explicit deferral for this choice.")
     if choice == "approve":
+        if state["phase"] == 1 and shown is state.get("shown"):
+            checked(not re.search(r"\b(?:all|both|batch|together|at a time)\b", reply, re.I)
+                    and all(k.casefold() == item["id"].casefold() for k in re.findall(r"\bR\d+\b", reply, re.I)),
+                    "Separate the pace and approve only the displayed decision.")
         affirmative(reply, from_next=shown["nextMeansApprove"])
     if choice == "retain":
         checked(existing_exception(item, state["phase"]), "Retain only an existing, documented approved exception.")
@@ -931,16 +968,19 @@ def batch_choices(state, event, root):
     checked(set(ids) <= batch.keys(), "A batch answer may cover only displayed decisions.")
     collective = re.fullmatch(r"\s*(?:please |I )?(?:approve|accept)\s+(all|both)(?: (?:the |of (?:the |these ))?"
                               r"(?:shown |displayed |these )?(?:decisions|choices|items))?[.!\s]*", reply, re.I)
-    if collective:
+    five = re.fullmatch(r"\s*(?:please |I )?(?:approve|accept) all (?:five|5)[.!\s]*", reply, re.I)
+    if five:
+        checked(len(batch) == 5, "Approve all five requires five displayed decisions.")
+    if collective or five:
         checked(set(ids) == batch.keys() and all(c.get("choice") == "approve" for c in choices)
-                and (collective[1].lower() != "both" or len(batch) == 2),
+                and (five or collective[1].lower() != "both" or len(batch) == 2),
                 "Collective approval covers exactly the displayed batch.")
     else:
         clauses = [part.strip().casefold() for part in re.split(r"[;,\n]|\.(?=\s|$)", reply) if part.strip()]
     for choice in choices:
         key = choice["id"]
         words = reply
-        if not collective:
+        if not collective and not five:
             words = text(choice.get("quote"), "the owner's own clause naming this batch decision")
             checked(words.strip().casefold() in clauses, "Use the complete owner clause for that choice.")
             checked(not ambiguous(words), "A question leaves this choice open.")
@@ -949,7 +989,7 @@ def batch_choices(state, event, root):
             for label in (key, state["decisions"][key]["name"]):
                 words = re.sub(r"^" + re.escape(label) + r"\s*[:–—-]\s*", "", words, flags=re.I)
             if choice.get("choice") == "adjust":
-                checked(re.search(r"\b(?:adjust|revise|change|make|use|increase|reduce)\b", words, re.I),
+                checked(re.search(r"\b(?:adjust|revise|change|make|use|increase|reduce|keep|suggest)\b", words, re.I),
                         "Record the requested adjustment in the owner's words.")
         choose_item(root, state, choice, batch[key], words)
     pick_current(state)
@@ -1059,6 +1099,25 @@ def process(state, event, root):
         verify_evidence(root, state["initial"])
         if archived_audit(state["initial"]):
             archived_progress(root, state["initial"], state["approvals"]["1"])
+    if action == "extend-review":
+        checked(phase == 1 and step in ("review", "rebuild") and not state["operations"],
+                "Extend only an active Phase 1 proposal.")
+        old = state["initial"]
+        verify_evidence(root, old)
+        bundle = inspect(root, state, event["bundle"])
+        checked(bundle["version"] != old["version"] and bundle["descriptor"]["folder"] != old["descriptor"]["folder"],
+                "Keep the earlier proposal intact.")
+        items = review_items(event["items"], bundle)
+        previous = state["decisions"]
+        checked(list(items)[:len(previous)] == list(previous) and len(items) > len(previous),
+                "Append new decisions without dropping or renumbering existing ones.")
+        for key, item in previous.items():
+            checked(all(item[field] == value for field, value in items[key].items() if field != "choice"),
+                    "Do not change reviewed terms or scope when adding decisions.")
+            items[key] = item
+        state.update(initial=bundle, decisions=items)
+        pick_current(state)
+        return
     if action == "present":
         checked(step in ("prepare", "audit") and not state["operations"], "Initial presentation must follow completed preparation.")
         bundle = inspect(root, state, event["bundle"])
@@ -1069,14 +1128,29 @@ def process(state, event, root):
         state["initial"] = bundle
         pick_current(state)
         return
+    if action in ("choose", "choose-batch") and "pace" in event:
+        checked(step == "review", "No decision under review.")
+        # Process one message atomically. Only a distinct pace clause may be removed.
+        reply = user_reply(state, event, allow_question=True)
+        pace = text(event["pace"], "exact pace clause")
+        parts = [part.strip() for part in re.split(r"[;,\n]|\.(?=\s|$)", reply) if part.strip()]
+        checked(parts.count(pace) == 1 and re.fullmatch(r"(?:one|1|five|5)(?: at a time)?(?: please)?", pace, re.I),
+                "Separate the pace from the decision.")
+        parts.remove(pace)
+        checked(parts, "Pace alone cannot approve a decision.")
+        event = dict(event, reply="; ".join(parts))
+        state["reviewFormat"] = "batch" if pace.lower().startswith(("five", "5")) else "single"
+        state.update(groupSize=5, reviewFormatScope="phase")
     if action == "review-format":
         checked(phase in (1, 2) and step in ("prepare", "audit", "review"), "Change review format during preparation or review.")
         form = event.get("format")
         checked(form in ("single", "batch"), "Choose the single or batch review format.")
         reply = user_reply(state, event, allow_question=True)
-        pattern = (r"\b(batch(?:es)?|group(?:s|ed)?|together|at once|(?:two|three|four|\d+) at a time)\b"
+        number = re.search(r"\b(two|three|four|five|[2-5])(?: at a time\b|(?: please)?[.! ]*$)", reply, re.I)
+        pattern = (r"\b(batch(?:es)?|group(?:s|ed)?|together|at once|(?:two|three|four|five|[2-5]) at a time)\b"
                    if form == "batch" else r"\b(single|one at a time|individually|one by one)\b")
-        checked(re.search(pattern, reply, re.I), "Record the owner's request for this presentation format.")
+        short = r"(?:five|5)" if form == "batch" else r"(?:one|1)"
+        checked(re.search(pattern, reply, re.I) or re.fullmatch(short + r"(?: please)?[.! ]*", reply, re.I), "Record the owner's request for this presentation format.")
         if form == "batch":
             checked(not re.search(r"\b(?:don't|don’t|do not|no|not|never|why|what|if)\b", reply, re.I),
                     "Batch presentation requires a clear owner request.")
@@ -1085,15 +1159,19 @@ def process(state, event, root):
         if duration == "workflow":
             checked(re.search(r"\b(?:whole|entire|both phases|all phases|throughout|from now on)\b", reply, re.I),
                     "Use a workflow-wide preference only when the owner asked for it.")
+        sizes = {"two":2, "three":3, "four":4, "five":5}
+        value = number[1].lower() if number else "5"
+        state["groupSize"] = int(value) if value.isdigit() else sizes[value]
         state["reviewFormatScope"] = duration
         state["reviewFormat"] = form
         state.pop("batch", None)
-        state["shown"] = None
+        if form == "batch":
+            state["shown"] = None
         return
     if action == "show-batch":
         checked(step == "review" and state.get("reviewFormat") == "batch", "Request batch presentation first.")
         cards = event.get("cards")
-        checked(isinstance(cards, list) and len(cards) > 1 and all(isinstance(card, dict) for card in cards),
+        checked(isinstance(cards, list) and 1 < len(cards) <= state.get("groupSize", 5) and all(isinstance(card, dict) for card in cards),
                 "List the decisions to display together.")
         ids = unique_ids([card.get("id") for card in cards], "batch IDs")
         checked(state["current"] in ids and set(ids) <= state["decisions"].keys(),
@@ -1103,7 +1181,7 @@ def process(state, event, root):
         state["shown"] = None
         return
     if action == "choose-batch":
-        checked(step == "review" and state.get("reviewFormat") == "batch", "No requested batch under review.")
+        checked(step == "review" and (state.get("reviewFormat") == "batch" or state.get("batch")), "No requested batch under review.")
         batch_choices(state, event, root)
         return
     if action == "reopen":

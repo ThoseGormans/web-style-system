@@ -608,6 +608,93 @@ class GuidedTests(unittest.TestCase):
         folder = self.state()["initial"]["descriptor"]["folder"]
         return [dict(id=key, visual=folder + "/page-1.png", pdfPage=1) for key in ids]
 
+    def start_styles(self, count):
+        ids = [f"R{i+1}" for i in range(count)]
+        self.pdf_text.return_value = " ".join(ids)
+        self.present(ids)
+        return guided.status(self.path)["decisionQueue"]
+
+    def test_zero_skips_pace(self):
+        queue = self.start_styles(0)
+        self.assertEqual((queue["total"], queue["display"], queue["askPace"]), (0, [], False))
+        self.assertEqual(self.state()["step"], "rebuild")
+
+    def test_one_direct_and_late_discovery(self):
+        queue = self.start_styles(1)
+        self.assertEqual(queue["display"], ["R1"])
+        self.assertFalse(queue["askPace"])
+        self.show("R1")
+        self.choose("R1", reply="Approve R1 at 16px")
+        desc = self.package("expanded", ["R1", "R7"])
+        items = [dict(id=k, members=[k], name=k, scope="fictional exhibit", terms=k+" appearance")
+                 for k in ("R1", "R7")]
+        with self.assertRaisesRegex(ValueError, "reviewed terms"):
+            self.apply("extend-review", bundle=desc, items=[dict(items[0],scope="other"),items[1]])
+        q = self.apply("extend-review", bundle=desc, items=items)["decisionQueue"]
+        self.assertEqual((q["total"], q["remaining"], q["display"]), (2, 1, ["R7"]))
+        self.assertIn("so far (R1, R7)", q["opening"])
+        self.assertEqual(self.state()["decisions"]["R1"]["choice"], "approved")
+
+    def test_five_pace_only_partial_switch_and_resume(self):
+        q = self.start_styles(5)
+        self.assertTrue(q["askPace"])
+        self.assertIn("R1–R5", q["opening"])
+        self.show("R1")
+        q = self.apply("review-format", format="batch", reply="Five at a time", messageRef="pace")["decisionQueue"]
+        self.assertEqual(q["remaining"], 5)
+        self.assertEqual(q["display"], ["R1","R2","R3","R4","R5"])
+        self.apply("show-batch", cards=self.batch_cards(*q["display"]))
+        answers = [dict(id="R1", choice="approve", quote="Approve R1"),
+                   dict(id="R3", choice="defer", quote="Defer R3")]
+        self.apply("choose-batch", choices=answers, reply="Approve R1; Defer R3; R2?", messageRef="mix")
+        guided.steering(self.path,"stop","pause")
+        self.assertNotIn("decisionQueue", guided.status(self.path))
+        guided.steering(self.path,"resume","resume")
+        q = guided.status(self.path)["decisionQueue"]
+        self.assertEqual((q["remaining"],q["display"]), (3, ["R2","R4","R5"]))
+        q = self.apply("review-format", format="single", reply="One at a time", messageRef="switch")["decisionQueue"]
+        self.assertEqual(q["display"], ["R2"])
+
+    def test_pace_and_wrong_ids_are_not_approval(self):
+        self.start_styles(5)
+        self.show("R1")
+        for reply in ("Yes, five at a time", "Approve all five", "Approve R2"):
+            with self.assertRaisesRegex(ValueError, "displayed decision"):
+                self.choose("R1", reply=reply)
+        with self.assertRaisesRegex(ValueError, "Pace alone"):
+            self.choose("R1", reply="Five", pace="Five")
+        self.assertEqual(guided.status(self.path)["decisionQueue"]["remaining"], 5)
+        self.apply("review-format", format="single", reply="One", messageRef="single")
+        self.assertEqual(self.choose("R1")["decisionQueue"]["display"], ["R2"])
+
+    def test_seven_combined_pace_and_answer(self):
+        self.start_styles(7)
+        self.show("R1")
+        q = self.choose("R1", reply="Five at a time; approve R1 at 16px", pace="Five at a time")["decisionQueue"]
+        self.assertEqual(q["display"], ["R2","R3","R4","R5","R6"])
+        self.apply("show-batch", cards=self.batch_cards(*q["display"]))
+        choices = [dict(id=k, choice="approve") for k in q["display"]]
+        q = self.apply("choose-batch", choices=choices, reply="Approve all five", messageRef="five")["decisionQueue"]
+        self.assertEqual((q["remaining"],q["display"]), (1, ["R7"]))
+        self.show("R7")
+        self.assertEqual(self.choose("R7")["step"], "rebuild")
+
+    def test_seven_default_and_short_last_group(self):
+        self.start_styles(7)
+        self.show("R1")
+        q = self.choose("R1", reply="Approve R1")["decisionQueue"]
+        self.assertEqual(q["display"], ["R2"])
+        self.apply("review-format",format="batch",reply="Five",messageRef="pace")
+        self.apply("show-batch",cards=self.batch_cards("R2","R3","R4","R5","R6"))
+        choices = [dict(id=f"R{i}",choice="approve",quote=f"Approve R{i}") for i in range(2,6)]
+        q = self.apply("choose-batch",choices=choices,reply="; ".join(c["quote"] for c in choices),
+                       messageRef="partial")["decisionQueue"]
+        self.assertEqual(q["display"], ["R6","R7"])
+        self.apply("show-batch",cards=self.batch_cards("R6","R7"))
+        with self.assertRaisesRegex(ValueError, "five displayed"):
+            self.apply("choose-batch",choices=[dict(id=k,choice="approve") for k in q["display"]],
+                       reply="Approve all five",messageRef="bad")
+
     def test_batch_requires_owner_request_and_individual_visuals(self):
         self.present(("body", "label"))
         cards = self.batch_cards("body", "label")
