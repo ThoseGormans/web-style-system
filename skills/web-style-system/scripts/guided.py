@@ -16,6 +16,7 @@ import tempfile
 
 import phase1_inventory as discovery
 import stage1
+import phase1_review as review
 from guided_packages import (archived_audit, archived_progress, bind_selection, inspect_bundle,
                              recover_test_counts, verify_evidence, verify_frozen)
 from worksheet_io import file_hash, read_json, safe_local_path, scan_private
@@ -116,6 +117,7 @@ def init(path, root, owner, mode="guided"):
     state = dict(schema="guided/1", mode=mode, root=os.path.relpath(root, path.resolve().parent),
                  owner=owner, phase=1, step="prepare", revision=0, stopped=False, stopMessage=None,
                  decisions={}, current=None, initial=None, final=None, approvals={}, shown=None,
+                 reviewFormat="batch", groupSize=100, pageSize=25, reviewVersion=3,
                  operations={}, completed=[], remaining=[], journal=[])
     path.parent.mkdir(parents=True, exist_ok=True)
     with lock(path):
@@ -234,6 +236,7 @@ def handoff_scope(approval):
                 individualScopes=approval.get("decisionScopes", {}),
                 exceptions=sorted(set(approval.get("retainedExceptionIds", [])) |
                                   {key for row in rows if row["choice"] == "retained" for key in row["members"]}),
+                rejected=[key for row in rows if row["choice"] == "rejected" for key in row["members"]],
                 deferred=[key for row in rows if row["choice"] == "deferred" for key in row["members"]])
 
 
@@ -251,6 +254,10 @@ def continuation(state, view, project_name):
         approved = approvals[str(phase)]
         done = f"Phase {phase} approved for the recorded selection in {approved['bundle']['version']}."
         if phase == 1:
+            package = approved["bundle"]
+            decisions = (package.get("decisionHistory") or {}).get("items", [])
+            unique = sum(bool(set(d["members"]).intersection(approved["ids"])) for d in decisions)
+            done += f" {unique} unique decisions approved."
             target = "Phase 2 read-only page audit"
             goal = "Compare the current application with the approved standard and report mismatches for review."
             outputs = ["PAGE-AUDIT.pdf", "AFFECTED-PAGES.md and HTML", "page-audit.json", "AI-HANDOFF.md"]
@@ -398,6 +405,9 @@ def render_boundary(path, root, state, view, project_name):
         if number == 1:
             coverage = approval["bundle"].get("coverage", {})
             if coverage.get("inventory"):
+                scope = handoff_scope(approval)
+                intro += (f"Retained exceptions {len(scope['exceptions'])}. "
+                          f"Deferred rules {len(scope['deferred'])}. ")
                 intro += (f"Inspected {coverage['reviewed']}/{coverage['total']} known conditions. "
                           f"Excluded {coverage['excluded']}. ")
                 intro += f"Unresolved totals {len(coverage['inventory']['unknownTotals']) + len(coverage['unknownSystems'])}. "
@@ -489,6 +499,8 @@ def summary(state, issue=None, frozen=False, audit_counts=None):
         view["shown"] = state["shown"]
         if state.get("batch"):
             view["batch"] = deepcopy(state["batch"])
+            if state.get("batchNext"):
+                view["question"] = "Reply Approved or Next to approve only these displayed choices, or name changes by ID."
     if package and step != "held":
         view["package"] = package
     if state.get("previousReports"):
@@ -670,7 +682,8 @@ def token_bindings(rows, tokens):
 def review_items(specs, bundle):
     checked(isinstance(specs, list), "Supply an ordered decision register.")
     result, assigned = {}, set()
-    for spec in specs:
+    unique_ids([x["id"] for x in specs], "decision IDs")
+    for spec in review.group(specs, bundle):
         key = text(spec.get("id"), "stable decision ID")
         members = unique_ids(spec.get("members"), "decision member IDs")
         checked(members and key not in result and not assigned.intersection(members), "Overlapping or empty decision group.")
@@ -682,10 +695,14 @@ def review_items(specs, bundle):
                            scope=text(spec.get("scope"), "decision scope"), dependsOn=deps,
                            choice="pending", expected={m: bundle["items"][m] for m in members})
         if bundle["phase"] == 1:
+            if bundle.get("proposalReview"):
+                applicable = set().union(*(review.applicable(bundle["proposalReview"][m]) for m in members))
+                result[key]["pages"] = list(dict.fromkeys(r["page"] for r in bundle["inventory"]
+                    if r["id"] in applicable and r.get("assessment") in ("proposed", "conflict")))
             values = {t["name"]: t["value"] for t in bundle["tokens"]}
             result[key]["tokens"] = token_bindings(result[key]["expected"].values(), values)
         assigned.update(members)
-    checked(assigned == set(bundle["itemIds"]), "Every package rule or finding needs a decision group.")
+    checked(assigned == set(bundle.get("proposalReview", bundle["itemIds"])), "Every package rule or finding needs a decision group.")
     return result
 
 
@@ -696,6 +713,9 @@ def decision_queue(state, progress):
     ready = [k for k in pending if unresolved.isdisjoint(register[k]["dependsOn"])]
     size = state.get("groupSize", 5) if state.get("reviewFormat") == "batch" else 1
     current = state["current"]
+    if current in ready and ready[0] != current:
+        ready.remove(current)
+        ready.insert(0, current)
     if state.get("batch"):
         display = list(state["batch"])
     elif current and (state["shown"] or register[current]["choice"] == "adjust"):
@@ -707,14 +727,29 @@ def decision_queue(state, progress):
     label = f"R1–R{total}" if total > 1 and ids == [f"R{i+1}" for i in range(total)] else ", ".join(ids)
     provisional = not progress.get("discoveryComplete") or any(progress.get(k) for k in
                   ("blockedChecks", "uninspectedChecks", "deferredChecks"))
-    ask = (total > 1 and len(pending) == total and not state.get("reviewFormat")
-           and not any(r["event"]["type"] == "show" for r in state["journal"]))
+    approved = sum(d["choice"] == "approved" for d in register.values())
+    exceptions = [k for k,d in register.items() if d["choice"] in ("deferred","adjust")]
+    pages = list(dict.fromkeys(page for k in display for page in register[k].get("pages", [])))
+    page_size = state.get("pageSize", 25)
+    page_groups = [pages[i:i+page_size] for i in range(0,len(pages),page_size)]
+    plans = (state.get("initial") or {}).get("proposalReview", {})
+    conflicts = sorted({cid for plan in plans.values() for cid,r in plan["occurrences"].items()
+                        if r.get("conflict")})
+    span = ", ".join(display)
+    if len(display) > 1 and display[0].startswith("R") and display[0][1:].isdigit():
+        start = int(display[0][1:])
+        if display == [f"R{start+i}" for i in range(len(display))]:
+            span = f"{display[0]}–{display[-1]}"
     intro = f"I have {total} style decision{'s' if total != 1 else ''} for your approval"
     intro += (" so far" if provisional else "") + (f" ({label})." if ids else ".")
-    if ask:
-        intro += " Would you like to review one at a time or five at a time?"
+    intro += (" Compare Current and Proposed to choose consistent styles. "
+              "Approve, reject or adjust by ID. You can change the batch size anytime.")
+    summary = (f"{span or 'Review summary'} · {total} unique{' so far' if provisional else ''} · "
+               f"{approved} approved · {len(pending)} remaining · {len(exceptions)+len(conflicts)} open exceptions")
     return dict(total=total, remaining=len(pending), display=display, provisional=provisional,
-                askPace=ask, opening=intro, groupSize=size)
+                askPace=False, opening=intro, groupSize=size, summary=summary, approved=approved,
+                rejected=[k for k,d in register.items() if d["choice"] == "rejected"],
+                exceptions=exceptions, conflicts=conflicts, comparisonBatches=page_groups, pageSize=page_size)
 
 
 def pick_current(state):
@@ -821,6 +856,11 @@ def inspect(root, state, descriptor):
         if state.get("discovery") or "discovery" in bundle["artifacts"]:
             checked(state.get("discovery", {}).get("receipt") == bundle["artifacts"].get("discovery"),
                     "Bind the same independent inventory in the checkpoint before presenting.")
+        if state.get("reviewVersion") == 3 and bundle.get("coverage", {}).get("mode") == "application":
+            checked(bundle["coverage"].get("inventory") and not bundle["coverage"]["dispositions"]["uninspected"],
+                    "Finish independent discovery and all accessible inspections before decisions.")
+            data = read_json(safe_local_path(root, descriptor["manifest"]))
+            bundle["proposalReview"] = review.validate(data)
         checked(bundle["owner"] == state["owner"], "Worksheet owner differs from the checkpoint owner.")
     return bundle
 
@@ -831,6 +871,8 @@ def rules_for_final(state, bundle):
     checked(set(bundle["itemIds"]) == set(state["initial"]["itemIds"]), "Reconcile added or removed decisions before presenting the final package.")
     checked(bundle.get("decisionHistory") == decision_export(state), "The revised package must include the current decision register and history.")
     checked(state["phase"] != 2 or bundle["descriptor"].get("plan"), "The reconciled audit needs its implementation plan.")
+    if "proposalReview" in bundle:
+        review.final_check(state, bundle)
     for item in state["decisions"].values():
         if state["phase"] == 1 and item["choice"] in ("approved", "retained"):
             values = {t["name"]: t["value"] for t in bundle["tokens"]}
@@ -870,10 +912,10 @@ def existing_exception(item, phase):
 def decision_card(root, state, event):
     item = state["decisions"][event["id"]]
     checked(item["choice"] == "pending", "Revise the open adjustment first.")
-    checked(all(state["decisions"][dep]["choice"] in ("approved", "retained", "deferred") for dep in item["dependsOn"]),
+    checked(all(state["decisions"][dep]["choice"] in ("approved", "retained", "deferred", "rejected") for dep in item["dependsOn"]),
             "Resolve the prerequisite decision first.")
     specimen = inspect(root, state, event["bundle"]) if event.get("bundle") else state["initial"]
-    if item.get("revised"):
+    if item.get("revised") and not state["initial"].get("proposalReview"):
         checked(specimen["version"] != state["initial"]["version"], "Present the revised visual in a fresh working package.")
     checked(all(specimen["items"].get(m) == v for m, v in item["expected"].items()),
             "The shown package must reflect this decision's exact current terms.")
@@ -893,7 +935,11 @@ def decision_card(root, state, event):
 def choose_item(root, state, event, shown, reply):
     item = state["decisions"][event["id"]]
     choice = event.get("choice")
-    checked(choice in ("approve", "adjust", "retain", "defer"), "Unknown individual choice.")
+    if choice == "reject" and state["phase"] == 1:
+        checked(re.fullmatch(r"\s*(?:reject|decline)(?:\s+" + re.escape(item["id"]) + r")?[.!\s]*", reply, re.I),
+                "Reject only the explicitly named or displayed proposal.")
+    else:
+        checked(choice in ("approve", "adjust", "retain", "defer"), "Unknown individual choice.")
     checked(item["choice"] == "pending", "Revise the open adjustment before recording another choice.")
     if not shown and choice == "defer":
         text(event.get("visualGap"), "the unresolved visual gap explicitly being deferred")
@@ -910,18 +956,22 @@ def choose_item(root, state, event, shown, reply):
                 and not re.search(r"\b(?:not|never|don.t|cannot|can.t)\s+(?:defer|skip|postpone|park)\b", reply, re.I),
                 "Record the owner's explicit deferral for this choice.")
     if choice == "approve":
-        if state["phase"] == 1 and shown is state.get("shown"):
+        if state["phase"] == 1 and shown is state.get("shown") and not review.approved_word(reply):
             checked(not re.search(r"\b(?:all|both|batch|together|at a time)\b", reply, re.I)
                     and all(k.casefold() == item["id"].casefold() for k in re.findall(r"\bR\d+\b", reply, re.I)),
                     "Separate the pace and approve only the displayed decision.")
+        if state["phase"] == 1 and review.approved_word(reply):
+            reply = "Approved"
         affirmative(reply, from_next=shown["nextMeansApprove"])
     if choice == "retain":
         checked(existing_exception(item, state["phase"]), "Retain only an existing, documented approved exception.")
         checked(re.search(r"\b(?:keep|retain|preserve)\b", reply, re.I)
                 and not re.search(r"\b(?:no|not|never|don.t|cannot|can.t|unless|if)\b", reply, re.I),
                 "Record the owner's explicit choice to keep this exception.")
-    item["choice"] = {"approve": "approved", "defer": "deferred", "adjust": "adjust", "retain": "retained"}[choice]
+    item["choice"] = {"approve": "approved", "reject":"rejected", "defer": "deferred", "adjust": "adjust", "retain": "retained"}[choice]
     if "scope" in event:
+        if state["initial"].get("proposalReview"):
+            checked(event["scope"] == item["scope"], "Reconcile changed approval scope and occurrences first.")
         item["scope"] = text(event["scope"], "decision scope")
 
 
@@ -961,7 +1011,11 @@ def batch_choices(state, event, root):
     reply = user_reply(state, event, allow_question=True)
     batch = state.get("batch")
     checked(batch, "Present the requested batch with its visuals before recording any choices.")
+    simple = state["phase"] == 1 and (review.approved_word(reply) or
+             (state.get("batchNext") and re.fullmatch(r"next[.! ]*", reply, re.I)))
     choices = event.get("choices")
+    if simple and choices is None:
+        event["choices"] = choices = [dict(id=k, choice="approve") for k in batch]
     checked(isinstance(choices, list) and choices and all(isinstance(c, dict) for c in choices),
             "List the individually answered decisions.")
     ids = unique_ids([c.get("id") for c in choices], "answered IDs")
@@ -971,16 +1025,18 @@ def batch_choices(state, event, root):
     five = re.fullmatch(r"\s*(?:please |I )?(?:approve|accept) all (?:five|5)[.!\s]*", reply, re.I)
     if five:
         checked(len(batch) == 5, "Approve all five requires five displayed decisions.")
-    if collective or five:
+    if collective or five or simple:
         checked(set(ids) == batch.keys() and all(c.get("choice") == "approve" for c in choices)
-                and (five or collective[1].lower() != "both" or len(batch) == 2),
+                and (simple or five or collective[1].lower() != "both" or len(batch) == 2),
                 "Collective approval covers exactly the displayed batch.")
     else:
         clauses = [part.strip().casefold() for part in re.split(r"[;,\n]|\.(?=\s|$)", reply) if part.strip()]
     for choice in choices:
         key = choice["id"]
         words = reply
-        if not collective and not five:
+        if simple:
+            words = "Approved"
+        elif not collective and not five:
             words = text(choice.get("quote"), "the owner's own clause naming this batch decision")
             checked(words.strip().casefold() in clauses, "Use the complete owner clause for that choice.")
             checked(not ambiguous(words), "A question leaves this choice open.")
@@ -1094,6 +1150,9 @@ def process(state, event, root):
         state["operations"][key] = {"description": text(event.get("description"), "operation description"), "ids": event.get("ids", [])}
         return
     if action in ("choose", "choose-batch") and step == "review":
+        if phase == 1 and state["initial"].get("proposalReview"):
+            plans = review.validate(read_json(safe_local_path(root, state["initial"]["descriptor"]["manifest"])))
+            checked(plans == state["initial"]["proposalReview"], "Reconcile changed proposal evidence.")
         for approval in state["approvals"].values():
             verify_frozen(root, approval)
         verify_evidence(root, state["initial"])
@@ -1128,25 +1187,40 @@ def process(state, event, root):
         state["initial"] = bundle
         pick_current(state)
         return
+    original_event = event
     if action in ("choose", "choose-batch") and "pace" in event:
         checked(step == "review", "No decision under review.")
         # Process one message atomically. Only a distinct pace clause may be removed.
         reply = user_reply(state, event, allow_question=True)
         pace = text(event["pace"], "exact pace clause")
         parts = [part.strip() for part in re.split(r"[;,\n]|\.(?=\s|$)", reply) if part.strip()]
-        checked(parts.count(pace) == 1 and re.fullmatch(r"(?:one|1|five|5)(?: at a time)?(?: please)?", pace, re.I),
+        checked(parts.count(pace) == 1 and re.fullmatch(r"(?:one|five|[1-9]\d{0,5})(?: at a time)?(?: please)?", pace, re.I),
                 "Separate the pace from the decision.")
         parts.remove(pace)
         checked(parts, "Pace alone cannot approve a decision.")
         event = dict(event, reply="; ".join(parts))
-        state["reviewFormat"] = "batch" if pace.lower().startswith(("five", "5")) else "single"
-        state.update(groupSize=5, reviewFormatScope="phase")
+        value = pace.lower().split()[0]
+        size = int(value) if value.isdigit() else {"one":1, "five":5}[value]
+        state.update(groupSize=size, reviewFormat="batch" if size > 1 else "single", reviewFormatScope="phase")
     if action == "review-format":
         checked(phase in (1, 2) and step in ("prepare", "audit", "review"), "Change review format during preparation or review.")
         form = event.get("format")
         checked(form in ("single", "batch"), "Choose the single or batch review format.")
         reply = user_reply(state, event, allow_question=True)
-        number = re.search(r"\b(two|three|four|five|[2-5])(?: at a time\b|(?: please)?[.! ]*$)", reply, re.I)
+        number = re.fullmatch(r"\s*(?:(?:please |show |use |switch to |let.s do |can we see )*)"
+                              r"(?:(?:groups|batches) of )?([1-9]\d{0,5}|one|two|three|four|five)"
+                              r"(?: (pages|comparisons|recommendations|decisions))?(?: at a time| per batch)?(?: please)?[.?! ]*", reply, re.I)
+        if number:
+            raw = number[1].lower()
+            size = int(raw) if raw.isdigit() else ["one","two","three","four","five"].index(raw)+1
+            if (number[2] or "").lower() in ("pages","comparisons"):
+                state["pageSize"] = size
+                return
+            checked(form == ("single" if size == 1 else "batch"), "Match the requested size.")
+            state.update(groupSize=size, reviewFormat=form, reviewFormatScope="phase",
+                         shown=state["shown"] if size == 1 else None)
+            state.pop("batch", None)
+            return
         pattern = (r"\b(batch(?:es)?|group(?:s|ed)?|together|at once|(?:two|three|four|five|[2-5]) at a time)\b"
                    if form == "batch" else r"\b(single|one at a time|individually|one by one)\b")
         short = r"(?:five|5)" if form == "batch" else r"(?:one|1)"
@@ -1159,9 +1233,7 @@ def process(state, event, root):
         if duration == "workflow":
             checked(re.search(r"\b(?:whole|entire|both phases|all phases|throughout|from now on)\b", reply, re.I),
                     "Use a workflow-wide preference only when the owner asked for it.")
-        sizes = {"two":2, "three":3, "four":4, "five":5}
-        value = number[1].lower() if number else "5"
-        state["groupSize"] = int(value) if value.isdigit() else sizes[value]
+        state["groupSize"] = 100 if phase == 1 else 5
         state["reviewFormatScope"] = duration
         state["reviewFormat"] = form
         state.pop("batch", None)
@@ -1177,12 +1249,14 @@ def process(state, event, root):
         checked(state["current"] in ids and set(ids) <= state["decisions"].keys(),
                 "Use current, known, independent decisions in a batch.")
         checked(not any(card.get("nextMeansApprove") for card in cards), "Next cannot approve a batch.")
+        state["batchNext"] = phase == 1 and event.get("nextMeansApprove") is True
         state["batch"] = {card["id"]: decision_card(root, state, card) for card in cards}
         state["shown"] = None
         return
     if action == "choose-batch":
         checked(step == "review" and (state.get("reviewFormat") == "batch" or state.get("batch")), "No requested batch under review.")
         batch_choices(state, event, root)
+        original_event["choices"] = event["choices"]
         return
     if action == "reopen":
         checked(step in ("review", "rebuild", "final"), "No active decision register.")
@@ -1212,6 +1286,20 @@ def process(state, event, root):
                 checked(isinstance(tokens, dict), "Revised tokens must map token names to exact values.")
                 item["tokens"] = token_bindings(expected.values(), tokens)
             item.update(expected=expected, terms=text(event.get("terms"), "revised terms"), scope=text(event.get("scope"), "revised scope"), choice="pending")
+            if phase == 1 and state["initial"].get("proposalReview"):
+                checked(event.get("bundle"), "Revalidate the full revised candidate before showing the adjustment.")
+                updated = inspect(root, state, event["bundle"])
+                checked(updated["version"] != state["initial"]["version"] and
+                        updated["descriptor"]["folder"] != state["initial"]["descriptor"]["folder"],
+                        "Rebuild in a fresh version.")
+                review.check_bindings(state, updated)
+                for other in state["decisions"].values():
+                    checked(all(updated["items"].get(k) == v for k,v in other["expected"].items()),
+                            "Reconcile changed terms across affected decisions.")
+                    values = {t["name"]:t["value"] for t in updated["tokens"]}
+                    checked(all(values.get(k) == v for k,v in other["tokens"].items()),
+                            "Reconcile conflicting shared values before continuing.")
+                state["initial"] = updated
             item["revised"] = True
             state["shown"] = None
         elif action == "show":
@@ -1267,6 +1355,15 @@ def process(state, event, root):
                     selection=selection, advance=advance, reply=reply, messageRef=event["messageRef"])
         if phase == 1 and state.get("discovery"):
             conditions = event.get("conditions")
+            plans = state["final"].get("proposalReview")
+            if plans:
+                for decision in state["decisions"].values():
+                    selected = set(ids).intersection(decision["members"])
+                    checked(not selected or selected == set(decision["members"]),
+                            "Split a narrowed decision before applying it across consumers.")
+                bindings = {k:sorted(review.applicable(plans[k])) for k in ids}
+                checked(conditions is None or conditions == bindings, "Preserve all reviewed, scoped occurrences.")
+                conditions = bindings
             eligible_rows = {r["id"] for r in state["final"]["inventory"] if r["disposition"] == "reviewed"}
             checked(isinstance(conditions, dict) and set(conditions) == set(ids)
                     and all(isinstance(v,list) and v and len(set(v)) == len(v) and set(v) <= eligible_rows

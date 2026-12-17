@@ -16,19 +16,17 @@ Use one [form record](../references/required-fields.md#rule-sources) per conditi
 
 ## Phase 1 opening
 
-For multiple choices, begin the first decision message with these two lines, filling the count and actual IDs from the register. Use “so far” for incomplete discovery. Omit the pace question if already selected.
-
-> I’ll ask you a few questions about the styles in your app. For each one, I’ll show you how it looks now, what needs fixing and a preview of the fix.
+> I checked your app for styles that make it harder to read or use. I need your choices so matching pages can follow the same standard. There are <unique total> recommendations <so far if incomplete>. Compare Current and Proposed below.
 >
-> I have <count> style decisions for your approval <so far if needed> (<IDs>). Would you like to review one at a time or five at a time?
+> **<actual range> · <approved> approved · <remaining> remaining · <open exceptions> open exceptions**
+>
+> I recommend these changes. Reply **Approved** or **Next** to accept only this displayed group. You can also say “Reject <ID>”, “Change <ID> to <value>” or “Show 10 at a time”.
 
-**<ID> · <plain name>**
+**<ID> · <plain name>** — <problem and exact change in one sentence>
+
 **Current** <matched image> | **Proposed** <matched image>
-<Problem and exact change in one or two sentences.>
-<Linked PDF, printed page and what to compare, when supplied.>
-**Reply here** — <approve ID and value> / <keep current value> / <suggest an alternative>.
 
-Include this first card and package in the same message. Allow both answers together. One choice goes straight to the card. Zero goes straight to the outcome and next step. See [worked examples](../examples/review-pace.md). Use the details below in the linked package to keep chat brief.
+Include the linked comparison pages and their printed numbers. Show 100 unique recommendations by default, with page comparisons in sets of 25. Say how many conditions were inspected separately. Keep measurement details in the linked report. Skip approval if none require a choice. See [worked examples](../examples/review-pace.md).
 
 ## Decision card
 
@@ -52,4 +50,4 @@ Link the full report in this response. Use the saved ID, terms and scope. Show t
 
 In Phase 2, offer selection, revision or deferral. Keep implementation approval separate.
 
-Use one card by default. If the owner requests a batch, show a card and working visual link for each independent choice and identify which IDs their answer covers. Record each outcome, scope and any amendments separately. Questions and omitted choices stay open. Follow the [package approval procedure](../references/guided.md#reconcile-the-package-and-advance) after all choices are resolved.
+For Phase 1 follow the saved group size. For Phase 2 use one card unless the owner requests a batch. Include a visual and choice per ID. Record each outcome, scope and any amendments separately. Questions and omitted choices stay open. Follow the [package approval procedure](../references/guided.md#reconcile-the-package-and-advance) after all choices are resolved.

@@ -15,6 +15,7 @@ import sys
 import tempfile
 
 import phase1_inventory as discovery
+import phase1_review
 from worksheet_evidence import SYSTEMS, mark_inspection_raster, validate_evidence
 from worksheet_io import file_hash, read_json, safe_local_path, scan_private, write_json
 from worksheet_rules import GUIDED_TOPICS, REQUIRED_TOPICS, build_stylesheet, measured_topics, validate_rules
@@ -63,6 +64,8 @@ def initialize(args):
     data.update(version=args.version, project={"name": args.project})
     ws = data["worksheet"]
     ws.update(owner=args.owner, date=date.today().isoformat(), evidenceMode=args.mode)
+    if args.mode == "application":
+        ws["proposalReview"] = {}
     if args.guided:
         ws["reviewMode"] = "guided"
     ws["coverage"]["scope"] = args.scope
@@ -110,7 +113,10 @@ def checked(manifest):
     ws = data["worksheet"]
     if ws["evidenceMode"] == "application" and not ws["coverage"].get("discovery"):
         raise ValueError("New application reviews require independent discovery. Keep archived packs unchanged.")
-    return _checked_data(manifest, data, legacy=False)
+    result = _checked_data(manifest, data, legacy=False)
+    if "proposalReview" in ws:
+        phase1_review.validate(data)
+    return result
 
 
 def _checked_data(manifest, data, *, legacy):
@@ -190,7 +196,7 @@ def decision_summary(worksheet):
         for selection in selections:
             if selection.get("choice") == "adjust" and selection.get("amendment"):
                 amendments.setdefault(selection["id"], []).append(selection["amendment"])
-    labels = {"approved": "Selected for final review", "deferred": "Deferred", "retained": "Retained exception"}
+    labels = {"approved": "Selected for final review", "deferred": "Deferred", "rejected": "Rejected", "retained": "Retained exception"}
     rows = []
     for item in choices:
         members = item.get("members")
@@ -246,7 +252,7 @@ def next_choice(data, stats):
         selected = [item for item in ws["decisionHistory"]["items"] if item["choice"] in ("approved", "retained")]
         if not selected:
             return "No rules selected", [
-                ("Deferred", ", ".join(item["id"] for item in ws["decisionHistory"]["items"])),
+                ("Not selected", ", ".join(item["id"] for item in ws["decisionHistory"]["items"])),
                 ("Next step", "Review the gaps or revisit a deferred choice. Phase 2 stays on hold.")], None
         members = {key for item in selected for key in item["members"]}
         missing = [rule for rule in ws["rules"] if rule["id"] in members and rule["id"] not in examples]

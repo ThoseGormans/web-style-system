@@ -274,14 +274,17 @@ def build_stylesheet(data, *, legacy=False):
         for decision in _records(history.get("items"), "decisionHistory.items"):
             choice = decision.get("choice")
             members = decision.get("members")
-            if (choice not in ("approved", "retained", "deferred") or not isinstance(members, list)
+            if (choice not in ("approved", "retained", "deferred", "rejected") or not isinstance(members, list)
                     or not members or any(not isinstance(key, str) or key not in rules for key in members)
                     or len(set(members)) != len(members) or assigned.intersection(members)):
                 raise ValueError("Assign each known rule once to a resolved decision before rebuilding the stylesheet.")
             assigned.update(members)
-            if choice != "deferred":
+            if choice in ("approved", "retained"):
                 selected.update(members)
-        if assigned != rules.keys():
+        required = rules.keys()
+        if "proposalReview" in data["worksheet"]:
+            required = {k for k,r in rules.items() if r.get("status", "Proposed") == "Proposed"}
+        if assigned != required:
             raise ValueError("A revised stylesheet needs a resolved decision for every rule.")
     emitted = [rule for key, rule in rules.items() if key in selected
                and rule.get("binding", "css") == "css" and rule.get("status") != "Observed"]

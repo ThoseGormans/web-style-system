@@ -614,6 +614,45 @@ class GuidedTests(unittest.TestCase):
         self.present(ids)
         return guided.status(self.path)["decisionQueue"]
 
+    def test_hundred_and_switch_and_recover(self):
+        q = self.start_styles(107)
+        self.assertEqual(len(q["display"]),100)
+        self.assertIn("R1–R100",q["summary"])
+        self.apply("show-batch",cards=self.batch_cards(*q["display"]),nextMeansApprove=True)
+        for reply in ("Not approved", "Approved except R7", "Maybe next", "Approved?"):
+            with self.assertRaises(ValueError):
+                self.apply("choose-batch",reply=reply,messageRef="unclear")
+        q = self.apply("choose-batch",reply="Next",messageRef="100")["decisionQueue"]
+        self.assertEqual((q["approved"], q["remaining"], q["display"][0]), (100,7,"R101"))
+        self.apply("review-format",format="batch",reply="3 at a time",messageRef="3")
+        self.apply("review-format",format="batch",reply="10 pages",messageRef="10")
+        q = guided.status(self.path)["decisionQueue"]
+        self.assertEqual((q["groupSize"],q["pageSize"]),(3,10))
+        for i, words in enumerate(("Approved all","Aproved")):
+            self.apply("show-batch",cards=self.batch_cards(*q["display"]))
+            q = self.apply("choose-batch",reply=words,messageRef=str(i))["decisionQueue"]
+        self.assertEqual(q["display"],["R107"])
+        self.show("R107")
+        self.assertEqual(self.choose("R107","reject","Reject R107")["step"],"rebuild")
+        self.assertEqual(self.state()["decisions"]["R107"]["choice"],"rejected")
+        self.assertFalse(self.state()["approvals"])
+
+    def test_switch_with_approval_keeps_individual_records(self):
+        q = self.start_styles(7)
+        self.apply("review-format", format="batch", reply="3 at a time", messageRef="three")
+        self.apply("show-batch",cards=self.batch_cards("R1","R2","R3"))
+        view = self.apply("choose-batch",reply="Approved; 2 at a time",pace="2 at a time",messageRef="combined")
+        self.assertEqual(view["decisionQueue"]["display"],["R4","R5"])
+        self.assertEqual(len(self.state()["journal"][-1]["event"]["choices"]),3)
+
+    def test_unannounced_next_cannot_approve_a_group(self):
+        q = self.start_styles(5)
+        self.apply("show-batch",cards=self.batch_cards(*q["display"]))
+        with self.assertRaises(ValueError):
+            self.apply("choose-batch",reply="Next",messageRef="no")
+        q = self.apply("choose-batch",reply="Approved",messageRef="ok")["decisionQueue"]
+        self.assertEqual((q["approved"],q["remaining"]),(5,0))
+
     def test_zero_skips_pace(self):
         queue = self.start_styles(0)
         self.assertEqual((queue["total"], queue["display"], queue["askPace"]), (0, [], False))
@@ -637,7 +676,8 @@ class GuidedTests(unittest.TestCase):
 
     def test_five_pace_only_partial_switch_and_resume(self):
         q = self.start_styles(5)
-        self.assertTrue(q["askPace"])
+        self.assertFalse(q["askPace"])
+        self.assertEqual(q["groupSize"], 100)
         self.assertIn("R1–R5", q["opening"])
         self.show("R1")
         q = self.apply("review-format", format="batch", reply="Five at a time", messageRef="pace")["decisionQueue"]
@@ -679,8 +719,9 @@ class GuidedTests(unittest.TestCase):
         self.show("R7")
         self.assertEqual(self.choose("R7")["step"], "rebuild")
 
-    def test_seven_default_and_short_last_group(self):
+    def test_seven_explicit_single_and_short_last_group(self):
         self.start_styles(7)
+        self.apply("review-format",format="single",reply="One at a time",messageRef="single")
         self.show("R1")
         q = self.choose("R1", reply="Approve R1")["decisionQueue"]
         self.assertEqual(q["display"], ["R2"])
@@ -698,6 +739,7 @@ class GuidedTests(unittest.TestCase):
     def test_batch_requires_owner_request_and_individual_visuals(self):
         self.present(("body", "label"))
         cards = self.batch_cards("body", "label")
+        self.apply("review-format", format="single", reply="One", messageRef="single")
         with self.assertRaisesRegex(ValueError, "Request batch"):
             self.apply("show-batch", cards=cards)
         with self.assertRaisesRegex(ValueError, "clear owner request"):

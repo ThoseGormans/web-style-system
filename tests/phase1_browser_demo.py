@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 
 from phase1_inventory_test import Discovery, approval, attest_for_fixture, file_hash, gp, stage1, write_json
+import phase1_review as review
 from verify_capture import request, chromium_binary
 
 
@@ -35,7 +36,7 @@ def run(driver, out):
             (out/name).write_text(
                 '<!doctype html><meta name="viewport" content="width=device-width"><style>'
                 'body{margin:0;padding:18px 12px}button{display:block;width:128px;height:36px;'
-                'border:none;font:600 14px sans-serif;text-align:start;color:#fff;background:#204353}'
+                'border:none;font:600 14px/19px sans-serif;text-align:start;color:#fff;background:#204353}'
                 f'</style><button class="{group["component"][1:]}">Exhibit {i+1}</button>',encoding="utf-8")
             group["viewport"] = [dict(width=w,height=480) for w in widths]
         case.plan["sourceFiles"]=5
@@ -72,6 +73,13 @@ def run(driver, out):
             if "callouts" in side:
                 side["callouts"][0]["styles"]=styles
             return styles
+        probe = Path(review.__file__).with_name("phase1_measure.js").read_text()
+        measure = "return (" + probe + ")(document.querySelector('button'))"
+        checked = []
+        plans = case.ws["proposalReview"] = {
+            r["id"]:dict(family="exhibit",purpose="primary",basis="Opens the fictional exhibit",
+                         components=[r["selector"]],occurrences={}) for r in case.ws["rules"]}
+
         try:
             for j,row in enumerate(case.rows):
                 i=j//3
@@ -80,32 +88,46 @@ def run(driver, out):
                      params=dict(**row["viewport"],deviceScaleFactor=1,mobile=False))
                 post("url",url=file.as_uri())
                 name=f"current-{j}"
-                if i<4 and j%3==0:
-                    sheet=case.data["sheets"][i]
-                    current=sheet["reference"]
-                    current["label"]="Current local synthetic render"
-                    case.review(j,sheet["id"])
-                else:
-                    sheet=None
-                    current=deepcopy(case.data["sheets"][0]["reference"])
-                    current.pop("callouts",None)
-                    current.update(id=name,page=row["page"])
-                    case.cov.setdefault("captures",[]).append(current)
-                    case.review(j,name)
+                sheet=case.data["sheets"][i%4]
+                if j%3 or i==4:
+                    sheet=deepcopy(sheet)
+                    sheet.update(id=f"pair-{j}",page=row["page"],title=f"Exhibit {i+1} width {row['viewport']['width']}")
+                    sheet["reference"]["page"]=row["page"]
+                    case.data["sheets"].append(sheet)
+                current=sheet["reference"]
+                current["label"]="Current local synthetic render"
+                case.review(j,sheet["id"])
                 measurements=capture(current,name,row)
                 row.update(source=file.name,sourceEvidence=dict(path=file.name,sha256=file_hash(file)),
-                           measurements=measurements,assessment="proposed" if i<4 else "conflict")
+                           measurements=measurements,assessment="proposed")
+                before = execute(measure)
+                post("execute/sync",script="const s=document.createElement('style');s.textContent=arguments[0];document.head.append(s);",
+                     args=[stage1.build_stylesheet(case.data)])
                 if sheet:
-                    post("execute/sync",script="const s=document.createElement('style');s.textContent=arguments[0];document.head.append(s);",
-                         args=[stage1.build_stylesheet(case.data)])
-                    proposed=capture(sheet,f"proposal-{i}",row)
+                    proposed=capture(sheet,f"proposal-{j}",row)
                     assert measurements["font-size"]=="14px" and proposed["font-size"]=="16px"
+                post("actions",actions=[dict(type="key",id="keyboard",actions=[
+                    dict(type="keyDown",value="\ue004"),dict(type="keyUp",value="\ue004")])])
+                actual = execute(measure)
+                actual.pop("centerX")  # Left-aligned fixture
+                target = {k:before[k] for k in ("icons","width","height","padding")}
+                target.update(contrast=4.5,keyboardFocus=True,lines=1,clipped=False,
+                              overflowX=False,overflowY=False,centerY=0)
+                record = dict(actual=actual,target=target,condition=row["id"],
+                              notApplicable={k:"Standalone left-aligned button" for k in review.METRICS-actual.keys()})
+                record["sheet"]=sheet["id"]
+                plans[row["component"][1:]]["occurrences"][row["id"]]=record
+                review.check_metrics(record)
+                checked.append(record)
+            assert len(checked)==15
+            write_json(out/"quality.json",checked)
+            print("Measured 15 proposals including keyboard focus and contrast.")
         finally:
             request(driver,"DELETE",base)
         sample=deepcopy(case.data)
         coverage=sample["worksheet"]["coverage"]
         coverage["rows"]=coverage["rows"][:12]
-        coverage["captures"]=coverage["captures"][:8]
+        sample["sheets"]=[v for v in sample["sheets"] if v["page"]!="/other"]
         try:
             from worksheet_evidence import validate_evidence
             validate_evidence(sample,out,case.css)
@@ -124,6 +146,23 @@ def run(driver, out):
                   inspection="inspection/inspection.json")
         bundle=gp.inspect_bundle(out,1,desc)
         assert bundle["coverage"]["siteWide"]
+        import guided
+        state=dict(approvals={},phase=1,owner=case.ws["owner"],reviewVersion=3,
+                   discovery=dict(receipt=bundle["artifacts"]["discovery"]),initial=None,final=None)
+        tested=guided.inspect(out,state,desc)
+        choices=guided.review_items([dict(id=f"R{n}",name=k,terms="16px",scope="exhibit",members=[k])
+                                     for n,k in enumerate(plans,1)],tested)
+        assert len(choices)==1 and len(choices["R1"]["members"])==4
+        conflict=deepcopy(tested)
+        conflict["proposalReview"]["action"]["occurrences"][case.rows[-1]["id"]]["conflict"]="Check prior scope"
+        try:
+            review.final_check(dict(initial=tested),conflict)
+        except ValueError as exc:
+            assert "conflicting" in str(exc)
+            print("Final approval blocked for a scoped conflict.")
+        else:
+            raise AssertionError("Missed conflict")
+        review.final_check(dict(initial=tested),tested)
         selected=approval(bundle,list(bundle["items"]))
         selected["conditions"]={key:[row["id"] for row in case.rows if row["component"]=="."+key]
                                 for key in selected["ids"]}
