@@ -9,6 +9,10 @@ from style_scan import scan
 
 
 class Discovery(unittest.TestCase):
+    def test_safe_font_shorthand(self):
+        self.write("main.css","button{font:16px/1.4 'DejaVu Sans',sans-serif}")
+        self.assertEqual(self.inspect()["gaps"],[])
+
     def setUp(self):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -180,3 +184,121 @@ class Discovery(unittest.TestCase):
         self.assertFalse([f for f in data['findings'] if f['kind']=='undefined-token'])
         self.assertEqual(data['metrics']['tokens'],0)
         self.assertEqual(data['sources'][0]['signals'],['responsive','theme'])
+
+    def test_non_css_spaces_and_non_ascii_case_are_not_duplicates(self):
+        for first,second in [('color:red','color:red\u00a0'),('color:red','\u00a0color:red'),
+                             ('background:red','bac\u212aground:red')]:
+            with self.subTest(second=second):
+                self.write('main.css','.go{'+first+';'+second+'}')
+                data=self.inspect()
+                self.assertFalse(data['edits'])
+                self.assertEqual(data['metrics']['duplicates'],0)
+        self.write('main.css','.go{COLOR:\tred; color:red\f}')
+        self.assertEqual(self.inspect()['metrics']['candidates'],1)
+
+    def test_token_resolution_requires_the_sheet_on_the_consuming_page(self):
+        self.write('main.css','.go{color:var(--paint)}')
+        self.write('theme.css',':root{--paint:red}')
+        self.write('second.html','<link rel=stylesheet href="main.css"><link rel=stylesheet href="theme.css">')
+        data=self.inspect(dict(id='two',file='site/second.html'))
+        issue,=[f for f in data['findings'] if f['kind']=='undefined-token']
+        self.assertEqual(issue['consumers'],['one'])
+        self.assertEqual(data['tokens']['--paint']['consumers'],['one','two'])
+
+    def test_strings_are_not_var_references_and_empty_fallback_is_review_only(self):
+        self.write('main.css',""".go{font-family:'var(--lookalike)',sans-serif;
+                   color:var(--paint, var(--spare, )); background:var(--bg, red)}""")
+        data=self.inspect()
+        self.assertEqual(set(data['tokens']),{'--paint','--spare','--bg'})
+        kinds=[f['kind'] for f in data['findings']]
+        self.assertNotIn('undefined-token',kinds)
+        self.assertEqual(kinds.count('empty-fallback'),1)
+
+    def test_conditional_imports_are_mapped_but_not_assumed_active(self):
+        self.write('print.css','.go{color:red;color:red}')
+        for link in ('"print.css" print', 'url( print.css ) layer(ink)', "url('print.css') supports(display:grid)"):
+            with self.subTest(link=link):
+                self.write('main.css','@import '+link+';')
+                data=self.inspect()
+                self.assertIn('site/print.css',data['pages']['one'])
+                self.assertIn('site/main.css conditional stylesheet import',data['gaps'])
+                self.assertFalse(data['edits'])
+        self.write('main.css','@import url("print.css");')
+        self.assertEqual(self.inspect()['metrics']['candidates'],1)
+
+    def test_prefetch_cannot_authorize_removing_a_duplicate(self):
+        self.write('main.css','.go{color:red;color:red}')
+        self.write('one.html','<link href="main.css" rel="preload" as="style">')
+        data=self.inspect()
+        self.assertNotIn('site/main.css',data['pages']['one'])
+        self.assertIn('orphaned-stylesheet',[f['kind'] for f in data['findings']])
+        self.assertFalse(data['edits'])
+
+    def test_css_import_requires_a_supported_stylesheet(self):
+        self.write('bad.js','const x = 42;')
+        self.write('main.css','@import "bad.js";.go{color:red;color:red}')
+        data=self.inspect()
+        self.assertTrue(data['gaps'])
+        self.assertFalse(data['edits'])
+
+    def test_ambiguous_and_inert_stylesheet_links_block_cleanup(self):
+        self.write('main.css','.go{color:red;color:red}')
+        self.write('bad.js','const marker=42')
+        for attributes in ['href="main"', 'href="main.css" type="text/plain"',
+                           'href="missing.css" href="main.css"', 'href="bad.js"']:
+            with self.subTest(attributes=attributes):
+                self.write('one.html','<link rel="stylesheet" '+attributes+'>')
+                data=self.inspect()
+                self.assertTrue(data['gaps'])
+                self.assertFalse(data['edits'])
+        self.write('one.html','<link rel="stylesheet" href="main.css?v=7" type="text/css">')
+        self.assertEqual(self.inspect()['metrics']['candidates'],1)
+
+    def test_ambiguous_root_relative_sheet_is_not_bound_to_the_first_source(self):
+        self.write('main.css','.go{color:red;color:red}')
+        self.write('one.html','<link rel="stylesheet" href="/main.css">')
+        (self.root/'other').mkdir()
+        (self.root/'other/main.css').write_text('.go{color:blue}')
+        data=scan(self.root,['site','other'],[self.page])
+        self.assertTrue(data['gaps'])
+        self.assertFalse(data['edits'])
+
+    def test_generated_and_module_detection_handles_file_name_case(self):
+        for name in ('base.MIN.css','base.MODULE.CSS'):
+            self.write(name,'.go{color:red;color:red}')
+        self.write('one.html','<link rel="stylesheet" href="base.MIN.css"><link rel="stylesheet" href="base.MODULE.CSS">')
+        data=self.inspect()
+        self.assertEqual({s['ownership'] for s in data['sources'] if s['sheet']},{'generated','component-specific'})
+        self.assertFalse(data['edits'])
+
+    def test_runtime_mutations_need_rendered_coverage(self):
+        self.write('main.css','.go{color:red;color:red}')
+        for code in ['node.setAttribute("style",value)',"document.createElement('style')",
+                     'document.styleSheets[0].deleteRule(0)']:
+            with self.subTest(code=code):
+                self.write('one.html','<link rel=stylesheet href="main.css"><script>'+code+'</script>')
+                data=self.inspect()
+                self.assertIn('site/one.html runtime styles need browser coverage',data['gaps'])
+                self.assertFalse(data['edits'])
+
+    def test_import_line_reports_the_directive_after_blank_lines(self):
+        self.write('first.css','.go{color:red}')
+        self.write('main.css','@import "first.css";\n\n  /* opening */\n @import "first.css";')
+        issue,=[f for f in self.inspect()['findings'] if f['kind']=='duplicate-import']
+        self.assertEqual(issue['line'],4)
+
+    def test_stylesheet_paths_never_infer_an_extra_extension(self):
+        self.write('main.css.css','.go{color:red;color:red}')
+        data=self.inspect()
+        self.assertTrue(data['gaps'])
+        self.assertNotIn('site/main.css.css',data['pages']['one'])
+        self.assertFalse(data['edits'])
+
+    def test_compact_quoted_import_and_unterminated_script(self):
+        self.write('main.css','@import"theme.css";.go{color:red;color:red}')
+        self.write('theme.css',':root{--paint:red}')
+        self.assertIn('site/theme.css',self.inspect()['pages']['one'])
+        self.write('one.html','<link rel=stylesheet href="main.css"><script>node.style.color="green"')
+        data=self.inspect()
+        self.assertIn('site/one.html unterminated script tag',data['gaps'])
+        self.assertFalse(data['edits'])

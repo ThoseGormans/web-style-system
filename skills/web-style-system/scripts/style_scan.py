@@ -12,16 +12,23 @@ import re
 from verify_state import CODE, SKIP, dependency, digest, local, require
 from verify_metrics import safe
 
-VERSION = 'style-scan/1'
+VERSION = 'style-scan/3'
 SHEETS = {'.css', '.scss', '.sass', '.less', '.pcss', '.styl'}
+PREPROCESSORS = SHEETS-{'.css'}
 MARKUP = {'.html', '.htm', '.vue', '.svelte', '.astro', '.hbs', '.jinja', '.mdx', '.svg'}
 GENERATED = {'build', 'dist', 'generated', '.next', 'out', 'coverage'}
 VENDOR = {'vendor','third-party','third_party','vendors','node_modules'}
 IMPORT = re.compile(r"""(?:\b(?:import|export|from|require|include)\s*\(?\s*)['"]([^'"]+)['"]""")
-STYLE_IMPORT = re.compile(r"""^@(?:import|use|forward)\s+(?:url\(\s*)?["']?([^\s'")]+)""",re.I)
+STYLE_IMPORT = re.compile(r"""^@(?:import|use|forward)(?:\s+|(?=['"]))(?P<url>url\(\s*)?(?P<quote>['"]?)"""
+                          r"""(?P<path>[^\s'")]+)(?P=quote)(?(url)\s*\))(?P<conditions>.*)$""",re.I|re.S|re.A)
 RUNTIME = re.compile(r'''\b(?:css|styled(?:\.\w+|\([^)]+\))?)\s*`|\b(?:style|css)\s*=\s*\{|\.(?:style\b|classList|setProperty|insertRule|attachShadow|adoptedStyleSheets|className)|\b(?:localStorage|sessionStorage|matchMedia|createTheme)\b|\bimport\s*\(\s*[^'"\s]''')
+MUTATIONS = re.compile(r'''\.(?:styleSheets|deleteRule)\b'''
+                       r'''|\.(?:setAttribute|removeAttribute|toggleAttribute)\s*\(\s*['"](?:style|class)['"]'''
+                       r'''|\.createElement\s*\(\s*['"](?:style|link)['"]''',re.I)
 PROP = re.compile(r'(?:--[\w-]+|-?[a-zA-Z][\w-]*)')
-VAR = re.compile(r'(?i:var)\(\s*(--[\w-]+)\s*(,|\))')
+CSS_SPACE = ' \t\f\r\n'
+VAR = re.compile(r'(?<![\w-])(?i:var)\([ \t\f\r\n]*(--[\w-]+)[ \t\f\r\n]*(,|\))')
+STRINGS = re.compile(r'''(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')''')
 PRIV = re.compile(r'(?i)(?:url\s*\(|[\x00-\x08\\]|https?:|[\w.+-]@[\w.-]+\.|\b(?:password|passwd|secret|api[-_]?key|auth[-_]?token|cookie|session[-_]?id|access[-_]?token)\b)')
 SIGNALS = {
     'theme': r'prefers-color-scheme|data-theme|color-scheme\s*:',
@@ -41,6 +48,12 @@ MAX_SIZE = 4 * 1024 * 1024
 
 def _identity(*parts):
     return digest(parts)[:24]
+
+
+def _variables(value):
+    # Quoted font names can contain literal text such as "var(--accent)".
+    clean=STRINGS.sub('x',value) if '"' in value or "'" in value else value
+    return VAR.finditer(clean)
 
 
 def _public(text):
@@ -96,10 +109,13 @@ class _File:
         self.names=defaultdict(list)
         self.imported=[]
 
-    def link(self,raw):
+    def link(self,raw,*,stylesheet=False):
         path=re.split(r'[?#]',raw,1)[0]
         if not path or not re.fullmatch(r'[A-Za-z0-9./_@+-]+',path) or ':' in path or path.startswith('//') or not _public(path):
             self.gaps.add('external or unresolved import')
+        elif stylesheet and PurePosixPath(path).suffix.lower() not in SHEETS:
+            # Browser links are literal URLs, unlike extensionless module imports.
+            self.gaps.add('unresolved stylesheet type')
         else:
             self.refs.append(path)
 
@@ -109,7 +125,7 @@ class _File:
         has_rules=False
         for offset,marker in _tokens(self.text,start,end):
             segment=self.text[start:offset]
-            clean=re.sub(r'/\*.*?\*/',' ',segment,flags=re.S).strip()
+            clean=re.sub(r'/\*.*?\*/',' ',segment,flags=re.S).strip(CSS_SPACE)
             if marker=='{':
                 if len(stack)>=64 or not clean:
                     raise ValueError('Bad block depth')
@@ -131,7 +147,7 @@ class _File:
                 else:
                     if selector:
                         self.gaps.add('nested selector needs rendered resolution')
-                    selector=(selector+' '+clean).strip()
+                    selector=(selector+' '+clean).strip(CSS_SPACE)
                 if not _public(context) or not _public(selector) or re.search(r"""["']""",selector+context):
                     self.gaps.add('private or complex selector')
                     selector=context='[withheld]'
@@ -141,12 +157,19 @@ class _File:
                         m=STYLE_IMPORT.match(clean)
                         if m:
                             if clean.lower().startswith('@import'):
+                                if m['conditions'].strip(CSS_SPACE):
+                                    self.gaps.add('conditional stylesheet import')
+                                if not m['quote'] and not m['url']:
+                                    self.gaps.add('invalid stylesheet import')
                                 late=bool(stack) or has_rules
                                 if late:
                                     self.gaps.add('late stylesheet import')
-                                self.imported.append(dict(line=bisect_right(self.lines,start)+1,late=late,
-                                                          identity=_identity(m[1])))
-                            self.link(m[1])
+                                # Skip leading comments without treating their contents as directives.
+                                prefix=re.sub(r'/\*.*?\*/',lambda x:' '*len(x[0]),segment,flags=re.S)
+                                directive=start+prefix.index('@')
+                                self.imported.append(dict(line=bisect_right(self.lines,directive)+1,late=late,
+                                                          identity=_identity(m['path'])))
+                            self.link(m['path'],stylesheet=Path(self.path).suffix.lower() not in PREPROCESSORS)
                         elif not clean.lower().startswith(('@charset','@layer','@namespace')):
                             self.gaps.add('stylesheet directive')
                     elif selector and ':' in clean:
@@ -170,19 +193,24 @@ class _File:
         # Replace comments with equal-length spaces so offsets refer to original UTF-8 decoded text.
         stripped=re.sub(r'/\*.*?\*/',lambda m:' '*len(m[0]),raw,flags=re.S)
         left,_,right=stripped.partition(':')
-        prop=left.strip()
+        # Nonbreaking spaces are CSS identifier characters. Python's default
+        # strip and Unicode case folding can turn distinct declarations into duplicates.
+        prop=left.strip(CSS_SPACE)
         if not PROP.fullmatch(prop) or not _public(prop):
             self.gaps.add('unsupported property')
             return
         if not prop.startswith('--'):
+            if not prop.isascii():
+                self.gaps.add('unsupported property')
+                return
             prop=prop.lower()
-        value=re.sub(r'!\s*important\s*$','',right,flags=re.I)
+        value=re.sub(r'![ \t\f\r\n]*important[ \t\f\r\n]*$','',right,flags=re.I|re.A)
         important=value!=right
-        start_prop=start+len(left)-len(left.lstrip())
-        at=start+len(left)+1+len(value)-len(value.lstrip())
-        value=value.strip()
+        start_prop=start+len(left)-len(left.lstrip(CSS_SPACE))
+        at=start+len(left)+1+len(value)-len(value.lstrip(CSS_SPACE))
+        value=value.strip(CSS_SPACE)
         hidden=(not _public(value) or prop=='content' or selector=='[withheld]' or
-                bool(re.search(r"""['"]""",value)) and prop!='font-family')
+                bool(re.search(r"""['"]""",value)) and prop not in ('font','font-family'))
         if hidden:
             value='[withheld]'
             self.gaps.add('value withheld')
@@ -193,14 +221,14 @@ class _File:
         self.decls.append(dict(id=_identity(self.path,key,self.seq[key]),path=self.path,
             line=bisect_right(self.lines,start_prop)+1,selector=selector,property=prop,value=value,
             important=important,context=context,inline=inline,start=start_prop,end=end+(marker==';'),
-            valueStart=at,valueEnd=at+len(value),block=block,tokens=list(dict.fromkeys(m[1] for m in VAR.finditer(value)))))
+            valueStart=at,valueEnd=at+len(value),block=block,tokens=list(dict.fromkeys(m[1] for m in _variables(value)))))
         if prop=='font-family' and selector=='@font-face' and value!='[withheld]':
             self.names['font'].append(value.strip('"\''))
 
     def script(self,body):
         for m in IMPORT.finditer(body):
             self.link(m[1])
-        if RUNTIME.search(body) or re.search(r'\bclassName\s*=',body):
+        if RUNTIME.search(body) or MUTATIONS.search(body) or re.search(r'\bclassName\s*=',body):
             self.signals.add('runtime')
             self.gaps.add('runtime styles need browser coverage')
 
@@ -208,7 +236,7 @@ class _File:
         kind='script'
         self.signals.update(k for k,pattern in SIGNALS.items() if re.search(pattern,self.text,re.I))
         if ext in SHEETS:
-            kind='module' if '.module.' in self.path else ext[1:]
+            kind='module' if '.module.' in self.path.lower() else ext[1:]
             if kind!='css':
                 self.gaps.add('inspect compiled styles and source mapping')
         elif ext in MARKUP:
@@ -225,6 +253,8 @@ class _File:
                 parser.close()
                 if parser.open_style:
                     self.gaps.add('unterminated style tag')
+                if parser.open_script:
+                    self.gaps.add('unterminated script tag')
                 if ext not in ('.html','.htm'):
                     self.gaps.add('template or SVG needs rendered coverage')
                     self.script(self.text)
@@ -258,10 +288,15 @@ class _Markup(HTMLParser):
         for name in (attr.get('class') or '').split():
             if re.fullmatch(r'[\w-]{1,80}',name) and _public(name):
                 item.tags.add('.'+name)
-        if tag=='link' and ('stylesheet' in (attr.get('rel') or '').lower().split() or
-                            (attr.get('href') or '').split('?')[0].endswith('.css')):
-            item.link(attr.get('href') or '')
-            if attr.get('media') or 'disabled' in attr:
+        rel=(attr.get('rel') or '').lower().split()
+        if tag in ('link','style') and len(attrs)!=len(attr):
+            item.gaps.add('ambiguous style attributes')
+        if (tag=='style' or tag=='link' and 'stylesheet' in rel) and (
+                (attr.get('type') or '').strip().lower() not in ('','text/css')):
+            item.gaps.add('unsupported stylesheet type')
+        if tag=='link' and 'stylesheet' in rel:
+            item.link(attr.get('href') or '',stylesheet=True)
+            if attr.get('media') or 'disabled' in attr or 'alternate' in rel:
                 item.gaps.add('conditional stylesheet')
         if tag=='script':
             self.open_script=True
@@ -369,12 +404,28 @@ def _graph(files,sources,pages,gaps):
     for path,info in files.items():
         edges[path]=[]
         for raw in info['links']:
-            ref=dependency(path,raw,files,sources)
+            if PurePosixPath(raw).suffix.lower() in SHEETS:
+                # CSS requests cannot use the script resolver's extension and index fallbacks.
+                if raw.startswith('/'):
+                    candidates={posixpath.join(folder,posixpath.normpath(raw).lstrip('/')) for folder in sources}
+                else:
+                    candidates={posixpath.normpath(posixpath.join(posixpath.dirname(path),raw))}
+                matches={name for name in candidates if name in files}
+                if len(matches)>1:
+                    gaps.add(path+' ambiguous dependency root')
+                    continue
+                ref=next(iter(matches),None)
+            else:
+                ref=dependency(path,raw,files,sources)
             if not ref and info['kind']=='scss':
                 parent,name=posixpath.split(raw)
                 ref=dependency(path,posixpath.join(parent,'_'+name),files,sources)
             if ref:
                 edges[path].append(ref)
+                if info['sheet'] and not files[ref]['sheet']:
+                    gaps.add(path+' non-stylesheet import')
+            elif info['sheet']:
+                gaps.add(path+' unresolved stylesheet import')
             elif Path(raw).suffix.lower() not in {'.png','.jpg','.gif','.webp','.woff','.woff2','.ttf'}:
                 gaps.add(path+' unresolved dependency')
         gaps.update(path+' '+issue for issue in info['gaps'])
@@ -395,7 +446,7 @@ def _graph(files,sources,pages,gaps):
         parts={x.lower() for x in PurePosixPath(path).parts}
         if parts&VENDOR:
             ownership='third-party'
-        elif parts&GENERATED or '.min.' in path or re.search(r'@generated|do not edit',info['content'][:512],re.I):
+        elif parts&GENERATED or '.min.' in path.lower() or re.search(r'@generated|do not edit',info['content'][:512],re.I):
             ownership='generated'
         elif info['kind']=='module':
             ownership='component-specific'
@@ -426,6 +477,7 @@ def scan(root,sources,pages,cache=None):
     edits=[]
     components=defaultdict(set)
     tokens={}
+    token_pages=defaultdict(set)
     keys={}
     blocks={}
     families=defaultdict(list)
@@ -501,6 +553,7 @@ def scan(root,sources,pages,cache=None):
         if prop.startswith('--'):
             t=token(prop)
             t['definitions'].append(d['id'])
+            token_pages[prop].update(d['consumers'])
             for name in d['tokens']:
                 if name not in t['dependencies']:
                     t['dependencies'].append(name)
@@ -554,7 +607,7 @@ def scan(root,sources,pages,cache=None):
             flag(d,'deep-selector','Review selector nesting.')
         if re.fullmatch(r'\.[\w-]+',selector) and selector not in visible:
             flag(d,'unused-selector','Check dynamic, conditional and protected states.',classification='unverified')
-        if any(x[1]==',' and not value[x.end():].strip().strip(')') for x in VAR.finditer(value)):
+        if any(x[2]==',' and x.string[x.end():].lstrip(CSS_SPACE).startswith(')') for x in _variables(value)):
             flag(d,'empty-fallback','Verify whether an empty substitution is intentional.')
 
     # References are independent of textual order. Propagate downstream use to upstream tokens.
@@ -570,9 +623,11 @@ def scan(root,sources,pages,cache=None):
             flag(d,'circular-token','Resolve the cycle in the active theme.',severity='high')
         if key.startswith('--') and not tokens[key]['references']:
             flag(d,'unused-token','Check external and runtime token consumers.',classification='unverified')
-        for name in sorted({m[1] for m in VAR.finditer(d['value']) if m[2]==')'}):
-            if not tokens[name]['definitions']:
-                flag(d,'undefined-token','Check missing definitions and inherited values.',[name],severity='high')
+        for name in sorted({m[1] for m in _variables(d['value']) if m[2]==')'}):
+            missing=sorted(set(d['consumers'])-token_pages[name])
+            if missing or not tokens[name]['definitions']:
+                flag(dict(d,consumers=missing),'undefined-token','Check missing definitions and inherited values.',
+                     [name],severity='high')
     for t in tokens.values():
         t['consumers']=sorted(t['consumers'])
     for family,items in families.items():

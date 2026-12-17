@@ -1,5 +1,12 @@
 # Web Style System development status
 
+## V11.2 | Stylesheet discovery corrections on develop
+
+- style_scan.py distinguishes CSS spaces, quoted font names, inactive links, exact stylesheet URLs and conditional imports.
+- The scanner identifies missing token definitions per page and protects generated files and runtime changes.
+- tests/style_scan_test.py adds negative cases and checks safe shorthand parsing. All 28 scanner and 21 existing transaction tests passed.
+- CSS discovery remains a source review. No browser acceptance or application change.
+
 ## V11.2 | Style Health evidence corrections on develop
 
 - style_health.py rejects conflicting case counts and damaged history. It protects the previous index on a caught write error.
