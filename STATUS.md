@@ -1,5 +1,16 @@
 # Web Style System development status
 
+## V11.2 | Browser comparisons and cross-platform regression passed
+
+- Run 50087876536 tested 200c1b5 on develop. Chrome 158 verified 6 conditions for each of 2 operations.
+- Cleanup saved 12 bytes with 0 changed pixels. The shared color changed 32,253 approved pixels and 0 unexpected pixels.
+- docs/v11-2/chrome-158 records the 12 labeled training comparisons and trial.json. All hashes and changed pixel masks matched independently.
+- The 60 button cases passed. Chrome 151 on Windows passed required fields and pagination across all 5 preference states.
+- The isolated rerun passed 930 Python and 162 Node tests. Windows supplied all 5 Linux skips, including 4 file checks from run 50086524760.
+- The native preflight registered all 3 hooks. The sandbox denied NETLINK_ROUTE and the local driver was unavailable. No receipts.
+- .github/workflows/wss-v112-acceptance.yml now checks only the dashboard and a live browser rollback after an injected Cancel change.
+- All application approvals remain unchanged. Owner review and native delivery remain open.
+
 ## V11.2 | Correct the browser samples after measuring the failures
 
 - Run 50086945218 measured 14px and 15.390625px label clearance on the unmodified sample. The difference exceeded 1px.
