@@ -9,6 +9,7 @@ import re
 
 from phase1_inventory_test import Discovery, approval, attest_for_fixture, file_hash, gp, stage1, write_json
 import phase1_review as review
+import verify_buttons
 from verify_capture import request, chromium_binary
 
 
@@ -36,7 +37,7 @@ def run(driver, out):
             (out/name).write_text(
                 '<!doctype html><meta name="viewport" content="width=device-width"><style>'
                 'body{margin:0;padding:18px 12px}button{display:block;width:128px;height:36px;'
-                'border:none;font:600 14px/19px sans-serif;text-align:start;color:#fff;background:#204353}'
+                'border:none;padding:6px 16px;font:600 14px/19px sans-serif;text-align:center;color:#fff;background:#204353}'
                 f'</style><button class="{group["component"][1:]}">Exhibit {i+1}</button>',encoding="utf-8")
             group["viewport"] = [dict(width=w,height=480) for w in widths]
         case.plan["sourceFiles"]=5
@@ -103,18 +104,18 @@ def run(driver, out):
                 before = execute(measure)
                 post("execute/sync",script="const s=document.createElement('style');s.textContent=arguments[0];document.head.append(s);",
                      args=[stage1.build_stylesheet(case.data)])
-                if sheet:
-                    proposed=capture(sheet,f"proposal-{j}",row)
-                    assert measurements["font-size"]=="14px" and proposed["font-size"]=="16px"
+                proposed=capture(sheet,f"proposal-{j}",row)
+                sheet["callouts"][0]["buttonFacts"] = execute(
+                    verify_buttons.measurement() + "\nreturn buttonFacts(document.querySelector('button'))")
+                assert measurements["font-size"]=="14px" and proposed["font-size"]=="16px"
                 post("actions",actions=[dict(type="key",id="keyboard",actions=[
                     dict(type="keyDown",value="\ue004"),dict(type="keyUp",value="\ue004")])])
                 actual = execute(measure)
-                actual.pop("centerX")  # Left-aligned fixture
                 target = {k:before[k] for k in ("icons","width","height","padding")}
                 target.update(contrast=4.5,keyboardFocus=True,lines=1,clipped=False,
-                              overflowX=False,overflowY=False,centerY=0)
+                              overflowX=False,overflowY=False,centerX=0,centerY=0)
                 record = dict(actual=actual,target=target,condition=row["id"],
-                              notApplicable={k:"Standalone left-aligned button" for k in review.METRICS-actual.keys()})
+                                  notApplicable={k:"Standalone button" for k in review.METRICS-actual.keys()})
                 record["sheet"]=sheet["id"]
                 plans[row["component"][1:]]["occurrences"][row["id"]]=record
                 review.check_metrics(record)
