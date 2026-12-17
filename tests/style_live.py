@@ -27,7 +27,7 @@ body{margin:16px;background:white;color:#152334;font-family:sans-serif}
 h1{font-size:22px;margin:18px 0}
 button{display:inline-grid;box-sizing:border-box;align-items:center;justify-content:center;
 padding:12px 18px;min-height:48px;border:1px solid #154b78;border-radius:6px;
-background:white;color:#154b78;font:16px/1.4 sans-serif}
+background:white;color:#154b78;font:16px/1.375 sans-serif}
 .primary{background-color:var(--action);color:white}
 """
 ORIGINAL=CLEAN.replace(b'color:white',b'color:white;color:white')

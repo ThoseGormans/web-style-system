@@ -38,6 +38,12 @@ def fixture(recheck):
     <button style="display:inline-grid;grid-auto-flow:column">SHIFT<span>Up</span></button>
     """.replace('ICON',icon).replace('SHIFT',icon.replace('<svg','<svg style="position:relative;top:4px"'))
     if recheck:
+        # Use whole CSS pixels at both font sizes. Fit all 20 examples without shrinking targets.
+        html=html.replace('</style>', """
+        body{padding:2px;gap:2px}
+        button,div{margin:0}
+        button{line-height:1.375}
+        </style>""")
         html=html.replace('<button disabled aria-busy',
                           '<button style="display:inline-grid;grid-auto-flow:column" disabled aria-busy')
         html=html.replace('padding:10px 16px','padding:10px 17px')

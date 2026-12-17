@@ -7,13 +7,13 @@ permissions:
   contents: read
 jobs:
   browser:
-    if: github.repository == 'ThoseGormans/web-style-system' && github.event.repository.visibility == 'public' && github.event.before == '7fc4647da7b355c5c37507f82a3abac04acf696c'
+    if: github.repository == 'ThoseGormans/web-style-system' && github.event.repository.visibility == 'public' && github.event.before == '0e2b7534f087e24cff693d9535d73e10836400f7'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
-        track: [current, compatibility]
+        track: [current]
     env:
       BROWSER_TRACK: ${{ matrix.track }}
     steps:
@@ -36,53 +36,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [ "$BROWSER_TRACK" = current ]; then
-            export WSS_CHROMIUM_BINARY="$(command -v google-chrome)"
-            driver="$(command -v chromedriver)"
-          else
-            mkdir -m 700 "$RUNNER_TEMP/compat"
-            (
-              cd "$RUNNER_TEMP/compat"
-              python -B - <<'PY'
-          from pathlib import Path
-          from urllib.request import urlopen
-          from hashlib import md5
-          from base64 import b64encode
-          import subprocess
-          version = "151.0.7922.138"
-          for name in ("chrome", "chromedriver"):
-              zipfile = name + "-linux64.zip"
-              url = "https://storage.googleapis.com/chrome-for-testing-public/" + version + "/linux64/" + zipfile
-              with urlopen(url, timeout=90) as source:
-                  if source.url != url:
-                      raise RuntimeError("Unexpected origin")
-                  checksum = ",".join(source.headers.get_all("x-goog-hash", []))
-                  print("Archive integrity check",name,"hash header count",len(source.headers.get_all("x-goog-hash", [])))
-                  archive = source.read(350_000_001)
-                  summary=b64encode(md5(archive,usedforsecurity=False).digest()).decode()
-                  if "md5=" not in checksum:
-                      import json
-                      from urllib.parse import quote
-                      key=version+"/linux64/"+zipfile
-                      endpoint="https://storage.googleapis.com/storage/v1/b/chrome-for-testing-public/o/"+quote(key,safe="")
-                      with urlopen(endpoint,timeout=20) as metadata:
-                          record=json.load(metadata)
-                      if record["name"]!=key or int(record["size"])!=len(archive):
-                          raise RuntimeError("Unexpected object size or version")
-                      checksum="md5="+record["md5Hash"]
-                  if len(archive)>350_000_000 or "md5="+summary not in [field.strip() for field in checksum.split(",")]:
-                      raise RuntimeError("Incomplete Chrome for Testing archive")
-              with Path(zipfile).open("xb") as output:
-                  output.write(archive)
-              subprocess.run(["unzip", "-q", zipfile],check=True)
-              exe = Path(name+"-linux64",name).resolve(strict=True)
-              if version not in subprocess.check_output([exe,"--version"],text=True):
-                  raise RuntimeError("Unexpected compatibility version")
-          PY
-            )
-            export WSS_CHROMIUM_BINARY="$RUNNER_TEMP/compat/chrome-linux64/chrome"
-            driver="$RUNNER_TEMP/compat/chromedriver-linux64/chromedriver"
-          fi
+          export WSS_CHROMIUM_BINARY="$(command -v google-chrome)"
+          driver="$(command -v chromedriver)"
           "$WSS_CHROMIUM_BINARY" --version
           "$driver" --version
           "$driver" --port=9515 >"$RUNNER_TEMP/driver.log" 2>&1 &
@@ -102,43 +57,127 @@ jobs:
           else:
               raise SystemExit("No ready driver")
           PY
-          if [ "$BROWSER_TRACK" = current ]; then
-            python -B - <<'PY'
-          import sys,json,os,subprocess,re,tempfile,html
+            result=0
+            python -B tests/style_live.py http://127.0.0.1:9515 --output "$RUNNER_TEMP/results.json" --comparisons "$RUNNER_TEMP/pairs" || result=1
+            if [ "$result" = 0 ]; then
+              python -B - <<'PY'
           from pathlib import Path
-          sys.path.insert(0,"tests")
-          import button_browser as b,style_live as live,verify_buttons as buttons
-          def probe(label,source,w,h):
-              original=html.escape(b.fixture(True),quote=True)
-              page=b.viewport_page(w,h,True)
-              assert original in page
-              page=page.replace(original,html.escape(source,quote=True))
-              with tempfile.TemporaryDirectory() as tmp:
-                  p=Path(tmp)/'probe.html'
-                  p.write_text(page,encoding='utf8')
-                  raw=subprocess.check_output([os.environ['WSS_CHROMIUM_BINARY'],'--headless','--disable-background-networking',
-                        '--user-data-dir='+str(Path(tmp)/'profile'),'--virtual-time-budget=1000','--dump-dom',p.as_uri()],
-                        timeout=30,stderr=subprocess.DEVNULL)
-                  match=re.search(rb'MEASURE(\[.*?\])END',raw)
-                  assert match
-                  data=json.loads(match[1])
-                  checks=[buttons.grade(info,{}) for info in data[4:]]
-                  print('WSS_PROBE',label,w,data[:4],[(i+1,result['problems']) for i,result in enumerate(checks) if result['problems']])
-                  if w==320 and label in ('live-original','buttons-original','live-exact','buttons-exact'):
-                      print('WSS_FACTS',label,[(i+1,round(r['width'],2),round(r['height'],2),r['clear']) if r else None for i,r in enumerate(data[4:])])
-          sheet=live.ORIGINAL.decode()
-          def sample(font):
-              s=sheet.replace('16px/1.4 sans-serif',font)
-              return live.PAGE.format(title='Orders',label='Send order').replace('<link rel="stylesheet" href="actions.css">','<style>'+s+'</style>')
-          controls=b.fixture(True)
-          for name,font in [('original','16px/1.4 sans-serif'),('exact','16px/22px sans-serif'),('font','16px/1.4 "DejaVu Sans",sans-serif'),('both','16px/22px "DejaVu Sans",sans-serif')]:
-              probe('live-'+name,sample(font),320,710)
-              variant=controls.replace('16px/1.4 sans-serif',font)
-              for w,h in b.VIEWPORTS:
-                  probe('buttons-'+name,variant,w,h)
-              compact=variant.replace('padding:6px;display:flex','padding:2px;display:flex').replace('gap:4px;background','gap:2px;background').replace('margin:2px','margin:0')
-              probe('compact-'+name,compact,320,710)
+          from hashlib import sha256
+          import json, os
+          root=Path(os.environ["RUNNER_TEMP"])
+          data=json.loads((root/"results.json").read_text())
+          for phase in ("consolidate","shared"):
+              for key, expected in data[phase]["comparisonHashes"].items():
+                  path=root/"pairs"/(phase+"-"+key+".png")
+                  if sha256(path.read_bytes()).hexdigest()!=expected:
+                      raise SystemExit("Unexpected comparison digest")
+          if len(list((root/"pairs").glob("*.png")))!=12:
+              raise SystemExit("Missing comparison")
+          print("WSS_BROWSER",json.dumps(data,sort_keys=True))
+          # Preserve only the labeled training comparisons for the owner. Never include project or raw capture files.
+          from base64 import b64encode
+          from zlib import compress
+          if data["fictional"] is not True or not data["approvalUnchanged"]:
+              raise SystemExit("Unapproved source of evidence")
+          for phase in ("consolidate","shared"):
+              for page in ("orders","returns"):
+                  for width in (320,768,1280):
+                      key=page+"-"+str(width)
+                      path=root/"pairs"/(phase+"-"+key+".png")
+                      raw=path.read_bytes()
+                      if sha256(raw).hexdigest()!=data[phase]["comparisonHashes"][key] or len(raw)>100000:
+                          raise SystemExit("Unverified comparison")
+                      content=b64encode(compress(raw)).decode()
+                      for n in range(0,len(content),4096):
+                          print("WSS_TRAINING_PNG",path.name,n,content[n:n+4096])
           PY
-          else
-            python -B tests/preference_compatibility_test.py http://127.0.0.1:9515 Compatibility.test_inherited_controls -v
-          fi
+            fi
+            python -B tests/button_browser.py --recheck || result=1
+            exit "$result"
+  compatibility:
+    if: github.repository == 'ThoseGormans/web-style-system' && github.event.repository.visibility == 'public' && github.event.before == '0e2b7534f087e24cff693d9535d73e10836400f7'
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Verify inherited controls with Chrome for Testing 151
+        shell: python
+        run: |
+          import os,sys,subprocess,json,time
+          from zipfile import ZipFile
+          from pathlib import Path
+          repo=Path.cwd()
+          pin="Pillow==13.0.0"
+          assert pin in (repo/"tools/requirements-docs.txt").read_text().splitlines()
+          subprocess.run([sys.executable,"-m","pip","install","--no-cache-dir","--disable-pip-version-check",
+                          "--only-binary=:all:","--no-deps",pin],check=True)
+          location=Path(os.environ["RUNNER_TEMP"])/"compat"
+          location.mkdir()
+          os.chdir(location)
+          from urllib.request import urlopen
+          from hashlib import md5
+          from base64 import b64encode
+          version = "151.0.7922.138"
+          for name in ("chrome", "chromedriver"):
+              zipfile = name + "-win64.zip"
+              url = "https://storage.googleapis.com/chrome-for-testing-public/" + version + "/win64/" + zipfile
+              with urlopen(url, timeout=90) as source:
+                  if source.url != url:
+                      raise RuntimeError("Unexpected origin")
+                  checksum = ",".join(source.headers.get_all("x-goog-hash", []))
+                  print("Archive integrity check",name,"hash header count",len(source.headers.get_all("x-goog-hash", [])))
+                  archive = source.read(350_000_001)
+                  summary=b64encode(md5(archive,usedforsecurity=False).digest()).decode()
+                  if "md5=" not in checksum:
+                      import json
+                      from urllib.parse import quote
+                      key=version+"/win64/"+zipfile
+                      endpoint="https://storage.googleapis.com/storage/v1/b/chrome-for-testing-public/o/"+quote(key,safe="")
+                      with urlopen(endpoint,timeout=20) as metadata:
+                          record=json.load(metadata)
+                      if record["name"]!=key or int(record["size"])!=len(archive):
+                          raise RuntimeError("Unexpected object size or version")
+                      checksum="md5="+record["md5Hash"]
+                  if len(archive)>350_000_000 or "md5="+summary not in [field.strip() for field in checksum.split(",")]:
+                      raise RuntimeError("Incomplete Chrome for Testing archive")
+              with Path(zipfile).open("xb") as output:
+                  output.write(archive)
+              with ZipFile(zipfile) as archive_file:
+                  archive_file.extractall()
+          binary=Path("chrome-win64","chrome.exe").resolve(strict=True)
+          driver=Path("chromedriver-win64","chromedriver.exe").resolve(strict=True)
+          os.environ["WSS_CHROMIUM_BINARY"]=str(binary)
+          driver_version=subprocess.check_output([driver,"--version"],text=True).strip()
+          if version not in driver_version:
+              raise RuntimeError("Unexpected compatibility version")
+          print(driver_version,flush=True)
+          p=subprocess.Popen([driver,"--port=9515"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+          try:
+              deadline=time.monotonic()+10
+              while time.monotonic()<deadline and p.poll() is None:
+                  try:
+                      with urlopen("http://127.0.0.1:9515/status",timeout=1) as r:
+                          if json.load(r)["value"]["ready"] is True:
+                              break
+                  except OSError:
+                      pass
+                  time.sleep(0.1)
+              else:
+                  raise SystemExit("No ready driver")
+              result=subprocess.run([sys.executable,"-B","tests/preference_compatibility_test.py","http://127.0.0.1:9515",
+                                     "Compatibility.test_inherited_controls","-v"],cwd=repo,text=True,capture_output=True)
+              print(result.stdout,result.stderr)
+              if result.returncode or "Ran 1 test" not in result.stderr or result.stderr.strip().splitlines()[-1]!="OK":
+                  raise SystemExit("Missing passing Chromium 151 compatibility result")
+          finally:
+              p.terminate()
+              p.wait(timeout=10)

@@ -1,5 +1,15 @@
 # Web Style System development status
 
+## V11.2 | Correct the browser samples after measuring the failures
+
+- Run 50086945218 measured 14px and 15.390625px label clearance on the unmodified sample. The difference exceeded 1px.
+- tests/style_live.py uses a 22px line at 16px. tests/button_browser.py also scales the line for 32px text.
+- The recheck page reduces only outer spacing between samples. All 20 controls, expected defects, viewports and rule thresholds remain.
+- 37 focused tests passed. The original button sample and the recheck control markup stayed identical.
+- Both Chrome 151 downloads passed integrity checks. The Linux driver could not open the session.
+- .github/workflows/wss-v112-acceptance.yml moves that compatibility check to Windows and retests the 2 corrected samples on Ubuntu.
+- Keep the completed Windows file checks and single-button result. Record final results and remove the temporary workflow after testing.
+
 ## V11.2 | Native Windows passed and browser diagnostics remain open
 
 - GitHub Actions run 50086524760 tested the 4 Windows file handle cases. All 4 passed on windows-2025 without skips.
