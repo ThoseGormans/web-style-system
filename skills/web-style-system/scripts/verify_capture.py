@@ -317,6 +317,10 @@ def _capture(settings, ctx, revision, rules):
         if mapping:
             from usability_measure import PASSIVE, readings
             script=PASSIVE+'\n'+MEASURE
+        queries=settings.get('_cascadeProbes')
+        if queries:
+            cascade=Path(__file__).with_name('style_cascade.js').read_text(encoding='utf8')
+            script=cascade+'\n'+script.replace('const measurement={ready:', 'const measurement={styleObservation:styleCascade(arguments[3]),ready:')
         args=[]
         for r in rules:
             arg={"selector":r["rule"]["selector"],"names":list(r["expected"])}
@@ -351,7 +355,7 @@ def _capture(settings, ctx, revision, rules):
                 observed=request(driver,"GET",base+"/url")
                 require(observed!="data:,","Unexpected navigation. Browser reported its blank startup URL. Check the local driver log.")
                 require(observed==url,"Unexpected navigation. Review the local route.")
-                data=execute(script,[args,x,top])
+                data=execute(script,[args,x,top]+([queries] if queries else []))
                 require(data["safe"],"Private or embedded content. Supply sanitized evidence for manual review.")
                 if data["ready"] and data["y"]==top:
                     break
@@ -369,6 +373,14 @@ def _capture(settings, ctx, revision, rules):
                         k:v for k,v in measured.items() if current.get(k)==v}
             return data
         first=measure(y)
+        # Only a trusted, in-process capture adapter can request active fixture checks.
+        collect=settings.get('_styleCapture')
+        if callable(collect):
+            require(engine=='chrome' and not x and not y,'Unsupported preservation context.')
+            record=collect(driver,base,execute,measure,first)
+            if queries:
+                record['styleObservation']=first['styleObservation']
+            return dict(**record,context=ctx,revision=revision,engineVersion=caps['browserVersion'])
         extent=first["extent"]
         offsets=scroll_offsets(ctx,extent)
         images=[]
@@ -385,6 +397,8 @@ def _capture(settings, ctx, revision, rules):
             images.append(base64.b64decode(frame,validate=True))
             require(measure(position)==result,"Measurements changed during capture.")
         extra={}
+        if queries:
+            extra["styleObservation"]=first["styleObservation"]
         if settings.get('_probe') and engine=='chrome':
             from preference_behavior import check
             proof=check((driver,base),settings['_probe'])
@@ -469,6 +483,8 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None,captures=Non
         if lists:
             settings=dict(settings,syntheticLists=plan.get('fictional') is True and model.get('fixture') is True
                           and bool(plan.get('standard',{}).get('sha256')))
+        if settings.get('_cascade'):
+            settings=dict(settings,_cascadeProbes=settings['_cascade'].get(key))
         args=(settings,ctx,revision,[rule for rule,_ in selected])
         observed=capture(*args) if captures is None else captures.submit(capture,*args).result()
         offsets=scroll_offsets(ctx,observed["extent"])
@@ -490,6 +506,8 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None,captures=Non
             atomic(path,data)
             result["images"].append(dict(path=path.name,sha256=file_hash(path)))
         result.update(engineVersion=observed["engineVersion"],extent=observed["extent"],offsets=offsets)
+        if 'styleObservation' in observed:
+            result['styleObservation']=observed['styleObservation']
         if 'preferenceObservation' in observed:
             result['preferenceObservation']=observed['preferenceObservation']
         if settings.get('_usability') and observed.get('usability'):

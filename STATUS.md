@@ -1,5 +1,13 @@
 # Web Style System development status
 
+## V11.2 | Full-page comparisons and scoped capture
+
+- style_preserve.py freezes full pages and compares layout, behavior, accessibility and pixels. It rejects incomplete or altered evidence.
+- style_render.py isolates approved static documents on loopback. verify_capture.py and style_cascade.js add opt-in browser observations.
+- tests/style_preserve_test.py and tests/style_cascade.test.mjs cover protected originals, missed checks, changed controls, scope and CSS precedence.
+- 45 Python and 2 Node tests passed, including simulated driver and real loopback checks. Current ChromeDriver remains unverified.
+- No client installation, project permission, prior approval or release change.
+
 ## V11.2 | Stylesheet discovery corrections on develop
 
 - style_scan.py distinguishes CSS spaces, quoted font names, inactive links, exact stylesheet URLs and conditional imports.
