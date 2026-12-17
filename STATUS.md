@@ -1,5 +1,13 @@
 # Web Style System development status
 
+## V11.1 | Current browser and native editor preflight from b3b08ad
+
+**Acceptance remains pending.** The 3 reviewed project hooks loaded with the watcher off.
+The host denied editor sandbox startup. The standalone Chromium executable and driver were unavailable.
+See [validation](VALIDATION.md) for the exact limits and [owner review](docs/v11-1/README.md) for previous captures.
+
+This checkpoint updates STATUS.md and VALIDATION.md only. It preserves all earlier evidence and approval records.
+
 ## V11.1 | Rendered verification follow-up from 44e2af5
 
 [Owner review and captures](docs/v11-1/README.md) · [Validation and open checks](VALIDATION.md)

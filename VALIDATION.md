@@ -1,5 +1,45 @@
 # Package validation
 
+## V11.1 | Native preflight on b3b08ad
+
+**Open.** This attempt produced 0 native edits and 0 native receipts.
+The [earlier embedded browser evidence](docs/v11-1/README.md) remains separate.
+No application changes, deployment, branch merge or owner acceptance occurred.
+
+The disposable installation used Codex CLI 0.172.0-alpha.2, Node 24.24.0 and Python 3.12.16.
+The loopback training page returned HTTP 200. The project preference was enabled.
+Codex confirmed exactly 3 trusted project commands for PostToolUse, Stop and Interrupt.
+The installed self-test confirmed the adapter configuration. The native preflight returned exit 2.
+
+| Check | Result |
+|---|---|
+| Current Chromium via tests/button_browser.py --recheck | Launcher present, executable missing. No rendered output. |
+| tests/button_live.py on loopback port 9515 | Driver refused session startup. No repair attempted. |
+| Host and watcher | Hooks loaded, watcher inactive |
+| Empty editor thread | Sandbox unavailable. The filesystem helper reported NETLINK_ROUTE permission denial. |
+| Ready for reference | False |
+| Live enforcement | Unverified |
+
+The training page, approval files, stylesheet and plan stayed identical to the original fixture.
+Stopped the temporary server and removed the disposable adapter and trust settings.
+A fresh hook listing returned 0 hooks.
+
+Focused regression tests passed 17 Node cases and 56 Python cases.
+The dedicated Chromium compatibility case was skipped. No test failed.
+The Python selection covered verify_host, verify_demo, button_standard, correction_capture, correction_pipeline and preference_compatibility.
+Node covered button geometry and the correction dashboard.
+These tests do not establish native editor delivery.
+
+### Remaining acceptance work
+
+1. Use a compatible local Codex host with the standard sandbox enabled.
+2. Run the [driver checks](#outstanding-driver-validation) against a matching current browser and dedicated driver.
+3. Follow the [native procedure](V2-CODEX-HANDOFF.md#2-prepare-a-separate-editing-session) on this feature branch.
+4. Require a started editor session, loaded hooks, inactive watcher and ready driver before reference capture.
+5. Record each ordinary edit, fresh receipt, screenshot comparison and source digest. Check for duplicates.
+6. Keep the button test's direct hook calls separate from real editor delivery. Preserve the earlier results.
+7. Request owner acceptance only after both live checks pass.
+
 ## V11.1 | Viewports and automatic correction from 44e2af5
 
 [Visual review](docs/v11-1/README.md) · [Rendered observations](docs/v11-1/observations.json)
