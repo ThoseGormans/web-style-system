@@ -3,6 +3,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from time import perf_counter
 import re
+
 import verify_state as vs
 from verify_state import digest, local, require, load, save
 
@@ -77,39 +78,53 @@ def definitions(report,entry,model):
 
 
 def applicable(plan,model):
-    """Use the original approved selector and resolved properties as the authority for rendered checks."""
+    """Limit collection to each effective page, state and approved property."""
+    from governance_decisions import for_page
     expected={}
     if not model:
         return expected
+    registry=model.get('governance')
+    standard=digest(model['style'])
     for page in plan['pages']:
-        from governance_decisions import for_page
-        effective=for_page(model,model.get('governance'),page['id'])
+        page_id=page['id']
+        effective=for_page(model,registry,page_id)
+        state=vs.context(plan,page)['state']
         for rule in effective['style']['rules']:
             spec=rule.get('rule',{})
             if rule['id'] not in page['rules'] or not spec.get('selector'):
                 continue
+            if rule.get('pages') and page['route'] not in rule['pages']:
+                continue
+            if spec.get('controlColorScope') and spec['controlColorScope'].get('state')!=state:
+                continue
+            decision=registry['rules'][page_id][rule['id']]['decision'] if registry else standard
             for prop,value in (rule.get('expected') or {}).items():
-                key=(page['id'],spec['selector'],prop)
-                require(key not in expected or expected[key]==value,'Resolve competing approved properties.')
-                expected[key]=value
+                key=(page_id,spec['selector'],prop)
+                detail=dict(expected=value,tolerance=rule.get('tolerance',{}).get(prop),
+                            rule=rule['id'],approval=decision)
+                require(key not in expected or expected[key]==detail,'Resolve competing approved properties.')
+                expected[key]=detail
     return expected
 
 
-def probes(report,plan,model,page):
+def probes(report,plan,model,page,approved=None):
     result=[]
-    for (key,selector,prop),expected in applicable(plan,model).items():
+    if approved is None:
+        approved=applicable(plan,model)
+    for (key,selector,prop),detail in approved.items():
         if key!=page or not re.fullmatch('[a-z][a-z-]*',prop):
             continue
         rows=[d for d in report['declarations'] if d['property']==prop and page in d['consumers']]
         if len(rows)>200 or len(result)>=200:
             raise ValueError('Divide large cascade reviews into smaller conditions.')
-        result.append(dict(selector=selector,property=prop,expected=expected,
+        result.append(dict(selector=selector,property=prop,**detail,
                            candidates=[{k:d[k] for k in ('id','selector','value','important','path','line')}
                                        for d in rows]))
     return result
 
 
 def resolve(report,queries,observation,page):
+    from verify_capture import matches as conforms
     if not observation or len(observation.get('findings',[]))!=len(queries):
         report['gaps'].append('Missing cascade observations on '+page)
         return
@@ -130,11 +145,14 @@ def resolve(report,queries,observation,page):
             continue
         winner=q['candidates'][obs['winner']]
         contenders=[q['candidates'][m['index']] for m in obs['matches']]
+        exceptions=[row['id'] for row in report.get('exceptions',[]) if page in row['pages']
+                    and row['rule']==q.get('rule') and row['status'] in ('Active','Expiring')]
         proof=dict(winner=winner,contenders=contenders,observed=obs['value'],expected=q['expected'],
+                   exceptions=exceptions,rule=q.get('rule'),approval=q.get('approval'),tolerance=q.get('tolerance'),
                    reason='Author importance, ID, class, type specificity, then active CSSOM order',
                    ranks=[m['rank'] for m in obs['matches']],page=page)
         report.setdefault('proof',[]).append(proof)
-        if obs['value']!=q['expected']:
+        if not conforms(obs['value'],q['expected'],q.get('tolerance')):
             kind='confirmed-conflict' if len(contenders)>1 else 'rendered-deviation'
             report['findings'].append(issue(kind,winner['path'],q['property'],[page],
                 'Review the winning declaration against the scoped approval.',line=winner['line'],
@@ -189,6 +207,8 @@ def inspect(root,home,plan,current,model,*,full=False):
     data['metrics']['dependencyMs']=round((perf_counter()-dependency_start)*1000,3)
     keys={d['location'] for d in authority['definitions']}
     proposed=[d for d in data['declarations'] if d['id'] not in keys and d['property'].startswith('--')]
+    if proposed:
+        data['gaps'].append('Review token definitions outside the maintained entry')
     for d in proposed:
         data['findings'].append(issue('external-token',d['path'],d['property'],d['consumers'],
                                'Reconcile the token with the master entry.',line=d['line'],selector=d['selector']))
@@ -330,7 +350,8 @@ def hook_scan(root,home,plan,current,model,settings,affected):
         static_findings(data,record)
     else:
         data['gaps'].append('Review and bind the central stylesheet before enforcement')
-    queries={p:probes(data,plan,model,p) for p in affected}
+    approved=applicable(plan,model)
+    queries={p:probes(data,plan,model,p,approved) for p in affected}
     return data,dict(settings,_cascade=queries)
 
 
@@ -362,9 +383,10 @@ def finish(home,report,pages,queries,edit):
     if not report.get('proof'):
         m.pop('conflicts',None)
     if len(pages)==len(report['pages']) and not report['gaps'] and verified==len(pages):
-        covered={p['winner']['id'] for p in report.get('proof',[])}
+        covered={(p['winner']['id'],p['page']) for p in report.get('proof',[])}
         report['complete']=bool(covered) and not issues and not report['findings'] and all(
-            d['id'] in covered for d in report['declarations'])
+            d['consumers'] and all((d['id'],page) in covered for page in d['consumers'])
+            for d in report['declarations'])
         if report['complete']:
             m['compliant']=m['assessed']
     if report.get('extra') and verified!=report['extra'].get('capturedPages'):

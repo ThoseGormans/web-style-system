@@ -4,6 +4,13 @@ function styleCascade(probes) {
   const sheets=[...document.styleSheets,...(document.adoptedStyleSheets||[])];
   let incomplete=false, order=0, runtime=0;
   const rules=[];
+  // CSSOM serializes opaque hex colors as rgb(). Never evaluate page-supplied CSS.
+  function sameValue(source,literal){
+    if(source===literal)return true;
+    if(!/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(source))return false;
+    const hex=source.length===4 ? source.slice(1).split('').map(x=>x+x).join('') : source.slice(1);
+    return 'rgb('+hex.match(/../g).map(x=>parseInt(x,16)).join(', ')+')'===literal;
+  }
   function walk(sheet) {
     try {
       if(sheet.disabled || (sheet.media?.mediaText && !matchMedia(sheet.media.mediaText).matches))return;
@@ -40,7 +47,7 @@ function styleCascade(probes) {
         // Rank only an unambiguous, simple author cascade. Other contexts need browser inspection.
         const simple=/^(?:[a-zA-Z][\w-]*|\*)?(?:[.#][\w-]+)*$/;
         const indices=candidates.flatMap((c,i)=>c.selector===rule.selectorText &&
-          c.value===literal && !!c.important===(rule.style.getPropertyPriority(property)==='important')?[i]:[]);
+          sameValue(c.value,literal) && !!c.important===(rule.style.getPropertyPriority(property)==='important')?[i]:[]);
         if(indices.length!==1||!simple.test(rule.selectorText)||/^(inherit|revert|unset|initial)/.test(literal)) {
           uncertain=true;
           continue;

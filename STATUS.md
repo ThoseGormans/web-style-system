@@ -1,5 +1,12 @@
 # Web Style System development status
 
+## V11.2 | Page-specific conflict checks
+
+- style_authority.py applies scope, exception and tolerance rules before reporting conflicts. It tracks evidence per affected consumer.
+- style_cascade.js compares browser-normalized CSS values and reports uncertain winners as unverified.
+- tests/style_cascade.test.mjs and tests/style_workflow_test.py cover equivalent colors, precedence, exceptions and missing pages.
+- 34 Python tests and 5 Node tests passed after corrections. Browser observations in these tests used fixtures.
+
 ## V11.2 | Read-only discovery and selected semantic tokens
 
 - style_scan.py and styles.py discover initial sources without an installation, hook, standard or write permission.

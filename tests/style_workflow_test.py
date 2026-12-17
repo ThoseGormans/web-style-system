@@ -156,3 +156,73 @@ class Owner(fixtures.Command):
                 sa.resolve(row,[query],obs,'orders')
                 self.assertTrue(row['gaps'])
                 self.assertFalse(row.get('proof'))
+
+    def test_scoped_tolerance_and_exception_details_reach_the_report(self):
+        from datetime import datetime,timezone,timedelta
+        from governance_decisions import bindings
+        plan,current,model,_=styles.state(self.root,self.home)
+        standard=model['style']['rules'][0]
+        standard['tolerance']={'font-size':0.25}
+        registry=bindings(plan,model)
+        active=registry['orders'][standard['id']]
+        now=datetime.now(timezone.utc)
+        record=dict(page='orders',rule=standard['id'],reason='Training exception',id='example',
+                    context=active['context'],conditions=active['conditions'],version=active['version'],
+                    decision=active['decision'],at=(now-timedelta(days=1)).isoformat(),
+                    expires=(now+timedelta(days=45)).isoformat(),revoked=None)
+        model['governance']=dict(rules=registry,exceptions=[record])
+        report=sa.inspect(self.root,self.home,plan,current,model,full=True)
+        exception,=report['exceptions']
+        self.assertEqual(exception['status'],'Active')
+        self.assertEqual(exception['approval'],active['decision'])
+        self.assertEqual(exception['condition']['theme'],'light')
+        self.assertEqual(exception['standard'],{'font-size':'16px'})
+        query,=sa.probes(report,plan,model,'orders')
+        query['candidates']=[dict(path='a.css',line=1,id='a'),dict(path='b.css',line=2,id='b')]
+        obs=dict(incomplete=False,sheets=2,shadows=0,runtime=0,findings=[dict(winner=1,
+            matches=[dict(index=1,rank=[0,1,0,0,1]),dict(index=0,rank=[0,0,0,1,0])],value='16.2px')])
+        sa.resolve(report,[query],obs,'orders')
+        self.assertFalse(any(f['kind']=='confirmed-conflict' for f in report['findings']))
+        obs['findings'][0]['value']='14px'
+        sa.resolve(report,[query],obs,'orders')
+        issue=report['findings'][-1]
+        self.assertEqual(issue['kind'],'confirmed-conflict')
+        self.assertEqual(issue['proof']['winner']['path'],'b.css')
+        self.assertEqual(issue['proof']['exceptions'],['example'])
+        self.assertEqual(issue['proof']['rule'],standard['id'])
+        self.assertEqual(issue['proof']['approval'],active['decision'])
+        self.assertEqual(len(issue['proof']['contenders']),2)
+
+    def test_restricted_rule_is_not_probed_outside_its_scope(self):
+        plan,current,model,_=styles.state(self.root,self.home)
+        data=self.info()
+        model['style']['rules'][0]['pages']=['/orders.html']
+        self.assertEqual(len(sa.probes(data,plan,model,'orders')),1)
+        self.assertEqual(sa.probes(data,plan,model,'returns'),[])
+        model['style']['rules'][0]['rule']['controlColorScope']={'state':'disabled'}
+        self.assertEqual(sa.probes(data,plan,model,'orders'),[])
+
+    def test_consumer_coverage_requires_every_page_for_the_same_declaration(self):
+        sample=self.info()
+        d=dict(sample['declarations'][2],consumers=['orders','returns'])
+        other=dict(sample['declarations'][3],consumers=['returns'])
+        sample.update(declarations=[d,other],findings=[],pages={'orders':[], 'returns':[]},gaps=[])
+        pages=[]
+        queries={}
+        for key,winner in [('orders',d),('returns',other)]:
+            queries[key]=[dict(property='padding',selector='th',expected='16px',candidates=[winner])]
+            observation=dict(sheets=1,runtime=0,shadows=0,incomplete=False,
+                             findings=[dict(value='16px',winner=0,matches=[dict(index=0,rank=[0,0,0,1,0])])])
+            pages.append(dict(page=key,styleObservation=observation,checks=[dict(outcome='Match')]))
+        sa.finish(self.home,sample,pages,queries,dict(affected=list(queries)))
+        self.assertFalse(sample['complete'])
+        self.assertNotIn('compliance',style_health.read(self.home)['current']['metrics'])
+
+    def test_css_bound_only_through_an_external_root_requires_resolution(self):
+        for p in self.plan['pages']:
+            path=self.root/p['file']
+            path.write_text('<link rel="stylesheet" href="other.css">'+path.read_text())
+        (self.root/'site/other.css').write_text(':root{--other:20px}')
+        row=self.invoke('scan')
+        self.assertIsNone(row['review'])
+        self.assertTrue(row['gaps'])
