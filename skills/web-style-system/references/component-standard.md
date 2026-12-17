@@ -1,5 +1,7 @@
 # Approving and testing the site's components
 
+Apply [Button Alignment and Padding](button-alignment.md) to every action. Verify the rendered content before owner review.
+
 Use this guide in a Phase 1 owner review and when building or verifying a page. A table can use the right font while its last column sits under the wrong header. An amount can use the right currency symbol while the system has rounded away its value. Give the designer a visible specimen and give QA a known input and expected result for the same rule.
 
 <a id="what-to-approve-in-step-1"></a>

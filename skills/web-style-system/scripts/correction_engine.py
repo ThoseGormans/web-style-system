@@ -51,6 +51,15 @@ def proposal(root,current,model,data,permission,key,targets):
                 and check['binding']['decision']==decision['decision'],
                 'Check rule authorization, variant and current decision.')
         require((page,rule) not in active,'An active exception covers this rule.')
+        if 'button' in check and prop=='font-size':
+            require(check['button']['status']=='Match' and
+                    check['expected'][prop].endswith('px') and check['observed'][prop].endswith('px')
+                    and float(check['expected'][prop][:-2]) >= float(check['observed'][prop][:-2]),
+                    'Do not shrink a button label to make content fit.')
+        if check.get('button',{}).get('status')=='Adjust':
+            require(prop in {'padding','padding-left','padding-right','padding-top','padding-bottom',
+                             'gap','column-gap','align-items','justify-content','text-align'},
+                    'Repair button geometry only through approved spacing or alignment.')
         observations.add((check['observed'][prop],check['expected'][prop]))
         pages.add(page)
     require(len(observations)==1,'Conflicting approved variants or observations.')

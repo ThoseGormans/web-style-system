@@ -24,8 +24,12 @@ def context_line(page):
 
 
 def detail(page,check):
+    button=check.get('button',{})
+    facts=button.get('facts')
+    geometry=['Button '+button['status']+' | Inside clearance L/R/T/B (px) '+
+              ' / '.join(f'{v:.2f}' for v in facts['clear'])] if facts else []
     return [f'{check["id"]} | {check["outcome"]}',"Approved: "+values(check["expected"]),
-            "Rendered: "+values(check["observed"]),check["reason"]]
+            "Rendered: "+values(check["observed"]),check["reason"],*geometry]
 
 
 def explanation(data,page):

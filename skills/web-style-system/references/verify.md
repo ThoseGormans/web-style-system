@@ -1,5 +1,7 @@
 # Verify one edited page
 
+Apply [Button Alignment and Padding](button-alignment.md) to every action. Verify the rendered content before owner review.
+
 Use this mode during page development after the owner approves Phase 1. It answers: **Does this updated page use the approved styles correctly?** It does not repeat style discovery or require the full Phase 2 audit. Read the [assistant capability guidance](assistant-compatibility.md) and project instructions first. Use [VERIFY-PAGE.md](../templates/VERIFY-PAGE.md) for a portable request.
 
 ## Invocation and scope

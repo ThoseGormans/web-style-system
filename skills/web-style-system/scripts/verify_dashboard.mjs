@@ -451,12 +451,12 @@ function finding(r,c){
         c.before&&fileLink('Before this edit',c.before),link('All '+r.checks.length+' findings',()=>openFindings(r),'right'))));
   function timeline(issue){
     const property=issue.properties[0];
-    const label=c.visual||c.access||Object.keys(c.expected||{}).length>1?'Issue history · '+property:'Issue history';
+    const label=c.button||c.visual||c.access||Object.keys(c.expected||{}).length>1?'Issue history · '+property:'Issue history';
     const events=issue.events.map((event,i)=>{
       const row=byId.get(event.id);
       const selected=event.index;
       const result=row.checks[selected];
-      const observed=property==='actionGroup'?result?.layout?.arrangement:property==='image'?result?.visual?.status:
+      const observed=property==='buttonGeometry'?result?.button?.status:property==='actionGroup'?result?.layout?.arrangement:property==='image'?result?.visual?.status:
         result?.access?.find(a=>property===('WCAG '+a.criterion+' '+a.check))?.status||result?.observed?.[property];
       return button('event '+(i===issue.events.length-1?'last':''),()=>go('Edit',row.id,selected),
         symbol(event.type==='Fixed'?'pass':'adjust',18),span('meta',editLabel(row)),b(event.type),
@@ -465,6 +465,9 @@ function finding(r,c){
     return div('pad',heading(label),div('sub',issue.occurrences+' occurrences · '+issue.returns+' returns · '+(issue.pages.length?1:0)+' open'),events);
   }
   const aside=div('sheet timeline',issues.map(timeline),
+    c.button&&div('pad',heading('Button geometry · '+c.button.status),
+      p(c.button.problems.join(', ')),c.button.facts&&p('Inside clearance in px (left, right, top, bottom) · '+
+        c.button.facts.clear.map(x=>x.toFixed(1)).join(' / '))),
     c.layout&&div('pad',heading('Action pair'),p(c.reason)),
     div('pad decision',h('h3','',example && c.status==='Adjust'?'Review the shared header':'Next action'),
       p(example&&demo?'All three pages import header.css through table.css. Check the first heading against the approved size.':action(r)),
@@ -656,6 +659,15 @@ function paint(focus){
     body.append(toolbar('Edit history',note));
     body.append(...scope().filter(Boolean),...notices,stats(m),...[strip(current,data.latest)].flat(Infinity).filter(Boolean),
       div('low',inventory(),attention()),div('meta statusbar row','Source · Edit journal, validated receipts and browser evidence',link('Metric definitions',()=>go('Trends')),link('Browse findings',()=>go('Findings'))));
+    if(data.buttons){
+      const k=data.buttons;
+      const ratio=(n,total)=>total?n+' / '+total+' ('+Math.round(n*100/total)+'%)':'Unknown';
+      body.append(div('sheet pad',heading('Button quality · all fresh checks'),
+        p('Alignment compliance · '+ratio(k.aligned,k.measured)+' · Padding compliance · '+ratio(k.padded,k.measured)),
+        p('Clipping · '+(k.measured?k.clipped:'Unknown')+' · Avoidable wraps · '+(k.measured?k.wrapped:'Unknown')+
+          ' · Unverified · '+k.unknown),
+        p('Verified automatic repairs / attempts · '+ratio(k.verified,k.attempts))));
+    }
     if(data.requiredFields!==undefined)body.append(requiredFieldsView(data.requiredFields));
     if(governance){
       body.append(disclosure('Latest verification details',...hero()));

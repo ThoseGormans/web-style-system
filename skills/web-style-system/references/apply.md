@@ -1,5 +1,7 @@
 # Build, align, and verify
 
+Apply [Button Alignment and Padding](button-alignment.md) to every action. Verify the rendered content before owner review.
+
 For a read-only check of one edited page after Phase 1 approval, use [Verify mode](verify.md). It does not require a full page audit or authorize source changes. This document governs implementation and any expressly authorized corrections requested with `verify and fix`. That focused mode uses the implementation/check requirements below but retains Verify's report outputs; it does not automatically produce the full Phase 3 package or release prompt.
 
 ## Required field handoff

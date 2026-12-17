@@ -1,5 +1,128 @@
 # Package validation
 
+## V11.1 | Native preflight on b3b08ad
+
+**Open.** This attempt produced 0 native edits and 0 native receipts.
+The [earlier embedded browser evidence](docs/v11-1/README.md) remains separate.
+No application changes, deployment, branch merge or owner acceptance occurred.
+
+The disposable installation used Codex CLI 0.172.0-alpha.2, Node 24.24.0 and Python 3.12.16.
+The loopback training page returned HTTP 200. The project preference was enabled.
+Codex confirmed exactly 3 trusted project commands for PostToolUse, Stop and Interrupt.
+The installed self-test confirmed the adapter configuration. The native preflight returned exit 2.
+
+| Check | Result |
+|---|---|
+| Current Chromium via tests/button_browser.py --recheck | Launcher present, executable missing. No rendered output. |
+| tests/button_live.py on loopback port 9515 | Driver refused session startup. No repair attempted. |
+| Host and watcher | Hooks loaded, watcher inactive |
+| Empty editor thread | Sandbox unavailable. The filesystem helper reported NETLINK_ROUTE permission denial. |
+| Ready for reference | False |
+| Live enforcement | Unverified |
+
+The training page, approval files, stylesheet and plan stayed identical to the original fixture.
+Stopped the temporary server and removed the disposable adapter and trust settings.
+A fresh hook listing returned 0 hooks.
+
+Focused regression tests passed 17 Node cases and 56 Python cases.
+The dedicated Chromium compatibility case was skipped. No test failed.
+The Python selection covered verify_host, verify_demo, button_standard, correction_capture, correction_pipeline and preference_compatibility.
+Node covered button geometry and the correction dashboard.
+These tests do not establish native editor delivery.
+
+### Remaining acceptance work
+
+1. Use a compatible local Codex host with the standard sandbox enabled.
+2. Run the [driver checks](#outstanding-driver-validation) against a matching current browser and dedicated driver.
+3. Follow the [native procedure](V2-CODEX-HANDOFF.md#2-prepare-a-separate-editing-session) on this feature branch.
+4. Require a started editor session, loaded hooks, inactive watcher and ready driver before reference capture.
+5. Record each ordinary edit, fresh receipt, screenshot comparison and source digest. Check for duplicates.
+6. Keep the button test's direct hook calls separate from real editor delivery. Preserve the earlier results.
+7. Request owner acceptance only after both live checks pass.
+
+## V11.1 | Viewports and automatic correction from 44e2af5
+
+[Visual review](docs/v11-1/README.md) · [Rendered observations](docs/v11-1/observations.json)
+
+- Node ran 152 tests successfully. Python ran 805 tests in 3 groups. 801 passed and 4 skipped.
+- Three skips require Windows replacement semantics. One requires the dedicated Chromium 151 driver.
+- A new failing test reproduced clipping behind an ancestor border. The fixed test and 11 other geometry tests passed.
+- Staged whitespace checks and a local added-line secret pattern scan passed. No external scanner claim.
+
+The system Chromium launcher has no executable. An offscreen Qt WebEngine 5.15.2 view used Chromium 83 and software rendering.
+The earlier fixed body extended to 328 px in a 320 px viewport. Its arrow displayed a missing glyph.
+The responsive fixture now uses a separate arrow span, font fallback and explicit icon spacing.
+The Qt adapter measured 320 × 710, 393 × 852 and 768 × 1024 CSS viewports at scale 1.
+Reviewed the 3 screenshots. Each contained 12 correct controls and 8 expected defects.
+A second run used the test script's frame documents. All 60 measurements matched the direct viewport results.
+The ancestor clipping fixture returned false before the fix and true after the fix on the same DOM.
+
+The disposable trial used tests/button_live.py with a temporary Qt capture adapter in place of WebDriver transport.
+The adapter executed Verify measurement JavaScript against the actual fixture stylesheet and captured PNGs.
+The program invoked PostToolUse and Stop directly. This did not test native editor delivery.
+Both isolated trials recorded a verified repair. The first diagnostic reader then misread the plain dashboard JSON as journal data.
+The final trial checked the plain JSON, exact restoration, changed pixels, approval digest and dashboard counters.
+The final project's 1/1 repair count excludes the earlier project. No editor timing or broad reliability claim.
+
+### Outstanding driver validation
+
+Use a disposable checkout with current Chromium, a matching dedicated local ChromeDriver and the existing Python test environment.
+Set WSS_CHROMIUM_BINARY to the absolute executable path. Use the driver's actual loopback port below.
+
+```sh
+python -B tests/button_browser.py --recheck
+python -B tests/button_live.py http://127.0.0.1:9515
+```
+
+The first command verifies 3 frame sizes and their full document extents.
+The second starts a temporary loopback fixture and checks a fresh browser correction against the reference.
+The dedicated WebDriver route remains untested here. Keep any discrepancy open until reproduced and corrected.
+
+## V11.1 | Button Alignment and Padding
+
+Feature branch from fef318e. Used a local source subset with repository test fixtures and no real application.
+The initial comparison lacked several JSON fixtures and checkout metadata. Restored those files from the pinned source.
+A simulated DOM lacked Element.matches. Updated the detector and repeated regression tests.
+
+| Check | Result |
+|---|---|
+| node --test | 151 passed, 0 failed |
+| Python unittest discovery, tests/*_test.py | 803 run, 799 passed, 4 skipped, 0 failures or errors |
+| Subsequent targeted Python run | 91 passed including 2 additional tests for rendered evidence replay and proposal refusal |
+| Rendered synthetic geometry | 20 cases twice, then an identical corrected repeat |
+| Staged whitespace and added-line credential pattern scan | Passed. Limited local patterns, no Gitleaks claim |
+
+The targeted run covered stage1_test, button_standard_test, action_group_test, correction_checks_test, correction_metrics_test and verify_metrics_test.
+The suites overlap. Do not sum results. Three Windows file replacement cases and the Chromium 151 driver test remain open.
+
+### Render evidence
+
+[Numeric evidence by case](docs/V11-1-BUTTON-EVIDENCE.json) uses Qt WebEngine 5.15.2 with embedded Chromium 83.
+A temporary offscreen harness loaded the local HTML and measurement script from tests/button_browser.py.
+It read the JSON through the document title. The offscreen viewport reported 0 width.
+The fixture specified a 320 CSS pixel body. Results cover internal layout only.
+The standalone Chromium launcher lacked its executable. No current WebDriver, phone viewport, screenshot, native editor or owner acceptance claim.
+
+| Case | Initial measurement | Recheck |
+|---|---|---|
+| Loading icon | Flex gap rendered as 0 px | Inline grid gave 8 px |
+| Apply | 16 px declared padding left 15.06 px on the right | 17 px each side gave 16.06 px right clearance |
+| 10 other positive controls | Match | Match |
+| 8 intentional defects | All flagged | All flagged |
+
+The fixture corrections were explicit CSS edits. They do not count as automatic repair successes.
+Tested correction safeguards and KPI logic separately. No live automatic repair was demonstrated.
+The initial case uses browser-dependent glyph metrics. Preserve any new findings on other engines.
+To repeat on a current Chromium installation, run the following commands separately. Set WSS_CHROMIUM_BINARY if needed.
+
+```sh
+python -B tests/button_browser.py
+python -B tests/button_browser.py --recheck
+```
+
+Both runs enforce positive and negative expectations. Inspect any exit failure and retain the measurements.
+Static previews remain internal drafts. Require a rendered check and image inspection before presentation.
+
 ## Post-V11 finding 01 | phase completion
 
 On develop from 65e5e29, the combined guided controller, package, journey and Stage 1 suites passed 62/62. The assistant installation suite passed 5/5. Fictional cases exercise held and authorized transitions, partial selections, retained exceptions, deferrals, stop and resume, active work, changed evidence, release eligibility and read-only follow-up after recorded outcomes. A fixture initially changed a manifest after presentation and correctly failed the integrity gate. Binding it before presentation resolved the test without changing the gate.

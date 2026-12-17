@@ -1,5 +1,46 @@
 # Web Style System development status
 
+## V11.2 | Centralized style management on develop
+
+The starting point is develop at fef318e. The direct prerequisite patch carries forward V11.1 from 14fe9ba.
+All 43 prerequisite files match their prior Git blobs before this status entry.
+They include button measurement, correction restrictions, dashboard counters, tests, documentation and synthetic evidence.
+Preserve the open current Chromium and native editor checks below. No acceptance or rollout is implied.
+
+## V11.1 | Current browser and native editor preflight from b3b08ad
+
+**Acceptance remains pending.** The 3 reviewed project hooks loaded with the watcher off.
+The host denied editor sandbox startup. The standalone Chromium executable and driver were unavailable.
+See [validation](VALIDATION.md) for the exact limits and [owner review](docs/v11-1/README.md) for previous captures.
+
+This checkpoint updates STATUS.md and VALIDATION.md only. It preserves all earlier evidence and approval records.
+
+## V11.1 | Rendered verification follow-up from 44e2af5
+
+[Owner review and captures](docs/v11-1/README.md) · [Validation and open checks](VALIDATION.md)
+
+Built and tested with embedded Chromium. Current ChromeDriver validation and acceptance remain open.
+No merge, deployment, application changes or approval changes.
+
+- collect-dom.js now checks clipping inside ancestor borders. tests/button_geometry.test.mjs covers the missed clipping case.
+- tests/button_browser.py checks actual viewport sizes, clipping and document overflow. The fixture now fits narrow screens.
+- tests/button_live.py exercises a scoped CSS repair, screenshot comparison, approval integrity and dashboard credit.
+- docs/v11-1/ contains the screenshot comparisons and numeric results. VALIDATION.md describes the evidence limits.
+
+## V11.1 | Button Alignment and Padding | Built and tested within the recorded scope
+
+Base fef318e on develop. See [the standard](skills/web-style-system/references/button-alignment.md) and [test limits](VALIDATION.md).
+Existing approvals remain frozen. No rollout, owner acceptance, deployment or application change.
+
+- SKILL.md, references/{button-alignment,apply,audit,component-standard,design,verify}.md and templates/VERIFY-PAGE.md define the mandatory check.
+- catalog-preview.mjs and render-review.mjs center draft controls. collect-dom.js and verify_buttons.py measure and grade rendered groups.
+- page-audit.mjs adds inspection instructions. stage1.py holds new button proposals with failed or missing geometry.
+- verify_capture.py, verify_hooks.py, verify_layout.py and verify_reports.py connect measurement to page edits, pairs and reporting.
+- correction_checks.py, correction_engine.py and correction_metrics.py guard and count approved repairs.
+- verify_metrics.py, verify_metrics.mjs, verify_dashboard.py and verify_dashboard.mjs validate evidence and display the 5 measures.
+- tests/button_browser.py, button_geometry.test.mjs, button_standard_test.py, correction_dashboard.test.mjs and stage1_test.py exercise the changes.
+- docs/V11-1-BUTTON-EVIDENCE.json retains numeric measurements. VALIDATION.md records limits and reproduction.
+
 ## Post-V11 finding 01 | phase completion
 
 An owner received final standards approval and download links but had to ask what came next. The guided hold preserved permission boundaries while omitting the actionable request. [Owner handoffs](skills/web-style-system/references/workflow.md#owner-handoff) now accompany results in all four phases. Recover from current evidence and approvals. Continue authorized work without another confirmation.

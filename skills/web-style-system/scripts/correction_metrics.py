@@ -62,7 +62,7 @@ def compare(event, original, final):
             valid = valid and (unchanged or (check['status']=='Adjust' and matched))
             continue
         valid = valid and check['status']=='Adjust' and check['measured'] and check['current'] and check['reference'] and matched
-        views.append(dict(page=page, rule=check['rule'], component=check['component'],
+        views.append(dict(page=page, buttonFailure=check.get('button',{}).get('status')=='Adjust', rule=check['rule'], component=check['component'],
                           context=check['context'], expected=check['expected'], observed=check['observed'],
                           status=check['status'], differences=check['differences'], measured=check['measured'],
                           original=check['current'], reference=check['reference'],

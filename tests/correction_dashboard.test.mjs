@@ -17,14 +17,14 @@ class Node {
   get text(){return this.children.map(child=>child instanceof Node?child.text:child).join(' ')}
 }
 
-function open(corrections,context={}){
+function open(corrections,context={},tabName='Corrections'){
   const data=metrics.summarize({rows:[],pages:[],warnings:[],corrections});
   Object.assign(data,context);
   const elements={snapshot:{textContent:JSON.stringify(data)},view:new Node('main'),header:new Node('header')};
   const document={createElement:name=>new Node(name),getElementById:id=>elements[id]||new Node(id)};
   const DOMParser=class {parseFromString(){return {documentElement:new Node('svg')}}};
   vm.runInNewContext(source,{...metrics,document,DOMParser,window:{scrollTo(){}},Option:class {}});
-  const tab=elements.header.all.find(n=>n.tag==='button'&&n.text==='Corrections');
+  const tab=elements.header.all.find(n=>n.tag==='button'&&n.text===tabName);
   assert.ok(tab);
   tab.onclick();
   return elements.view;
@@ -77,4 +77,13 @@ test('a later edit, stale source or unknown governance keeps verified history se
     assert.doesNotMatch(page.text,/Verified in scope|Caption restored/i);
     assert.match(page.text,/1 of 1/);
   }
+});
+
+test('button overview reports compliance, defects and no credit for unattempted repairs',()=>{
+  const buttons={measured:4,aligned:3,padded:2,clipped:1,wrapped:2,unknown:1,attempts:0,verified:0};
+  const page=open(undefined,{buttons},'Overview');
+  assert.match(page.text,/Alignment compliance · 3 \/ 4 \(75%\)/);
+  assert.match(page.text,/Padding compliance · 2 \/ 4 \(50%\)/);
+  assert.match(page.text,/Clipping · 1 · Avoidable wraps · 2 · Unverified · 1/);
+  assert.match(page.text,/repairs \/ attempts · Unknown/);
 });

@@ -1,5 +1,7 @@
 # Define the site's visual standard
 
+Apply [Button Alignment and Padding](button-alignment.md) to every action. Verify the rendered content before owner review.
+
 This is Phase 1 of the [four-phase workflow](workflow.md). Use `STYLE-STANDARD` filenames. The default format-only document/PDF is **CSS Format Review**; an explicitly scoped broader component standard is **Visual Style Standard**. Its output is a measured rulebook, shared CSS and verified annotated examples. `AFFECTED-PAGES` and implementation/release evidence belong to later stages. Read [consistency.md](consistency.md) for brand/theme, table, header/footer and symmetry rules.
 
 Use the [site decision sheet](../templates/COMPONENT-DECISIONS.md) in the Phase 1 packet. Show the owner the complete table and pager on representative consumers, plus typed examples and distinct decisions for appearance, behavior and formatting. See [approval examples and evidence](component-standard.md).

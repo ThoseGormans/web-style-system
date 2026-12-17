@@ -15,7 +15,7 @@ function pair(group, policy) {
   const order=[...group.querySelectorAll("button")];
   const buttons=policy.members.map(selector=>{
     const nodes=select(group,selector), n=nodes[0];
-    if(nodes.length!==1 || n.childElementCount || !n.textContent.trim())return null;
+    if(nodes.length!==1 || (!n.childElementCount && !n.textContent.trim()))return null;
     const style=getComputedStyle(n), r=n.getBoundingClientRect(), range=document.createRange();
     if(style.textTransform!=='none'||style.writingMode!=='horizontal-tb'||!style.font ||
        !['::before','::after'].every(p=>['none','normal'].includes(getComputedStyle(n,p).content)))return null;
@@ -25,6 +25,10 @@ function pair(group, policy) {
     canvas.letterSpacing=style.letterSpacing==='normal'?'0px':style.letterSpacing;
     canvas.wordSpacing=style.wordSpacing==='normal'?'0px':style.wordSpacing;
     const intrinsic=canvas.measureText(n.textContent.trim().replace(/\\s+/g,' ')).width;
+    const nested=n.childElementCount ? buttonFacts(n) : null;
+    if(n.childElementCount && !nested)return null;
+    const content=nested ? r.width-inset(style,'Left')-inset(style,'Right')+
+      parseFloat(style.paddingLeft)+parseFloat(style.paddingRight)-nested.clear[0]-nested.clear[1] : intrinsic;
     const extra=inset(style,'Left')+inset(style,'Right');
     const clear=Math.max(policy.clearance,parseFloat(style.outlineWidth)+parseFloat(style.outlineOffset));
     let clipLeft=0,clipTop=0,clipBottom=innerHeight,clipRight=innerWidth;
@@ -33,9 +37,9 @@ function pair(group, policy) {
       if(st.overflowX!=='visible'){clipLeft=Math.max(clipLeft,rect.left+a.clientLeft);clipRight=Math.min(clipRight,rect.left+a.clientLeft+a.clientWidth)}
       if(st.overflowY!=='visible'){clipTop=Math.max(clipTop,rect.top+a.clientTop);clipBottom=Math.min(clipBottom,rect.top+a.clientTop+a.clientHeight)}
     }
-    return {x:r.x,y:r.y,w:r.width,h:r.height,intrinsic,extra,minimum:style.minWidth.endsWith('px')?parseFloat(style.minWidth):0,
-      clearance:clear,lines:new Set(boxes.map(z=>z.top)).size,
-      clipped:r.left<left||r.right>right||n.scrollWidth>n.clientWidth||n.scrollHeight>n.clientHeight||
+    return {x:r.x,y:r.y,w:r.width,h:r.height,intrinsic:content,extra,minimum:style.minWidth.endsWith('px')?parseFloat(style.minWidth):0,
+      clearance:clear,lines:nested?nested.lines:new Set(boxes.map(z=>z.top)).size,
+      clipped:Boolean(nested?.clipped)||r.left<left||r.right>right||n.scrollWidth>n.clientWidth||n.scrollHeight>n.clientHeight||
         boxes.some(z=>z.left<r.left||z.right>r.right||z.top<r.top||z.bottom>r.bottom),
       offscreen:r.left<0||r.right>innerWidth||r.top<0||r.bottom>innerHeight||!n.checkVisibility({opacityProperty:true,visibilityProperty:true}),
       focusSafe:r.left-clear>=clipLeft&&r.right+clear<=clipRight&&r.top-clear>=clipTop&&r.bottom+clear<=clipBottom,
