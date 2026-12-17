@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 from verify_state import endpoint, chromium_binary, overlapping_ids, session_limit, comparable
 from verify_state import context, local, require, file_hash, atomic
 import verify_layout
+import verify_buttons
 import verify_access
 import list_controls
 
@@ -91,7 +92,7 @@ def request(driver, method, path, data=None):
 
 
 # Arguments are data. Never evaluate source, markup, commands or scripts from a project record.
-MEASURE = verify_layout.MEASURE_PAIR + verify_access.MEASURE_ACCESS + list_controls.MEASURE + """
+MEASURE = verify_buttons.measurement() + verify_layout.MEASURE_PAIR + verify_access.MEASURE_ACCESS + list_controls.MEASURE + """
 const [rules, x, y] = arguments;
 window.scrollTo({top:y,left:x,behavior:'instant'});
 const root = document.documentElement;
@@ -144,6 +145,8 @@ const findings=rules.map(rule=>{
       }
     }catch{info.declarations={}}
   }
+  if(!privatePage && (rule.button || n.matches?.('button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"]')))
+    info.buttonFacts=visible ? buttonFacts(n) : null;
   if(rule.group)info.group=pair(n,rule.group);
   if(rule.access)info.access=access(n,s,b,rule,fit);
   if(rule.visual){
@@ -328,6 +331,8 @@ def _capture(settings, ctx, revision, rules):
             if verify_layout.valid(policy):
                 arg["group"]={k:policy[k] for k in ("members","clearance")}
             spec=r['rule']
+            if verify_buttons.required(spec):
+                arg["button"]=True
             if list_controls.valid(spec.get('listControls')):
                 arg.update(listControls=spec['listControls'],syntheticLists=settings.get('syntheticLists') is True)
             if 'visual' in spec:
@@ -449,6 +454,8 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None,captures=Non
             item['visual']=dict(schema='visual/1',status='Unverified',tiles=[],reason='Missing capture.')
         if 'accessibility' in rule['rule']:
             item['access']=verify_access.grade(rule['rule']['accessibility'],{})
+        if verify_buttons.required(rule['rule']):
+            item['button']=verify_buttons.grade(None,{})
         selected.append((rule,item))
     if settings.get('_preferences'):
         import preference_runtime
@@ -561,5 +568,7 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None,captures=Non
                 refs[0] if len(refs)==1 else None,pair,spec['visual'],facts)
         if 'accessibility' in spec:
             item['access']=verify_access.grade(spec['accessibility'],facts.get('access'))
+        if 'buttonFacts' in facts or verify_buttons.required(spec):
+            verify_buttons.apply(item,verify_buttons.policy(spec,rule['expected']),facts.get('buttonFacts'))
         verify_visual.combine(item)
     return finish()

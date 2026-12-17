@@ -1,5 +1,7 @@
 # Audit an existing site
 
+Apply [Button Alignment and Padding](button-alignment.md) to every action. Verify the rendered content before owner review.
+
 ## Intake and access
 
 Read the site's instructions and identify the allowed origins and path prefixes, page limit, roles, viewport set, and source of expected branding. Prefer existing approved references over guesses from the current site. If scope is ambiguous, start only with material that is clearly authorized.

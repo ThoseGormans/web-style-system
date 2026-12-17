@@ -34,6 +34,11 @@ class Stage1Tests(unittest.TestCase):
         w["rules"] = [dict(id="action", selector=".action", name="Primary action", topics=topics,
                            styles={"font-size": "var(--ordinary)"}, interaction="actionable",
                            useWhen=sheet["callouts"][0]["useWhen"])]
+        # This existing 128 x 36 specimen represents a scoped compact variant.
+        w["rules"][0]["buttonGeometry"] = dict(minHeight=36, y=6)
+        w["rules"][0]["buttonApproval"] = "Fictional compact control approval"
+        sheet["callouts"][0]["buttonFacts"] = dict(width=128,height=36,padding=[16,16,6,6],
+            clear=[24,24,8,8],gap=None,iconOffset=None,lines=1,avoidable=False,clipped=False,overflow=False)
         w["topicGaps"] = {t: "Outside the single-control fixture." for t in REQUIRED_TOPICS if t not in topics}
         sheet["callouts"][0]["interaction"] = sheet["reference"]["callouts"][0]["interaction"] = "actionable"
         sheet["callouts"][0]["disabled"] = sheet["reference"]["callouts"][0]["disabled"] = False
@@ -60,6 +65,15 @@ class Stage1Tests(unittest.TestCase):
     def start_worksheet(self, output, *options):
         return self.command("init", "--project", "Fictional studio", "--owner", "Example owner",
                             "--version", "v1", "--out", self.root / output, *options)
+
+    def test_hold_button_before_publishing_a_proposal(self):
+        button = self.data['sheets'][0]['callouts'][0]
+        for facts in [dict(button['buttonFacts'],clipped=True), None]:
+            button['buttonFacts'] = facts
+            self.save()
+            with self.assertRaisesRegex(ValueError, 'Hold button proposal'):
+                stage1.build(self.manifest, self.packs)
+            self.assertFalse(self.pack.exists())
 
     def test_new_format_only_worksheet_uses_the_format_review_title(self):
         result = self.start_worksheet("new.json")

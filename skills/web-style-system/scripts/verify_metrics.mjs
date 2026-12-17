@@ -27,6 +27,7 @@ export function history(rows) {
     for (const [index,check] of edit.checks.entries()) {
       if (!check.group) continue;
       const properties=Object.keys(check.expected || {'':null});
+      if (check.button) properties.push('buttonGeometry');
       if (check.layout) properties.push('actionGroup');
       if (check.visual) properties.push('image');
       for (const a of check.access||[]) properties.push('WCAG '+a.criterion+' '+a.check);
@@ -37,6 +38,7 @@ export function history(rows) {
         const test=check.access?.find(a=>property==='WCAG '+a.criterion+' '+a.check);
         if (test) status=test.status;
         else if (property==='image' && check.visual) status=check.visual.status;
+        else if (property==='buttonGeometry' && check.button) status=check.button.status;
         else if (property==='actionGroup' && check.layout) {
           status=check.layout.problems.length?'Adjust':status==='Match'?'Match':'Unverified';
         } else if (property && status==='Adjust' && !check.differences.includes(property)) {

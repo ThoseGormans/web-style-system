@@ -465,6 +465,8 @@ def fresh_output(destination, receipt_name):
 
 def build(manifest, parent):
     data, css, stats = checked(manifest)
+    import verify_buttons
+    verify_buttons.proposals(data)
     stats["decisionSummary"] = decision_summary(data["worksheet"])
     stats["ownerChoice"] = next_choice(data, stats)
     stats["reviewSummary"] = review_summary(data["worksheet"], stats)

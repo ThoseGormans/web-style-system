@@ -1,5 +1,19 @@
 # Web Style System development status
 
+## V11.1 | Button Alignment and Padding | Built and tested within the recorded scope
+
+Base fef318e on develop. See [the standard](skills/web-style-system/references/button-alignment.md) and [test limits](VALIDATION.md).
+Existing approvals remain frozen. No rollout, owner acceptance, deployment or application change.
+
+- SKILL.md, references/{button-alignment,apply,audit,component-standard,design,verify}.md and templates/VERIFY-PAGE.md define the mandatory check.
+- catalog-preview.mjs and render-review.mjs center draft controls. collect-dom.js and verify_buttons.py measure and grade rendered groups.
+- page-audit.mjs adds inspection instructions. stage1.py holds new button proposals with failed or missing geometry.
+- verify_capture.py, verify_hooks.py, verify_layout.py and verify_reports.py connect measurement to page edits, pairs and reporting.
+- correction_checks.py, correction_engine.py and correction_metrics.py guard and count approved repairs.
+- verify_metrics.py, verify_metrics.mjs, verify_dashboard.py and verify_dashboard.mjs validate evidence and display the 5 measures.
+- tests/button_browser.py, button_geometry.test.mjs, button_standard_test.py, correction_dashboard.test.mjs and stage1_test.py exercise the changes.
+- docs/V11-1-BUTTON-EVIDENCE.json retains numeric measurements. VALIDATION.md records limits and reproduction.
+
 ## Post-V11 finding 01 | phase completion
 
 An owner received final standards approval and download links but had to ask what came next. The guided hold preserved permission boundaries while omitting the actionable request. [Owner handoffs](skills/web-style-system/references/workflow.md#owner-handoff) now accompany results in all four phases. Recover from current evidence and approvals. Continue authorized work without another confirmation.

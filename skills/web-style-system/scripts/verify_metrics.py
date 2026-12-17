@@ -149,6 +149,15 @@ def check_rows(run, prefix):
                                differences=c.get('differences',[]),reference=picture(pair.get('reference'),prefix),
                                current=picture(pair.get('current'),prefix),before=picture(page.get('before'),prefix),
                                images=[picture(img,prefix) for img in page['images']]))
+            if 'button' in c:
+                import verify_buttons
+                geometry=c['button']
+                require(isinstance(geometry,dict)
+                        and geometry==verify_buttons.grade(geometry.get('facts'),verify_buttons.policy(spec,expected))
+                        and (geometry['status']=='Unverified' or measured)
+                        and (geometry['status']=='Match' or status!='Match')
+                        and (geometry['status']!='Adjust' or status=='Adjust'), 'Invalid button evidence.')
+                checks[-1]['button']=geometry
             if c.get('layout'):
                 checks[-1]['layout']=c['layout']
             row=checks[-1]

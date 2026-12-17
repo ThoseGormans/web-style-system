@@ -110,6 +110,11 @@ def render(home, data=None, attempt=None):
         projected=list_metrics.project(data)
         if projected:
             data['listControls']=projected
+    import verify_buttons
+    data.pop('buttons',None)
+    buttons=verify_buttons.summarize(data)
+    if buttons:
+        data['buttons']=buttons
     data.pop('requiredFields', None)
     if (home / 'required-fields').exists() or (home / 'required-fields').is_symlink():
         from required_fields import snapshot

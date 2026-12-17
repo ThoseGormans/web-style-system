@@ -8,6 +8,11 @@ def measured(check, spec, offsets):
             or not check['context'] or not check['selector'] or not check['expected'] or not check['observed']
             or set(check['expected']) != set(check['observed'])):
         return False
+    if 'button' in check:
+        from verify_buttons import grade, policy
+        button = check['button']
+        if button['status']=='Unverified' or grade(button.get('facts'),policy(spec,check['expected'])) != button:
+            return False
     if 'actionGroup' in spec:
         layout = check.get('layout')
         if not layout or evaluate(spec['actionGroup'], layout['facts']) != layout:
@@ -55,6 +60,11 @@ def complete(data):
 
 
 def no_regression(old, new):
+    if ('button' in old) != ('button' in new):
+        return False
+    if 'button' in new and (new['button']['status']=='Unverified' or
+                            not set(new['button']['problems']) <= set(old['button']['problems'])):
+        return False
     earlier = {a['check']: a for a in old.get('access', [])}
     access = new.get('access', [])
     if (len(earlier) != len(access) or earlier.keys() != {a['check'] for a in access}

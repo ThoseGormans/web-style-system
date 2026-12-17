@@ -14,6 +14,8 @@ Load the complete skill using this assistant's supported invocation or file acce
 
 Infer known inputs from the current task/repository. Ask only for missing context that affects verification. Missing approval, current rendering, reference or state is a blocker or Unverified check, never a pass. Proposed rules are not accepted requirements.
 
+Apply [Button Alignment and Padding](../references/button-alignment.md). Record all 4 inner clearances and group offsets per action. Hold unverified proposals.
+
 Inspect the actual updated render, its full scroll range and safely reachable relevant states. Check titles/H1/H2/H3/body typography, all applicable button roles, links/navigation, tables/charts, forms/feedback, icons and approved frame/component variants. Measure the text leaves and controls against the exact approved rules and CSS/component bindings. Preserve copy, icons, meaningful fills, layout outside the approved property scope, workflows and data. Do not submit business actions to test a style.
 
 For each object, record its rule ID, role/state, observed and expected values, CSS binding, evidence and Match/Adjust/Unverified. Keep readable fit, semantics/accessibility and owner acceptance separate from numerical conformance. Identify shared-style consumers and report relevant regression coverage and unverified consumers without claiming a whole-site pass.

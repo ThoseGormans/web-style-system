@@ -1,5 +1,50 @@
 # Package validation
 
+## V11.1 | Button Alignment and Padding
+
+Feature branch from fef318e. Used a local source subset with repository test fixtures and no real application.
+The initial comparison lacked several JSON fixtures and checkout metadata. Restored those files from the pinned source.
+A simulated DOM lacked Element.matches. Updated the detector and repeated regression tests.
+
+| Check | Result |
+|---|---|
+| node --test | 151 passed, 0 failed |
+| Python unittest discovery, tests/*_test.py | 803 run, 799 passed, 4 skipped, 0 failures or errors |
+| Subsequent targeted Python run | 91 passed including 2 additional tests for rendered evidence replay and proposal refusal |
+| Rendered synthetic geometry | 20 cases twice, then an identical corrected repeat |
+| Staged whitespace and added-line credential pattern scan | Passed. Limited local patterns, no Gitleaks claim |
+
+The targeted run covered stage1_test, button_standard_test, action_group_test, correction_checks_test, correction_metrics_test and verify_metrics_test.
+The suites overlap. Do not sum results. Three Windows file replacement cases and the Chromium 151 driver test remain open.
+
+### Render evidence
+
+[Numeric evidence by case](docs/V11-1-BUTTON-EVIDENCE.json) uses Qt WebEngine 5.15.2 with embedded Chromium 83.
+A temporary offscreen harness loaded the local HTML and measurement script from tests/button_browser.py.
+It read the JSON through the document title. The offscreen viewport reported 0 width.
+The fixture specified a 320 CSS pixel body. Results cover internal layout only.
+The standalone Chromium launcher lacked its executable. No current WebDriver, phone viewport, screenshot, native editor or owner acceptance claim.
+
+| Case | Initial measurement | Recheck |
+|---|---|---|
+| Loading icon | Flex gap rendered as 0 px | Inline grid gave 8 px |
+| Apply | 16 px declared padding left 15.06 px on the right | 17 px each side gave 16.06 px right clearance |
+| 10 other positive controls | Match | Match |
+| 8 intentional defects | All flagged | All flagged |
+
+The fixture corrections were explicit CSS edits. They do not count as automatic repair successes.
+Tested correction safeguards and KPI logic separately. No live automatic repair was demonstrated.
+The initial case uses browser-dependent glyph metrics. Preserve any new findings on other engines.
+To repeat on a current Chromium installation, run the following commands separately. Set WSS_CHROMIUM_BINARY if needed.
+
+```sh
+python -B tests/button_browser.py
+python -B tests/button_browser.py --recheck
+```
+
+Both runs enforce positive and negative expectations. Inspect any exit failure and retain the measurements.
+Static previews remain internal drafts. Require a rendered check and image inspection before presentation.
+
 ## Post-V11 finding 01 | phase completion
 
 On develop from 65e5e29, the combined guided controller, package, journey and Stage 1 suites passed 62/62. The assistant installation suite passed 5/5. Fictional cases exercise held and authorized transitions, partial selections, retained exceptions, deferrals, stop and resume, active work, changed evidence, release eligibility and read-only follow-up after recorded outcomes. A fixture initially changed a manifest after presentation and correctly failed the integrity gate. Binding it before presentation resolved the test without changing the gate.
