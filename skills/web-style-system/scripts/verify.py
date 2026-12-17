@@ -60,6 +60,10 @@ def snapshot(root,config):
            for name in ('preferences.v11.json','preferences.v11.bound')):
         import preference_runtime
         preference_runtime.bind(home,current)
+    if 'styleAuthority' in plan:
+        from style_authority import FILE
+        path=state.local(home,FILE)
+        current['authority']=state.file_hash(path) if path.is_file() else 'pending'
     return plan,current,model,problem
 
 
@@ -149,6 +153,9 @@ def receipt(home,entry):
 
 def inventory(root,home,config,trigger,full=False,observe=False,turn=None,recovering=False):
     events=[]
+    if any(home.glob("style-batch-*.journal")):
+        import style_transaction
+        style_transaction.require_settled(home)
     if (home/"corrections.v6.json").exists() or (home/"corrections-head.v6.json").exists():
         import correction_transaction as transaction
         events=transaction.history(home)
@@ -430,6 +437,14 @@ def measure(root,home,config,trigger,full,start,plan,current,model,problem,edit,
     files = {p["id"]: p["file"] for p in affected}
     previous_images=None
     import verify_capture as browser
+    health=None
+    health_gaps=[]
+    if 'styleAuthority' in plan:
+        import style_authority
+        try:
+            health,settings=style_authority.hook_scan(root,home,plan,current,model,settings,edit['affected'])
+        except (ValueError,KeyError,OSError,TypeError,AttributeError,RecursionError):
+            health_gaps.append('Style inventory unavailable. Review the authority and rescan.')
     for row in browser.inspect_pages(root,folder,plan,affected,model,revision,settings):
         key=row["page"]
         verify_lists.inventory(root, files[key], row)
@@ -462,7 +477,13 @@ def measure(root,home,config,trigger,full,start,plan,current,model,problem,edit,
         pages.append(row)
     checks=[c for p in pages for c in p["checks"]]
     pairs=[pair for p in pages for pair in p["comparisons"]]
-    gaps=list(edit["gaps"])
+    if health is not None:
+        try:
+            require(snapshot(root,config)[1]==current,'Source changed during style inspection.')
+            health_gaps.extend(style_authority.finish(home,health,pages,settings['_cascade'],edit))
+        except (ValueError,KeyError,IndexError,OSError,TypeError,AttributeError):
+            health_gaps.append('Style Health evidence unavailable. Review the capture.')
+    gaps=list(edit["gaps"])+health_gaps
     gaps.extend(verify_lists.gaps(pages, model["style"] if model else None, capture=True))
     if problem:
         gaps.insert(0,problem)
@@ -630,6 +651,9 @@ def perform(root,home,args,payload):
         prior=read_state(home).get("completion",{})
         continuation=(payload.get("stop_hook_active") is True and prior.get("blocked")
                       and prior.get("session")==session and prior.get("installation")==config["setupAt"])
+        if event=='Stop' and not continuation and (home/'style-repeat.json').exists():
+            import styles
+            styles.repeat(root,home,config,turn)
         result=run(root,home,config,event,observe=event=="PostToolUse",turn=turn,continuation=continuation)
         if event=="PostToolUse" or not result.get("affected"):
             return {}

@@ -18,7 +18,8 @@ from worksheet_io import scan_private
 
 # Other permissions, including removal of unused CSS and component refactoring,
 # require separate evidence. This writer cannot grant or execute them.
-SCOPES = {'duplicate-declaration':'consolidate', 'shared-token':'shared'}
+SCOPES = {'duplicate-declaration':'consolidate', 'shared-token':'shared',
+          'reuse-token':'consolidate', 'local-token':'local'}
 FIELDS = {'id','path','kind','start','end','before','after'}
 PREFIX = 'style-batch-'
 ACTIVE = {'prepared','applying','verifying','restoring'}
@@ -73,10 +74,17 @@ def _check_offsets(name, data, edits, output):
                 and re.fullmatch(r'[\w.#% -]+',row['value'])):
             duplicates.add((row['start'],row['end']))
         following[key] = row['value'],row['important']
+    definitions={ (d['valueStart'],d['valueEnd']):d for d in parsed['declarations'] }
     for e in edits:
         pair = e['start'],e['end']
         if e['kind']=='duplicate-declaration':
             require(pair in duplicates,'Remove only a proven duplicate within one block.')
+        elif e['kind'] in ('reuse-token','local-token'):
+            d=definitions.get(pair)
+            require(d and not d['property'].startswith('--') and not d['important']
+                    and not d['context'] and not d['selector'].startswith('@') and not d['tokens']
+                    and re.fullmatch(r'var\(--[a-zA-Z_][a-zA-Z0-9_-]*\)',e['after']),
+                    'Link one ordinary literal to a reviewed token.')
         else:
             prop = values.get(pair)
             require(prop and prop.startswith('--'),
@@ -138,9 +146,12 @@ def _build(root,home,edits,revision):
         payloads[name] = updated
     branch = vs.branch(root)
     require(branch!='unknown','Resolve the current branch before proceeding.')
+    permissions={SCOPES[e['kind']] for e in ordered}
+    if any(e['kind']=='reuse-token' for e in ordered):
+        permissions.add('shared')
     preview = dict(schema='style-preview/11.2',project=digest(str(root)),branch=branch,revision=revision,
                    binding=binding,edits=ordered,files=files,
-                   requiredScopes=sorted({SCOPES[e['kind']] for e in ordered}))
+                   requiredScopes=sorted(permissions))
     preview['reviewed'] = digest(preview)
     return preview,payloads
 
@@ -178,6 +189,11 @@ def _records(home):
         if match[2]!='grant':
             keys.add(match[1])
     return [_read(home,key) for key in sorted(keys)]
+
+
+def require_settled(home):
+    require(not any(row['status'] in ACTIVE for row in _records(home)),
+            'Recover the interrupted CSS batch before verifying or changing styles.')
 
 
 def _available(home,key):

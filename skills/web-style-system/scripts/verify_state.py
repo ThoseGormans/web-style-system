@@ -160,6 +160,17 @@ def read_plan(root, name):
     sources = plan.get("source")
     require(isinstance(sources,list) and sources and all(local(root,x).is_dir() and
             x.split("/")[0] not in SKIP for x in sources), "Choose existing application source folders.")
+    if "styleAuthority" in plan:
+        options=plan["styleAuthority"]
+        require(isinstance(options,dict) and set(options)<={"entry","sanitizedStatic"}
+                and type(options.get("sanitizedStatic",False)) is bool,
+                "Select one style entry point and an optional static review mode.")
+        if "entry" in options:
+            entry=options["entry"]
+            require(isinstance(entry,str) and entry.endswith(".css") and
+                    any(entry.startswith(source+"/") for source in sources),
+                    "Choose a CSS entry in the source inventory.")
+            local(root,entry)
     std = plan.get("standard",{})
     require(std.get("kind") in ("standalone","checkpoint","approval"),"Identify the standard type.")
     local(root,std.get("file"))
@@ -383,7 +394,7 @@ def impact(old,new):
     staged=sorted(p for p in set(old["index"])|set(new["index"]) if old["index"].get(p)!=new["index"].get(p))
     for file in staged:
         delta.setdefault(file,"index changed")
-    invalidate=any(old.get(k)!=new.get(k) for k in ("branch","root","plan","version","standard","engine","governance","preferences","preferenceHead"))
+    invalidate=any(old.get(k)!=new.get(k) for k in ("branch","root","plan","version","standard","engine","governance","preferences","preferenceHead","authority"))
     gaps=set(new["gaps"])
     affected={}
     mapped=set()

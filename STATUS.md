@@ -1,5 +1,15 @@
 # Web Style System development status
 
+## V11.2 | Application authority and migration workflow
+
+- style_authority.py indexes shared declarations and consumers. styles.py previews exact changes and protects owner approval records.
+- style_transaction.py checks reuse permissions and interruptions. verify.py, verify_state.py and verify_hooks.py integrate project enforcement.
+- tests/style_authority_test.py and tests/style_workflow_test.py check decisions, drift, permission limits, rechecks and rollback.
+- tests/style_live.py adds 6 browser conditions. tests/style_live_test.py checks its offline setup and evidence export.
+- 48 focused Python tests passed. A replay used prior Chromium 83 observations at 3 widths. Cleanup removed 12 bytes without pixel changes.
+- An injected Cancel change triggered rollback. The corrected replay had 17,207 intended pixels and 0 unexpected pixels.
+- The live trial stopped before navigation because the required browser executable is absent. No owner acceptance, merge or deployment.
+
 ## V11.2 | Full-page comparisons and scoped capture
 
 - style_preserve.py freezes full pages and compares layout, behavior, accessibility and pixels. It rejects incomplete or altered evidence.
