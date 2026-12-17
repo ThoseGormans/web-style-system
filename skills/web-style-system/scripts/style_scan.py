@@ -464,11 +464,17 @@ def _graph(files,sources,pages,gaps):
 
 def scan(root,sources,pages,cache=None):
     """Scan configured folders. Optional cache is private to one trusted workspace and parser version."""
-    require(sources and pages,'Identify sources and pages before scanning.')
+    discovery=pages is None
+    require(sources and (discovery or pages),'Identify sources and pages before scanning.')
     require(all(isinstance(name,str) and all(part not in SKIP for part in name.split('/')) for name in sources),
             'Choose application sources.')
     gaps=set()
     files=_walk(Path(root).resolve(),sources,cache if cache is not None else {},gaps)
+    if discovery:
+        pages=[dict(id='page-'+_identity(name),file=name) for name in sorted(files)
+               if Path(name).suffix.lower() in ('.html','.htm')]
+        if not pages and files:
+            gaps.add('Identify routes, rendered templates and application states')
     edges,graph=_graph(files,sources,pages,gaps)
     records=[{k:v for k,v in info.items() if k not in ('content','declarations','tags','names','links')}
              for info in files.values()]
@@ -645,6 +651,18 @@ def scan(root,sources,pages,cache=None):
                  declarations=len(declarations),selectors=len(components),tokens=sum(bool(t['definitions']) for t in tokens.values()),
                  cssBytes=sum(s['bytes'] for s in sheets),gzipBytes=sum(s['gzipBytes'] for s in sheets),
                  duplicates=sum(f['kind']=='duplicate-declaration' for f in findings),candidates=len(edits))
+    if discovery:
+        # A read-only initial review cannot supply executable edits or approve a standard.
+        linked={s['path'] for s in records if s['kind']=='css' and
+                s['ownership'] in ('application-owned','shared') and graph and set(s['consumers'])==set(graph)}
+        choices=sorted(linked-{child for path in linked for child in edges[path]})
+        fresh=not files and not gaps and len(sources)==1 and not any(local(Path(root),sources[0]).iterdir())
+        proposed=(sources[0]+'/styles.css' if fresh else
+                  choices[0] if len(choices)==1 and not gaps else None)
+        return dict(status='Proposed',proposedEntry=proposed,choices=choices,metrics=metrics,
+                    pages=graph,sources=records,tokens=tokens,findings=findings,gaps=sorted(gaps),
+                    components={key:sorted(consumers) for key,consumers in components.items()},
+                    nextAction='Review routes and conditions, then propose or confirm the Phase 1 design.')
     return dict(schema=VERSION,sources=records,declarations=declarations,findings=findings,edits=edits,
                 gaps=sorted(gaps),edges=edges,pages=graph,tokens=tokens,metrics=metrics,
                 components={key:sorted(consumers) for key,consumers in components.items()},

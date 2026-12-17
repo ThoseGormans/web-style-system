@@ -34,11 +34,33 @@ def family(value):
     return None
 
 
-def proposal(data,token,value,*,reuse=None,only=None):
+def proposal(data,token,value,*,reuse=None,only=None,introduce=None,root_dir=None):
     sources={s['path'] for s in data['sources'] if s['ownership'] in ('application-owned','shared')
              and s['path'] in data['authority']['modules']}
     require(not only or len(set(only))==len(only),'Choose each declaration once.')
     require(not reuse or (only and not token and value is None),'Select exact literal IDs and one token.')
+    if introduce is not None:
+        require(not token and not reuse and only and value is None and
+                re.fullmatch(r'--[a-zA-Z_][a-zA-Z0-9_-]{0,79}',introduce) and
+                introduce not in data['tokens'],'Choose an unused semantic token and specific declarations.')
+        selected=[d for d in data['declarations'] if d['id'] in only]
+        require(len(selected)==len(only) and all(d['path'] in sources and d['consumers'] and not d['context']
+                and not d['inline'] and not d['important'] and not d['selector'].startswith('@')
+                and not d['property'].startswith('--') and family(d['value'])
+                and d['value']==selected[0]['value'] for d in selected),'Select matching maintained literals.')
+        literal=selected[0]['value']
+        require(not any(d['property'].startswith('--') and d['value']==literal for d in data['declarations']),
+                'Review the matching token for reuse before creating another.')
+        entry=data['authority']['entry']
+        source=vs.state_bytes(local(root_dir,entry,must_exist=True)).decode('utf8')
+        eol='\r\n' if '\r\n' in source else '\n'
+        inserted=eol+':root{'+introduce+':'+literal+';}'+eol
+        edits=[dict(id='token-'+digest(introduce)[:16],path=entry,kind='define-token',start=len(source),
+                    end=len(source),before='',after=inserted)]
+        for d in selected:
+            edits.append(dict(id=d['id'],kind='reuse-token',path=d['path'],start=d['valueStart'],
+                              end=d['valueEnd'],before=literal,after='var('+introduce+')'))
+        return edits
     if not token and not reuse:
         require(value is None,'Select a token for a value change.')
         options=[e for e in data['edits'] if e['path'] in sources and (not only or e['id'] in only)]
@@ -125,7 +147,7 @@ def batch(root,home,plan,current,data,args):
                 and bool(bundle.get('preview'))==bool(overlay) and check(snapshot),'Incomplete or changing source coverage.')
         return bundle
     if args.command=='preview':
-        edits=proposal(data,args.token,args.value,reuse=args.reuse,only=args.only)
+        edits=proposal(data,args.token,args.value,reuse=args.reuse,only=args.only,introduce=args.introduce,root_dir=root)
         require(edits,'No eligible changes.')
         require(not args.targets or args.token,'Cleanup cannot authorize differences.')
         before=render(current)
@@ -147,7 +169,7 @@ def batch(root,home,plan,current,data,args):
         if not trial['passed'] or (args.token and not allowed):
             return dict(passed=False,status='Review the preview and exact intended properties.',comparison=trial)
         request=dict(revision=revision,folder=folder,baseline=baseline,allowed=allowed,
-                     token=args.token,value=args.value,reuse=args.reuse,only=args.only,
+                     token=args.token,value=args.value,reuse=args.reuse,only=args.only,introduce=args.introduce,
                      proofPath=trial['path'],proof=digest(trial))
         preview=transaction.prepare(root,home,edits,digest(request))
         request['preview']=preview
@@ -160,7 +182,8 @@ def batch(root,home,plan,current,data,args):
     require(isinstance(args.reviewed,str) and re.fullmatch('[a-f0-9]{64}',args.reviewed),'Supply the approved batch digest.')
     request=load(local(home,'proposal-'+args.reviewed+'.json'),expected_digest=args.reviewed)
     preview=request.pop('preview')
-    edits=proposal(data,request['token'],request['value'],reuse=request['reuse'],only=request['only'])
+    edits=proposal(data,request['token'],request['value'],reuse=request['reuse'],only=request['only'],
+                   introduce=request.get('introduce'),root_dir=root)
     require(request['revision']==revision and preview['revision']==digest(request)
             and preview==transaction.prepare(root,home,edits,digest(request)),
             'Review the updated sources before changing them.')
@@ -279,6 +302,9 @@ def repeat(root,home,config,turn):
 
 def run(args):
     root=Path(args.project).resolve(strict=True)
+    if args.command=='discover':
+        import style_scan
+        return style_scan.scan(root,args.source,None)
     home=vs.storage(root)
     with vs.lock(home):
         if args.command=='revoke':
@@ -320,16 +346,17 @@ def run(args):
 
 def parse(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command',choices=['scan','suggest','explain','bind','preview','apply','recover','revoke'])
+    parser.add_argument('command',choices=['discover','scan','suggest','explain','bind','preview','apply','recover','revoke'])
     parser.add_argument('--project',default='.')
-    for name in ['token','reuse','value','targets','reviewed','owner','name']:
+    for name in ['token','reuse','introduce','value','targets','reviewed','owner','name']:
         parser.add_argument('--'+name)
+    parser.add_argument('--source',action='append',help='Project-relative source directory for initial discovery.')
     parser.add_argument('--scope',action='append')
     parser.add_argument('--only',action='append',help='Exact declaration or cleanup ID. Repeat for each selection.')
     parser.add_argument('--repeat-once',action='store_true')
     args=parser.parse_args(argv)
-    fields={'apply':{'scope','repeat_once','owner','reviewed'},'bind':{'owner','reviewed'},
-            'suggest':{'name','value'},'explain':{'name'},'preview':{'token','value','reuse','targets','only'}}
+    fields={'discover':{'source'},'apply':{'scope','repeat_once','owner','reviewed'},'bind':{'owner','reviewed'},
+            'suggest':{'name','value'},'explain':{'name'},'preview':{'token','value','reuse','introduce','targets','only'}}
     for key,value in vars(args).items():
         if value is not None and value is not False:
             require(key in {'command','project'}|fields.get(args.command,set()),'Remove unrelated command options.')

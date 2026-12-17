@@ -1,5 +1,13 @@
 # Web Style System development status
 
+## V11.2 | Read-only discovery and selected semantic tokens
+
+- style_scan.py and styles.py discover initial sources without an installation, hook, standard or write permission.
+- styles.py can propose a new semantic token for selected matching literals after checking existing definitions.
+- style_transaction.py refuses a shared file under local permission. It checks selected IDs and the reviewed entry.
+- tests/style_onboarding_test.py covers empty projects, competing entries, unauthorized edits and altered preview evidence.
+- All 85 focused tests passed after corrections. Live Chromium and owner acceptance remain open.
+
 ## V11.2 | Application authority and migration workflow
 
 - style_authority.py indexes shared declarations and consumers. styles.py previews exact changes and protects owner approval records.

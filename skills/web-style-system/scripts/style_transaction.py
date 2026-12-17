@@ -19,7 +19,7 @@ from worksheet_io import scan_private
 # Other permissions, including removal of unused CSS and component refactoring,
 # require separate evidence. This writer cannot grant or execute them.
 SCOPES = {'duplicate-declaration':'consolidate', 'shared-token':'shared',
-          'reuse-token':'consolidate', 'local-token':'local'}
+          'reuse-token':'consolidate', 'local-token':'local', 'define-token':'shared'}
 FIELDS = {'id','path','kind','start','end','before','after'}
 PREFIX = 'style-batch-'
 ACTIVE = {'prepared','applying','verifying','restoring'}
@@ -49,7 +49,11 @@ def _validate(edit):
             and re.fullmatch(r'[^\s\x00-\x1f]{1,256}',edit['id']), 'Invalid CSS edit.')
     scan_private(edit)
     after = edit['after']
-    if edit['kind']=='duplicate-declaration':
+    if edit['kind']=='define-token':
+        require(not edit['before'] and re.fullmatch(
+            r'\r?\n:root\{--[a-zA-Z_][a-zA-Z0-9_-]{0,79}:(?:#[a-fA-F0-9]{3,4}|#[a-fA-F0-9]{6}|#[a-fA-F0-9]{8}|[0-9]{1,7}(?:[.][0-9]{1,6})?(?:px|rem|em|%)?);\}\r?\n',
+            after),'Append one simple root token.')
+    elif edit['kind']=='duplicate-declaration':
         require(not after and edit['before'].strip(), 'Removal grants cannot add declarations.')
     else:
         require(not re.search(r'@import|url\s*\(|expression\s*\(|[\\\x00]|!\s*important|</',after,re.I),
@@ -77,7 +81,9 @@ def _check_offsets(name, data, edits, output):
     definitions={ (d['valueStart'],d['valueEnd']):d for d in parsed['declarations'] }
     for e in edits:
         pair = e['start'],e['end']
-        if e['kind']=='duplicate-declaration':
+        if e['kind']=='define-token':
+            require(pair==(len(data),len(data)),'Append a token at the end of the maintained entry.')
+        elif e['kind']=='duplicate-declaration':
             require(pair in duplicates,'Remove only a proven duplicate within one block.')
         elif e['kind'] in ('reuse-token','local-token'):
             d=definitions.get(pair)
@@ -103,6 +109,41 @@ def _pinned(root, home):
     return local(root,model['style']['path'],must_exist=True),digest([settings,model])
 
 
+def _check_links(root,home,edits):
+    links=[e for e in edits if e['kind'] in ('local-token','reuse-token')]
+    definitions=[e for e in edits if e['kind']=='define-token']
+    if not links and not definitions:
+        return
+    require(links and len(definitions)<=1 and len(links)+len(definitions)==len(edits),
+            'Do not combine a token migration with another operation.')
+    from style_authority import FILE
+    config=vs.load(local(home,'config.json',must_exist=True))
+    plan=vs.read_plan(root,config['plan'])
+    approved=vs.load(local(home,FILE,must_exist=True))
+    require(approved['plan']==digest(plan) and approved['branch']==vs.branch(root) and
+            approved['root']==digest(str(root)) and approved['entry']==plan['styleAuthority']['entry'],
+            'Token links require the reviewed application authority.')
+    known={d['id']:d for d in approved['definitions']}
+    values={d['property']:d['value'] for d in known.values() if d['property'].startswith('--')
+            and d['selector']==':root' and not d['important'] and not d['context']
+            and d['path'] in approved['modules']}
+    if definitions:
+        e=definitions[0]
+        name,value=e['after'].strip()[6:-2].split(':')
+        require(e['path']==approved['entry'] and name not in values and value not in values.values() and
+                all(link['after']=='var('+name+')' for link in links),'Review this new token and all consumers.')
+        values[name]=value
+    for e in links:
+        row=known.get(e['id'])
+        require(row and row['path']==e['path'] and row['valueStart']==e['start'] and row['valueEnd']==e['end']
+                and row['value']==e['before']==values.get(e['after'][4:-1]),'Require an exact approved literal.')
+        if e['kind']=='local-token':
+            require(e['path'] not in approved['modules'] and row['ownership']=='application-owned'
+                    and len(row['consumers'])==1,'A local permission cannot change a shared source.')
+        else:
+            require(e['path'] in approved['modules'],'Only consolidate maintained styles.')
+
+
 def _build(root,home,edits,revision):
     policy.private(root,home)
     require(type(edits) is list and edits and type(revision) is str and revision.strip()
@@ -111,6 +152,7 @@ def _build(root,home,edits,revision):
     for e in edits:
         _validate(e)
     require(len({e['id'] for e in edits})==len(edits),'Repeated edit identity.')
+    _check_links(root,home,edits)
     ordered = sorted((dict(e) for e in edits),key=lambda e:(e['path'],e['start'],e['end']))
     files, payloads, seen = [], {}, set()
     pinned, binding = _pinned(root,home)
