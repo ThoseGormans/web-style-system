@@ -4,6 +4,11 @@ Say **Start Web Style System**. This request starts a read-only review.
 
 ## What the owner sees
 
+For a Phase 2 audit, follow the [single summary](phase2-summary.md). Discover the existing shared entry without edits.
+Keep the individual previews private. The owner decides once whether to authorize Phase 3.
+
+For a separate request to change a specific style, use these steps.
+
 1. Review the proposed visual standard beside the current pages.
 2. Choose the standard or retain the approved version.
 3. Review the affected pages, controls and exceptions.

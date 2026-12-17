@@ -129,7 +129,7 @@ class PackageTests(unittest.TestCase):
         css.write_text("/* a different version */", encoding="utf-8")
         self.assertIn("Frozen css changed", check("--approval", exported).stderr)
 
-    def audit_pack(self, state=None):
+    def audit_pack(self, state=None, *, pending=False):
         seed = gp.audit_seed(self.root, self.style)
         folder = self.root / "audit-v2"
         folder.mkdir()
@@ -165,6 +165,9 @@ class PackageTests(unittest.TestCase):
                                     recommendationDecision=seed["style"]["approval"], comparison=pair,
                                     evidence=[cap, dict(path="reference.png",note="Fictional approved reference"),
                                               dict(path="observed.json",note="Simulated read-only DOM sample")])])
+        if pending:
+            audit["findings"][0].pop("recommendationDecision")
+            audit["findings"][0]["recommendationStatus"] = "pending"
         if state is not None:
             decision = dict(id="label", members=["f1"], name="Label", scope=self.style["scope"], terms="16 px",
                             dependsOn=[], expected={"f1":audit["findings"][0]}, choice="approved")
@@ -194,6 +197,8 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
         gp.render_inspection(folder/"PAGE-AUDIT.pdf", folder/"review")
         attest_for_fixture(folder/"review"/"inspection.json")
+        if pending:
+            return dict(folder="audit-v2", version="audit-v2", inspection="audit-v2/review/inspection.json")
         plan = dict(version="audit-v2",fixes=[dict(id="f1", scope="Fictional exhibit",verification="Compare the label",
                                                    correction=audit["findings"][0]["recommendation"])])
         gp.write_json(folder/"plan.json", plan)

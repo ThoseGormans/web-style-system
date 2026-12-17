@@ -6,13 +6,14 @@ Phase 1 reviews the existing application, defines its role rules and publishes t
 
 Use [START-PAGE-AUDIT.md](../templates/START-PAGE-AUDIT.md) to prepare the launch request. The launch prompt is input to an audit. `AI-HANDOFF.md` is generated output: a prepared record launches inspection; an executed audit hands its findings to later planning. Neither grants repair or release permission.
 
-## Show the next decision
+## Finish all accessible work before the owner review
 
-1. Give the owner the full report and evidence links before asking for a choice.
-2. Use the [decision card](../templates/GUIDED-DECISION.md) with the saved ID, terms and scope. Use the finding ID for an individual choice.
-3. Show the current and reference images at the same scale. Explain the impact and what stays unchanged.
-4. Offer selection, revision or deferral. Allow the owner to keep an approved exception.
-5. Confirm candidate findings before including them in the plan. Obtain separate implementation approval.
+Use the [Phase 2 owner review](phase2-summary.md). Inspect the entire authorized application automatically.
+Keep individual comparisons, status, test records, reports and coverage internal unless the owner requests them.
+After the checks, ask all unresolved factual questions together. Use a simple visual example when helpful.
+Keep prior approvals, decisions and exceptions closed. Never modify the application during the audit.
+
+## Internal comparison evidence
 
 Use optional `impact` and `scope` text for each finding. A `comparison` uses separate local `current` and `reference` images in the evidence list. Link the current image to the reviewed check. Match the page, role, state and viewport in `context`. Include the fixture, engine and scroll coordinates.
 
@@ -37,7 +38,7 @@ Confirm the user's scope before inspection: page templates, object/state variant
 5. Resolve intended H1/H2/H3/body roles from the selected pack and each object's purpose, then compare actual font values. Record the actual DOM tag separately; a heading tag is not an automatic role assignment. All ordinary reading labels and button labels share the site's body-size token unless a named exception was accepted. Keep **source size**, **proposed/expected size**, **semantic correctness**, **visual fit** and **accessibility** separate. A correct computed size does not pass a clipped header or split status word.
 6. Check controls by purpose and state: actions should have the approved button affordance; navigation should have the approved link affordance. Inspect names, persistent cues, selected/disabled/focus states, consistency and legibility. An HTML tag alone does not establish intent or an accepted appearance. Never click a business action merely to discover its behavior.
 7. Record exact current evidence, expected rule, recommendation, priority and shared consumers. Verify recorded DOM selectors resolve to the observed objects; never invent pseudo-selectors to make an ordinal look like a usable selector. Keep unresolved locators explicit. Distinguish confirmed rendered mismatch, candidate, accepted exception and unverified question. No-change pages remain explicit, as do blocked/excluded/uninspected states with reasons.
-8. Reconcile the complete ledger, validate it, publish the PDF and assistant handoff, render and inspect every PDF page, then update the documentation index. Keep pending scope and human acceptance explicit.
+8. Reconcile the complete ledger, validate it, publish the PDF and assistant handoff, render and inspect every PDF page, then update the private review index. Keep pending scope and human acceptance explicit.
 
 ### Before settling a check
 
@@ -47,7 +48,7 @@ Complete the component and data-state checks below before attesting to rendered 
 
 Apply the [heading decision](design.md#decide-what-deserves-a-heading) to each inspected view. Compare what stands out visually with the heading outline exposed to assistive technology. Look for a section people must find that has only an ordinary paragraph, and for labels or repeated context promoted to headings. Cite the task, the surrounding content and the observed role. A screenshot can show visual prominence. Inspect the DOM or accessibility tree to establish the exposed heading and level.
 
-In the owner PDF, explain both the result against the approved rule and the UX judgment. If the booking form follows an approved rule that gives the booking name the H1, say so. If emphasizing “Reschedule visit” would better identify the form's purpose, keep the currently approved H1 in `expected` and put the alternative and reason in a pending `candidate` recommendation. A verified violation of the existing rule can be a `confirmed` finding. Where no rule covers the decision, put the observation in the check's evidence note and the owner question in `nextSteps`. Carry pending design decisions into the AI handoff for review before implementation.
+In the internal PDF, explain both the result against the approved rule and the UX judgment. If the booking form follows an approved rule that gives the booking name the H1, say so. If emphasizing “Reschedule visit” would better identify the form's purpose, keep the currently approved H1 in `expected` and put the alternative and reason in a pending `candidate` recommendation. A verified violation of the existing rule can be a `confirmed` finding. Where no rule covers the decision, put the observation in the check's evidence note and the owner question in `nextSteps`. Carry pending design decisions into the AI handoff for review before implementation.
 
 ### Brand, tables, shared frames and symmetry
 
@@ -162,4 +163,7 @@ For a public, authentication or signed-in browser comparison, also link `compari
 
 Complete is a coverage claim, not “no issues,” accessibility certification, approved design or authorization to repair. Accepted exceptions require owner scope/date. A review can contain findings after coverage is complete. Unknown/blocked/inaccessible pages and states must never become no-change results. If discovery cannot be settled, report complete-with-gaps or in-progress; do not silently cap a full-page audit.
 
-In a [guided review](guided.md), present the full illustrated audit package first. Review one finding or coherent fix group at a time by default. Honor a request to batch decisions and record each finding’s actual choice. Show the comparable approved and current renders, explain the person’s experience, affected pages, expected/measured values, proposed correction and tradeoff. Give the linked image and PDF page. Reconcile accepted corrections, amendments, retained exceptions and deferrals in a fresh package. Put the exact guided decision export in top-level `page-audit.json` field `decisionHistory` and align each finding’s recommendation status and scope with that export. Present direct links to the revised audit, affected pages and implementation handoff. On final approval of the selected scope **and** proceeding to Phase 3, consume that handoff and begin those fixes. For a Phase 2-only request, record the choices and finish at the handoff. Follow [Phase 3](workflow.md#phase-3--plan-validate-impact-and-update) and the target project's existing branch, change and release rules. A finding, PDF, prompt or passing validator does not authorize source edits, branches, commits, pushes, Actions, merges or deployment.
+In a [guided review](guided.md), submit the inspected package once. Use the [single summary](phase2-summary.md).
+State meaningful gaps plainly. Include the shared stylesheet plan and explain the proposed local changes and tests.
+Keep finding IDs and verification records internal. Wait for explicit Phase 3 approval.
+Preserve earlier decisions and narrower scopes when resuming an older review. Never treat an audit report as permission.

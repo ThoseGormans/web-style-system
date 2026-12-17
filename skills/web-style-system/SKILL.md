@@ -51,21 +51,23 @@ For a repository-backed request to scan an application and recommend standards, 
 
 Read [workflow.md](references/workflow.md). Use [guided review](references/guided.md) for the complete process. An explicit phase limit or Verify request takes precedence.
 
-1. Give the owner the whole package before asking for a choice.
+**Phase 2 uses the [single summary](references/phase2-summary.md) in all modes.** Run all available checks automatically. Preserve every Phase 1 choice and exception. Keep reports, technical findings and progress private. Ask any necessary questions together after checking the entire accessible application. Never edit the application. Use one short summary and one explicit Phase 3 decision. This replaces individual cards, routine updates and alternate continuation prompts for Phase 2.
+
+1. For Phase 1, give the owner the whole package before asking for a choice.
 2. For Phase 1, finish discovery and [validate every occurrence](references/phase1-bulk.md) before asking. Group equivalent choices once. Present [the first recommendations](templates/GUIDED-DECISION.md#phase-1-opening) immediately. Default to 100 unique decisions and 25 page comparisons per group. Remember changes to either size. Follow every answer with progress and the next available group. Keep the decision ID, recommendation and scope consistent across chat, reports and saved records.
-3. Rebuild the package with the recorded decisions for final approval.
-4. At every phase boundary, including single-phase tasks and recovery, give the [owner handoff](references/workflow.md#owner-handoff) **in the same response** as the results. State what finished and was approved, the next phase, purpose, deliverables and recommendation. Use the verified checkpoint’s ownerReply. When permission is missing, show **Continue in this chat** with the exact short reply and **Start a new chat or switch assistants** with the linked current full prompt. Recommend one route and explain that either suffices. Do not paste both prompts or offer either on an authorized transition. Links alone are incomplete.
+3. Rebuild the Phase 1 package with the recorded decisions for final approval.
+4. At other phase boundaries, including single-phase tasks and recovery, give the [owner handoff](references/workflow.md#owner-handoff) **in the same response** as the results. State what finished and was approved, the next phase, purpose, deliverables and recommendation. Use the verified checkpoint’s ownerReply. When permission is missing, show **Continue in this chat** with the exact short reply and **Start a new chat or switch assistants** with the linked current full prompt. Recommend one route and explain that either suffices. Do not paste both prompts or offer either on an authorized transition. Links alone are incomplete.
 5. Start already authorized work immediately. Never ask the owner to paste the prompt to unlock work they authorized. Otherwise explain the specific missing permission and offer the scoped request now. Respect stop or quit first. Deployment requires its own explicit grant.
 
-Stop, pause or quit in chat or steering interrupts any mode. Save the checkpoint and wait for explicit resume. On resume, show the current phase, last decision and next allowed action. Reuse verified work and identify stale evidence before relying on it.
+Stop, pause or quit in chat or steering interrupts any mode. Save the checkpoint and wait for explicit resume. On Phase 2 resume, continue privately from the last verified check. For other phases, show the current phase, last decision and next allowed action. Reuse verified work and identify stale evidence before relying on it.
 
-Phase 1 defines styles, Phase 2 audits their use, Phase 3 implements approved local fixes, and Phase 4 documents a separately authorized release. Each phase supplies an illustrated PDF and a continuation prompt. The default format-only Phase 1 PDF is **CSS Format Review**; component alignment uses **Visual Style Standard**. Both use `STYLE-STANDARD` filenames. Lead with actual rendered objects and specimens. Show button-only crops without page chrome.
+Phase 1 defines styles, Phase 2 audits their use, Phase 3 implements approved local fixes, and Phase 4 documents a separately authorized release. Keep the Phase 2 PDF and handoff internal unless requested. The default format-only Phase 1 PDF is **CSS Format Review**; component alignment uses **Visual Style Standard**. Both use `STYLE-STANDARD` filenames. Lead with actual rendered objects and specimens. Show button-only crops without page chrome.
 
 | Mode | Result | Read |
 | --- | --- | --- |
 | Guided complete process | Illustrated owner decisions, versioned approvals and a direct handoff into each authorized phase | [guided.md](references/guided.md) |
 | Audit | Observed components, variants, evidence, coverage gaps | [audit.md](references/audit.md) |
-| Page audit | Every discovered in-scope route/role/state disposition, presentation findings, user PDF and assistant handoff | [page-audit.md](references/page-audit.md) |
+| Page audit | Every discovered in-scope route/role/state disposition, presentation findings, internal evidence and one plain-language summary | [page-audit.md](references/page-audit.md) |
 | Propose | CSS Format Review, explicit property allowlist, baseline/override comparison and component-only specimens | [design.md](references/design.md) |
 | Build | New page using an approved site style pack | [apply.md](references/apply.md) |
 | Align | Approved visual changes to existing pages | [apply.md](references/apply.md) |
@@ -92,11 +94,11 @@ At the Phase 1 handoff, link directly to the versioned `STYLE-STANDARD.pdf` and 
 
 For Phase 2, freeze the selected style-pack version and per-rule acceptance state before inspecting pages. Discover the application through available routes/source, navigation and sitemap evidence, then reconcile that inventory with rendered coverage. Inspect each page's full scroll range, text roles, controls and links plus reachable states. Do not silently retain a prior page cap or treat a truncated DOM sample as everything. Record every in-scope page/role/state as reviewed, needing adjustment, blocked or uninspected with evidence/reason; shared-component deduplication must retain its consumers. Unknown rendering or access is never a pass.
 
-Publish `PAGE-AUDIT.pdf`, `AFFECTED-PAGES.md`/`.html`, `page-audit.json` and `AI-HANDOFF.md`. Lead with status, version, scope, gaps and the next permitted decision. Show the first supported recommendation and comparison on page 1 when available. If evidence is missing, name the gap and the next check.
+Save private `PAGE-AUDIT.pdf`, `AFFECTED-PAGES.md`/`.html`, `page-audit.json` and `AI-HANDOFF.md`. Lead with status, version, scope, gaps and the next permitted decision. Show the first supported recommendation and comparison on page 1 when available. If evidence is missing, name the gap and the next check.
 
 Use labeled rows and text for status. Keep technical evidence in the appendix and structured records. Bind finding IDs, selectors, expected rules, evidence, dependencies and verification in the handoff. An empty record or prepared prompt cannot establish completion. Audit and handoff alone authorize no repairs, branch, commit, push or deployment.
 
-Use local records for progress. Show reviewed versus required checks, blocked checks, open decisions and verified versus selected fixes. Separate tests passed, failed and skipped from PDF pages inspected and owner acceptance. Mark unknown counts as unknown. Keep partial coverage visible and list approved exclusions separately.
+Keep Phase 2 progress internal. Record reviewed versus required checks, blocked checks, open decisions and verified versus selected fixes. Separate tests passed, failed and skipped from PDF pages inspected and owner acceptance. Mark unknown counts as unknown. Keep partial coverage visible and list approved exclusions separately.
 
 Phase 3 produces `IMPLEMENTATION-REVIEW.pdf`, a finding-status ledger and `AI-RELEASE-PROMPT.md`.
 
@@ -171,6 +173,6 @@ Compare the supplied or latest approved reference with the actual component at a
 
 If observable mismatches remain during authorized implementation, fix within that scope, recapture, and compare. In read-only Verify mode, report them and prepare the fix handoff without editing the application. Show the project owner or designated design approver both views together, clearly labeled, preferably side by side. Explain legitimate differences in dynamic data or rendering. If either view is unavailable, report the limitation and do not claim a match. The owner retains final visual and usability acceptance.
 
-Report checks actually run, failures, exceptions, coverage gaps, acceptance status, and any queued work. Keep private run artifacts local unless their sharing is explicitly authorized.
+Record checks, failures, exceptions, gaps, acceptance and queued work. In Phase 2, disclose material limits in the summary. Share the details only on request. Keep private run artifacts local unless their sharing is explicitly authorized.
 
 Public demonstrations must be independently fictional, with synthetic data and an explicit note that the real application is withheld while in development. Rebranding private captures or copying its design is not a fictional demonstration. Publication of the skill does not install or release a target application.

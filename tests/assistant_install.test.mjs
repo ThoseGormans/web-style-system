@@ -40,6 +40,7 @@ for (const [client, entry, directory] of [
     const requiredResources = [
       'SKILL.md', 'LICENSE', 'references/workflow.md', 'references/assistant-compatibility.md',
       'references/phase-one-source-and-visual.md', 'references/guided.md', 'references/guided-records.md',
+      'references/phase2-summary.md', 'scripts/phase2_review.py',
       'scripts/guided.py', 'scripts/guided_packages.py', 'scripts/stage1.py',
       'scripts/worksheet_evidence.py', 'scripts/worksheet_io.py', 'scripts/worksheet_rules.py',
       'templates/STAGE1-WORKSHEET.json', 'templates/GUIDED-DECISION.md',

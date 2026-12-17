@@ -1,4 +1,23 @@
 # Web Style System development status
+## Phase 2 | Built and tested on develop from 72aac57
+
+- scripts/phase2_review.py prepares the approved standards table, plain coverage limits and one scoped decision.
+- scripts/guided.py preserves prior choices and delivers each owner view once. Only explicit approval creates a local plan.
+- scripts/guided_packages.py checks earlier sealed reports against their receipts and current audit data.
+- scripts/page-audit.mjs directs assistants to finish all available checks privately and use the new review.
+- SKILL.md, agents/openai.yaml, README.md and docs/BEGINNERS-GUIDE.md describe the default owner experience.
+- references/phase2-summary.md, guided.md, guided-records.md, workflow.md, central-styles.md and page-audit.md align discovery, recovery and approval.
+- templates/START-PAGE-AUDIT.md, GUIDED-DECISION.md and PHASE-COMPLETION.md keep technical reports and alternate prompts out of Phase 2.
+- tests/phase2_review_test.py and tests/guided_packages_test.py exercise synthetic audits, evidence changes, scope limits and approval.
+- tests/page_audit.test.mjs and tests/assistant_install.test.mjs cover generated handoffs and portable installation.
+- 185 Python and 57 Node tests passed across the affected suites on Linux. Counts exclude repeated runs.
+- The final focused runs passed 12 owner review tests, 52 guided tests and 11 installation and publication tests.
+- An earlier handoff lost its description of mismatches. Restoring it preserved the Phase 1 boundary.
+- Recovery tests caught a stale companion check, changed proposal data and omitted specialist roles. The corrected cases passed.
+- All 24 links on changed lines resolved. The staged change scan found no credential patterns.
+- The tests used disposable records and simulated visual attestations. No live application audit or human acceptance occurred.
+- Existing browser and Windows evidence remains separate. The earlier native delivery limitation remains open.
+- No application change, Phase 3 grant, merge or deployment.
 
 ## V11.2 | Windows and browser tests passed, native delivery pending
 

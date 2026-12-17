@@ -1,5 +1,7 @@
 # Phase completion card
 
+Phase 2 uses the [single summary](../references/phase2-summary.md) instead of this card. Do not append either continuation option.
+
 Follow the [owner handoff](../references/workflow.md#owner-handoff). Prefer the verified checkpoint’s ownerReply. For standalone work follow the same pattern from current evidence.
 
 - Give the completed deliverable, approved project version, scope, exceptions and evidence links. Say what remains undecided.

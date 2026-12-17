@@ -139,14 +139,14 @@ Open your application project and paste this into **Codex chat**. In Claude Code
 
 ```text
 Use $web-style-system to guide me through the complete visual review of this
-project. Show me the illustrated proposal, then walk me through one choice
-at a time. Preserve the wording and workflows. Use my approved choices to
-audit the pages, and let me select the fixes before you change the application.
+project. Show me the illustrated proposal, then walk me through the
+Phase 1 choices. Preserve the wording and workflows. Use my approved choices to
+audit the pages automatically. Give me one summary before I decide on Phase 3.
 ```
 
 Open `STYLE-STANDARD.pdf` to see the proposal. The matching `proposed.css` contains the exact style rules. As you review each choice, you can say “Approve this for entry forms,” “Show me a different option,” “Keep the existing exception,” or “Leave this for later.”
 
-The assistant revises both files and asks whether you approve that version and want to start the audit. After the audit, you choose the fixes and authorize the work. Once you approve a transition, the assistant continues without asking you to paste another prompt. [Walk through the decisions](docs/BEGINNERS-GUIDE.md#start-the-guided-review)
+The assistant revises both files and asks whether you approve that version and want to start the audit. Phase 2 preserves your choices. It finishes the available checks before asking any questions together. You get one summary and decide whether to authorize local fixes. Once you approve a transition, the assistant continues without asking you to paste another prompt. [Walk through the decisions](docs/BEGINNERS-GUIDE.md#start-the-guided-review)
 
 To stop after the style proposal, ask for Phase 1 only. Earlier prompts that say “Stage 1” still work. If the site requires sign-in, ask for a browser handoff so you can sign in yourself. [Phase 1 prompt with sign-in guidance](docs/BEGINNERS-GUIDE.md#2-paste-this-basic-phase-1-prompt)
 
@@ -193,7 +193,7 @@ Say **“Turn off Verify after page edits”** to keep checks on demand. That ch
 | Phase | What happens | Owner document | Example handoff |
 | --- | --- | --- | --- |
 | 1 · Define | The assistant compares your source with the running site. You review the examples and gaps, then approve a specific version of the guide and stylesheet. | [Style Standard PDF](docs/examples/cedar-studio/01-STYLE-STANDARD.pdf) | [Audit prompt](docs/examples/cedar-studio/01-CODEX-AUDIT-PROMPT.md) |
-| 2 · Audit | The assistant checks each page, component and state in scope from top to bottom against that version. You see where they differ and which checks are still open. | [Page Audit PDF](docs/examples/cedar-studio/02-PAGE-AUDIT.pdf) | [Implementation prompt](docs/examples/cedar-studio/02-CODEX-IMPLEMENTATION-PROMPT.md) |
+| 2 · Audit | The assistant checks each page, component and state in scope from top to bottom against that version. One summary explains the standards, concerns, gaps and proposed use of one shared stylesheet. | [Page Audit PDF](docs/examples/cedar-studio/02-PAGE-AUDIT.pdf) | [Implementation prompt](docs/examples/cedar-studio/02-CODEX-IMPLEMENTATION-PROMPT.md) |
 | 3 · Implement | You choose the fixes. The assistant applies them locally, compares the results with the approved design and confirms the [Verify setting for future edits](#verify-a-page-after-editing). | [Implementation Review PDF](docs/examples/cedar-studio/03-IMPLEMENTATION-REVIEW.pdf) | [Release prompt](docs/examples/cedar-studio/03-CODEX-RELEASE-PROMPT.md) |
 | 4 · Release | You authorize deployment separately. The assistant checks that the intended version is available at the agreed destination and records your acceptance or any recovery work. | [Release Handoff PDF](docs/examples/cedar-studio/04-RELEASE-HANDOFF.pdf) | [Continuation prompt](docs/examples/cedar-studio/04-CODEX-CONTINUATION-PROMPT.md) |
 

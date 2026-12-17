@@ -309,3 +309,16 @@ test('required-field handoff retains scoped evidence without treating claims as 
     assert.ok(validatePageAudit(d).some(message=>message.includes('required-field')));
   }
 });
+
+test('new audit handoffs keep the full review private and ask once after all available checks', () => {
+  const guided = completed();
+  guided.inventoryReconciliation = [];
+  for (const d of [prepared(), completed(), guided]) {
+    const {handoff} = renderPageAudit(d);
+    assert.match(handoff, /all available read-only checks/);
+    assert.match(handoff, /one summary/i);
+    assert.match(handoff, /explicit Phase 3 approval/i);
+    assert.match(handoff, /phase2-summary.md/);
+    assert.doesNotMatch(handoff, /one correction|Select this fix|every permission separately/);
+  }
+});

@@ -36,7 +36,7 @@ brand decisions. Use our approved access process and hand the browser to me
 for sign-in if needed. Keep earlier review folders.
 
 Show me the complete style PDF and matching stylesheet first, then walk me
-through one visual decision at a time. Explain what each choice changes for
+through Phase 1 design choices. Audit every accessible page automatically in Phase 2. Give me one summary. Explain what each choice changes for
 someone using the site. Keep the wording, icons, meaningful colors and
 workflows. Once I approve a revised package and its next phase, continue in
 this chat. Ask me separately before deploying anything.
@@ -58,25 +58,17 @@ Your individual choices go into a revised PDF and stylesheet. Review the version
 
 Approve both to start the audit in the same chat. You can also limit the approval and pause. For example, “Approve this version for invoice forms only. Wait before starting Phase 2.”
 
-### Phase 2 · Choose the fixes
+### Phase 2 · Review the audit
 
-The assistant checks the stylesheet’s digital fingerprint to confirm it’s auditing against the version you approved. Open `PAGE-AUDIT.pdf` to see each issue, where it appears and how the proposed fix would affect someone using the page. `AFFECTED-PAGES.html` and `AFFECTED-PAGES.md` list the findings by page and show what the assistant couldn’t check. A button that passed on one page still needs checking on the others. [Sample audit PDF](examples/cedar-studio/02-PAGE-AUDIT.pdf)
+The assistant checks every available page against your approved styles. It keeps your choices and exceptions.
+It leaves the application unchanged. You can ask for the full report at any time.
 
-**[Cedar Studio F-06](examples/cedar-studio/owner-review/README.md) · Can you tell which project name opens a page?**
+If the assistant needs your help, it asks all remaining questions together after the checks.
+You receive one summary. It lists your standards, important concerns and any checks that could not finish.
 
-“Botanical identity” looks like ordinary text. An underline helps readers see which name opens the project.
-
-> **Assistant** · F-06 · LINK-01 · Projects / first project link / default view
->
-> Underline the link and use the existing green. Keep the 16 px label and its project.html destination.
->
-> Select this change, ask for a revision or defer it?
->
-> **Owner** · Select F-06 for the first link. Wait for my approval before implementation.
-
-The assistant saves your choice and updates the plan. Selecting a fix leaves implementation on hold.
-
-Check the page names and finding IDs in the revised plan. The assistant asks, “Do you approve these selected fixes and proceeding directly to Phase 3 implementation?” Once you approve both, it reads the handoff and starts work locally.
+The summary explains how one shared stylesheet will guide the fixes. Phase 3 applies and tests them locally.
+You can approve the work in one reply or copy the prompt into the same review.
+You keep control of any release. An audit-only request leaves implementation on hold.
 
 ### Phase 3 · Check the local result
 
@@ -141,6 +133,6 @@ If you stopped at the end of a phase, you can request the next one in a new mess
 
 | When you are ready | Example request |
 | --- | --- |
-| Audit an approved style | “Run Phase 2 only using our recorded approval for version **[version]** and its `AI-AUDIT-PROMPT.md`. Audit **[pages and states]**. Show me the PDF, affected pages and open findings. Stop before implementation.” |
+| Audit an approved style | “Resume Phase 2 from my saved review. Keep earlier approvals and exceptions. Check every available page. Leave the application unchanged. Give me one summary.” |
 | Implement selected fixes | “I approve implementing **[finding IDs and pages]** locally under **[reviewed plan and version]**. Use `AI-HANDOFF.md`, test the selected changes, and show me the comparison PDF. Stop before deployment.” |
 | Release a reviewed version | “Deploy **[exact reviewed version]** with **[complete authorized scope]** to **[named testing environment]** under this project's release rules. Verify the version and destination and give me the release report.” |

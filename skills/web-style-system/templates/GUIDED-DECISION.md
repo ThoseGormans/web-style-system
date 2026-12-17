@@ -34,7 +34,7 @@ Link the full report in this response. Use the saved ID, terms and scope. Show t
 
 **<Stable ID> · <What the person will see or do>**
 
-<Show one labeled visual inline. Offer a direct image link and the full linked PDF with printed page number. For an audit group, name its finding IDs and affected pages/states.>
+<Show one labeled visual inline. Offer a direct image link and the full linked PDF with printed page number.>
 
 **Today** — <Describe the current experience in one sentence.>
 
@@ -48,6 +48,8 @@ Link the full report in this response. Use the saved ID, terms and scope. Show t
 
 **Your choice** — <Ask whether to approve, adjust or defer. When there is an existing approved exception, also offer to keep it.>
 
-In Phase 2, offer selection, revision or deferral. Keep implementation approval separate.
+For Phase 1 follow the saved group size. Include a visual and choice per ID. Record each outcome and scope.
+Follow the [package approval procedure](../references/guided.md#reconcile-the-package-and-advance) after all choices are resolved.
 
-For Phase 1 follow the saved group size. For Phase 2 use one card unless the owner requests a batch. Include a visual and choice per ID. Record each outcome, scope and any amendments separately. Questions and omitted choices stay open. Follow the [package approval procedure](../references/guided.md#reconcile-the-package-and-advance) after all choices are resolved.
+Phase 2 replaces these cards with the [single summary](../references/phase2-summary.md).
+Keep comparisons and finding IDs private unless requested.

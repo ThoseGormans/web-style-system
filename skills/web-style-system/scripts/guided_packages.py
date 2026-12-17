@@ -421,7 +421,8 @@ def inspect_audit(root, descriptor, folder, files, approval, recorded=None):
     if recorded is not None:
         # Older companions were reproduced and sealed when presented. A new renderer has different bytes.
         # Only the exact stored package can use those receipts. All current data and PDF checks still run.
-        require(archived_audit(recorded) and all(coverage[k] == v for k, v in recorded["coverage"].items()),
+        require((archived_audit(recorded) or recorded["coverage"] == coverage)
+                and all(coverage[k] == v for k, v in recorded["coverage"].items()),
                 "The archived audit counts differ from current validation. Rebuild and present a fresh package.")
         require(recorded["descriptor"] == descriptor and recorded["itemIds"] == list(findings)
                 and all(recorded.get(k) == v for k, v in result.items() if k != "coverage")
