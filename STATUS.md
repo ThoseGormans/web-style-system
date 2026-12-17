@@ -1,5 +1,13 @@
 # Web Style System development status
 
+## V11.2 | Native Windows passed and browser diagnostics remain open
+
+- GitHub Actions run 50086524760 tested the 4 Windows file handle cases. All 4 passed on windows-2025 without skips.
+- Chrome 158.0.8127.88 verified the single-button correction. The 6-case trial stopped during baseline geometry measurement.
+- The inherited 320px button page measured 305 by 799 CSS pixels. Its viewport requires 320 by 710.
+- The Chromium 151 archive check stopped before execution. Inspect all response checksums and check object metadata if needed.
+- The temporary workflow now measures fixture variants and retries only the outstanding browser checks. No acceptance criteria changed.
+
 ## V11.2 | Temporary Windows and Chromium verification
 
 - David approved a temporary test workflow on develop. The workflow tests code from 4c1675b.

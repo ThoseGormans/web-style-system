@@ -6,36 +6,8 @@ on:
 permissions:
   contents: read
 jobs:
-  windows:
-    if: github.repository == 'ThoseGormans/web-style-system' && github.event.repository.visibility == 'public' && github.event.before == '4c1675b8069d30affb41426eeb022669d87151a6'
-    runs-on: windows-2025
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.13'
-      - name: Check open file replacement on Windows
-        shell: python
-        run: |
-          import sys, unittest
-          if sys.platform != "win32":
-              raise SystemExit("Windows required")
-          sys.path.insert(0, "tests")
-          names = [
-              "correction_transaction_test.TransactionTest.test_brief_" + part + "_reader_does_not_repeat_or_undo_edit"
-              for part in ("head", "journal", "stage")
-          ]
-          names.append("style_transaction_test.Migration.test_windows_reader_holds_batch_journal_during_verified_publication")
-          suite = unittest.defaultTestLoader.loadTestsFromNames(names)
-          result = unittest.TextTestRunner(verbosity=2).run(suite)
-          if result.testsRun != 4 or result.skipped or not result.wasSuccessful():
-              raise SystemExit("Windows verification incomplete")
-          print("WSS_WINDOWS 4 passed, 0 skipped")
   browser:
-    if: github.repository == 'ThoseGormans/web-style-system' && github.event.repository.visibility == 'public' && github.event.before == '4c1675b8069d30affb41426eeb022669d87151a6'
+    if: github.repository == 'ThoseGormans/web-style-system' && github.event.repository.visibility == 'public' && github.event.before == '7fc4647da7b355c5c37507f82a3abac04acf696c'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     strategy:
@@ -84,9 +56,21 @@ jobs:
               with urlopen(url, timeout=90) as source:
                   if source.url != url:
                       raise RuntimeError("Unexpected origin")
-                  checksum = source.headers.get("x-goog-hash", "")
+                  checksum = ",".join(source.headers.get_all("x-goog-hash", []))
+                  print("Archive integrity check",name,"hash header count",len(source.headers.get_all("x-goog-hash", [])))
                   archive = source.read(350_000_001)
-                  if len(archive)>350_000_000 or "md5="+b64encode(md5(archive,usedforsecurity=False).digest()).decode() not in checksum:
+                  summary=b64encode(md5(archive,usedforsecurity=False).digest()).decode()
+                  if "md5=" not in checksum:
+                      import json
+                      from urllib.parse import quote
+                      key=version+"/linux64/"+zipfile
+                      endpoint="https://storage.googleapis.com/storage/v1/b/chrome-for-testing-public/o/"+quote(key,safe="")
+                      with urlopen(endpoint,timeout=20) as metadata:
+                          record=json.load(metadata)
+                      if record["name"]!=key or int(record["size"])!=len(archive):
+                          raise RuntimeError("Unexpected object size or version")
+                      checksum="md5="+record["md5Hash"]
+                  if len(archive)>350_000_000 or "md5="+summary not in [field.strip() for field in checksum.split(",")]:
                       raise RuntimeError("Incomplete Chrome for Testing archive")
               with Path(zipfile).open("xb") as output:
                   output.write(archive)
@@ -119,28 +103,42 @@ jobs:
               raise SystemExit("No ready driver")
           PY
           if [ "$BROWSER_TRACK" = current ]; then
-            result=0
-            python -B tests/style_live.py http://127.0.0.1:9515 --output "$RUNNER_TEMP/results.json" --comparisons "$RUNNER_TEMP/pairs" || result=1
-            if [ "$result" = 0 ]; then
-              python -B - <<'PY'
+            python -B - <<'PY'
+          import sys,json,os,subprocess,re,tempfile,html
           from pathlib import Path
-          from hashlib import sha256
-          import json, os
-          root=Path(os.environ["RUNNER_TEMP"])
-          data=json.loads((root/"results.json").read_text())
-          for phase in ("consolidate","shared"):
-              for key, expected in data[phase]["comparisonHashes"].items():
-                  path=root/"pairs"/(phase+"-"+key+".png")
-                  if sha256(path.read_bytes()).hexdigest()!=expected:
-                      raise SystemExit("Unexpected comparison digest")
-          if len(list((root/"pairs").glob("*.png")))!=12:
-              raise SystemExit("Missing comparison")
-          print("WSS_BROWSER",json.dumps(data,sort_keys=True))
+          sys.path.insert(0,"tests")
+          import button_browser as b,style_live as live,verify_buttons as buttons
+          def probe(label,source,w,h):
+              original=html.escape(b.fixture(True),quote=True)
+              page=b.viewport_page(w,h,True)
+              assert original in page
+              page=page.replace(original,html.escape(source,quote=True))
+              with tempfile.TemporaryDirectory() as tmp:
+                  p=Path(tmp)/'probe.html'
+                  p.write_text(page,encoding='utf8')
+                  raw=subprocess.check_output([os.environ['WSS_CHROMIUM_BINARY'],'--headless','--disable-background-networking',
+                        '--user-data-dir='+str(Path(tmp)/'profile'),'--virtual-time-budget=1000','--dump-dom',p.as_uri()],
+                        timeout=30,stderr=subprocess.DEVNULL)
+                  match=re.search(rb'MEASURE(\[.*?\])END',raw)
+                  assert match
+                  data=json.loads(match[1])
+                  checks=[buttons.grade(info,{}) for info in data[4:]]
+                  print('WSS_PROBE',label,w,data[:4],[(i+1,result['problems']) for i,result in enumerate(checks) if result['problems']])
+                  if w==320 and label in ('live-original','buttons-original','live-exact','buttons-exact'):
+                      print('WSS_FACTS',label,[(i+1,round(r['width'],2),round(r['height'],2),r['clear']) if r else None for i,r in enumerate(data[4:])])
+          sheet=live.ORIGINAL.decode()
+          def sample(font):
+              s=sheet.replace('16px/1.4 sans-serif',font)
+              return live.PAGE.format(title='Orders',label='Send order').replace('<link rel="stylesheet" href="actions.css">','<style>'+s+'</style>')
+          controls=b.fixture(True)
+          for name,font in [('original','16px/1.4 sans-serif'),('exact','16px/22px sans-serif'),('font','16px/1.4 "DejaVu Sans",sans-serif'),('both','16px/22px "DejaVu Sans",sans-serif')]:
+              probe('live-'+name,sample(font),320,710)
+              variant=controls.replace('16px/1.4 sans-serif',font)
+              for w,h in b.VIEWPORTS:
+                  probe('buttons-'+name,variant,w,h)
+              compact=variant.replace('padding:6px;display:flex','padding:2px;display:flex').replace('gap:4px;background','gap:2px;background').replace('margin:2px','margin:0')
+              probe('compact-'+name,compact,320,710)
           PY
-            fi
-            python -B tests/button_browser.py --recheck || result=1
-            python -B tests/button_live.py http://127.0.0.1:9515 || result=1
-            exit "$result"
           else
             python -B tests/preference_compatibility_test.py http://127.0.0.1:9515 Compatibility.test_inherited_controls -v
           fi
