@@ -1,5 +1,15 @@
 # Web Style System development status
 
+## V11.2 | Verified live rollback and removed temporary automation
+
+- Run 50088719900 on dcee299 tested a changed Cancel label color in Returns at 1280px. The comparator rejected 5,852 pixels.
+- The transaction restored the original CSS. A fresh Chrome 158 check confirmed the restoration. Protected inputs stayed unchanged.
+- Style Health displayed 56 measurements in 4 sections at 320px, 768px and 1500px. All 3 widths passed navigation and record checks.
+- The browser showed no horizontal overflow. Refresh preserved 2 observations. A source edit hid stale totals.
+- docs/v11-2/chrome-158/README.md links the comparisons. dashboard-rollback.json records the results and both dashboard PNG hashes.
+- Removed .github/workflows/wss-v112-acceptance.yml after the approved tests. No deployment or merge occurred.
+- Native delivery and owner review remain open. Existing approvals still apply.
+
 ## V11.2 | Browser comparisons and cross-platform regression passed
 
 - Run 50087876536 tested 200c1b5 on develop. Chrome 158 verified 6 conditions for each of 2 operations.
