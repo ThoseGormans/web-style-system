@@ -1,5 +1,14 @@
 # Web Style System development status
 
+## V11.2 | Guarded journal publication after a CSS change
+
+- Resumed develop at 1271311. A simulated Windows reader caused the batch writer to undo a verified edit.
+- style_transaction.py retries the journal update once for Windows errors 5 and 32 on the exact destination.
+- It rechecks the saved record, grant, source identities and configuration. It never repeats a CSS edit or browser check.
+- tests/style_transaction_test.py adds 6 portable checks and 1 Windows file handle check.
+- 4 new checks reproduced defects before correction. 56 transaction checks passed. All 4 native Windows checks require a Windows host.
+- A clean installation matched the source and compiled 77 Python scripts. Existing approvals stayed unchanged.
+
 ## V11.2 | Regression and owner review on develop
 
 - Built and tested the supported scope at d73acb76dc178493d1a5435d9bcaf27a8a3c757a. No merge, deployment or application edits.

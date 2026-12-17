@@ -247,3 +247,106 @@ class Migration(unittest.TestCase):
         result = self.run_batch(self.approve(),lambda:dict(passed=True,status='Unverified'))
         self.assertEqual(result['status'],'rolledBack')
         self.original()
+
+    def fail_publication(self, status, errors, *, change=None):
+        """Inject Windows sharing failures at the journal boundary only."""
+        replace = Path.replace
+        attempts = []
+        def publish(source, target):
+            if (target.name.endswith('.journal') and vs.load(source)['status']==status):
+                attempts.append(status)
+                if len(attempts)<=len(errors):
+                    if change:
+                        change(target)
+                    error=PermissionError(13,'Temporary sharing failure',str(source))
+                    error.winerror=errors[len(attempts)-1]
+                    error.filename2=str(target)
+                    raise error
+            return replace(source,target)
+        self.enterContext(patch.object(Path,'replace',publish))
+        return attempts
+
+    def test_brief_reader_after_verification_never_reverts_or_rechecks(self):
+        attempts=self.fail_publication('verified',[32])
+        captures=[]
+        def check():
+            captures.append(1)
+            return {'passed':True}
+        result=self.run_batch(self.approve(),check)
+        self.assertEqual(result['status'],'verified')
+        self.assertEqual(len(attempts),2)
+        self.assertEqual(captures,[1])
+        self.assertEqual(tx._read(self.home,result['id'])['status'],'verified')
+        for path in self.paths:
+            self.assertEqual(path.read_bytes(),self.css.replace('color:red;','',1).encode())
+
+    def test_brief_reader_before_verification_never_repeats_the_edit(self):
+        attempts=self.fail_publication('verifying',[5])
+        with patch.object(tx.legacy,'swap',wraps=tx.legacy.swap) as swaps:
+            result=self.run_batch(self.approve(),lambda:{'passed':True})
+        self.assertTrue(result['passed'])
+        self.assertEqual(len(attempts),2)
+        self.assertEqual(swaps.call_count,len(self.paths))
+
+    def test_lasting_journal_contention_requires_rollback(self):
+        attempts=self.fail_publication('verified',[32,32,32])
+        result=self.run_batch(self.approve(),lambda:{'passed':True},restore_verify=lambda:{'passed':True})
+        self.assertEqual(result['status'],'rolledBack')
+        self.assertTrue(result['restorationVerified'])
+        self.assertEqual(len(attempts),2)
+        self.original()
+
+    def test_unrelated_journal_error_is_not_retried(self):
+        attempts=self.fail_publication('verified',[87])
+        result=self.run_batch(self.approve(),lambda:{'passed':True})
+        self.assertEqual(result['status'],'rolledBack')
+        self.assertEqual(len(attempts),1)
+        self.original()
+
+    def test_source_change_while_waiting_for_reader_revokes_success(self):
+        attempts=self.fail_publication('verified',[32],change=lambda _:self.paths[1].write_bytes(b'editor'))
+        result=self.run_batch(self.approve(),lambda:{'passed':True})
+        self.assertEqual(result['status'],'conflict')
+        self.assertEqual(len(attempts),1)
+        self.assertEqual(self.paths[0].read_bytes(),self.css.encode())
+        self.assertEqual(self.paths[1].read_bytes(),b'editor')
+
+    def test_concurrent_journal_cannot_be_replaced_by_retry(self):
+        def change(path):
+            original=vs.load(path)
+            vs.save(path,dict(original,updatedAt='different revision'))
+        attempts=self.fail_publication('verified',[5],change=change)
+        with self.assertRaisesRegex(ValueError,'journal changed'):
+            self.run_batch(self.approve(),lambda:{'passed':True})
+        self.assertEqual(len(attempts),1)
+        self.assertEqual(vs.load(next(self.home.glob('*.journal')))['updatedAt'],'different revision')
+        with self.assertRaises(ValueError):
+            tx.require_settled(self.home)
+        self.assertEqual(tx.recover(self.root,self.home)[0]['status'],'rolledBack')
+        self.original()
+
+    @unittest.skipUnless(sys.platform=='win32','Windows open-file replacement semantics')
+    def test_windows_reader_holds_batch_journal_during_verified_publication(self):
+        replace=Path.replace
+        blocked=[]
+        observations=[]
+        def observe(source,target):
+            if target.name.endswith('.journal') and not blocked and vs.load(source)['status']=='verified':
+                with target.open('rb'):
+                    try:
+                        return replace(source,target)
+                    except PermissionError as error:
+                        blocked.append(error.winerror)
+                        raise
+            return replace(source,target)
+        def check():
+            observations.append([p.read_bytes() for p in self.paths])
+            return {'passed':True}
+        with patch.object(Path,'replace',observe):
+            result=self.run_batch(self.approve(),check)
+        self.assertEqual(len(blocked),1)
+        self.assertIn(blocked[0],(5,32))
+        self.assertEqual(result['status'],'verified')
+        self.assertEqual(observations,[[self.css.replace('color:red;','',1).encode()]*2])
+        self.assertEqual(observations[0],[p.read_bytes() for p in self.paths])
+        self.assertEqual(tx._read(self.home,result['id'])['status'],'verified')

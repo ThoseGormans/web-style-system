@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from hashlib import sha256
 import re
 import stat
+from time import sleep
 
 import correction_policy as policy
 import correction_transaction as legacy
@@ -285,9 +286,39 @@ def _valid_grant(root,home,doc):
             'CSS permission is absent or changed.')
 
 
+class _UnsettledJournal(ValueError):
+    """Leave conflicting evidence intact for explicit recovery."""
+
+
+def _unchanged(home,row):
+    try:
+        if _read(home,row['id'])==row:
+            return
+    except (OSError,ValueError,KeyError,TypeError):
+        pass
+    raise _UnsettledJournal('CSS journal changed. Inspect the evidence before recovery.')
+
+
 def _write(home,row,status,**extra):
     updated = dict(row,status=status,updatedAt=_now(),**extra)
-    vs.save(_file(home,row['id'],'journal'),updated)
+    path = _file(home,row['id'],'journal')
+    try:
+        vs.save(path,updated)
+    except PermissionError as error:
+        # A Windows observer can briefly hold the journal open after the CSS swap.
+        # Retry publication only. Never repeat source edits or browser checks.
+        if (status not in ('verifying','verified') or getattr(error,'winerror',None) not in (5,32)
+                or error.filename2!=str(path)):
+            raise
+        sleep(0.01)
+        _unchanged(home,row)
+        _check_sources(home.parents[2],home,row,len(row['files']))
+        _unchanged(home,row)
+        try:
+            vs.save(path,updated)
+        except OSError:
+            _unchanged(home,row)
+            raise
     row.update(updated)
 
 
@@ -395,5 +426,7 @@ def apply(root,home,preview,approval,verify,*,guard=None,restore_verify=None):
             _check_sources(root,home,row,len(row['files']))
             _write(home,row,'verified',proof=digest(verification))
             return _result(row,verification)
+        except _UnsettledJournal:
+            raise
         except Exception:
             return _restore(root,home,row,restore_verify,verification)
