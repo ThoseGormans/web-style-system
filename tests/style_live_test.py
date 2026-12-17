@@ -87,3 +87,56 @@ class LiveFixture(unittest.TestCase):
         row=dict(case='../unlisted',preview='capture.png',sha256=vs.file_hash(source))
         with self.assertRaises(ValueError):
             live.save_comparisons(self.root/'comparisons',[('shared',self.root,[row])])
+
+
+class ExistingApprovals(unittest.TestCase):
+    def setUp(self):
+        self.root=Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.plan=live.setup(self.root,'http://127.0.0.1:9515','http://127.0.0.1:8080')
+        self.home=self.root/vs.PRIVATE
+        self.current=styles.state(self.root,self.home)[1]
+
+    def test_overlay_cannot_override_existing_minimum(self):
+        from unittest.mock import patch
+        from button_standard_test import facts
+        def stop(*args):
+            raise AssertionError('An unapproved value reached full-page capture')
+        for index,result in enumerate([None,{},dict(visible=True,fit=True,values={'min-height':'44px'},buttonFacts=facts()),
+                                        dict(visible=True,fit=True,values={'min-height':'48px'},buttonFacts=facts())]):
+            def browser(settings,ctx,rev,rules):
+                return settings['_styleCapture'](None,None,None,None,dict(findings=[result]))
+            with self.subTest(index=index),patch.object(style_render.browser,'_capture',side_effect=browser), \
+                    patch.object(style_render,'_full',side_effect=stop),self.assertRaises(ValueError):
+                style_render.render(self.root,self.plan,vs.digest(self.current),self.current['standard'],
+                                    self.home/('test-'+str(index)),overlay={'site/actions.css':live.CLEAN.replace(b'48px',b'44px')})
+
+    def test_pass_only_current_scoped_rules_to_browser(self):
+        from unittest.mock import patch
+        class Observed(Exception):
+            pass
+        def inspect(settings,ctx,rev,rules):
+            self.assertEqual([(r['id'],r['expected']) for r in rules],[('ACTION-01',{'min-height':'48px'})])
+            raise Observed()
+        with patch.object(style_render.browser,'_capture',side_effect=inspect),self.assertRaises(Observed):
+            style_render.render(self.root,self.plan,vs.digest(self.current),self.current['standard'],self.home/'test')
+
+    def test_confirm_accepts_matching_geometry_and_tolerance_only(self):
+        from button_standard_test import facts
+        rules=[dict(expected={'min-height':'48px'},tolerance={'min-height':0.25},rule=dict(buttonGeometry={}))]
+        sample=dict(visible=True,fit=True,values={'min-height':'48.1px'},buttonFacts=facts(height=48))
+        style_render._confirm(rules,dict(findings=[sample]))
+        for row in [dict(sample,values={'min-height':'47.7px'}),dict(sample,visible=False),dict(sample,fit=False)]:
+            with self.assertRaises(ValueError):
+                style_render._confirm(rules,dict(findings=[row]))
+
+    def test_unmapped_pages_cannot_be_used_for_batch_writes(self):
+        import json
+        self.plan['pages'][1]['rules']=[]
+        (self.root/'plan.json').write_text(json.dumps(self.plan))
+        import subprocess,sys
+        subprocess.run([sys.executable,'-B',live.SCRIPTS/'verify.py','setup','--plan','plan.json',
+                             '--host','manual','--project',str(self.root),'--driver','http://127.0.0.1:9515',
+                             '--origin','http://127.0.0.1:8080'],cwd=self.root,check=True,stdout=subprocess.DEVNULL)
+        current=styles.state(self.root,self.home)[1]
+        with self.assertRaisesRegex(ValueError,'Map approved rules'):
+            style_render._snapshot(self.root,self.plan,vs.digest(current),current['standard'])

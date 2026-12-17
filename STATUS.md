@@ -1,5 +1,13 @@
 # Web Style System development status
 
+## V11.2 | Preserve the approved design in every capture
+
+- style_render.py now checks mapped properties, visibility, fit, tolerances and approved button dimensions during preview and verification.
+- tests/style_live_test.py reproduced a missing check for the existing 48px minimum. It also covers missing rules and clipped controls.
+- 62 focused tests passed after the correction. A clean local installation compiled and identified 4 coverage gaps across 10 demo pages.
+- The demo rebuild matched the tracked content. The first full run had 1,082 passes and 4 skips before this correction.
+- Live browser checks and owner acceptance remain open.
+
 ## V11.2 | Page-specific conflict checks
 
 - style_authority.py applies scope, exception and tolerance rules before reporting conflicts. It tracks evidence per affected consumer.

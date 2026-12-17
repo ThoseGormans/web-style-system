@@ -237,7 +237,47 @@ def _snapshot(root,plan,revision,standard):
     actual,current,model,issue=verify.snapshot(root,config)
     require(actual==plan and model and not issue and not current['gaps'] and
             digest(current)==revision and current['standard']==standard,'Unbound source or approval.')
-    return vs.endpoint(config['driver']),current
+    # Design approval remains independent of a new CSS preview or migration grant.
+    require(not current.get('governance') and not model.get('governance'),
+            'Use the governed workflow for project exceptions.')
+    approved={r['id']:r for r in model['style']['rules']}
+    selected={}
+    for page in plan['pages']:
+        ctx=vs.context(plan,page)
+        rows=[]
+        require(page.get('rules'),'Map approved rules before migrating a page.')
+        for key in page['rules']:
+            row=approved.get(key) or {}
+            spec=row.get('rule',{})
+            scope=spec.get('controlColorScope')
+            require(spec.get('selector') and row.get('expected')
+                    and (not row.get('pages') or page['route'] in row['pages'])
+                    and (not scope or scope.get('state')==ctx['state'])
+                    and not {'visual','accessibility','actionGroup','listControls'}.intersection(spec),
+                    'Review missing, extended or out-of-scope design rules with Verify.')
+            rows.append(row)
+        selected[page['id']]=rows
+    return vs.endpoint(config['driver']),dict(current,_rules=selected)
+
+
+def _confirm(rules,first):
+    import verify_buttons
+    findings=first.get('findings',[])
+    require(isinstance(findings,list) and len(findings)==len(rules),'Missing approved style measurements.')
+    for rule,row in zip(rules,findings):
+        require(isinstance(row,dict) and row.get('visible') is True and row.get('fit') is True,
+                'Resolve hidden, ambiguous or overflowing approved elements.')
+        expected=rule['expected']
+        observed=row.get('values')
+        require(isinstance(observed,dict) and all(
+            isinstance(observed.get(prop),str) and observed[prop] and
+            browser.matches(observed[prop],value,rule.get('tolerance',{}).get(prop))
+            for prop,value in expected.items()),'Preview or capture conflicts with the approved design.')
+        spec=rule['rule']
+        if verify_buttons.required(spec) or 'buttonFacts' in row:
+            policy=verify_buttons.policy(spec,expected)
+            require(verify_buttons.grade(row.get('buttonFacts'),policy)['status']=='Match',
+                    'Check the approved button dimensions and spacing.')
 
 
 def render(root,plan,revision,standard,folder,overlay=None):
@@ -265,9 +305,11 @@ def render(root,plan,revision,standard,folder,overlay=None):
                 all(isinstance(b,str) and re.fullmatch(r'#[a-zA-Z][\w-]{0,79}',b) for b in buttons)
                 and len(set(buttons))==len(buttons),'Specify native static button IDs in DOM order.')
         with _serve(_resources(root,page,current,revision,overlay)) as origin:
-            def collect(*args):
-                return _full(*args,buttons)
-            result=browser._capture(dict(driver=driver,origin=origin,_styleCapture=collect),ctx,revision,[])
+            rules=current['_rules'][page['id']] if page.get('rules') else []
+            def collect(driver,base,execute,measure,first):
+                _confirm(rules,first)
+                return _full(driver,base,execute,measure,first,buttons)
+            result=browser._capture(dict(driver=driver,origin=origin,_styleCapture=collect),ctx,revision,rules)
         for field in ('locale','direction'):
             if field in ctx:
                 require(isinstance(ctx[field],str) and ctx[field] and result['dom'].get(field)==ctx[field],
