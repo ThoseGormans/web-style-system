@@ -1,5 +1,43 @@
 # Package validation
 
+## V11.1 | Viewports and automatic correction from 44e2af5
+
+[Visual review](docs/v11-1/README.md) · [Rendered observations](docs/v11-1/observations.json)
+
+- Node ran 152 tests successfully. Python ran 805 tests in 3 groups. 801 passed and 4 skipped.
+- Three skips require Windows replacement semantics. One requires the dedicated Chromium 151 driver.
+- A new failing test reproduced clipping behind an ancestor border. The fixed test and 11 other geometry tests passed.
+- Staged whitespace checks and a local added-line secret pattern scan passed. No external scanner claim.
+
+The system Chromium launcher has no executable. An offscreen Qt WebEngine 5.15.2 view used Chromium 83 and software rendering.
+The earlier fixed body extended to 328 px in a 320 px viewport. Its arrow displayed a missing glyph.
+The responsive fixture now uses a separate arrow span, font fallback and explicit icon spacing.
+The Qt adapter measured 320 × 710, 393 × 852 and 768 × 1024 CSS viewports at scale 1.
+Reviewed the 3 screenshots. Each contained 12 correct controls and 8 expected defects.
+A second run used the test script's frame documents. All 60 measurements matched the direct viewport results.
+The ancestor clipping fixture returned false before the fix and true after the fix on the same DOM.
+
+The disposable trial used tests/button_live.py with a temporary Qt capture adapter in place of WebDriver transport.
+The adapter executed Verify measurement JavaScript against the actual fixture stylesheet and captured PNGs.
+The program invoked PostToolUse and Stop directly. This did not test native editor delivery.
+Both isolated trials recorded a verified repair. The first diagnostic reader then misread the plain dashboard JSON as journal data.
+The final trial checked the plain JSON, exact restoration, changed pixels, approval digest and dashboard counters.
+The final project's 1/1 repair count excludes the earlier project. No editor timing or broad reliability claim.
+
+### Outstanding driver validation
+
+Use a disposable checkout with current Chromium, a matching dedicated local ChromeDriver and the existing Python test environment.
+Set WSS_CHROMIUM_BINARY to the absolute executable path. Use the driver's actual loopback port below.
+
+```sh
+python -B tests/button_browser.py --recheck
+python -B tests/button_live.py http://127.0.0.1:9515
+```
+
+The first command verifies 3 frame sizes and their full document extents.
+The second starts a temporary loopback fixture and checks a fresh browser correction against the reference.
+The dedicated WebDriver route remains untested here. Keep any discrepancy open until reproduced and corrected.
+
 ## V11.1 | Button Alignment and Padding
 
 Feature branch from fef318e. Used a local source subset with repository test fixtures and no real application.

@@ -1,0 +1,1506 @@
+{
+  "engine": "Qt WebEngine 5.15.2 / Chromium 83.0.4103.122",
+  "scale": 1,
+  "fixture": "tests/button_browser.py --recheck",
+  "viewports": [
+    {
+      "viewport": [
+        320,
+        710
+      ],
+      "extent": [
+        320,
+        710
+      ],
+      "buttons": [
+        {
+          "width": 61.078125,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            17.215652465820312,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 255.390625,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 54,
+          "height": 44,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18,
+            13,
+            13
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 308,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            123.578125,
+            123.59375,
+            12,
+            12
+          ],
+          "gap": 7.8396453857421875,
+          "iconOffset": 0.5,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 125,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            36.21875,
+            36.21000671386719,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 125,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            37.546875,
+            37.5625,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 126.765625,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            13,
+            14
+          ],
+          "gap": 8,
+          "iconOffset": 0.5,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 99.234375,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 117.671875,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 109.078125,
+          "height": 70,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            15,
+            15
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 65.609375,
+          "height": 48,
+          "padding": [
+            1,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            1,
+            17.64764404296875,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 64,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            -28.515625,
+            -28.515625,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": true,
+          "overflow": true
+        },
+        {
+          "width": 240,
+          "height": 70,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            101.21875,
+            101.25,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 2,
+          "avoidable": true,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 138.0625,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            13,
+            14
+          ],
+          "gap": 0,
+          "iconOffset": 0.5,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 126.765625,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            13,
+            14
+          ],
+          "gap": 8,
+          "iconOffset": 0.5,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 80.9375,
+          "height": 44,
+          "padding": [
+            17,
+            17,
+            10,
+            10
+          ],
+          "clear": [
+            17,
+            16.055648803710938,
+            11,
+            12
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 200,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            144.11639404296875,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 66.078125,
+          "height": 70,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            13,
+            36
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 131.59375,
+          "height": 68,
+          "padding": [
+            40,
+            40,
+            22,
+            22
+          ],
+          "clear": [
+            40,
+            39.05564880371094,
+            23,
+            24
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 83.296875,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            13,
+            11
+          ],
+          "gap": 8,
+          "iconOffset": 4.5,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "viewport": [
+        393,
+        852
+      ],
+      "extent": [
+        393,
+        852
+      ],
+      "buttons": [
+        {
+          "width": 61.078125,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            17.215652465820312,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 255.390625,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 54,
+          "height": 44,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18,
+            13,
+            13
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 381,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            160.078125,
+            160.09375,
+            12,
+            12
+          ],
+          "gap": 7.8396453857421875,
+          "iconOffset": 0.5,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 125,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            36.21875,
+            36.21000671386719,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 125,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            37.546875,
+            37.5625,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 126.765625,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            13,
+            14
+          ],
+          "gap": 8,
+          "iconOffset": 0.5,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 99.234375,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 117.671875,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 109.078125,
+          "height": 70,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            15,
+            15
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 65.609375,
+          "height": 48,
+          "padding": [
+            1,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            1,
+            17.64764404296875,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 64,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            -28.515625,
+            -28.515625,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": true,
+          "overflow": true
+        },
+        {
+          "width": 240,
+          "height": 70,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            101.21875,
+            101.25,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 2,
+          "avoidable": true,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 138.0625,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            13,
+            14
+          ],
+          "gap": 0,
+          "iconOffset": 0.5,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 126.765625,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            13,
+            14
+          ],
+          "gap": 8,
+          "iconOffset": 0.5,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 80.9375,
+          "height": 44,
+          "padding": [
+            17,
+            17,
+            10,
+            10
+          ],
+          "clear": [
+            17,
+            16.055648803710938,
+            11,
+            12
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 200,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            144.11639404296875,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 66.078125,
+          "height": 70,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            13,
+            36
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 131.59375,
+          "height": 68,
+          "padding": [
+            40,
+            40,
+            22,
+            22
+          ],
+          "clear": [
+            40,
+            39.05564880371094,
+            23,
+            24
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 83.296875,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            13,
+            11
+          ],
+          "gap": 8,
+          "iconOffset": 4.5,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "extent": [
+        768,
+        1024
+      ],
+      "buttons": [
+        {
+          "width": 61.078125,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            17.215652465820312,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 255.390625,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 54,
+          "height": 44,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18,
+            13,
+            13
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 756,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            347.578125,
+            347.59375,
+            12,
+            12
+          ],
+          "gap": 7.8396453857421875,
+          "iconOffset": 0.5,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 125,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            36.21875,
+            36.21000671386719,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 125,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            37.546875,
+            37.5625,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 126.765625,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            13,
+            14
+          ],
+          "gap": 8,
+          "iconOffset": 0.5,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 99.234375,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 117.671875,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 109.078125,
+          "height": 70,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            15,
+            15
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 65.609375,
+          "height": 48,
+          "padding": [
+            1,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            1,
+            17.64764404296875,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 64,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            -28.515625,
+            -28.515625,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": true,
+          "overflow": true
+        },
+        {
+          "width": 240,
+          "height": 70,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            101.21875,
+            101.25,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 2,
+          "avoidable": true,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 138.0625,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            13,
+            14
+          ],
+          "gap": 0,
+          "iconOffset": 0.5,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 126.765625,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            13,
+            14
+          ],
+          "gap": 8,
+          "iconOffset": 0.5,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 80.9375,
+          "height": 44,
+          "padding": [
+            17,
+            17,
+            10,
+            10
+          ],
+          "clear": [
+            17,
+            16.055648803710938,
+            11,
+            12
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 200,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            144.11639404296875,
+            13,
+            14
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 66.078125,
+          "height": 70,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            13,
+            36
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 131.59375,
+          "height": 68,
+          "padding": [
+            40,
+            40,
+            22,
+            22
+          ],
+          "clear": [
+            40,
+            39.05564880371094,
+            23,
+            24
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        {
+          "width": 83.296875,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            18,
+            18.015625,
+            13,
+            11
+          ],
+          "gap": 8,
+          "iconOffset": 4.5,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        }
+      ]
+    }
+  ],
+  "trial": [
+    {
+      "step": "reference",
+      "geometry": {
+        "status": "Match",
+        "facts": {
+          "width": 220,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            55.609375,
+            55.640625,
+            14,
+            13
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        "problems": []
+      },
+      "sha256": "f13331fa52b23277b4c510a605f3d2bda01ebd7ed4f7f202bc216755a1956290"
+    },
+    {
+      "step": "baseline",
+      "geometry": {
+        "status": "Match",
+        "facts": {
+          "width": 220,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            55.609375,
+            55.640625,
+            14,
+            13
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        "problems": []
+      },
+      "sha256": "f13331fa52b23277b4c510a605f3d2bda01ebd7ed4f7f202bc216755a1956290"
+    },
+    {
+      "step": "edited",
+      "geometry": {
+        "status": "Adjust",
+        "facts": {
+          "width": 220,
+          "height": 48,
+          "padding": [
+            2,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            47.609375,
+            63.640625,
+            14,
+            13
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        "problems": [
+          "horizontal center",
+          "unequal padding",
+          "minimum padding"
+        ]
+      },
+      "sha256": "e9e0514ecd7186a79e1154f0fbc64dee99ac1c9721803b12f8aa62f596815034"
+    },
+    {
+      "step": "corrected",
+      "geometry": {
+        "status": "Match",
+        "facts": {
+          "width": 220,
+          "height": 48,
+          "padding": [
+            18,
+            18,
+            12,
+            12
+          ],
+          "clear": [
+            55.609375,
+            55.640625,
+            14,
+            13
+          ],
+          "gap": null,
+          "iconOffset": null,
+          "lines": 1,
+          "avoidable": false,
+          "clipped": false,
+          "overflow": false
+        },
+        "problems": []
+      },
+      "sha256": "f13331fa52b23277b4c510a605f3d2bda01ebd7ed4f7f202bc216755a1956290"
+    }
+  ],
+  "changedPixels": 922,
+  "changedBounds": [
+    57,
+    25,
+    170,
+    42
+  ],
+  "buttons": {
+    "measured": 2,
+    "unknown": 0,
+    "aligned": 2,
+    "padded": 2,
+    "clipped": 0,
+    "wrapped": 0,
+    "attempts": 1,
+    "verified": 1
+  }
+}

@@ -1,5 +1,17 @@
 # Web Style System development status
 
+## V11.1 | Rendered verification follow-up from 44e2af5
+
+[Owner review and captures](docs/v11-1/README.md) · [Validation and open checks](VALIDATION.md)
+
+Built and tested with embedded Chromium. Current ChromeDriver validation and acceptance remain open.
+No merge, deployment, application changes or approval changes.
+
+- collect-dom.js now checks clipping inside ancestor borders. tests/button_geometry.test.mjs covers the missed clipping case.
+- tests/button_browser.py checks actual viewport sizes, clipping and document overflow. The fixture now fits narrow screens.
+- tests/button_live.py exercises a scoped CSS repair, screenshot comparison, approval integrity and dashboard credit.
+- docs/v11-1/ contains the screenshot comparisons and numeric results. VALIDATION.md describes the evidence limits.
+
 ## V11.1 | Button Alignment and Padding | Built and tested within the recorded scope
 
 Base fef318e on develop. See [the standard](skills/web-style-system/references/button-alignment.md) and [test limits](VALIDATION.md).

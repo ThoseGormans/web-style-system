@@ -69,8 +69,11 @@
       for(let a=n;a;a=a.parentElement) {
         const style=getComputedStyle(a), rect=a.getBoundingClientRect();
         if(style.transform!=='none') return null;
-        if(style.overflowX!=='visible' && (left<rect.left-.5||right>rect.right+.5) ||
-           style.overflowY!=='visible' && (top<rect.top-.5||bottom>rect.bottom+.5)) clipped=true;
+        // Scrollports clip inside borders and scrollbars. Inline boxes have no scrollport.
+        if(style.display==='inline'||style.display==='contents') continue;
+        const x=rect.left+(a.clientLeft??0), y=rect.top+(a.clientTop??0);
+        if(style.overflowX!=='visible' && (left<x-.5||right>x+a.clientWidth+.5) ||
+           style.overflowY!=='visible' && (top<y-.5||bottom>y+a.clientHeight+.5)) clipped=true;
       }
       let gap=null,iconOffset=null;
       if(icons.length && labels.length) {

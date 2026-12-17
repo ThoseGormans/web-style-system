@@ -7,7 +7,7 @@ const source=readFileSync(new URL('../skills/web-style-system/scripts/collect-do
 const measure=source.slice(source.indexOf('  function buttonFacts('),source.indexOf('  // END button geometry'));
 const rect=(left,top,width,height)=>({left,top,width,height,right:left+width,bottom:top+height});
 
-function inspect(label,{icon=false,width=120,disabled=false,clip=false,size=16,offset=0}={}) {
+function inspect(label,{icon=false,width=120,disabled=false,clip=false,size=16,offset=0,clipper=null}={}) {
   const css={display:'flex',visibility:'visible',opacity:'1',writingMode:'horizontal-tb',font:size+'px sans-serif',
     transform:'none',clipPath:'none',content:'none',textTransform:'none',overflowX:clip?'hidden':'visible',overflowY:'visible'};
   for(const side of ['Left','Right','Top','Bottom']){
@@ -19,7 +19,7 @@ function inspect(label,{icon=false,width=120,disabled=false,clip=false,size=16,o
   const childNodes=[];
   if(icon)childNodes.push({nodeType:1,matches:()=>true,getBoundingClientRect:()=>rect(start,height/2-8+offset,16,16)});
   if(label)childNodes.push({nodeType:3,data:' '+label+' '});
-  const n={childNodes,disabled,clientWidth:width-4,scrollWidth:width-4,localName:'button',
+  const n={parentElement:clipper,childNodes,disabled,clientWidth:width-4,scrollWidth:width-4,localName:'button',
     getBoundingClientRect:()=>rect(0,0,width,height)};
   const document={fonts:{status:'loaded'},createRange:()=>({
     setStart(_,i){assert.equal(i,1)},setEnd(_,i){assert.equal(i,label.length+1)},
@@ -28,7 +28,7 @@ function inspect(label,{icon=false,width=120,disabled=false,clip=false,size=16,o
     assert.equal(value,label);
     return {width:textWidth,actualBoundingBoxLeft:0,actualBoundingBoxRight:textWidth};
   }})})};
-  return vm.runInNewContext(measure+'\nbuttonFacts(n)',{document,n,getComputedStyle:()=>css});
+  return vm.runInNewContext(measure+'\nbuttonFacts(n)',{document,n,getComputedStyle:el=>clipper&&el===clipper?{...css,overflowX:'hidden'}:css});
 }
 
 for(const [name,label,options] of [
@@ -48,4 +48,10 @@ test('Synthetic negative controls',()=>{
   assert.equal(inspect('...',{icon:true,offset:4}).iconOffset,4);
   const f=inspect('Too long!',{width:40,clip:true});
   assert.ok(f.clipped&&f.overflow);
+});
+
+test('Clipping starts at the ancestor padding edge, inside its border',()=>{
+  const clipper={clientLeft:8,clientTop:0,clientWidth:30,clientHeight:44,
+    getBoundingClientRect:()=>rect(48,0,46,44)};
+  assert.equal(inspect('OK',{clipper}).clipped,true);
 });
