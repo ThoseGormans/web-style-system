@@ -1,14 +1,129 @@
 # V11.2 shared styles and CSS cleanup
 
-**Recommendation — Keep acceptance open.** The automated checks passed for the tested scope.
-Current Chromium, native editor delivery and owner review remain open.
+**Built. Testing remains open for native Codex delivery.** The Windows and browser checks passed.
+David retains visual and usability acceptance. No merge, QA deployment or production deployment occurred.
 
-The tested code is [d73acb7](https://github.com/ThoseGormans/web-style-system/commit/d73acb76dc178493d1a5435d9bcaf27a8a3c757a) on `develop`.
-The trial used disposable projects. No application, approval history, production data or release settings changed.
+[12 Chrome comparisons](v11-2/chrome-158/README.md) · [Platform results](v11-2/verification.json) · [Owner workflow](../skills/web-style-system/references/central-styles.md) · [Style Health](V11-2-KPI.md)
 
-[Owner workflow](../skills/web-style-system/references/central-styles.md) · [KPI definitions](V11-2-KPI.md) · [9 comparisons](v11-2/comparison/README.md) · [Image hashes](v11-2/comparison/evidence.json)
+## December 17, 2026 continuation on develop
 
-## Regression results on December 17, 2026
+Work resumed at [1271311](https://github.com/ThoseGormans/web-style-system/commit/1271311a544e34085c18c74a474bded89e0d0ed6).
+[4c1675b](https://github.com/ThoseGormans/web-style-system/commit/4c1675b8069d30affb41426eeb022669d87151a6) corrected the CSS journal update.
+[200c1b5](https://github.com/ThoseGormans/web-style-system/commit/200c1b5d7de1e0b4bbe09d8a38d06a3cdd73b60d) corrected the browser samples.
+[bc753c0](https://github.com/ThoseGormans/web-style-system/commit/bc753c0d0725df69aa84f8d741f50565325073bc) removed the approved temporary workflow.
+The workflow used standard runners with read-only repository access. It used no application credentials.
+The tests used disposable data. All previous approvals remain unchanged.
+
+| Regression suite | Passed | Failed | Skipped on that host |
+| --- | ---: | ---: | ---: |
+| Linux, Python 3.12.16, 94 modules | 930 | 0 | 5 |
+| Linux, Node 24.24.0 | 162 | 0 | 0 |
+| [Windows Server 2025, file replacement](https://github.com/ThoseGormans/web-style-system/actions/runs/50086524760/job/154420986217) | 4 | 0 | 0 |
+| [Windows Server 2025, Chrome 151](https://github.com/ThoseGormans/web-style-system/actions/runs/50087876536/job/154425822013) | 1 | 0 | 0 |
+| **Distinct regression tests across hosts** | **1,097** | **0** | **0 remaining** |
+
+The 3 Python groups ran 339, 309 and 287 tests. Windows covered exactly the 5 Linux skips.
+The total excludes extra live trials, native editor turns and human review.
+An initial isolated Node run lacked the tracked citation file.
+Restoring the exact repository copy fixed that test environment. The affected check and full suite passed.
+A clean installation matched the package. All 77 installed Python scripts compiled.
+
+### Windows file handling
+
+An open reader could make a verified CSS change revert when the tool saved the journal.
+The [writer](../skills/web-style-system/scripts/style_transaction.py) now retries the journal replacement once after 10 ms.
+It limits the retry to Windows errors 5 and 32 on the expected journal after the CSS swap.
+It checks the journal, grant, binding and file identities again.
+It never repeats the edit or browser verification.
+A changed journal requires recovery. A persistent replacement error triggers restoration when safe.
+
+The [batch tests](../tests/style_transaction_test.py) cover transient locks, persistent locks, unrelated errors and concurrent edits.
+A real open handle exercised the batch journal on Windows.
+The [existing tests](../tests/correction_transaction_test.py) covered the head, journal and stage files there.
+The runner passed all 4 tests without skips.
+
+### Current Chrome and inherited controls
+
+[Chrome 158.0.8127.88](https://github.com/ThoseGormans/web-style-system/actions/runs/50087876536/job/154425821053) rendered Orders and Returns at 320 × 710, 768 × 1024 and 1280 × 800 CSS pixels.
+The browser and driver versions matched. Each case used the same guest, theme, scale and scroll position.
+
+| Browser result | Duplicate removal | Shared color |
+| --- | ---: | ---: |
+| Verified page and viewport combinations | 6 of 6 | 6 of 6 |
+| CSS bytes before and after | 423 → 411 | 411 → 411 |
+| Identical views | 6 | 0 |
+| Approved changed pixels | 0 | 32,253 |
+| Unexpected pixels | 0 | 0 |
+| Layout shifts | 0 | 0 |
+| Detected activation or accessibility regressions | 0 | 0 |
+
+All 12 [image hashes](v11-2/chrome-158/trial.json) and pixel masks matched independent checks.
+The shared token changed only the primary backgrounds. The approval and Cancel measurements stayed unchanged.
+
+![Chrome 158 comparison of the primary color on Orders](v11-2/chrome-158/shared-orders-320.png)
+
+The [initial browser job](https://github.com/ThoseGormans/web-style-system/actions/runs/50086524760/job/154420987273) passed the separate single-button correction before the other samples stopped.
+That case restored padding from 2px to 18px. The corrected image matched the reference exactly.
+The test supplied synthetic editor events. It provides browser evidence only.
+
+[Measurements](https://github.com/ThoseGormans/web-style-system/actions/runs/50086945218/job/154422495281) showed 14px and 15.390625px of clearance around a label.
+The 320 × 710 sample also overflowed. The document measured 305 × 799.
+The samples now use a unitless line height of 1.375. It scales from 22px to 44px with enlarged text.
+The button recheck also reduces outer spacing. The original sample, target sizes, tolerances and expected defects remain intact.
+At 320px, 393px and 768px, each set matched 12 valid cases and detected all 8 deliberate defects.
+All 60 outcomes met expectations.
+
+The first compatibility attempt stopped at archive validation.
+Reading both checksum headers verified both archives. The [Linux driver](https://github.com/ThoseGormans/web-style-system/actions/runs/50086945218/job/154422494515) then rejected startup.
+Chrome for Testing 151.0.7922.138 and its matching driver passed on Windows.
+Required fields, focus, page size, navigation and refresh worked across 5 preference states.
+
+### Live rollback and Style Health
+
+The [negative trial](https://github.com/ThoseGormans/web-style-system/actions/runs/50088719900/job/154428815541) served an unapproved Cancel color only during final verification of Returns at 1280px.
+Chrome detected the computed style and preview image mismatch.
+The comparator classified all 5,852 changed pixels in that view as unexpected.
+The count includes the planned primary color because the complete image differed.
+The transaction restored the original CSS bytes. A fresh browser check confirmed restoration across all 6 conditions.
+The protected files stayed unchanged. The dashboard recorded 1 rollback.
+
+A separate incomplete inventory exercised the dashboard at 320px, 768px and 1500px.
+All 3 widths displayed 56 measurements in 4 sections without horizontal overflow.
+The test opened the duplicate record and checked its source, consumers and prior value.
+Refreshing preserved 2 observations. A source change hid the stale totals.
+See the [results and image hashes](v11-2/chrome-158/dashboard-rollback.json), [phone view](v11-2/chrome-158/dashboard-320.png) and [desktop view](v11-2/chrome-158/dashboard-1500.png).
+
+### Native Codex delivery remains unverified
+
+The [native preflight](v11-2/verification.json) used Codex CLI 0.172.0-alpha.2 and a fresh, isolated installation.
+The local training page returned HTTP 200. The preference was enabled. The watcher stayed inactive.
+Setup registered the exact PostToolUse, Stop and Interrupt commands.
+The disposable profile required project trust. No trust setting changed.
+An independent empty workspace-write thread could not start because the sandbox helper lacked `NETLINK_ROUTE`.
+The local ChromeDriver was unavailable. The hosted browser tests ran on separate machines.
+
+Preflight returned exit 2. The host produced 0 native edits and 0 of 3 required receipts.
+The test removed its adapter and verified all 11 fixture files.
+No browser check, simulated event or earlier editor result supplies these receipts.
+
+Resume only the [native editor trial](../examples/verify-v2/README.md#prove-native-codex-execution-separately) on a compatible, authorized host.
+Use a disposable project with trusted hooks, a working sandbox and matching local Chrome and ChromeDriver.
+Keep the watcher off. Record the 16px reference first.
+
+| Separate editor turn | Required fresh result for Orders, Returns and Shipments |
+| --- | --- |
+| Set the shared heading to 14px | 3 adjustments |
+| Restore 16px | 3 matches |
+| Stop the driver and set 15px | 3 unverified checks and an incomplete result |
+
+Confirm 1 automatic receipt per turn, the edited source, unchanged approvals and exclusion of About.
+Preserve the existing approvals. Record David’s visual and usability decision separately.
+
+## Earlier checkpoint on December 17, 2026
+
+The following historical results cover [d73acb7](https://github.com/ThoseGormans/web-style-system/commit/d73acb76dc178493d1a5435d9bcaf27a8a3c757a) before the continuation.
+The [9 earlier comparisons](v11-2/comparison/README.md) used a different fixture and browser.
+The current browser results above supersede the earlier platform gaps.
 
 | Suite | Passed | Failed | Skipped |
 | --- | ---: | ---: | ---: |
@@ -31,7 +146,7 @@ Initial discovery found 13 sources and 753 declarations.
 Discovery reported 4 gaps in the demo. These covered a complex selector, a withheld value and 2 unsupported at-rules.
 The tool proposed no automatic edits from this review.
 
-## What the disposable trials showed
+## Earlier disposable trials
 
 | Measurement | Before cleanup | After cleanup | After the shared color change |
 | --- | ---: | ---: | ---: |
@@ -71,7 +186,7 @@ It bypassed live capture. Separate simulated driver tests checked local HTTP res
 
 This earlier dashboard example shows a separate partial inventory.
 It predates the final history, timing and source count corrections.
-The tests checked the updated counters and dashboard data. The current rendering still needs browser review.
+The tests checked the updated counters and dashboard data. The Chrome 158 checks above cover the updated dashboard.
 
 ![Earlier local Style Health view with incomplete coverage](v11-2/dashboard.png)
 
@@ -112,11 +227,12 @@ Supported writes cover selected duplicate declarations, shared token changes and
 Dynamic applications, complex components, governed exceptions and uncertain unused CSS remain review-only.
 The test results do not establish 100% discovery, compliance or rollback coverage for every application.
 
-The changed-line secret scans reported 0 matches. The 9 comparison PNGs contained no extra metadata.
+The changed-line secret scans reported 0 matches. The earlier 9 comparison PNGs contained no extra metadata.
+All 14 new PNGs also passed metadata and SHA-256 checks.
 This run provides no new Gitleaks, ClamAV or CodeQL result.
 GitHub-managed CodeQL excludes fork pull requests.
 
-Automatic approval review rejected a repeat rendering attempt because Slicer tried to download a file.
+During the earlier checkpoint, automatic approval review rejected a rendering attempt because Slicer tried to download a file.
 The offline replay used retained observations. No dependency, network permission or trust setting changed.
 
 ## How to reproduce the checks
@@ -142,9 +258,13 @@ python3 -B tests/style_live.py http://127.0.0.1:9515 \
 5. Check the 12 labeled comparisons for 2 pages at 320px, 768px and 1280px.
 6. Verify 0 unexpected pixels and unchanged Cancel controls in each accepted batch.
 7. Check the approval hash and dashboard totals against the result file.
-8. Run the 3 file replacement tests on Windows.
-9. Verify real editor edits and receipts in a disposable project.
-10. Record the owner's visual and usability decision separately.
+8. Run the [4 Windows tests](https://github.com/ThoseGormans/web-style-system/blob/7fc4647da7b355c5c37507f82a3abac04acf696c/.github/workflows/wss-v112-acceptance.yml) on Windows.
+9. Run the [inherited controls](../tests/preference_compatibility_test.py) with a matching Chrome 151 driver.
+10. Verify real editor edits and receipts in a disposable project.
+11. Record the owner's visual and usability decision separately.
+
+The scripts for [browser comparisons](https://github.com/ThoseGormans/web-style-system/blob/200c1b5d7de1e0b4bbe09d8a38d06a3cdd73b60d/.github/workflows/wss-v112-acceptance.yml) and [live rollback](https://github.com/ThoseGormans/web-style-system/blob/dcee2991e4328b65e8b5ef9cbda24d36c6bbafd2/.github/workflows/wss-v112-acceptance.yml) remain in Git history.
+The temporary workflow is absent from the current branch. No workflow installation is required to read the evidence.
 
 Keep the previous native preflight limits in [the validation history](../VALIDATION.md).
 Simulated hooks cannot establish editor delivery. Scripted button activation cannot establish physical keyboard or screen reader behavior.

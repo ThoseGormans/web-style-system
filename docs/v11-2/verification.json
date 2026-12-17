@@ -1,0 +1,156 @@
+{
+  "date": "2026-12-17",
+  "branch": "develop",
+  "resumedFrom": "1271311a544e34085c18c74a474bded89e0d0ed6",
+  "implementation": "4c1675b8069d30affb41426eeb022669d87151a6",
+  "browserSamples": "200c1b5d7de1e0b4bbe09d8a38d06a3cdd73b60d",
+  "platformTests": [
+    {
+      "suite": "Windows file replacement",
+      "job": "https://github.com/ThoseGormans/web-style-system/actions/runs/50086524760/job/154420986217",
+      "commit": "7fc4647da7b355c5c37507f82a3abac04acf696c",
+      "os": "Windows Server 2025",
+      "python": "3.13.17",
+      "passed": 4,
+      "skipped": 0
+    },
+    {
+      "suite": "Inherited required fields and pagination",
+      "job": "https://github.com/ThoseGormans/web-style-system/actions/runs/50087876536/job/154425822013",
+      "commit": "200c1b5d7de1e0b4bbe09d8a38d06a3cdd73b60d",
+      "os": "Windows Server 2025",
+      "python": "3.13.17",
+      "chromeForTesting": "151.0.7922.138",
+      "passed": 1,
+      "skipped": 0,
+      "preferenceStates": [
+        "baseline",
+        "partial",
+        "revision",
+        "rollback",
+        "disabled"
+      ]
+    }
+  ],
+  "regression": {
+    "linux": {
+      "python": "3.12.16",
+      "node": "24.24.0",
+      "pythonModules": 94,
+      "pythonGroups": [
+        {
+          "ran": 339,
+          "skipped": 1
+        },
+        {
+          "ran": 309,
+          "skipped": 4
+        },
+        {
+          "ran": 287,
+          "skipped": 0
+        }
+      ],
+      "passedPython": 930,
+      "passedNode": 162,
+      "failed": 0
+    },
+    "otherHostPasses": 5,
+    "distinctPassed": 1097,
+    "failed": 0,
+    "uncoveredSuiteTests": 0
+  },
+  "browser": {
+    "os": "Ubuntu 24.04",
+    "chrome": "158.0.8127.88",
+    "trialJob": "https://github.com/ThoseGormans/web-style-system/actions/runs/50087876536/job/154425821053",
+    "trial": "chrome-158/trial.json",
+    "rollbackAndDashboard": "chrome-158/dashboard-rollback.json",
+    "buttonCorrection": {
+      "job": "https://github.com/ThoseGormans/web-style-system/actions/runs/50086524760/job/154420987273",
+      "attempts": 1,
+      "verified": 1,
+      "sourceRestored": true,
+      "approvalUnchanged": true,
+      "originalAppearanceRestored": true,
+      "nativeEvents": false
+    },
+    "buttonChecks": [
+      {
+        "viewport": [
+          320,
+          710
+        ],
+        "cases": 20,
+        "matching": 12,
+        "expectedDefectsCaught": 8,
+        "unverified": 0
+      },
+      {
+        "viewport": [
+          393,
+          852
+        ],
+        "cases": 20,
+        "matching": 12,
+        "expectedDefectsCaught": 8,
+        "unverified": 0
+      },
+      {
+        "viewport": [
+          768,
+          1024
+        ],
+        "cases": 20,
+        "matching": 12,
+        "expectedDefectsCaught": 8,
+        "unverified": 0
+      }
+    ]
+  },
+  "nativeEditor": {
+    "os": "Linux",
+    "codexCli": "0.172.0-alpha.2",
+    "project": "examples/verify-v2",
+    "package": "200c1b5d7de1e0b4bbe09d8a38d06a3cdd73b60d",
+    "projectTrustChanged": false,
+    "edits": 0,
+    "sourceFiles": 11,
+    "cleanSession": "NETLINK_ROUTE unavailable",
+    "registered": [
+      "Interrupt",
+      "PostToolUse",
+      "Stop"
+    ],
+    "selfTest": {
+      "adapter": "manual",
+      "hostCheck": {
+        "status": "project trust required",
+        "events": {
+          "PostToolUse": "missing",
+          "Stop": "missing",
+          "Interrupt": "missing"
+        }
+      },
+      "preference": "enabled",
+      "registered": true
+    },
+    "localPage": 200,
+    "preflightExit": 2,
+    "preflight": {
+      "hostCheck": "project trust required",
+      "session": "not started",
+      "driverReady": false,
+      "watcher": "inactive",
+      "readyForReference": false,
+      "liveEnforcement": "unverified"
+    },
+    "recordedReceipts": 0,
+    "removed": true,
+    "fixtureIntact": true,
+    "requiredReceipts": 3,
+    "status": "unverified"
+  },
+  "ownerReview": "pending",
+  "workflowRemovedBy": "bc753c0d0725df69aa84f8d741f50565325073bc"
+}

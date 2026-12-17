@@ -2,9 +2,18 @@
 
 ## V11.2 | Shared styles and CSS cleanup
 
-The [V11.2 test record](docs/V11-2-VALIDATION.md) separates software tests, saved browser evidence and pending acceptance.
-See [the comparisons](docs/v11-2/comparison/README.md) and [Style Health measures](docs/V11-2-KPI.md).
-Current Chromium and native editor checks remain open. No application approvals changed.
+The [V11.2 test record](docs/V11-2-VALIDATION.md) covers work after [1271311](https://github.com/ThoseGormans/web-style-system/commit/1271311a544e34085c18c74a474bded89e0d0ed6) on `develop`.
+**1,097 distinct regression tests passed across Linux and Windows.** Windows covered all 5 Linux skips.
+Chrome 158 verified 12 comparisons, 60 button cases, 1 correction and an intentional rollback.
+Chrome 151 verified the inherited controls on Windows. Style Health passed at 3 widths.
+
+[Chrome comparisons](docs/v11-2/chrome-158/README.md) · [Platform and editor evidence](docs/v11-2/verification.json) · [Style Health](docs/V11-2-KPI.md)
+
+Native Codex delivery remains open. The local sandbox denied `NETLINK_ROUTE`.
+The isolated project required trust and lacked a local ChromeDriver.
+No native turns ran. The [remaining trial](examples/verify-v2/README.md#prove-native-codex-execution-separately) requires 3 automatic receipts.
+David retains visual and usability acceptance. All prior approvals remain unchanged.
+The temporary workflow was removed. No merge or deployment occurred.
 
 ## V11.1 | Native preflight on b3b08ad
 

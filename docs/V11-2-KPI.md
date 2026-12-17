@@ -107,6 +107,27 @@ The Python checks exercise the scanner, measurement calculations, history integr
 The Node checks use a simulated document for record selection and timing.
 The checks do not establish browser compatibility.
 
+## Chrome 158 verification on December 17, 2026
+
+The [browser check](https://github.com/ThoseGormans/web-style-system/actions/runs/50088719900/job/154428815541) opened the dashboard on a disposable Orders and Returns project.
+Each width showed 56 measurements in 4 sections.
+The inventory showed 1 duplicate and withheld compliance until coverage was complete.
+Opening the duplicate displayed its prior count, source file and both affected pages.
+The expanded record fit each width. Refresh preserved the 2 observations.
+An edit triggered the stale warning and hid the old measurements.
+
+| CSS viewport | Available width | Document width | Horizontal overflow |
+| --- | ---: | ---: | ---: |
+| [320 × 710](v11-2/chrome-158/dashboard-320.png) | 305px | 305px | 0px |
+| 768 × 1024 | 753px | 753px | 0px |
+| [1500 × 960](v11-2/chrome-158/dashboard-1500.png) | 1485px | 1485px | 0px |
+
+The scrollbar used 15px at each width.
+The same generated dashboard reported 44.76 ms for preparation. This single sample does not establish a performance target.
+
+The [separate rejection test](v11-2/chrome-158/dashboard-rollback.json) showed 1 rollback and 5,852 unexpected pixels.
+Chrome confirmed the original appearance after recovery. The [acceptance record](V11-2-VALIDATION.md) lists the remaining native editor checks.
+
 ## Earlier synthetic visual check
 
 ![Style Health after a local inventory](v11-2/dashboard.png)

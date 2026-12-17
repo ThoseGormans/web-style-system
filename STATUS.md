@@ -1,5 +1,18 @@
 # Web Style System development status
 
+## V11.2 | Windows and browser tests passed, native delivery pending
+
+- VALIDATION.md and docs/V11-2-VALIDATION.md distinguish the new platform results from earlier checks and owner review.
+- docs/V11-2-KPI.md links the current Style Health views and reports the checks at 3 widths.
+- docs/v11-2/verification.json records host versions, test counts, source revisions, jobs and the native preflight result.
+- 1,097 distinct regression tests passed across hosts. The 5 Windows passes match the 5 Linux skips by test name.
+- 151 installed files matched. All 62 local references and 14 PNG hashes passed. The documentation server returned the exact 20 evidence files.
+- The server rejected 4 write methods and returned 404 for 3 missing or out-of-scope paths.
+- Native delivery requires an authorized Codex host with trusted fixture hooks, a working sandbox and local ChromeDriver.
+- The isolated profile needed trust. The empty thread failed on NETLINK_ROUTE. No trust changed. 0 of 3 receipts exist.
+- Continue only the native trial and owner review. Prior approvals remain unchanged. No workflow remains from this test.
+- No merge or deployment occurred. Managed CodeQL excludes fork pull requests.
+
 ## V11.2 | Verified live rollback and removed temporary automation
 
 - Run 50088719900 on dcee299 tested a changed Cancel label color in Returns at 1280px. The comparator rejected 5,852 pixels.
