@@ -17,9 +17,10 @@ class Node {
   get text(){return this.children.map(child=>child instanceof Node?child.text:child).join(' ')}
 }
 
-function open(styleHealth,tabName='Style Health'){
+function open(styleHealth,tabName='Style Health',generationMs){
   const data=metrics.summarize({rows:[],pages:[],warnings:[]});
   data.styleHealth=styleHealth;
+  data.generationMs=generationMs;
   const elements={snapshot:{textContent:JSON.stringify(data)},view:new Node('main'),header:new Node('header')};
   const document={createElement:name=>new Node(name),getElementById:id=>elements[id]||new Node(id)};
   const DOMParser=class {parseFromString(){return {documentElement:new Node('svg')}}};
@@ -60,4 +61,46 @@ test('Style Health gives counts, history and linked finding evidence',()=>{
   metric.open=false;
   metric.ontoggle();
   assert.doesNotMatch(metric.text,/base.css/);
+});
+
+test('drill-down distinguishes candidate edits, new issues and actual rollbacks',()=>{
+  const current={metrics:{newDeviations:1,candidates:1,rollbacks:1},revision:'a'.repeat(64),at:'test',gaps:0,
+    sources:[],corrections:[{id:'R1',status:'rolledBack',path:'a.css',consumers:[]},
+                           {id:'R2',status:'verified',path:'b.css',consumers:[]}],
+    findings:[{id:'D1',kind:'duplicate-declaration',path:'a.css',classification:'candidate',consumers:[]},
+              {id:'D2',kind:'undefined-token',path:'b.css',new:true,consumers:[]}]};
+  const view=open({status:'Partial',current,baseline:current,history:[current],observations:1});
+  for(const [name,id] of [['New findings','D2'],['Cleanup candidates','D1'],['Automatic rollbacks','R1']]){
+    const metric=view.all.find(n=>n.tag==='details'&&n.text.startsWith(name));
+    metric.open=true;
+    metric.ontoggle();
+    const group=metric.all.find(n=>n.tag==='details'&&n.text.startsWith('Records'));
+    group.open=true;
+    group.ontoggle();
+    assert.deepEqual(group.text.match(/Record [DR]\d/g),['Record '+id]);
+  }
+});
+
+test('generation time describes this render only',()=>{
+  const current={metrics:{},revision:'a'.repeat(64),at:'test',gaps:1,sources:[],findings:[],corrections:[]};
+  const view=open({status:'Partial',current,baseline:current,history:[current],observations:1},'Style Health',2.75);
+  const metric=view.all.find(n=>n.tag==='details'&&n.text.startsWith('Dashboard generation'));
+  assert.match(metric.text,/Dashboard generation 2.75 ms/);
+  metric.open=true;
+  metric.ontoggle();
+  assert.match(metric.text,/First observation · Unknown/);
+});
+
+test('source gap links point to affected files only',()=>{
+  const current={metrics:{unverifiedSources:1},revision:'a'.repeat(64),at:'test',gaps:2,findings:[],corrections:[],
+    sources:[{path:'site/orders.html',consumers:[]},{path:'site/base.css',unverified:true,consumers:[]}]};
+  const view=open({status:'Partial',current,baseline:current,history:[current],observations:1});
+  const metric=view.all.find(n=>n.tag==='details'&&n.text.startsWith('Unverified sources'));
+  metric.open=true;
+  metric.ontoggle();
+  const group=metric.all.find(n=>n.tag==='details'&&n.text.startsWith('Records'));
+  group.open=true;
+  group.ontoggle();
+  assert.match(group.text,/site\/base.css/);
+  assert.doesNotMatch(group.text,/orders/);
 });

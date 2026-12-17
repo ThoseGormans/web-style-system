@@ -1,5 +1,13 @@
 # Web Style System development status
 
+## V11.2 | Style Health evidence corrections on develop
+
+- style_health.py rejects conflicting case counts and damaged history. It protects the previous index on a caught write error.
+- verify_dashboard.mjs filters detail records and displays measured dashboard generation time.
+- tests/style_health_test.py and tests/style_health.test.mjs reproduced counting, history and filtering defects before correction.
+- All 12 Python and 5 Node focused tests passed. docs/V11-2-KPI.md explains the counters and earlier screenshot.
+- No change to application approvals, release permissions or the pending browser checks.
+
 ## V11.2 | Inventory, transactions and dashboard
 
 - style_scan.py maps stylesheet dependencies and flags review candidates.

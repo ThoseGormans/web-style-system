@@ -1247,7 +1247,7 @@ function styleHealthView(snapshot){
     return root;
   }
   const {current,history,baseline}=snapshot;
-  const measured=current.metrics;
+
   const ratios={tokenAdoption:['sharedTokens','eligibleTokens'],componentAdoption:['sharedComponents','eligibleComponents'],
     compliance:['compliant','assessed'],coverage:['verifiedPages','affectedPages'],
     visualEquivalence:['equivalentPages','verifiedPages'],repairSuccess:['verified','attempts']};
@@ -1292,10 +1292,14 @@ function styleHealthView(snapshot){
     'inline-style':'Check whether the value depends on runtime state.',
     'high-specificity':'Review the selector against the approved component rule.'};
   function evidence(key){
-    if(['attempts','repairSuccess','rollbacks'].includes(key))return current.corrections;
+    if(key==='unverifiedSources')return current.sources.filter(s=>s.unverified===true);
+    if(key==='rollbacks')return current.corrections.filter(r=>r.status==='rolledBack');
+    if(['attempts','repairSuccess'].includes(key))return current.corrections;
+    if(key==='newDeviations')return current.findings.filter(f=>f.new===true);
+    if(key==='candidates')return current.findings.filter(f=>f.classification==='candidate');
     if(key==='unusedCandidates')return current.findings.filter(f=>f.kind?.startsWith('unused-'));
     if(kinds[key])return current.findings.filter(f=>f.kind===kinds[key]);
-    if(['candidates','provenUnused','newDeviations','compliance'].includes(key))return current.findings;
+    if(['provenUnused','compliance'].includes(key))return current.findings;
     return current.sources;
   }
   function rowDetails(r){
@@ -1307,7 +1311,10 @@ function styleHealthView(snapshot){
   function metric(key,name){
     const pair=ratios[key];
     const details=div('healthDetails');
-    const item=h('details','healthMetric',h('summary','',span('',name),b(format(current,key))),details);
+    // The current dashboard rendering has its own timing. Do not rewrite the scan history.
+    const live=key==='dashboardMs'&&Number.isFinite(data.generationMs)&&data.generationMs>=0;
+    const item=h('details','healthMetric',h('summary','',span('',name),
+      b(live?data.generationMs+' ms':format(current,key))),details);
     item.ontoggle=()=>{
       if(!item.open){details.replaceChildren();return;}
       const rows=evidence(key);
@@ -1315,6 +1322,7 @@ function styleHealthView(snapshot){
       const nodes=[p('First observation · '+format(baseline,key)),
         p('Previous · '+(history.length>1?format(history[history.length-2],key):'Unknown')),
         meta('Recent observations · '+trend)];
+      if(live)nodes.push(meta('This dashboard render excludes final serialization and file writes.'));
       if(pair)nodes.push(p('Measured count · '+format(current,pair[0])+' / '+format(current,pair[1])));
       nodes.push(meta('Revision · '+current.revision));
       if(current.evidence)nodes.push(meta('Evidence · '+current.evidence));

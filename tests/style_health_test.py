@@ -80,3 +80,84 @@ class Health(unittest.TestCase):
         self.assertEqual(dashboard['styleHealth']['observations'],2)
         verify_dashboard.render(self.home,data)
         self.assertEqual(health.snapshot(self.home)['observations'],2)
+
+    def test_preservation_alias_overrides_ordinary_counts(self):
+        # The preservation bundle takes precedence over the ordinary Verify scan.
+        result=health.record(self.home,report(extra=dict(affectedPages=4,pagesCaptured=4,
+                             pagesVerified=3,equivalentPages=2,unverifiedPages=1)))
+        m=result['metrics']
+        self.assertEqual((m['verifiedPages'],m['coverage'],m['visualEquivalence']),(3,75,66.66))
+
+    def test_incompatible_counts_cannot_create_success(self):
+        for changes in [dict(capturedPages=1),dict(capturedPages=3),dict(unverifiedPages=1),
+                        dict(verifiedPages=3),dict(verifiedPages=2,pagesVerified=1),dict(equivalentPages=3)]:
+            with self.subTest(changes=changes):
+                data=health.record(self.home,report(extra=dict(equivalentPages=2)|changes))
+                self.assertFalse(data['complete'])
+                self.assertFalse({'coverage','compliance','visualEquivalence'} & data['metrics'].keys())
+        failed=health.record(self.home,report(extra=dict(attempts=1,verified=1,rollbacks=1)))
+        self.assertNotIn('repairSuccess',failed['metrics'])
+
+    def test_rejected_head_write_preserves_history(self):
+        from unittest.mock import patch
+        def fail(path,data):
+            if path.name==health.HEAD:
+                raise OSError('failed write')
+            vs.save(path,data)
+        for count in (0,1):
+            with self.subTest(count=count), tempfile.TemporaryDirectory() as directory:
+                home=vs.storage(Path(directory).resolve())
+                if count:
+                    health.record(home,report())
+                before=health.snapshot(home)
+                with patch.object(health,'save',fail), self.assertRaises(OSError):
+                    health.record(home,report())
+                self.assertEqual(health.snapshot(home),before)
+                health.record(home,report())
+                self.assertEqual(health.snapshot(home)['observations'],count+1)
+
+    def test_invalid_anchor_cannot_bypass_digest(self):
+        health.record(self.home,report())
+        vs.save(self.home/health.HEAD,None)
+        self.assertEqual(health.snapshot(self.home),dict(status='Unverified'))
+
+    def test_new_finding_links_and_truncated_history(self):
+        initial=health.record(self.home,report())
+        for _ in range(12):
+            health.record(self.home,report())
+        latest=report()
+        latest['findings'].append(dict(id='F2',kind='hardcoded-value',path='site/base.css'))
+        health.record(self.home,latest)
+        snapshot=health.snapshot(self.home)
+        self.assertEqual(snapshot['baseline'],health.summary(initial))
+        self.assertEqual((len(snapshot['history']),snapshot['observations']),(12,14))
+        self.assertEqual([f['id'] for f in snapshot['current']['findings'] if f.get('new')],['F2'])
+
+    def test_ambiguous_previous_identifiers_hide_new_count(self):
+        duplicate=report()
+        duplicate['findings']*=2
+        health.record(self.home,duplicate)
+        self.assertNotIn('newDeviations',health.record(self.home,report())['metrics'])
+
+    def test_source_gaps_are_distinct_and_unmapped_gaps_remain_unknown(self):
+        import style_scan
+        root=self.home.parents[2]
+        site=root/'site'
+        site.mkdir()
+        page=site/'orders.html'
+        page.write_text('<link rel="stylesheet" href="base.css"><button>Save</button>')
+        sheet=site/'base.css'
+        sheet.write_text('button{color:red}')
+        def scan():
+            return style_scan.scan(root,['site'],[dict(id='orders',file='site/orders.html')])
+        clean=health.record(self.home,scan())
+        self.assertEqual(clean['metrics']['unverifiedSources'],0)
+        sheet.write_text('button{content:"sample";padding:/**/12px}')
+        gaps=scan()
+        self.assertGreaterEqual(len(gaps['gaps']),2)
+        value=health.record(self.home,gaps)
+        self.assertEqual(value['metrics']['unverifiedSources'],1)
+        self.assertEqual([s['path'] for s in value['sources'] if s.get('unverified')],['site/base.css'])
+        gaps['gaps'].append('inaccessible source')
+        self.assertNotIn('unverifiedSources',health.record(self.home,gaps)['metrics'])
+        self.assertFalse(health.record(self.home,report(extra={'unverifiedSources':-1}))['complete'])

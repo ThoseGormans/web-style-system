@@ -3,19 +3,29 @@
 Open **Style Health** on the local dashboard after a style observation.
 Expand a measurement to see its first value, previous value and last 12 observations.
 Open a record group for relative files, lines, page IDs, severity and recommended action where available.
+
 A possible issue requires review. A count does not grant permission to edit.
 
 The dashboard uses the latest observation for the same source revision.
 A changed revision hides the old values. Invalid history shows unavailable evidence.
 A dashboard refresh does not add an observation.
+
 The first observation is a trend reference. Keep immutable migration screenshots separately.
+
+The current dashboard generation time covers data collection, projection and page preparation.
+It excludes final serialization and file writes. A refresh does not change prior timing samples.
 
 ## Measurement rules
 
 Use the same scope for each numerator and denominator.
 Multiply each ratio by 100 and truncate at 2 decimal places.
 A missing input, impossible ratio or zero denominator gives **Unknown**.
+
 Partial scans describe observed sources only. They cannot establish centralized compliance.
+
+The preservation bundle supersedes ordinary scan counts for matching fields.
+Conflicting case counts suppress coverage, visual equivalence and compliance.
+Verified corrections and rollbacks cannot exceed the attempt count together.
 
 | Percentage | Numerator | Denominator |
 |---|---|---|
@@ -27,7 +37,9 @@ Partial scans describe observed sources only. They cannot establish centralized 
 | Automatic correction success | Verified corrections | Attempted corrections |
 
 Selector counts approximate component reuse. They do not prove component behavior.
+
 An ordinary verification counts pages. A preservation run counts each page, state and viewport combination separately.
+
 A verified comparison can detect a difference. Check unexpected pixels and regressions before acceptance.
 
 | Measurement | Calculation for 1 observation |
@@ -39,7 +51,7 @@ A verified comparison can detect a difference. Check unexpected pixels and regre
 | Selectors | Count distinct selector keys |
 | Design token definitions | Count distinct token names with definitions |
 | Approved and expired exceptions | Count active plus expiring records and expired records separately |
-| Unverified sources | Count distinct unverified sources when known. Multiple gaps can affect 1 source. |
+| Unverified sources | Count each source with identified gaps once. Unmapped gaps leave the total unknown. |
 | Duplicates, excessive specificity, undefined tokens and orphaned stylesheets | Count scanner findings of each corresponding kind |
 | Confirmed conflicts | Count confirmed winning-rule conflicts. Exclude possible competing values. |
 | Cleanup candidates | Count scanner-proposed edits |
@@ -47,7 +59,7 @@ A verified comparison can detect a difference. Check unexpected pixels and regre
 | Proven unused CSS | Count candidates with sufficient static and rendered proof of non-use |
 | Unapproved hardcoded values and inline styles | Count confirmed policy violations for each kind |
 | Unnecessary important declarations | Count reviewed redundant importance flags |
-| New findings | Count stable IDs absent in the prior scan. Require comparable IDs and no recorded gaps. |
+| New findings | Count stable IDs absent in the prior scan. Both scans require unique IDs and no recorded gaps. |
 | Pages captured, verified and unverified | Count captured and verified cases separately. Unverified equals affected minus verified. |
 | Unexpected pixels and approved pixels | Sum changed pixels outside and inside approved differences separately |
 | Layout shifts, functional and accessibility regressions | Sum failed checks by category |
@@ -64,17 +76,38 @@ A verified comparison can detect a difference. Check unexpected pixels and regre
 ## Evidence and limits
 
 The local producer passes scan records to `style_health.record(home, report)`.
-It can supply additional measured counters in `metrics` or `extra`, correction records in `corrections` and an evidence digest in `evidence`.
+Supply extra measurements in `metrics` or `extra`. Use `corrections` for actions and `evidence` for the evidence digest.
+
 The projection retains summaries and the latest source and finding references.
 It excludes declaration values, selectors and captured page text.
+
 The local checksum detects inconsistent writes. It does not authenticate an author.
+A caught checksum write error triggers restoration of the preceding index.
+
+A process interruption can leave a checksum mismatch. Treat the result as unverified.
+Keep the original evidence for recovery.
 
 Different producers supply different measurements.
 An inventory alone cannot establish approval violations, browser equivalence, cleanup outcomes, costs or correction history.
 The dashboard leaves unsupported measurements unknown.
+
 Related records provide context. An unknown violation count can still have candidates for review.
 
-## Synthetic visual check
+New finding, cleanup candidate and rollback details show only the corresponding records.
+Unverified source details can identify affected files even when other sources remain unknown.
+
+## Focused regression checks
+
+Run these commands from the repository root with the existing test environment.
+
+1. Run `python3 -B -m unittest discover -s tests -p 'style_health_test.py'`.
+2. Run `node --test tests/style_health.test.mjs`.
+
+The Python checks exercise the scanner, measurement calculations, history integrity and dashboard output.
+The Node checks use a simulated document for record selection and timing.
+The checks do not establish browser compatibility.
+
+## Earlier synthetic visual check
 
 ![Style Health after a local inventory](v11-2/dashboard.png)
 
@@ -82,6 +115,7 @@ The disposable orders, cart and returns pages each loaded `site/core.css` and us
 The sheet defined 2 tokens, repeated 1 padding declaration, referenced an undefined surface token and included an unused selector.
 The example shows 4 sources, 1 sheet, 7 declarations and 3 selectors.
 The scan had no owner approval or rendered application verification.
+The image predates source gap counting and dashboard timing fixes.
 
 Qt WebEngine rendered the dashboard at 1500 × 960 and 320 × 710.
 An initial check exposed a duplicate disclosure marker and missing navigation spacing.
