@@ -1,5 +1,13 @@
 # Web Style System development status
 
+## V11.2 | Temporary Windows and Chromium verification
+
+- David approved a temporary test workflow on develop. The workflow tests code from 4c1675b.
+- .github/workflows/wss-v112-acceptance.yml limits the trigger to the reviewed parent and this file on develop.
+- The Windows job requires all 4 native file checks. The browser jobs use the current runner and the Chromium 151 compatibility target.
+- The workflow uses read-only repository access, standard public runners and the existing pinned actions. It has no deployment steps.
+- YAML, shell and Python parsing passed. No test outcome follows from workflow creation. Remove this file after testing.
+
 ## V11.2 | Guarded journal publication after a CSS change
 
 - Resumed develop at 1271311. A simulated Windows reader caused the batch writer to undo a verified edit.
