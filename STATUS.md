@@ -1,5 +1,17 @@
 # Web Style System development status
 
+## V11.2 | Regression and owner review on develop
+
+- Built and tested the supported scope at d73acb76dc178493d1a5435d9bcaf27a8a3c757a. No merge, deployment or application edits.
+- README.md, CHANGELOG.md, REQUIREMENTS.md and SKILL.md now link the V11.2 workflow. references/central-styles.md explains permissions and recovery.
+- VALIDATION.md and docs/V11-2-VALIDATION.md record the results, defects, security checks and open acceptance conditions.
+- docs/v11-2/comparison contains 9 labeled PNG comparisons, a guide and evidence.json with counts and hashes.
+- 924 Python tests and 162 Node tests passed. 0 failures. Windows accounts for 3 skips. The Chromium 151 check accounts for 1.
+- The demo and clean installation matched. 49 relative links and 9 image hashes passed. The final documentation recheck passed 27 Python and 162 Node tests.
+- Recorded cleanup reduced CSS from 448 to 436 bytes with 0 unexpected pixels. The negative replay restored the original file.
+- The 6-case current Chromium trial, native editor delivery and owner acceptance remain open. The earlier browser images cover 3 conditions.
+- Preserve earlier approvals and keep QA and production unchanged.
+
 ## V11.2 | Preserve the approved design in every capture
 
 - style_render.py now checks mapped properties, visibility, fit, tolerances and approved button dimensions during preview and verification.

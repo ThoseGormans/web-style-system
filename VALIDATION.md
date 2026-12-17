@@ -1,5 +1,11 @@
 # Package validation
 
+## V11.2 | Shared styles and CSS cleanup
+
+The [V11.2 test record](docs/V11-2-VALIDATION.md) separates software tests, saved browser evidence and pending acceptance.
+See [the comparisons](docs/v11-2/comparison/README.md) and [Style Health measures](docs/V11-2-KPI.md).
+Current Chromium and native editor checks remain open. No application approvals changed.
+
 ## V11.1 | Native preflight on b3b08ad
 
 **Open.** This attempt produced 0 native edits and 0 native receipts.

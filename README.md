@@ -1,5 +1,9 @@
 # Web Style System
 
+**V11.2 on develop** · Say “Start Web Style System” to review shared styles and CSS cleanup.
+The assistant first shows the proposed standard, affected pages and open decisions.
+[Owner guide](skills/web-style-system/references/central-styles.md) · [Style Health](docs/V11-2-KPI.md) · [Results and comparisons](docs/V11-2-VALIDATION.md)
+
 [V10 enterprise governance](skills/web-style-system/references/enterprise.md) adds optional local policy reviews, separate application decisions, an executive dashboard and scoped offline exports. See [policy operations](docs/V10-POLICY.md), [measures](docs/V10-KPI.md) and [timing results](docs/V10-SCALE.md). Verified enterprise identity is unavailable. Fictional exercises grant no real authority.
 
 [V9 local application management](skills/web-style-system/references/portfolio.md) adds optional registration, isolated evidence summaries and a read-only portfolio. [Try three fictional applications](examples/verify-v9/README.md), [preview shared standards](docs/V9-STANDARDS.md) or [inspect acceptance evidence](docs/V9-ACCEPTANCE.md). Standalone workflows remain available without registration.

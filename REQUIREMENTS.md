@@ -1,5 +1,13 @@
 # Web Style System requirements
 
+[V11.2](skills/web-style-system/references/central-styles.md) requires 1 reviewed CSS entry per application.
+Trace each approved definition to its consumers before editing.
+Preserve original approvals, images and measurements for each affected condition.
+
+Require the exact reviewed change and separate write permissions.
+Check all affected pages again after each change. Restore the original files if checks detect unexpected differences.
+Keep missing evidence visible in [Style Health](docs/V11-2-KPI.md). See [verification limits](docs/V11-2-VALIDATION.md).
+
 [V6](docs/V6-CORRECTIONS.md) requires separate project, rule and file permission, an unambiguous measured source, original evidence and a fresh affected-scope review before retaining a patch. Failed reviews require safe recovery. Read-only verification remains available independently.
 
 [V5 continuous design governance](docs/V5-GOVERNANCE.md) is an explicit project choice within the existing four phases. Reuse scoped decisions after page edits, preserve raw results and keep developer corrections separate from owner choices. See the [disposable exercise](examples/verify-v5/README.md) and [verification record](VALIDATION.md).

@@ -5,6 +5,10 @@ description: Guide an owner through visual standards, page audits and local fixe
 
 # Web Style System
 
+For “Start Web Style System”, centralized styles or CSS cleanup, follow [the shared style workflow](references/central-styles.md).
+Start with read-only discovery. Reuse current approvals and preserve each project’s opt-out.
+Show the owner the standard, affected pages, comparison evidence and unresolved decisions before requesting any write permission.
+
 Apply [Button Alignment and Padding](references/button-alignment.md) throughout discovery, design, audit, implementation, automatic correction and Verify. Hold every button proposal until rendered checks and visual inspection pass.
 
 When an owner asks “How does this work?” or “How do I start?”, explain only. Do not start a review or change a checkpoint. Give one short example in the current assistant's syntax. For Codex:

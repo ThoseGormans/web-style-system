@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- V11.2 adds [central style management](skills/web-style-system/references/central-styles.md), dependency tracing, protected comparisons and selected CSS changes.
+- [Style Health](docs/V11-2-KPI.md) reports source coverage, exceptions, changes, rollback results and timing. [Review the trial limits](docs/V11-2-VALIDATION.md).
+
 - Step 1 records whole-table and paginator decisions, locale and currency examples, UTC instant storage and local display, and control acceptance cases. Later stages and single-page verification reuse these rules and document the evidence behind each result.
 
 - Focused `verify` mode checks an edited page against approved Step 1 styles during development, without repeating style definition or requiring the full Stage 2 audit.
