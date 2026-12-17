@@ -1,5 +1,14 @@
 # Web Style System development status
 
+## V11.2 | Inventory, transactions and dashboard
+
+- style_scan.py maps stylesheet dependencies and flags review candidates.
+- style_transaction.py restricts writes to approved token values and exact duplicate removal.
+- style_health.py and verify_dashboard.py, .css and .mjs expose local metrics and history.
+- tests/style_{scan,transaction,health}_test.py passed 40 checks. tests/style_health.test.mjs passed 2.
+- docs/V11-2-KPI.md defines metrics. docs/v11-2/dashboard.png shows synthetic evidence.
+- Integration and browser acceptance remain open.
+
 ## V11.2 | Centralized style management on develop
 
 The starting point is develop at fef318e. The direct prerequisite patch carries forward V11.1 from 14fe9ba.

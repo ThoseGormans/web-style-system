@@ -115,6 +115,11 @@ def render(home, data=None, attempt=None):
     buttons=verify_buttons.summarize(data)
     if buttons:
         data['buttons']=buttons
+    data.pop('styleHealth',None)
+    if any((home/name).exists() or (home/name).is_symlink()
+           for name in ('style-health.json','style-health-head.json')):
+        import style_health
+        data['styleHealth']=style_health.snapshot(home,data.get('revision') or 'unknown')
     data.pop('requiredFields', None)
     if (home / 'required-fields').exists() or (home / 'required-fields').is_symlink():
         from required_fields import snapshot

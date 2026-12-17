@@ -28,6 +28,7 @@ const byId=new Map(data.rows.map(r=>[r.id,r]));
 const state={page:'Overview',window:'10',from:'',to:'',trigger:'',filters:false,index:0};
 const pages=['Overview','Pages','Issues','Trends','Performance','Findings'];
 const corrections=data.corrections;
+if(data.styleHealth)pages.splice(1,0,'Style Health');
 if(corrections)pages.splice(3,0,'Corrections');
 if(data.listControls)pages.splice(3,0,'List controls');
 const hasUsability=data.usability!==undefined;
@@ -136,7 +137,7 @@ function nav(){
   const menu=div('tray wrap row');
   menu.hidden=true;
   const active=state.page==='Edit'?state.back:state.page;
-  const extended=corrections||data.listControls||hasUsability||hasPlatforms;
+  const extended=data.styleHealth||corrections||data.listControls||hasUsability||hasPlatforms;
   const entries=(governance||extended?pages:pages.slice(0,5)).map(name=>span(name===active?'selected':'',button('',()=>go(name),name)));
   if(extended){
     const mobile=disclosure(active+' · Browse sections',div('row',pages.map(name=>button('',()=>go(name),name))));
@@ -144,9 +145,10 @@ function nav(){
     if(data.listControls||hasUsability||hasPlatforms)classes.push('listNav');
     if(hasUsability||hasPlatforms)classes.push('usNav');
     if(hasPlatforms)classes.push('platformNav');
+    if(data.styleHealth)classes.push('healthNav');
     document.getElementById('header').replaceChildren(div(classes.join(' '),
       h('nav','wrap row spread',button('logo',()=>go('Overview'),'Web Style System'),
-        div('menu',entries),span('eyebrow',hasPlatforms?'V8 LOCAL':hasUsability?'V7 LOCAL':'V6 LOCAL')),mobile));
+        div('menu',entries),span('eyebrow',data.styleHealth?'V11.2 LOCAL':hasPlatforms?'V8 LOCAL':hasUsability?'V7 LOCAL':'V6 LOCAL')),mobile));
     return;
   }
   const toggle=button('mobile',()=>{menu.hidden=!menu.hidden;toggle.setAttribute('aria-expanded',String(!menu.hidden))},icon('menu',22));
@@ -646,6 +648,8 @@ function paint(focus){
     intro.firstChild.firstChild.prepend(link(state.back||'Overview',()=>go(state.back||'Overview'),'left','desk'),span('sep desk'));
     intro.firstChild.append(...[strip(current,state.id)].flat(Infinity).filter(Boolean));
     view.replaceChildren(intro,editView(byId.get(state.id),current));
+  }else if(active==='Style Health'){
+    view.replaceChildren(styleHealthView(data.styleHealth));
   }else if(active==='Cross-platform'){
     view.replaceChildren(platformView(data.platforms));
   }else if(active==='Usability'){
@@ -1233,4 +1237,103 @@ function platformEvidence(cell,name){
     disclosure('Decision history',decisions.length?decisions.map(d=>div('usFact',
       b(d.id,' · ',d.choice),p(d.scope),meta('Recorded · ',d.at||'Unknown',' · Expiry · ',d.expiry||'None recorded'))):p('No recorded decisions.')),
     disclosure('Platform handoff',p(cell.handoff||'No handoff available.'))].flat();
+}
+
+function styleHealthView(snapshot){
+  const root=div('wrap content health',h('h1','','Style Health'));
+  if(!snapshot.current){
+    root.append(div('notice',b(snapshot.status==='Stale'?'Source changed':'Evidence unavailable'),
+      p('Repeat style discovery and refresh the dashboard. Do not approve cleanup from this report.')));
+    return root;
+  }
+  const {current,history,baseline}=snapshot;
+  const measured=current.metrics;
+  const ratios={tokenAdoption:['sharedTokens','eligibleTokens'],componentAdoption:['sharedComponents','eligibleComponents'],
+    compliance:['compliant','assessed'],coverage:['verifiedPages','affectedPages'],
+    visualEquivalence:['equivalentPages','verifiedPages'],repairSuccess:['verified','attempts']};
+  const groups=[
+    ['Shared styles',{compliance:'Centralized style compliance',tokenAdoption:'Shared token adoption',
+      componentAdoption:'Shared component adoption',sourceCount:'Inventoried sources',stylesheets:'Stylesheets',
+      ownedStylesheets:'Application-owned stylesheets',declarations:'CSS declarations',selectors:'Selectors',
+      tokens:'Design token definitions',approvedExceptions:'Approved exceptions',expiredExceptions:'Expired exceptions',
+      unverifiedSources:'Unverified sources'}],
+    ['Cleanup review',{conflicts:'Confirmed conflicts',duplicates:'Duplicate declarations',candidates:'Cleanup candidates',unusedCandidates:'Unused CSS candidates',
+      provenUnused:'Proven unused CSS',unapprovedHardcoded:'Unapproved hardcoded values',unapprovedInline:'Unapproved inline styles',
+      unnecessaryImportant:'Unnecessary !important',highSpecificity:'Excessive specificity',undefinedTokens:'Undefined tokens',
+      orphanedStylesheets:'Orphaned stylesheets',newDeviations:'New findings since previous scan'}],
+    ['Verification',{coverage:'Affected page coverage',capturedPages:'Pages captured before cleanup',
+      verifiedPages:'Pages verified after cleanup',unverifiedPages:'Unverified pages',visualEquivalence:'Visual equivalence in verified cases',
+      unexpectedPixels:'Unexpected pixel differences',layoutShifts:'Layout shifts',functionalRegressions:'Functional regressions',
+      accessibilityRegressions:'Accessibility regressions',approvedDifferences:'Approved differences',approvedPixels:'Approved pixels',
+      attempts:'Automatic correction attempts',repairSuccess:'Automatic correction success',rollbacks:'Automatic rollbacks',
+      regressions:'New regressions'}],
+    ['Size and performance',{beforeBytes:'CSS before cleanup',afterBytes:'CSS after cleanup',savedBytes:'CSS reduction',
+      cssBytes:'CSS size',gzipBytes:'Local gzip size',transferBytes:'Compressed transfer size',discoveryMs:'Initial discovery',
+      incrementalMs:'Incremental verification',dependencyMs:'Dependency analysis',cleanupMs:'Cleanup',
+      captureMs:'Browser capture',verificationMs:'Verification',dashboardMs:'Dashboard generation',
+      memoryBytes:'Memory',costUsd:'Local cost',aiCalls:'AI calls',tokenCount:'Token consumption'}]
+  ];
+  function format(row,key){
+    const v=row.metrics[key];
+    if(!Number.isFinite(v))return 'Unknown';
+    const suffix=ratios[key]?'%':key.endsWith('Bytes')?' B':key.endsWith('Ms')?' ms':key==='costUsd'?' USD':'';
+    return String(v)+suffix;
+  }
+  root.append(meta('Source '+current.revision.slice(0,12)+' · '+current.at+' · '+snapshot.observations+(snapshot.observations===1?' observation':' observations')),
+    current.complete?meta('All declared conditions measured.'):div('notice',b('Partial coverage'),p((current.gaps?current.gaps+' recorded gaps. ':'')+'Complete the missing checks before cleanup.')));
+  const kinds={duplicates:'duplicate-declaration',conflicts:'confirmed-conflict',unapprovedInline:'inline-style',
+    unapprovedHardcoded:'hardcoded-value',unnecessaryImportant:'important',highSpecificity:'high-specificity',
+    undefinedTokens:'undefined-token',orphanedStylesheets:'orphaned-stylesheet'};
+  const tips={'duplicate-declaration':'Check the cascade and preserve fallback rules.',
+    'competing-values':'Compare the winning declaration in each affected state.',
+    'undefined-token':'Check inherited definitions and fallback values.',
+    'orphaned-stylesheet':'Check dynamic imports and protected routes before removal.',
+    'hardcoded-value':'Check for a shared token with the same purpose.',
+    'inline-style':'Check whether the value depends on runtime state.',
+    'high-specificity':'Review the selector against the approved component rule.'};
+  function evidence(key){
+    if(['attempts','repairSuccess','rollbacks'].includes(key))return current.corrections;
+    if(key==='unusedCandidates')return current.findings.filter(f=>f.kind?.startsWith('unused-'));
+    if(kinds[key])return current.findings.filter(f=>f.kind===kinds[key]);
+    if(['candidates','provenUnused','newDeviations','compliance'].includes(key))return current.findings;
+    return current.sources;
+  }
+  function rowDetails(r){
+    const title=[r.severity,r.kind,r.status,r.ownership,r.property].filter(Boolean).join(' · ');
+    return div('healthEvidence',b(title||'Source'),p(r.path+(r.line?' · line '+r.line:'')),
+      meta(r.consumers.length?'Pages · '+r.consumers.join(', '):'Page mapping unknown'),
+      r.id&&meta('Record '+r.id),r.kind&&r.severity&&p(tips[r.kind]||'Review the applicable rule and rendered evidence.'));
+  }
+  function metric(key,name){
+    const pair=ratios[key];
+    const details=div('healthDetails');
+    const item=h('details','healthMetric',h('summary','',span('',name),b(format(current,key))),details);
+    item.ontoggle=()=>{
+      if(!item.open){details.replaceChildren();return;}
+      const rows=evidence(key);
+      const trend=history.map(r=>format(r,key)).join(' → ');
+      const nodes=[p('First observation · '+format(baseline,key)),
+        p('Previous · '+(history.length>1?format(history[history.length-2],key):'Unknown')),
+        meta('Recent observations · '+trend)];
+      if(pair)nodes.push(p('Measured count · '+format(current,pair[0])+' / '+format(current,pair[1])));
+      nodes.push(meta('Revision · '+current.revision));
+      if(current.evidence)nodes.push(meta('Evidence · '+current.evidence));
+      if(rows.length){
+        nodes.push(b('Related records · '+rows.length));
+        for(let i=0;i<rows.length;i+=15){
+          const list=div('stack');
+          const part=disclosure('Records '+(i+1)+'–'+Math.min(i+15,rows.length),list);
+          part.ontoggle=()=>list.replaceChildren(...(part.open?rows.slice(i,i+15).map(rowDetails):[]));
+          nodes.push(part);
+        }
+      }else nodes.push(meta('No linked records in this snapshot.'));
+      details.replaceChildren(...nodes);
+    };
+    return item;
+  }
+  root.append(p('Expand a measurement to compare prior scans and inspect related records. Unknown means the evidence is incomplete.'));
+  for(const [name,entries] of groups){
+    root.append(div('sheet healthSection',heading(name),Object.entries(entries).map(([key,label])=>metric(key,label))));
+  }
+  return root;
 }
