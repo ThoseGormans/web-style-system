@@ -1,5 +1,11 @@
 # Web Style System development status
 
+## V11.4 · Show all open worksheet entries | Built and tested
+
+- `phase3_review.py` and `verify_review.py` show every open row. The private comparison includes available images and all measured differences.
+- `verify_metrics.py` keeps affected pages unverified when objects are open. `verify_dashboard.mjs` and `verify_dashboard.css` show open counts, evidence links and recheck scope.
+- `tests/v114_visibility_test.py` and `tests/v114_visibility.test.mjs` first reproduced hidden differences and a false page match. All 82 Python and 23 Node checks passed on the staged copy.
+
 ## V11.4 · Check button geometry and other styled objects together | Built and tested
 
 - `collect-dom.js` and `object_capture.py` retain separate control and component inventories beyond the 500-item preview. They validate optional stable identifiers and hold incomplete captures.

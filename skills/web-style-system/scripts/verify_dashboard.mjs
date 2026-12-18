@@ -246,7 +246,8 @@ function inventory(){
     const excluded=page.status==='Excluded';
     const count=page.measured+' / '+page.required;
     const open=()=>go('Pages',page.id);
-    const status=()=>badge(typeOf(page.status),page.status);
+    const status=()=>div('',badge(typeOf(page.status),page.status),
+      !excluded&&page.status!=='Stale'&&page.objectOpen>0&&meta(page.objectOpen+' open'));
     rows.push(h('tr','',h('td','page',button('',open,title(page.id)),span('route',page.route)),
       h('td','',status()),h('td','',excluded?'Outside scope':count),h('td','',last?link(editLabel(last)+' · '+valueOf(check.observed),()=>lastEvidence(page,last),'past'):span('dim',page.hasRules?'None':'No rule')),
       h('td','',icon('arrow',16))));
@@ -284,10 +285,15 @@ function reviewPages(){
     const paths=last?.paths[pg.id]||[];
     const excluded=pg.status==='Excluded';
     const problem=pg.deleted?(pg.renamed?'Possible rename to '+pg.renamed:'Declared source missing'):'';
+    const report=reportPath(last);
     const box=div('sheet pad',div('heading',heading(title(pg.id)+' · '+pg.route),badge(typeOf(pg.status),pg.status)),
       meta(conditions(pg.context)+' · '+pg.context.state+' · '+pg.context.engine+' · '+pg.contextId.slice(0,10)),
       problem&&div('notice',problem),excluded && p('Outside the latest review. No changed dependency mapped to this page.'),
-      p('Latest relevant result · '+pg.result+' · '+pg.unresolved+' unresolved'),
+      p('Latest relevant result · '+pg.result+' · '+countLabel(pg.unresolved,'unresolved rule')),
+      !excluded&&pg.status!=='Stale'&&Number.isSafeInteger(pg.objectOpen)&&
+        div('row',b(countLabel(pg.objectOpen,'open object')),
+          pg.objectScopeKnown!==true&&meta('Partial worksheet coverage'),
+          pg.objectOpen>0&&report&&fileLink('Review measurements and images',report)),
       p('Known dependencies · '+(pg.dependencies.join(', ')||'None recorded')),
       ...paths.map(chain=>p('Included via '+chain.join(' → '))),
       div('row',last&&link(editLabel(last),()=>go('Edit',last.id,Math.max(0,last.checks.findIndex(c=>c.page===pg.id)))),previous?link('Last evidence · '+editLabel(previous),()=>lastEvidence(pg,previous)):'No browser evidence recorded'));
@@ -635,9 +641,16 @@ function requiredFieldsView(summary){
   return panel;
 }
 
+function reportPath(record){
+  const report=record?.links?.Report;
+  return typeof report==='string' && /^(runs|exports)\/[a-f0-9]{32}\/PAGE-VERIFICATION\.md$/.test(report)
+      && report.split('/')[1]===record.run?report:null;
+}
+
 function objectCoverage(review){
   const panel=div('sheet pad designObjects',heading('Buttons and other objects'));
-  if(review?.latestEdit===true)panel.append(meta('Latest edit · Only the affected views checked in this run'));
+  if(review?.latestRecheck===true)panel.append(meta('Latest recheck · '+(review.full?'Full check':'Checked views only')));
+  else if(review?.latestEdit===true)panel.append(meta('Latest edit · Only the affected views checked in this run'));
   const fields=['total','verified','open','kept','exceptions','buttons','buttonsVerified','buttonsOpen'];
   if(fields.some(k=>!Number.isSafeInteger(review?.[k])||review[k]<0||review[k]>review.total)||
       Math.max(review.buttonsVerified,review.buttonsOpen)>review.buttons){
@@ -651,13 +664,20 @@ function objectCoverage(review){
     div('',b(total?verified+' of '+countLabel(total,'object')+' verified':'No objects recorded'),meta(review.open+' open')),
     div('',b('Kept current style · '+kept),meta('Approved exceptions · '+exceptions))));
   if(review.scopeKnown!==true)panel.append(badge('offline','Partial coverage. Page coverage still needs evidence.'));
-  const rows=Array.isArray(review.examples)?review.examples.slice(0,3).filter(row=>row&&typeof row==='object'&&!Array.isArray(row)):[];
+  const samples=Array.isArray(review.openRows)?review.openRows:
+    Array.isArray(review.examples)?review.examples.slice(0,3):[];
+  const rows=samples.filter(row=>row&&typeof row==='object'&&!Array.isArray(row));
   if(rows.length){
     const fields=[['Page','page'],['Object ID','objectId'],['Style ID','styleId'],['State','state'],['Result','status']];
-    panel.append(disclosure('Object and style IDs',rows.map(row=>div('objectExample',fields.map(([name,key])=>{
+    panel.append(disclosure('Object and style IDs · '+countLabel(rows.length,'row'),rows.map(row=>div('objectExample',fields.map(([name,key])=>{
       const value=typeof row[key]==='string'?row[key].trim():'';
       return div('',meta(name),span('',value||'Unknown'));
     })))));
+  }
+  if(review.open>0){
+    const report=review.observationId===data.current&&reportPath(byId.get(data.current));
+    panel.append(div('objectAction',b('Review '+countLabel(review.open,'open object')),
+      report?fileLink('Review measurements and images',report):meta('Check the Phase 1 worksheet and repeat the missing checks.')));
   }
   return panel;
 }
@@ -702,7 +722,7 @@ function designOverview(info){
     div('stats sheet',
       stat('doc','Edits checked',pct(info.coverage),'',num(k.checked)+' of '+count(info.edits,'edit')+' fully checked'),
       stat('bolt','Automatic',pct(k.automaticCoverage),'',num(k.autoChecked)+' complete · '+count(info.manual,'manual result')),
-      stat('adjust','Differences',num(info.differences),'',count(info.matched,'match','matches')+' · '+info.unverified+' unverified'),
+      stat('adjust','Rule differences',num(info.differences),'',count(info.matched,'match','matches')+' · '+info.unverified+' unverified'),
       stat('past','Fixed',num(info.corrected),'',count(info.returned,'repeat problem'))),
     info.objectReview!==undefined&&objectCoverage(info.objectReview),
     summary);
@@ -729,9 +749,8 @@ function designOverview(info){
   const findings=latest?.checks.filter(c=>c.status==='Adjust')||[];
   if(findings.length && Date.parse(latest.at)>=Date.parse(info.startedAt)){
     const box=div('sheet pad stack',heading('Web Style System found a design difference'));
-    const report=latest.links.Report;
-    const root=typeof report==='string' && /^(runs|exports)\/[a-f0-9]{32}\/PAGE-VERIFICATION\.md$/.test(report)
-      && report.split('/')[1]===latest.run?report.slice(0,report.lastIndexOf('/')+1):null;
+    const report=reportPath(latest);
+    const root=report?report.slice(0,report.lastIndexOf('/')+1):null;
     for(const [i,c] of findings.entries()){
       const pair=comparison('page',c.reference,c.current,valueOf(c.expected),valueOf(c.observed),root);
       const name=title(c.page)+' · '+(c.component||c.rule||'Control');
@@ -760,6 +779,7 @@ function designOverview(info){
   content.append(div('sheet designHelp',disclosure('How we counted',
     div('stack',
       p(count(info.recorded,'result')+' received · '+num(info.automatic)+' automatic. Only complete comparisons count toward coverage.'),
+      p('Edit coverage counts completed comparisons. The worksheet shows which objects matched on the latest check.'),
       p('Approved styles matched · '+pct(k.compliance)+' of measurements on fully checked edits.'),
       p('Single-page checks · Median '+seconds(k.medianMs)+' · 95th percentile '+seconds(k.p95Ms)),
       meta(count(k.samples,'timed result')+' · Goal under 10 seconds. Excludes estimated times, demos and retries.'),

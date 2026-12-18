@@ -97,7 +97,7 @@ def comparisons(root, report, ids):
 
 
 def object_summary(review):
-    """Count only recorded objects. Keep example identifiers inside the optional detail."""
+    """Show every open worksheet row in one disclosure. Retain earlier previews."""
     keys = ("total","verified","open","kept","exceptions","buttons","buttonsVerified","buttonsOpen")
     if (not isinstance(review,dict) or any(type(review.get(k)) is not int or not 0 <= review[k] < 2**53 for k in keys)
             or any(review[k] > review["total"] for k in ("verified","open","kept","exceptions","buttons"))
@@ -117,8 +117,11 @@ def object_summary(review):
     partial = review.get("scopeKnown") is not True
     if partial:
         lines.extend(["", "**Partial coverage.** Page coverage still needs evidence."])
-    samples = review.get("examples")
-    rows = [row for row in samples[:3] if isinstance(row,dict)] if isinstance(samples,list) else []
+    samples = review.get("openRows")
+    if not isinstance(samples,list):
+        examples = review.get("examples")
+        samples = examples[:3] if isinstance(examples,list) else []
+    rows = [row for row in samples if isinstance(row,dict)]
     if rows:
         def cell(value):
             label = " ".join(value.split()) if isinstance(value,str) else ""

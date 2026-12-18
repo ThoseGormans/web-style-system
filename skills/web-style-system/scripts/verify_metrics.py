@@ -261,11 +261,22 @@ def evidence(home, edit, run, *, dashboard=True):
         from verify_reports import review_notes
         result.update(notes=review_notes(home,run),**observation(folder,folder/'page-verification.json'))
         if any("objectReview" in page for page in run["pages"]):
-            from object_review import totals
+            from object_review import _example, totals
             objects=totals(run["pages"])
             require(objects is not None and (not objects["open"] and objects["scopeKnown"]
                     or outcome != "Verified"), "Incomplete object coverage cannot pass.")
+            if objects["open"] and "openRows" not in objects:
+                # Earlier receipts have all private results but only 3 preview rows.
+                # Project safe identifiers without copying selectors or measured values.
+                objects["openRows"]=[_example(dict(r,pageId=p["page"],state=p["context"]["state"]),r["status"])
+                                     for p in run["pages"] for r in p["objectResults"]
+                                     if r["status"]!="verified"]
             result["objectReview"]=objects
+            # Keep page-level evidence separate. A matched rule cannot clear a kept
+            # sibling, and one open view must not invalidate every page in an edit.
+            result["objectPages"]=[dict(page=p["page"], open=p["objectReview"]["open"],
+                                        scopeKnown=p["objectReview"]["scopeKnown"])
+                                   for p in run["pages"]]
     if dashboard and 'receipt' not in result and run['trigger'] in ('Stop','PostToolUse','watch'):
         # Timestamp of first observation through the original receipt write is only an estimate.
         when=(home/'results'/(edit['id']+'.json')).stat().st_mtime
@@ -455,6 +466,13 @@ def inventory(plan, source, rows):
         reviews=[r for r in rows if not r.get('reused') and key in r['affected']]
         latest=reviews[-1] if reviews else {}
         checks=[c for c in latest.get('checks',[]) if c['page']==key]
+        worksheet=next((v for v in latest.get('objectPages',[]) if v['page']==key),None)
+        if not worksheet and latest.get('objectReview'):
+            worksheet=(latest['objectReview'] if len(latest['affected'])==1
+                       else dict(open=None, scopeKnown=False))
+        objects={}
+        if worksheet:
+            objects=dict(objectOpen=worksheet['open'],objectScopeKnown=worksheet['scopeKnown'])
         states = [(c.get('rule'), c['status']) for c in checks]
         for view in latest.get('listControls', []):
             if view['page'] == key:
@@ -470,6 +488,8 @@ def inventory(plan, source, rows):
                 status='Stale'
             elif latest['origin']:
                 status=next((v for v in ('Adjust','Unverified') if any(value == v for _,value in states)),'Match')
+                if status=='Match' and worksheet and (worksheet['open'] or worksheet['scopeKnown'] is not True):
+                    status='Unverified'
         excluded=bool(rows and key in rows[-1]['excluded'])
         pages.append(dict(id=key,route=p['route'],context=ctx,contextId=digest([key,ctx]),
                           deleted=deleted,hasRules=bool(p['rules']),renamed=latest.get('renamed',{}).get(p['file']),
@@ -477,7 +497,7 @@ def inventory(plan, source, rows):
                           evidence=historical['id'] if historical else None,
                           measured=sum(c['measured'] for c in checks),required=len(p['rules'] or [None]),
                           unresolved=len({rule for rule,value in states if value != 'Match'}),
-                          dependencies=list(source.get('pages',{}).get(key,{}))))
+                          dependencies=list(source.get('pages',{}).get(key,{})),**objects))
     return safe(pages)
 
 

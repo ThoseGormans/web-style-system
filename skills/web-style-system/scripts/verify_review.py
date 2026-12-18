@@ -38,6 +38,8 @@ def pair(reference, current, name):
 
 def difference(prop, expected, actual):
     before, after = label(expected, 'unavailable'), label(actual, 'unavailable')
+    if prop == "buttonGeometry":
+        return f"Check the button layout against the worksheet. Observed problems · {after}."
     noun = label(prop, 'style').replace('-', ' ')
     facts = f'The approved {noun} is {before}. This version uses {after}.'
     if 'unavailable' in (before, after):
@@ -107,25 +109,52 @@ def explain(data, page, check):
     return title, ' '.join(notes)
 
 
+def worksheet_review(page, pairs):
+    """Display every open row. Keep measurements in this private report."""
+    rows = page.get("objectResults", [])
+    if not rows:
+        return []
+    name = label(page["page"], "Page")
+    state = label(page.get("context", {}).get("state"), "Unknown")
+    lines = [f"**{name}** · State {state} · {len(rows)} open worksheet " + ("row" if len(rows)==1 else "rows"),
+             "Check the recorded decision. Preserve kept styles and approved exceptions."]
+    if len(rows) > 3:
+        lines.append("<details><summary>Review all open worksheet rows</summary>")
+    decisions = {"approved":"Approved", "keep-current":"Keep current", "exception":"Approved exception",
+                 "unapproved":"Pending review", "unmapped":"Unmapped"}
+    by_rule = {}
+    for check in page["checks"]:
+        by_rule.setdefault(check["ruleId"], []).append(check)
+    for row in rows:
+        oid = label(row.get("objectId"), "Control")
+        status = label(row.get("status"), "unverified")
+        style = label(row.get("styleId"), "Unmapped")
+        decision = decisions.get(row.get("decision"), "Check the original worksheet")
+        lines.extend([f"### {oid} · {status}", f"Style ID · {style} · {decision}"])
+        for prop, values in row["differences"].items():
+            lines.append(difference(prop, values["expected"], values["actual"]))
+        # A style with ambiguous comparisons cannot establish the reference image.
+        checks = by_rule.get(row["styleId"], [])
+        comparison = pairs.get(checks[0]["id"], {}) if len(checks)==1 else {}
+        image = (page.get("images") or [None])[0]
+        lines.append(pair(comparison.get("reference"), comparison.get("current", image), "page"))
+    if len(rows) > 3:
+        lines.append("</details>")
+    return lines
+
+
 def owner_review(data):
     """Place each discrepancy beside its own evidence, including changed scroll views."""
     lines = []
+    measured = adjustment = False
     for page in data['pages']:
         pairs = {row['check']: row for row in page['comparisons']}
-        for row in page.get("objectResults", [])[:3]:
-            oid = label(row.get("objectId"), "Control")
-            status = label(row.get("status"), "unverified")
-            lines.append(f"### {oid} · {status}")
-            for prop, values in list(row["differences"].items())[:3]:
-                lines.append(difference(prop, values["expected"], values["actual"]))
-            check = next((c for c in page["checks"] if c["ruleId"] == row["styleId"]), {})
-            comparison = pairs.get(check.get("id"), {})
-            image = (page.get("images") or [None])[0]
-            lines.append(pair(comparison.get("reference"), comparison.get("current", image), "page"))
-            lines.append("Check the recorded decision. Preserve kept styles and approved exceptions.")
+        lines.extend(worksheet_review(page, pairs))
+        measured |= any(row["differences"] for row in page.get("objectResults", []))
         for check in page['checks']:
             if check['outcome'] != 'Adjust':
                 continue
+            adjustment = True
             title, description = explain(data, page, check)
             lines.extend(['### '+title, description])
             comparison = pairs.get(check['id'], {})
@@ -137,8 +166,11 @@ def owner_review(data):
                                   pair(tile['reference'], tile['current'], 'page')])
     if not lines:
         return []
-    return ['## Web Style System found a design difference', *lines,
-            'Review these differences before approving a correction.', '## Verification details']
+    heading = ('## Web Style System found a design difference' if adjustment or measured else
+               '## Web Style System needs more worksheet evidence')
+    action = ('Review these differences before approving a correction.' if adjustment else
+              'Recheck each open object against its recorded decision.')
+    return [heading, *lines, action, '## Verification details']
 
 
 OUTPUTS = 'output-reviews'

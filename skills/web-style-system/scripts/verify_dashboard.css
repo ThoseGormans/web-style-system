@@ -604,6 +604,7 @@ article.platformRow{grid-template-columns:1fr;gap:0;padding:12px}
 .designObjects .objectTotals,.designObjects .objectExample{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .designObjects .objectTotals b{font-size:17px}
 .designObjects .objectExample{grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);padding:10px 0}
+.designObjects .objectAction{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#fff1db;color:var(--amber);border-radius:8px;padding:10px 12px}
 .designObjects summary{min-height:44px}
 .designObjects summary:focus-visible{outline:3px solid var(--teal);outline-offset:-3px}
 .designHelp{padding:0 16px}.designHelp .stack{padding:4px 0 16px;gap:8px}
