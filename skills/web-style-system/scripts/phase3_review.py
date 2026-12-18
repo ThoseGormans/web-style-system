@@ -97,6 +97,7 @@ def comparisons(root, report, ids):
 
 def summary(root, state, blockers):
     report = state["final"]
+    simple = state.get("plainReview")
     correction = state.get("correctionIds")
     ids = correction or state["approvals"]["2"]["ids"]
     rows = report["items"]
@@ -109,6 +110,9 @@ def summary(root, state, blockers):
     heading = "Phase 3 corrections" if correction else "Phase 3 summary"
     changed = ("I updated " + ", ".join(labels[:3]) + (" and other approved items" if len(labels)>3 else "") +
                " locally." if labels else "No approved change is ready yet.")
+    if simple:
+        changed = changed.removesuffix(" locally.") + " in your private working copy." if labels else changed
+        changed += " I haven’t shared these changes with customers."
     lines = [f"## {heading}", "", changed, "Your earlier decisions and exceptions still apply.", ""]
     counts = report.get("coverage", {})
     if counts.get("evidenceMode") == "fictional":
@@ -121,7 +125,8 @@ def summary(root, state, blockers):
     lines.extend(["| Work | Result |","| --- | --- |"])
     for label,items in (("Corrections" if correction else "Approved changes",done),("Visual comparison",verified)):
         icon = "✓" if len(items) == len(ids) else "○"
-        lines.append(f"| {label} | {icon} {len(items)} of {len(ids)} |")
+        result = ("Complete" if icon == "✓" else "Incomplete") if simple else f"{len(items)} of {len(ids)}"
+        lines.append(f"| {label} | {icon} {result} |")
     lines.extend(f"| {label} | {'✓ Complete' if ok else '○ Incomplete'} |" for label,ok in table)
     visuals = comparisons(root,report,verified)
     if visuals:
@@ -148,6 +153,13 @@ def summary(root, state, blockers):
                         "The project still has requirements to meet before release.")
         if counts.get("ownerAcceptance",{}).get("status") in ("declined","partial"):
             gaps.append("Your earlier feedback still needs attention.")
+        if simple:
+            recheck = ("Finish the remaining checks in the working copy. Correct and test only the approved changes. "
+                       "Keep my choices. Do not share or publish changes.")
+            detail = " ".join(gaps).replace("before release", "before I can share these changes")
+            lines.extend(["", "**Some checks are incomplete.** " + detail, "",
+                          "**Next** — Finish these checks before I ask you to review the changes."])
+            return "\n".join(lines) + prompt(recheck), recheck
         lines.extend(["","**Concerns** — " + (" ".join(gaps) or "Some required checks are incomplete."),
                       "", "**Next** — Finish the remaining local checks. Release stays on hold."])
         return "\n".join(lines) + prompt(RECHECK), RECHECK
@@ -156,6 +168,12 @@ def summary(root, state, blockers):
     if not correction and (audit.get("discoveryComplete") is False or any(audit.get(k)
             for k in ("blockedChecks","partialChecks","uninspectedChecks","unmappedConditions"))):
         concerns = "Some views were unavailable during the audit. This review covers only the approved changes."
+    if simple:
+        concerns = concerns.replace("views were unavailable during the audit", "screens were unavailable in Phase 2")
+        lines.extend(["", "**Concerns** — " + concerns, "",
+                      "**Next** — Compare the corrections above." if correction else "**Next** — Compare the pictures above.",
+                      "If you approve, I’ll explain how you can try the updates. I’ll ask before sharing them."])
+        return "\n".join(lines) + prompt(ACCEPT), ACCEPT
     lines.extend(["", "**Concerns** — " + concerns,
                   "", "**Next** — Review these corrections." if correction else "**Next** — Review the local result.",
                   "After your approval, I will explain Phase 4. Your approval here keeps the changes local."])
@@ -182,6 +200,22 @@ def release_allowed(state):
 def handoff(state):
     report = state["final"]
     desc = report["descriptor"]
+    if state.get("plainReview"):
+        intro = ("**Phase 3 approved.** Your changes are still in the working copy.\n\n"
+                 "**Next — Phase 4** lets you try the updates. I’ll check that the right changes appear there.")
+        if not release_allowed(state):
+            request = ("I approve Phase 4 preparation only. Check what remains and explain it to me. "
+                       "Keep all changes private.")
+            return intro + "\n\nFor now, I can only prepare for this step." + prompt(request), request
+        version = report["version"]
+        which = "the version I just approved" if re.fullmatch(r"[0-9a-fA-F]{7,64}", version) else f"version {version}"
+        url = desc.get("reviewUrl")
+        destination = f"the test copy ({desc['environment']})" + (" at " + url if url else "")
+        request = (f"I approve Phase 4 for {which}. Show only these changes in {destination}. "
+                   f"Approved changes — {desc['releaseScope']}. Check the result and tell me about any problems. "
+                   "Keep my customer website and saved project history unchanged.")
+        return intro + prompt(request), request
+    # Retain the exact text of a previously displayed permission request.
     intro = ("**Phase 3 approved.** Your changes are still local.\n\n"
              "**Next — Phase 4** checks the approved version, prepares delivery and verifies the result. "
              "It needs separate permission.")
@@ -191,14 +225,3 @@ def handoff(state):
                f"Deploy only {desc['releaseScope']} to {desc['environment']}. "
                "Verify the result and report any problems. Do not commit, push or merge. Keep production unchanged.")
     return intro + prompt(request), request
-
-
-def outcome(state):
-    result = state["releaseReport"]["outcome"]
-    if result == "delivered":
-        words = "Review the delivered version and list any follow-up work. Make no changes."
-        body = "**Phase 4** — Delivery recorded.\n\n**Next** — Review the result and any remaining work."
-    else:
-        words = "Review the recorded outcome and remaining checks. Do not repeat the release or change anything."
-        body = f"**Phase 4** — {result.capitalize()}. No delivery confirmed.\n\n**Next** — Review what remains before another attempt."
-    return body + prompt(words), words

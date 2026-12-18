@@ -33,6 +33,8 @@ class Phase3Tests(unittest.TestCase):
             f.apply("accept",reply="I approve Phase 3.",messageRef="early")
         body = self.owner()
         self.assertEqual(self.owner(),"")
+        self.assertIn("working copy",body)
+        self.assertNotRegex(body.lower(),r"\b(commit|push|deploy|merge|production)\b")
         for word in ("Phase 3","Approved","Implemented","Security","tests","Next","~~~","!["):
             self.assertIn(word,body)
         for word in (".json",".pdf","sourceSha256","authorization","deploying","Fictional test environment"):
@@ -59,9 +61,9 @@ class Phase3Tests(unittest.TestCase):
                     reply=accepted["continuation"]["shortReply"],messageRef="yes-local")
         f.apply("release-report",path="local-v3/brief.pdf",outcome="simulated")
         end = self.owner()
-        self.assertIn("simulated",end.lower())
-        self.assertIn("Next",end)
-        self.assertIn("~~~",end)
+        self.assertIn("practice run",end.lower())
+        self.assertIn("nothing new to open",end)
+        self.assertNotIn("~~~",end)
         self.assertEqual(self.owner(),"")
 
     def test_security_and_regressions_must_pass(self):
@@ -240,7 +242,10 @@ class Phase3Tests(unittest.TestCase):
         f.apply("finish",bundle=f.report("all-examples",ids=selection["ids"]))
         body = self.owner()
         self.assertEqual(body.count("!["),4)
-        self.assertIn("3 of 3",body)
+        self.assertIn("| Visual comparison | ✓ Complete |",body)
+        self.assertNotIn("3 of 3", body)
+        self.assertEqual({pair["findingId"] for pair in f.state()["final"]["pdfComparisons"]}, set(selection["ids"]))
+        self.assertEqual(f.state()["final"]["coverage"]["verified"],3)
         self.assertIn("Buttons",body)
         (f.root/"all-examples"/"buttons-approved.png").write_bytes(b"edited")
         with self.assertRaises(ValueError):

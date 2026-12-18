@@ -133,7 +133,9 @@ class GuidedJourneyTests(unittest.TestCase):
                           scope, "action", "Audit this exhibit", "museum", "Existing checkout only"):
                 self.assertIn(value, body)
             if inventory:
-                self.assertIn("1/2", card["ownerReply"])
+                self.assertIn("could not check every", card["ownerReply"])
+                self.assertEqual(response["approvals"]["1"]["bundle"]["coverage"]["reviewed"], 1)
+                self.assertEqual(response["approvals"]["1"]["bundle"]["coverage"]["total"], 2)
                 self.assertIn("inventory.json", body)
                 self.assertIn(scenario.rows[1]["resume"], body)
             self.assertEqual(draft.read_bytes(), original)

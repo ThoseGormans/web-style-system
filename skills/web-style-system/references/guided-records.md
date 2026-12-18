@@ -114,6 +114,9 @@ Use the [completion card](../templates/PHASE-COMPLETION.md) for all boundaries. 
 Use the combined Phase 2 or Phase 3 message without additional prompts. Confirm current permissions and evidence privately.
 A stop overrides the card. Restore stale evidence before relying on a decision. Standalone work follows the same owner experience.
 
+## Phase 4 result
+
+Before Phase 3 acceptance, bind the [destination and required checks](release.md#private-verification-record) when known.
 After Phase 3 acceptance, follow the separate [release procedure](release.md). Record the actual Phase 4 outcome with a project-relative PDF.
 For a delivered release, include the exact later authorization `reply` and a unique `messageRef` for the displayed version, scope and test destination.
 An accepted review, generated draft, simulated outcome or preparation prompt cannot prove delivery.
@@ -122,7 +125,20 @@ An accepted review, generated draft, simulated outcome or preparation prompt can
 {"type":"release-report","atRevision":24,"path":"handoffs/v4/RELEASE-HANDOFF.pdf","outcome":"simulated"}
 ```
 
-This operator record binds the PDF bytes. The helper neither performs nor certifies delivery. Keep independent authorization and delivery receipts. The controller retains Phase 3 verification and shows the Phase 4 follow-up instead of repeating the deployment question. Check the external delivery record on recovery. A missing record never licenses a retry.
+The report records `delivered`, `simulated`, `blocked` or `not authorized`. Only a separately authorized delivery may include `verification`.
+Keep observations and original check outputs in private files. A report alone never permits a link or a ready message.
+The helper validates records. It never performs delivery. A missing record never licenses a retry.
+
+To finish pending checks for the same authorized delivery, use `release-checks` once new evidence exists.
+Keep the original report and every earlier check ID. Use fresh files and the current revision. A completed result rejects a repeated event.
+
+```json
+{"type":"release-checks","atRevision":26,"verification":"handoffs/v4/observations-2.json"}
+```
+
+Read the new message once with `python scripts/guided.py owner STATE`. Send only that message.
+The private status lists `ready` separately from local acceptance. A changed source, approval or receipt removes the ready message and link.
+The owner gets no continuation prompt when finished. Keep old handoff files intact.
 
 ## Phase 1 discovery checkpoint
 

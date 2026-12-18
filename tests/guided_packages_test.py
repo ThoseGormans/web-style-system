@@ -415,6 +415,26 @@ class PackageTests(unittest.TestCase):
         self.assertFalse(accepted["qa"]["eligible"], "A simulated result cannot authorize real delivery.")
         self.assertIn("Phase 4",accepted["continuation"]["ownerReply"])
         self.assertEqual(guided.load(path)["approvals"],state["approvals"])
+        def owner_cli():
+            return subprocess.run([sys.executable, "-B", str(SCRIPTS/"guided.py"), "owner", str(path)],
+                                  capture_output=True, check=True).stdout.decode("utf-8").strip()
+        invitation = owner_cli()
+        self.assertIn("preparation only",invitation)
+        with self.assertRaises(ValueError):
+            event("release-report",path="checked/IMPLEMENTATION-REVIEW.pdf",outcome="delivered",
+                  reply=invitation.split("~~~")[1].strip(),messageRef="preparation")
+        simulation = self.root/"simulated.pdf"
+        report_pdf = Canvas(str(simulation))
+        report_pdf.drawString(36,756,"Fictional demonstration - Simulated - not deployed")
+        report_pdf.save()
+        event("release-report",path=simulation.name,outcome="simulated")
+        body = owner_cli()
+        self.assertIn("practice run", body)
+        self.assertNotIn("~~~", body)
+        self.assertNotIn(".pdf", body)
+        self.assertNotIn("✅", body)
+        self.assertEqual(owner_cli(), "")
+        self.assertEqual(guided.load(path)["approvals"],state["approvals"])
         impl,pdf,desc3 = earlier
         original = pdf.read_bytes()
         pdf.write_bytes(original + b"\n% fictional post-inspection edit\n")

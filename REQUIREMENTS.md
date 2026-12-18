@@ -28,7 +28,7 @@ Codex, Claude Code and other capable AI assistants share 1 workflow with 4 phase
 
 ## Purpose
 
-Define a website's brand/theme and component standards, audit every in-scope page against the selected version, implement explicitly accepted presentation changes, and document separately authorized release evidence. Support new pages that reuse the same approved style pack. The owner receives a readable illustrated PDF at every phase; the chosen assistant receives a prompt and structured records for the next phase.
+Define a website's brand/theme and component standards, audit every in-scope page against the selected version, implement explicitly accepted presentation changes, and document separately authorized release evidence. Support new pages that reuse the same approved style pack. Keep an illustrated report available for each phase. Present the short owner message and preserve the detailed records separately.
 
 The default format review covers only selected typography, text colors and action control colors. Specify each action control, state and color property. A generic forms topic cannot authorize a panel fill.
 
@@ -60,9 +60,9 @@ The package must not claim that initialized data is a completed audit, a fiction
 | Phase | Human owner | Assistant and records |
 | --- | --- | --- |
 | 1. Define the visual standard | `STYLE-STANDARD.pdf` with brand/color usage, typography/CSS callouts, table/frame/component variants and annotated page examples | Shared stylesheet/tokens, version/decisions, Markdown/HTML, `AI-AUDIT-PROMPT.md` |
-| 2. Audit every in-scope page | One summary with approved standards, verification limits and the next prompt | Private `PAGE-AUDIT.pdf`, `page-audit.json`, `AFFECTED-PAGES.md`/HTML and `AI-HANDOFF.md` |
+| 2. Audit every in-scope page | One summary with approved standards, verification limits and a decision only for eligible work | Private `PAGE-AUDIT.pdf`, `page-audit.json`, `AFFECTED-PAGES.md`/HTML and `AI-HANDOFF.md` |
 | 3. Implement and verify locally | One summary with status, approved versus implemented images and local acceptance prompt | Private `IMPLEMENTATION-REVIEW.pdf`, plan, ledger, tests, security results and `AI-RELEASE-PROMPT.md` |
-| 4. Report authorized release | `RELEASE-HANDOFF.pdf` with actual delivery identity/checks, destination, exclusions, known issues and acceptance | Release identity/check record and `AI-CONTINUATION-PROMPT.md` |
+| 4. Try the updates | Confirm availability, give the verified link, list what to check and state any action needed | Private `RELEASE-HANDOFF.pdf`, actual destination, proof of identity, checks, exclusions and acceptance |
 
 Each phase completes only its requested operation. A handoff alone gives no permission to start the next phase. Every PDF embeds media/fonts for offline use, uses readable normal paper sizes, and must be rendered and visually inspected. Paper size is independent of browser viewport. A fictional release sample says **Simulated - not deployed** and invents no deployment ID, source version or production result.
 
@@ -86,7 +86,11 @@ Existing `CODEX-*` handoff names remain accepted aliases. The page-audit helper 
 
 ## Owner decisions and progress
 
-- End each phase with completed work, next action and one exact prompt. Preserve prior approvals and exceptions.
+- Explain each result in everyday language. Name what changed, what to check and what happens next.
+- Preserve prior approvals and exceptions. Give one exact prompt only when a decision or action is necessary.
+- Show an application link only after confirming the agreed address and the approved changes there.
+- Require all checks before a ready message. Report unknowns and customer impact truthfully. Suppress follow-up prompts when done.
+- Keep private dashboard counts for confirmed availability, open checks, owner decisions and any alerts. Count a result once per approved change set.
 - Use the agreed Phase 1 group size and keep approval evidence tied to the version and scope.
 - Run Phase 2 read-only. Run Phase 3 locally. Finish independent work before grouping outstanding questions.
 - Keep detailed records private. Preserve every consumer, coverage gap, image, test result and decision.

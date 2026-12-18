@@ -37,6 +37,8 @@ class ReviewTests(unittest.TestCase):
         self.assertIn("Priority",body)
         self.assertIn("text size",body.split("**Concerns**")[1])
         self.assertIn("shared stylesheet", body)
+        self.assertIn("one place", body)
+        self.assertNotRegex(body.lower(),r"\b(commit|push|deploy|merge|production)\b")
         self.assertEqual(body.count("?"), 1)
         self.assertTrue(body.endswith("?"))
         self.assertNotIn("ref.png", body)
@@ -213,6 +215,19 @@ class RealAuditTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.event("approve", reply=prompt,messageRef="owner",advance=True)
 
+    def test_previously_displayed_prompt_still_binds_the_existing_audit(self):
+        self.event("present",bundle=self.desc)
+        state = guided.load(self.path)
+        state["auditReview"].pop("plainLanguage", None)
+        state["preparedView"] = guided.review_digest(state)
+        guided.store(self.path,state)
+        words = self.owner().split("~~~")[1].strip()
+        self.assertEqual(words,review.PROMPT)
+        self.assertEqual(self.owner(),"")
+        self.event("approve", reply=words, messageRef="saved-choice", advance=True)
+        self.assertEqual(guided.load(self.path)["approvals"]["1"],self.style)
+        self.assertEqual(guided.load(self.path)["approvals"]["2"]["reply"],words)
+
     def test_existing_review_continues_without_reopening_prior_decisions(self):
         state = guided.load(self.path)
         saved = packages.inspect_bundle(self.root,2,self.desc,self.style)
@@ -225,7 +240,9 @@ class RealAuditTests(unittest.TestCase):
                      decisions={"label":dict(id="label",members=["f1"],scope="Exhibit",choice="deferred")})
         guided.store(self.path,state)
         self.event("summarize")
-        self.assertIn("No confirmed changes",self.owner())
+        body = self.owner()
+        self.assertIn("No confirmed changes",body)
+        self.assertNotIn("~~~",body)
         with self.assertRaises(ValueError):
             self.event("approve",reply="Approve Phase 3",messageRef="invalid",advance=True)
         self.assertEqual(guided.load(self.path)["decisions"],state["decisions"])
@@ -259,6 +276,8 @@ class RealAuditTests(unittest.TestCase):
         self.event("checkpoint",handoffContext=dict(project="Test",restrictions=["Audit only"],auditOnly=True),
                    completed=[],remaining=[])
         self.event("present",bundle=self.desc)
-        self.assertNotIn("approve Phase 3",self.owner())
+        body = self.owner()
+        self.assertNotIn("approve Phase 3",body)
+        self.assertNotIn("~~~",body)
         with self.assertRaises(ValueError):
             self.event("approve",reply="Approve Phase 3",messageRef="owner",advance=True)

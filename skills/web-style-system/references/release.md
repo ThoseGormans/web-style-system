@@ -2,7 +2,7 @@
 
 This is Phase 4. The skill describes evidence and checks; it does not install a hosting integration or grant release permission. Start delivery only on the owner's later authorization of the identified environment and release scope. The [guided process](guided.md) keeps release authority separate. Finish with the [owner handoff](workflow.md#owner-handoff) even for a blocked or simulated release. Follow the target project's current instructions and the user's actual authorization. A prior release instruction is not standing permission for later work when the project requires each release separately.
 
-Carry the approved [component and formatting decisions](component-standard.md), candidate-bound test evidence, affected consumers and open checks into the owner handoff. Identify which results came from local tests and which were observed at the authorized destination.
+Carry the approved [component and formatting decisions](component-standard.md), candidate-bound test evidence, affected consumers and open checks into the private record. Identify which results came from local tests and which were observed at the authorized destination.
 
 ## Owner authorization
 
@@ -22,18 +22,64 @@ Use the project's authorized delivery mechanism and destination. Verify the comm
 
 Record failures and exclusions, including blocked checks. A prepared release prompt, source commit, build success or generated hosting URL is not evidence that the intended destination has been updated. Do not call blocked, simulated or local-only work deployed. Keep owner visual/usability acceptance distinct from delivery.
 
-## Required handoff
+## What the owner sees
 
-End with the observed result, what happens next and a complete maintenance or recovery prompt.
-A simulated, blocked or unauthorized attempt must never imply successful delivery.
+Use the [completion message](../templates/PHASE-COMPLETION.md) for every client, including standalone reviews.
+Show one short result in everyday language. State what changed, where the owner can see it and what needs attention.
+Keep timestamps, version numbers, hosting details, test counts and reports private unless requested.
 
-Produce `RELEASE-HANDOFF.pdf` with:
+| Verified result | Owner message |
+| --- | --- |
+| All required checks passed | Name the actual destination. Link **Open your updated application** to the verified address. Include the short checklist and screenshot advice. End without a prompt. |
+| Right changes visible, checks still open | Give the verified link. Explain what remains and whether the owner needs to act. Omit the ready message. |
+| Missing, stale or conflicting proof | Explain that availability is unconfirmed. Withhold the link until the address and changes match. |
+| Permission withheld, practice run or blocked attempt | Say what happened. Never imply the changes are available. Never repeat delivery. |
+| Unexpected customer impact | Alert the owner first. Stop further changes and follow the project’s incident instructions. |
+
+Only confirm that customers saw no change if you checked their site separately.
+Use “preview” or “test copy” for testing. Never describe a preview as the live site.
+If a project independently authorizes a live release, name the actual customer site after verification.
+The guided helper only permits the existing test destinations. These instructions grant no additional authority.
+Keep required human acceptance separate. If the owner must check something, ask only for that action.
+Check current evidence again before replying after an interruption. Do not replay a finished message.
+
+## Private verification record
+
+Before Phase 3 acceptance, add both fields to the descriptor for a known review destination.
+
+- `reviewUrl` holds the exact owner-safe HTTPS application address from the project. Use the final address without redirects, credentials, query strings or fragments.
+- `requiredReviewChecks` lists every additional required check ID. Use an empty list only when the project has no additional checks. Include `ownerReview` only if a separate hands-on decision is required. Never create an extra approval for a settled decision.
+
+Use the actual authorization for this address, version and scope. Never infer a site from its name.
+Keep earlier approvals without these fields. A bare delivery record cannot establish availability.
+If proof is incomplete, report the limit and finish only permitted checks. Never repeat delivery to get evidence.
+
+For the [guided record](guided-records.md#phase-4-result), supply a project-relative JSON file as `verification`.
+Record the exact `version`, `sourceSha256`, `environment`, `releaseScope`, `url` and `reportSha256` of the approved result and release PDF.
+Its `checks` object maps each check ID to the project-relative `path` and `sha256` of its observation file.
+Every observation includes its `id`, intended `url`, approved `sourceSha256` and actual `status`.
+For an observed result, bind its original nonempty output in `evidence` with `path` and `sha256`.
+Use the observed data. Never copy expected values into observation fields to fill a gap.
+
+- `availability` must pass at the final address. Capture `observedUrl` after navigation and check owner access.
+- `identity` must pass with `observedSourceSha256` established from the released version and its source evidence.
+- Use `passed`, `failed`, `pending`, `blocked` or `skipped` for checks. Missing or unsuccessful checks prevent completion.
+- Record `customerSite` separately when verified. Use `changed` or `unchanged` with independent evidence. Missing proof never supports an unchanged-site claim.
+- Keep outputs, screenshots and proof private. Exclude secrets, credentials and customer data. The helper reads these files without contacting the site.
+
+Track confirmed access, matching identity, outstanding checks, owner actions and customer impact separately in the private records.
+Count a result only once. Include unresolved checks in the existing dashboard without adding statistics to the owner message.
+
+## Required evidence
+
+Keep these items in the private `RELEASE-HANDOFF.pdf`.
+
 
 - Stage/status, project, accepted style version and authorized destination.
 - Exact source/remote/deployment version evidence, or why identity remains unverified.
 - Illustrated approved/implemented examples, with capture conditions and honest provenance. Reused local captures must say local rather than pretending to be released captures.
 - Actual release checks and results, exclusions, known issues and coverage limits.
-- Owner acceptance status, rollback/reference point when applicable, and a next maintenance or remaining-work AI-assistant prompt in `AI-CONTINUATION-PROMPT.md`.
+- Owner acceptance, the earlier safe version when applicable, and any unresolved work.
 
 Also keep a machine-readable release/check record and update the documentation index/checkpoint according to project rules. Avoid a follow-up documentation commit that accidentally makes a claimed source/deployment match false; bind the report to the actual released version. Store final receipts in the project's appropriate release-artifact location when self-referential commit metadata cannot be embedded beforehand.
 

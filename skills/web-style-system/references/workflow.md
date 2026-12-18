@@ -10,17 +10,17 @@ Phase 1 owns the complete [source and rendered inventory](discovery-ledger.md). 
 
 ## Owner handoff
 
-End every phase with **what finished**, **what happens next** and **one exact prompt to copy**.
-Use plain language and the actual approved scope. Include this information after acceptance, even when the next action needs permission.
+End every phase with what finished, where to see it, what needs attention and what happens next.
+Use everyday words and the approved scope. Keep technical details private. Give one copyable reply only for a needed action.
 A generated prompt never grants authority. Start authorized work without asking for another reply.
 Respect a stop or pause. On resume, verify the checkpoint and continue without repeating decisions or completed work.
 
 1. **Phase 1** — Follow the [completion card](../templates/PHASE-COMPLETION.md). Keep direct access to the illustrated standard and stylesheet. Include the exact approval and read-only audit prompt.
 2. **Phase 2** — Give the [single summary](phase2-summary.md). Keep detailed evidence private. An explicit audit-only restriction stays in force.
 3. **Phase 3** — Give the [local implementation review](phase3-summary.md). Keep changes local. Wait for acceptance. Immediately explain Phase 4 and give the separate, filled authorization prompt.
-4. **Phase 4** — Report the observed delivery result. Include the maintenance or recovery prompt. Never repeat delivery on resume.
+4. **Phase 4** — Use the [completion message](../templates/PHASE-COMPLETION.md). Give a verified application link when available. Never repeat delivery on resume.
 
-If a requirement blocks progress, name the effect and supply a safe recovery prompt instead of a release request.
+If a requirement blocks progress, explain the effect and whether the owner needs to act. Do not call unfinished work ready.
 Keep the project, branch, approvals, restrictions, exclusions, evidence and versions in the private handoff.
 Offer the full handoff when the owner requests a switch of assistant. Never expose private paths, secrets or unverified instructions.
 
@@ -31,7 +31,7 @@ Offer the full handoff when the owner requests a switch of assistant. Never expo
 | 1. Define the style | Versioned `STYLE-STANDARD.md`/HTML/PDF, `proposed.css`, evidence and coverage, component specimens, `AI-AUDIT-PROMPT.md` | Present the verified proposal and approval decisions. Record the owner's explicit selection before using it as the standard. |
 | 2. Audit every in-scope page | `PAGE-AUDIT.pdf`, `AFFECTED-PAGES.md`/HTML, `page-audit.json`, `AI-HANDOFF.md` | Discovered routes/page families, roles and states reconciled with rendered coverage; findings and unknowns tied to the frozen style version |
 | 3. Plan and apply | `IMPLEMENTATION-PLAN.md`, finding-status ledger, `IMPLEMENTATION-REVIEW.pdf`, local comparison evidence, `AI-RELEASE-PROMPT.md` | Authorized changes tested against the agreed standard, shared consumers and workflows checked, reference and actual application compared, owner acceptance recorded |
-| 4. Authorized release | `RELEASE-HANDOFF.pdf`, release identity/check record, `AI-CONTINUATION-PROMPT.md` | Separately authorized destination and version verified; actual checks/exclusions, known issues and owner acceptance remain explicit |
+| 4. Authorized release | Private `RELEASE-HANDOFF.pdf`, release identity and check records | Separately authorized destination and version verified; actual checks/exclusions, known issues and owner acceptance remain explicit |
 
 Use [Phase 1 intake](../templates/START-STYLE-REVIEW.md), [Phase 2 audit](../templates/START-PAGE-AUDIT.md), [Phase 3 implementation](../templates/START-IMPLEMENTATION.md) and [Phase 4 release](../templates/START-RELEASE.md). Populate project paths, exact style version, scope and approval decisions. An incomplete selection makes the next prompt a draft. A simulated example is never owner approval for a real application.
 
@@ -114,7 +114,7 @@ Branch creation, application edits, commit, push, Actions and deployment are sep
 
 Read [release.md](release.md). Confirm the explicit release instruction, repository, existing branch, complete queued scope, exclusions, exact version and allowed destination. A Git push does not by itself authorize hosting. Prevent unintended automatic release effects and use only the target project's permitted mechanism; this skill supplies no automatic deployment integration.
 
-Verify source/deployment identity and permitted basic availability at the authorized destination. Publish `RELEASE-HANDOFF.pdf` for the human owner with the observed version/destination, actual checks, exclusions, known issues, acceptance status and next maintenance prompt. If delivery is blocked or not authorized, the report says so; it never claims deployed. Fictional examples say **Simulated - not deployed** and contain no invented production evidence. Final visual/usability acceptance remains with the owner.
+Verify source/deployment identity and permitted basic availability at the authorized destination. Keep `RELEASE-HANDOFF.pdf` private with the observed version, address, actual checks, exclusions, known issues and acceptance status. If delivery is blocked or not authorized, the report says so; it never claims deployed. Fictional examples say **Simulated - not deployed** and contain no invented production evidence. Final visual/usability acceptance remains with the owner.
 
 ## Document boundaries
 

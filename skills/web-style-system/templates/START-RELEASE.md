@@ -20,12 +20,18 @@ Verify the remote source version and intended deployment identity agree. Check t
 
 Carry the exact [component and formatting decisions](../references/component-standard.md), tested candidate, evidence layer, shared consumers, open cases and owner decisions into the release handoff.
 
-## Outputs
+## Private evidence
 
 - `RELEASE-HANDOFF.pdf`: illustrated human summary of stage/status, approved style/version, actual destination/source/deployment identity, checks, exclusions, known gaps, acceptance and next action.
 - Release identity/check record and updated documentation index/checkpoint under the project's artifact rules.
-- `AI-CONTINUATION-PROMPT.md`: a ready-to-use maintenance or remaining-work AI-assistant prompt bound to the delivered version and unresolved findings.
 
-Reuse local comparison captures only with clear local provenance; do not call them deployed captures. Embed images/fonts, render and inspect the completed PDF, and provide its actual download link. A fictional demonstration must say **Fictional demonstration - Simulated - not deployed**, with no invented deployment ID, source commit or passing production check. Report the actual delivery stage with the maintenance or recovery prompt and end the release task; do not turn completion into standing permission for another release.
+Preserve release checks, approval records and any remaining work. Identify local captures clearly.
+Embed images and fonts. Inspect every rendered PDF page. Share the report only on request.
+Label public examples **Fictional demonstration - Simulated - not deployed**. Never invent delivery evidence.
 
-End with the [phase completion card](PHASE-COMPLETION.md). State the actual outcome, the next safe action and the exact maintenance or recovery prompt. Preserve prior authorization and never repeat delivery.
+## What to tell the owner
+
+Use the [completion message](PHASE-COMPLETION.md) and [destination checks](../references/release.md).
+Say what changed and where. Give a clickable link to the confirmed application. Say what to check and what happens next.
+Explain whether the owner needs to act. Never claim success with outstanding checks. Never repeat the release.
+If no action is required, end without a continuation prompt.

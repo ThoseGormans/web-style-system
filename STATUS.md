@@ -1,4 +1,28 @@
 # Web Style System development status
+
+## Plain owner messages and Phase 4 verification | Built and tested on develop from 3d09631
+
+- scripts/phase4_review.py checks destination evidence and produces a short result with a verified link only when the approved changes are visible.
+- scripts/guided.py binds the address and required checks before acceptance, keeps the technical record private and prevents repeated delivery.
+- scripts/phase2_review.py and phase3_review.py simplify new messages and preserve the exact wording of previously displayed approval requests.
+- tests/phase4_review_test.py covers the new completion rules, changed observations, unsafe addresses and earlier approvals.
+- tests/guided_test.py, guided_journey_test.py, phase2_review_test.py and phase3_review_test.py separate owner wording from private records.
+- tests/assistant_install.test.mjs checks that the new helper and instructions are available in each installation.
+- The new tests initially reproduced the unconditional follow-up, missing destination proof and unfiltered review links.
+- Focused review and controller checks passed after correcting the link fixture, preserving earlier observations and removing ambiguous approval text.
+
+- tests/guided_packages_test.py exercises the command line with generated reports, a simulated outcome and no further prompt.
+- SKILL.md, agents/openai.yaml, README.md, REQUIREMENTS.md and docs/BEGINNERS-GUIDE.md describe availability, remaining checks and when the owner can finish.
+- references/release.md and guided-records.md specify address and version checks, original outputs, owner review and recovery without repeating delivery.
+- references/workflow.md, guided.md, phase2-summary.md, phase3-summary.md and assistant-compatibility.md keep evidence separate across clients.
+- templates/PHASE-COMPLETION.md, GUIDED-DECISION.md, START-STYLE-REVIEW.md, START-PAGE-AUDIT.md, START-IMPLEMENTATION.md and START-RELEASE.md align the four phase endings.
+- Final affected regression suites on Linux passed 222 Python and 57 Node tests with no skips. The staged credential scan found no matches.
+- All 27 links on edited lines resolved. The two example PDFs absent from the partial checkout were checked at the original revision.
+- Six synthetic outcomes passed 18 offline layout checks at 320, 390 and 1280 pixels. GFM conversion preserved the exact intended link or no link. The 390-pixel ready example was visually inspected.
+- The local Chromium launcher lacked its executable. The fallback used Pandoc and PyMuPDF. It did not verify a browser session, live site, user access or human acceptance.
+- Results came from isolated example files and generated reports. Previous Windows and browser evidence remains separate. Native editor delivery remains unverified.
+- No customer application change, new workflow, merge or deployment. Existing approvals and restrictions remain in effect.
+
 ## Phase 3 and phase handoffs | Built and tested on develop from 4876dbe
 
 - scripts/guided.py separates local verification, owner acceptance, corrections and the Phase 4 invitation. It never performs release operations.

@@ -147,7 +147,7 @@ def prepare(audit, counts, style, *, previous=(), questions=None, audit_only=Fal
             raise ValueError("Ask only distinct, unresolved scope questions in plain language.")
         asked.add(question.casefold())
         open_ids.difference_update(ids)
-    return dict(standards=standards(rules.values(),retained), limitations=gaps, fixes=fixes, affected=affected,
+    return dict(plainLanguage=True, standards=standards(rules.values(),retained), limitations=gaps, fixes=fixes, affected=affected,
                 held=held, priority=priority, questions=questions, auditOnly=audit_only, answered=False)
 
 
@@ -179,6 +179,14 @@ def areas(review, ids):
     return ", ".join(names[:3]) + (" and other styles" if len(names)>3 else "")
 
 
+def approval_prompt(review):
+    # Existing approval records bind the exact message the owner saw.
+    if not review.get("plainLanguage"):
+        return PROMPT
+    return ("I approve Phase 3. Make and test only the changes listed here in a private working copy. "
+            "Keep my choices and exceptions. Keep all styles in one place. Do not share or publish changes.")
+
+
 def message(review):
     if review["questions"] and not review["answered"]:
         instruction = ("Please answer yes or no." if len(review["questions"]) == 1 else
@@ -190,8 +198,13 @@ def message(review):
             lines.append(f"{i}. {q['question']}{example}")
         return "\n".join(lines)
     gaps = review["limitations"]
+    simple = review.get("plainLanguage")
     status = "I finished the available checks with some limits." if gaps else "I finished all checks in scope."
-    lines = ["## Phase 2 summary", "", f"**Audit status** — {status} No application files changed.",
+    if simple:
+        status = ("I checked every screen I could reach." if gaps else "I checked all the agreed screens.")
+    intro = f"**What I checked** — {status} Your application is unchanged." if simple else (
+        f"**Audit status** — {status} No application files changed.")
+    lines = ["## Phase 2 summary", "", intro,
              "", "| Design area | Approved standard |", "| --- | --- |"]
     lines.extend(f"| {label} | {value} |" for label,value in review["standards"])
     concerns = list(gaps)
@@ -202,10 +215,18 @@ def message(review):
         concerns.append(f"Priority — restore the approved {topic} for " + areas(review,priority) + ".")
     if review["held"]:
         concerns.append("I will leave unconfirmed changes to " + areas(review,review["held"]) + " on hold.")
-    lines.extend(["", "**Concerns** — " + (" ".join(concerns) or "None found in the views I checked."), "",
-                  "One shared stylesheet will control the approved styles. All agreed exceptions stay in place.", ""])
+    sheet = ("One shared stylesheet keeps your design choices in one place. "
+             "The differences you approved stay as they are." if simple else
+             "One shared stylesheet will control the approved styles. All agreed exceptions stay in place.")
+    lines.extend(["", "**Concerns** — " + (" ".join(concerns) or "None found in the views I checked."), "", sheet, ""])
     fixes = review["fixes"]
-    if not fixes:
+    if simple and (not fixes or review["auditOnly"]):
+        if not fixes:
+            lines.append("No confirmed changes are ready for Phase 3.")
+        else:
+            lines.append("You asked me to check the application only. Changes would need separate permission.")
+        lines.append("You don’t need to do anything now.")
+    elif not fixes:
         lines.extend(["No confirmed changes are ready for Phase 3. The application will stay unchanged.", "",
                       "**Next** — Check for any remaining gaps.", "", "~~~",
                       "Review any open checks against the approved styles. Keep the application unchanged.", "~~~"])
@@ -217,7 +238,9 @@ def message(review):
         labels = areas(review,fixes)
         count = "1 fix" if len(fixes)==1 else f"{len(fixes)} fixes"
         details = "" if set(priority) == set(fixes) else f" Affected areas include {labels}."
-        lines.extend([f"**Phase 3** would apply and test {count} locally." + details,
-                      "", "To approve, reply “Yes” or copy this prompt.", "", "~~~", PROMPT, "~~~", "",
+        next_step = (f"**Phase 3** — I can make and test {count} in a private working copy." if simple else
+                     f"**Phase 3** would apply and test {count} locally.")
+        lines.extend([next_step + details,
+                      "", "To approve, reply “Yes” or copy this prompt.", "", "~~~", approval_prompt(review), "~~~", "",
                       "Do you approve Phase 3 for these fixes?"])
     return "\n".join(lines)

@@ -1,23 +1,47 @@
-# Phase completion card
+# What the owner sees
 
-End every phase with 3 plain answers. Use the actual completed work and the next permitted action.
+Write one short message in everyday language. Start with the result. State where the owner can see it.
+Explain what to check, anything that needs attention and what happens next.
+Give one copyable reply only when the owner needs to decide or act. Leave it out when they are done.
 
-1. **Completed** — Say what finished. Explain any material limit, including missing checks.
-2. **Next** — Explain the outcome of the next step. State which permission it needs.
-3. **Copy to continue** — Give one complete prompt in a copyable block. Fill it from the verified project record.
+- **Phase 1** — Show the design examples. Say the application is unchanged. Ask about choices that remain open.
+- **Phase 2** — Give the [single summary](../references/phase2-summary.md). Ask once about confirmed fixes when permitted.
+- **Phase 3** — Give the [comparison](../references/phase3-summary.md). Say the changes are in a private working copy. Show only corrections after feedback. On acceptance, explain Phase 4 and request separate permission.
+- **Phase 4** — Follow the [availability checks](../references/release.md). Use the message below only when all required checks pass.
 
-Use the [owner handoff](../references/workflow.md#owner-handoff). Never give an empty template, an ID list or a link alone.
-Start authorized work automatically. Never require the owner to paste a prompt to repeat an approval.
-A requested stop overrides this card until explicit resume.
+Keep the earlier approvals, exceptions, limits and stop requests. Continue work the owner already approved.
+Keep measurements, reports, file names, revision numbers and detailed test results in the private records.
+Never add this card after another summary. See the [owner handoff](../references/workflow.md#owner-handoff).
 
-## Which message to use
+## When the approved changes are available
 
-- **Phase 1** — Present the current visual guide and matching stylesheet. Include the approved scope and the read-only audit prompt. Keep the dated record available. Offer the full portable handoff when switching assistants.
-- **Phase 2** — Use the [single summary](../references/phase2-summary.md). Keep technical reports internal.
-- **Phase 3** — Use the [local implementation review](../references/phase3-summary.md). Include only the corrected items after feedback. On acceptance, immediately explain Phase 4 and supply the separate authorization prompt.
-- **Phase 4** — Give the verified delivery status, the next maintenance or recovery step and its exact prompt. Never repeat a release automatically.
+Adapt the design names and destination to the actual result. Replace the link target with the exact verified application address.
+Use the last sentence only if a separate check confirms it. Never send an example address or an empty link.
 
-The Phase 2 and Phase 3 summaries already contain this information. Do not append another card.
-If a check remains open, provide the next safe recovery prompt. Never ask for permission to release unverified work.
-On resumption, check current evidence. Reuse the original scope, decisions, exceptions, restrictions and previous approvals.
-A prompt, file or report alone grants no permission.
+> ✅ Your updates are ready!
+>
+> I updated the buttons and text in your test copy. You can try the changes now.
+>
+> **Open your updated application** *(link these words to the verified application)*
+>
+> **What to check**
+>
+> - Buttons and colors
+> - Text size and spacing
+> - Navigation and page controls
+> - How pages look on your phone and computer
+>
+> **What’s next?**
+>
+> Use your application as usual. If something looks wrong, send me a screenshot and tell me what you’d like changed.
+>
+> If everything looks good, you’re done!
+>
+> Your live customer website has not been changed.
+
+## When a check is missing
+
+Give the actual result. For example, “Your preview shows the changes. I still need to check the layout on a phone.”
+Include the link only if you confirmed the approved changes at that address. Otherwise say you cannot confirm availability.
+If the owner must act, give the one step that helps. Otherwise say they need to do nothing right now.
+Never call an unfinished result ready. Never repeat an earlier action just because the owner reopened the review.

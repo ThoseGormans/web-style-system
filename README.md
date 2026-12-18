@@ -29,7 +29,7 @@ Open your project in Codex and paste the request that fits your goal. In Claude 
 
 | Goal | Request | What you get |
 | --- | --- | --- |
-| [Guided review](docs/BEGINNERS-GUIDE.md#start-the-guided-review) | `Use $web-style-system to guide me through the complete visual review.` | A proposal, an audit and local fixes as you approve each phase. Deployment needs separate approval. |
+| [Guided review](docs/BEGINNERS-GUIDE.md#start-the-guided-review) | `Use $web-style-system to guide me through the complete visual review.` | Choose the design, check the pages and try fixes in a private copy. You decide when to share them. |
 | [Phase 1 only](docs/BEGINNERS-GUIDE.md#expanded-phase-1-prompt) | `Use $web-style-system for Phase 1 only. Stop after the proposal.` | An illustrated PDF and matching CSS for review. The audit waits. |
 | [Verify](#verify-a-page-after-editing) | `Use $web-style-system verify on the page I just edited.` | A read-only comparison with your approved styles. Missing evidence stays visible. |
 
@@ -195,9 +195,9 @@ Say **“Turn off Verify after page edits”** to keep checks on demand. That ch
 | 1 · Define | The assistant compares your source with the running site. You review the examples and gaps, then approve a specific version of the guide and stylesheet. | [Style Standard PDF](docs/examples/cedar-studio/01-STYLE-STANDARD.pdf) | [Audit prompt](docs/examples/cedar-studio/01-CODEX-AUDIT-PROMPT.md) |
 | 2 · Audit | The assistant checks each page, component and state in scope from top to bottom against that version. One summary explains the standards, concerns, gaps and proposed use of one shared stylesheet. | [Page Audit PDF](docs/examples/cedar-studio/02-PAGE-AUDIT.pdf) | [Implementation prompt](docs/examples/cedar-studio/02-CODEX-IMPLEMENTATION-PROMPT.md) |
 | 3 · Implement | The assistant applies approved changes locally. You see a short summary, visual comparisons and any concerns. Corrections return for review on their own. | [Implementation Review PDF](docs/examples/cedar-studio/03-IMPLEMENTATION-REVIEW.pdf) | [Release prompt](docs/examples/cedar-studio/03-CODEX-RELEASE-PROMPT.md) |
-| 4 · Release | You authorize deployment separately. The assistant checks that the intended version is available at the agreed destination and records your acceptance or any recovery work. | [Release Handoff PDF](docs/examples/cedar-studio/04-RELEASE-HANDOFF.pdf) | [Continuation prompt](docs/examples/cedar-studio/04-CODEX-CONTINUATION-PROMPT.md) |
+| 4 · Try the updates | Give separate permission. You get a link once the assistant confirms the changes are visible. Any remaining checks stay clear. | [Release Handoff PDF](docs/examples/cedar-studio/04-RELEASE-HANDOFF.pdf) | [What you will see](docs/BEGINNERS-GUIDE.md#what-you-will-see) |
 
-Every phase tells you what finished, what comes next and what to copy. Phase 3 stays local. You can request the detailed reports at any time. After your review, you decide separately whether to release the approved version.
+Each step tells you what changed, where to look and whether you need to do anything. You can ask for details at any time. When all checks pass, use the link to try your updates. If everything looks good, you’re done!
 
 Each report separates observations, proposals, approvals and verified results. You have the final say on how the pages look and work.
 

@@ -19,6 +19,7 @@ import stage1
 import phase1_review as review
 import phase2_review as phase2
 import phase3_review as phase3
+import phase4_review as phase4
 from specialist_reviews import ordered_roles
 from guided_packages import (archived_audit, archived_progress, bind_selection, inspect_bundle,
                              recover_test_counts, verify_evidence, verify_frozen)
@@ -314,19 +315,11 @@ def continuation(state, view, project_name):
         outputs = ["local comparison summary"]
         mode, advice = "acceptance", "Wait for explicit local acceptance."
         request = "Review the local result. No delivery."
-    elif step in ("deployment-question", "verification-needed", "release-recorded"):
+    elif step in ("deployment-question", "verification-needed"):
         qa = view["qa"]
         facts.update(report=qa["version"], environment=qa["environment"], releaseScope=qa["scope"])
         done = f"Phase 3 report {qa['version']} prepared. Owner acceptance {view['progress']['ownerAcceptance']}."
-        if step == "release-recorded":
-            outcome = state["releaseReport"]["outcome"]
-            done = f"Phase 4 report recorded as {outcome}. Delivery requires separate evidence."
-            target = "Maintenance review" if outcome == "delivered" else "Outstanding release review"
-            goal = "Check the recorded outcome, outstanding issues and evidence without repeating delivery."
-            outputs = ["release check summary", "prioritized remaining work"]
-            mode, advice = "review", "Review outstanding items before authorizing any new work."
-            request = f"Please review the {outcome} release report and list outstanding work. Read only."
-        elif qa["blockers"]:
+        if qa["blockers"]:
             target = "Phase 3 verification recovery"
             goal = "Resolve outstanding verification gaps within existing authority."
             outputs = ["recheck results", "revised implementation report"]
@@ -336,7 +329,7 @@ def continuation(state, view, project_name):
         else:
             target = "Phase 4 release and handoff"
             goal = "Check release permission, destination and version, then document the actual outcome."
-            outputs = ["RELEASE-HANDOFF.pdf", "release check record", "AI-CONTINUATION-PROMPT.md"]
+            outputs = ["RELEASE-HANDOFF.pdf", "release check record"]
             mode, advice = "release-review", "Check separate release authority for this exact version, scope and destination."
             request = "Please review Phase 4 readiness and identify any missing release permission. Read only."
     else:
@@ -416,80 +409,56 @@ def save_handoff(path, root, state, card, project_name, short):
         + json.dumps(details, ensure_ascii=False, indent=2) + "\n" + record + "\n")
     full = private_copy(path, "CONTINUE", body)
     card.update(handoffPath=str(full), approvalPath=str(receipt), fullPromptSha256=file_hash(full))
-    return (f"[Dated decision record]({receipt.as_uri()})\n\n"
-            f"**Start a new chat or switch assistants** — [Use the full {card['nextPhase']} prompt]"
-            f"({full.as_uri()}) when the next assistant lacks this context.")
+    return f"**Start a new chat or switch assistants** — [Take your choices with you]({full.as_uri()})."
 
 
 def render_boundary(path, root, state, view, project_name):
     card = view["continuation"]
     mode = card["mode"]
     if state["phase"] == 3 and state.get("final"):
-        if view["step"] == "release-recorded":
-            body, short = phase3.outcome(state)
-        elif view["step"] == "deployment-question":
+        if view["step"] == "deployment-question":
             body, short = phase3.handoff(state)
         else:
             body, short = phase3.summary(root,state,view["qa"]["blockers"])
         card.update(ownerReply=body, shortReply=short)
         return
-    intro = f"{project_name} — {card['completed']} "
-    if state["step"] in ("held", "audit", "implement"):
-        number = state["phase"] if state["step"] == "held" else state["phase"] - 1
-        approval = state["approvals"][str(number)]
-        intro += f"{len(approval['ids'])} approved items in {approval['scope']}. "
-        if number == 1:
-            coverage = approval["bundle"].get("coverage", {})
-            if coverage.get("inventory"):
-                scope = handoff_scope(approval)
-                intro += (f"Retained exceptions {len(scope['exceptions'])}. "
-                          f"Deferred rules {len(scope['deferred'])}. ")
-                intro += (f"Inspected {coverage['reviewed']}/{coverage['total']} known conditions. "
-                          f"Excluded {coverage['excluded']}. ")
-                intro += f"Unresolved totals {len(coverage['inventory']['unknownTotals']) + len(coverage['unknownSystems'])}. "
-            if not (coverage.get("inventory") and coverage.get("siteWide")):
-                intro += "Whole-application coverage remains unverified. "
-            intro += "The application stays unchanged. "
-        elif mode == "review":
-            intro += "The application stays unchanged. "
-        elif mode == "request":
-            intro += "Authorize local implementation separately. "
-    intro += f"Next is {card['nextPhase']}. {card['purpose']} You receive {', '.join(card['deliverables'])}."
-    if state["step"] == "audit":
-        # The audit handoff is internal. Never pause to present another card here.
-        card["ownerReply"] = ""
-        return
     if mode == "continue":
         card["ownerReply"] = ""
-        card["resumePrompt"] = phase3.RECHECK
+        if state["step"] == "implement":
+            card["resumePrompt"] = phase3.RECHECK
         return
-    if mode == "recover":
-        card["ownerReply"] = intro + " " + view["qa"]["blockers"][0] + " " + view["nextAction"]
+    if state["step"] in ("no-rules","no-fixes"):
+        item = "styles" if state["phase"] == 1 else "changes"
+        card["ownerReply"] = (f"I finished the review. You selected no {item} for the next step. "
+                              "Your application stays unchanged. You don’t need to do anything.")
         return
-    if mode == "request":
-        short = ("Proceed to Phase 2, audit only." if state["phase"] == 1 else
-                 "Proceed to Phase 3. Implement only the approved fixes locally.")
-    elif mode == "release-review":
-        qa = view["qa"]
-        short = f"Approve deployment of {qa['version']} to {qa['environment']} for {qa['scope']}."
-    elif state["step"] == "held":
-        short = "Review the selected fixes by finding ID. Keep the application unchanged."
+    if mode == "review":
+        card["ownerReply"] = ("I saved your choices. Your application stays unchanged. "
+                              "You would need to approve changes separately. Nothing else needs your attention.")
+        return
+    view["nextAction"] = card["recommendation"]
+    if state["phase"] == 1:
+        coverage = state["approvals"]["1"]["bundle"].get("coverage", {})
+        project = phase2.plain(project_name, "your application")
+        reply = f"I saved the styles you selected for {project}. Your application stays unchanged."
+        if not (coverage.get("inventory") and coverage.get("siteWide")):
+            reply += " I could not check every screen."
+        reply += "\n\n**Next** — I can check where the design differs from your choices without changing anything."
+        short = "Proceed to Phase 2, audit only."
     else:
-        short = "Review the remaining work only. No changes."
-    if state["step"] == "held":
-        view["nextAction"] = card["recommendation"]
+        reply = ("I saved the changes you selected. Your application stays unchanged.\n\n"
+                 "**Next** — I can make and test these changes in a private working copy.")
+        short = "Start Phase 3. Make and test only the changes I approved in the working copy."
     card["shortReply"] = short
-    reply = (intro + "\n\nChoose one option. **Continue in this chat** (recommended) — "
-             f"Reply “{short}” or authorize the same scope in your own words.\n\n")
+    reply += "\n\n**Continue in this chat** (recommended)" + phase3.prompt(short)
     with lock(path):
         checked(load(path)["revision"] == state["revision"], "Checkpoint changed. Refresh status.")
         try:
-            reply += save_handoff(path, root, state, card, project_name, short)
+            reply += "\n\n" + save_handoff(path, root, state, card, project_name, short)
         except (ValueError, OSError) as exc:
-            reason = str(exc) if isinstance(exc, ValueError) else "Check write access to the private checkpoint folder."
-            card["handoffIssue"] = reason
-            reply += "**Start a new chat or switch assistants** — File unavailable. " + reason
-    card["ownerReply"] = reply + phase3.prompt(short)
+            card["handoffIssue"] = str(exc) if isinstance(exc, ValueError) else "Check the private checkpoint folder."
+            reply += "\n\nPlease stay in this chat. I could not save a copy for another chat."
+    card["ownerReply"] = reply
 
 
 def summary(state, issue=None, frozen=False, audit_counts=None):
@@ -540,9 +509,10 @@ def summary(state, issue=None, frozen=False, audit_counts=None):
             else:
                 view["question"] = QUESTIONS[phase]
         if phase == 1 and step == "final":
-            words = "I approve this version and scope as my visual standard. Start Phase 2. Keep the application unchanged."
-            view["ownerReply"] = ("**Phase 1** — Your style guide is ready.\n\n**Next** — Check the application "
-                                  "against your approved styles without changing it." + phase3.prompt(words))
+            words = "I approve these styles for the pages we discussed. Start Phase 2. Keep my application unchanged."
+            view["ownerReply"] = ("**Phase 1** — Your style guide is ready. Your application is unchanged.\n\n"
+                                  "Check the examples for colors, buttons and text.\n\n"
+                                  "**Next** — I can check your application against these styles." + phase3.prompt(words))
         if step == "implementation-review" and not state["operations"]:
             view["question"] = "Do you approve the Phase 3 result?"
         if step == "deployment-question" and view["qa"]["eligible"]:
@@ -566,6 +536,7 @@ def status(path):
     if state["stopped"]:
         return summary(state)
     frozen, issue, counts = True, None, None
+    result = None
     project_name = state.get("handoffContext", {}).get("project")
     try:
         root = project(state, path)
@@ -607,6 +578,9 @@ def status(path):
                 receipt = state["releaseReport"]
                 checked(file_hash(safe_local_path(root, receipt["path"], {".pdf"})) == receipt["sha256"],
                         "Release report changed. Restore the recorded report.")
+                checked(not qa_blockers(package, state["approvals"]["2"]["ids"]),
+                        "Required implementation checks are incomplete.")
+                result = phase4.outcome(root, state)
         cards = [state["shown"]] if state["shown"] else state.get("batch", {}).values()
         for card in cards:
             checked(file_hash(safe_local_path(root, card["visual"])) == card["imageSha256"] and
@@ -625,7 +599,10 @@ def status(path):
             f"Please inspect the evidence issue at Phase {state['phase']}, revision {state['revision']} "
             f"for {json.dumps(project_name or 'the current project')}. Identify the missing or changed records "
             "and recommend restoration. Read only. Preserve existing restrictions and leave approvals on hold.")
-    elif not state["operations"]:
+    if state["step"] == "release-recorded":
+        view["ready"], view["ownerReply"] = result if result and not issue else (False, phase4.UNKNOWN)
+        view["nextAction"] = "No action required." if view["ready"] else "Respect the recorded outcome. Do not repeat delivery."
+    elif not issue and not state["operations"]:
         followup = continuation(state, view, project_name)
         if followup:
             view["continuation"] = followup
@@ -1163,11 +1140,10 @@ def delivery_id(state, body):
 
 def deliver_once(path, state):
     view = status(path)
-    checked(view["revision"] == state["revision"] and not view.get("evidenceIssue"),
+    checked(view["revision"] == state["revision"]
+            and (state["step"] == "release-recorded" or not view.get("evidenceIssue")),
             "Resolve changed evidence before the next owner review.")
-    body = view.get("continuation", {}).get("ownerReply","")
-    if state["step"] == "final" and state["phase"] == 1:
-        body = view["ownerReply"]
+    body = view.get("ownerReply") or view.get("continuation", {}).get("ownerReply","")
     if state["step"] == "implementation-clarify":
         body = phase3.questions(state["clarification"])
     if not body:
@@ -1248,7 +1224,7 @@ def implementation_decision(state, event, root):
     state["acceptedImplementation"] = dict(candidate=phase3.candidate(state),status="accepted",at=now(),
             by=state["owner"],sourceSha256=report["sourceSha256"],version=report["version"],
             scope=report["descriptor"]["releaseScope"],messageRef=event["messageRef"],reply=reply)
-    state["step"] = "deployment-question"
+    state.update(step="deployment-question", plainReview=True)
 
 
 def owner_message(path):
@@ -1293,7 +1269,7 @@ def review_reply(state, event, root, path):
         return
     checked(event["type"] == "approve" and event.get("advance") is True and not audit_only(state)
             and not data["auditOnly"] and data["fixes"], "Phase 3 needs explicit authority for confirmed fixes.")
-    checked(reply == phase2.PROMPT or re.fullmatch(r"(?:yes|(?:i )?approve phase 3)[.!]?",reply,re.I),
+    checked(reply == phase2.approval_prompt(data) or re.fullmatch(r"(?:yes|(?:i )?approve phase 3)[.!]?",reply,re.I),
             "Only an explicit response to the Phase 3 question can authorize implementation.")
     checked(set(event) <= {"type","advance","messageRef","reply","atRevision"}, "Use only the displayed scope.")
     bundle = deepcopy(package)
@@ -1361,6 +1337,21 @@ def process(state, event, root, path=None):
             state["final"] = None
             pick_current(state)
         return
+    if action == "release-checks":
+        checked(phase == 3 and step == "release-recorded" and not state["operations"]
+                and set(event) == {"type","atRevision","verification"}
+                and state["releaseReport"]["outcome"] == "delivered",
+                "Only attach remaining checks for the original authorized result.")
+        receipt = state["releaseReport"]
+        checked(file_hash(safe_local_path(root,receipt["path"],{".pdf"})) == receipt["sha256"]
+                and not review_report(state,root), "Restore the recorded result and required checks first.")
+        checked(not phase4.outcome(root,state)[0], "The destination is already verified.")
+        previous = phase4.observations(root,state) if "verification" in receipt else {}
+        if previous:
+            receipt.setdefault("previous", []).append(receipt["verification"])
+        current = phase4.attach(root,state,event["verification"])
+        checked(previous.keys() <= current.keys(), "Keep all earlier checks in the new record.")
+        return
     if action == "release-report":
         checked(phase == 3 and step == "deployment-question" and not state["operations"],
                 "Record a separate release report only after eligible local verification.")
@@ -1378,6 +1369,8 @@ def process(state, event, root, path=None):
                     and user_reply(state,event) == request, "Require separate, matching Phase 4 authorization.")
         report = safe_local_path(root, text(event.get("path"), "release PDF"), {".pdf"})
         state["releaseReport"] = dict(path=event["path"], sha256=file_hash(report), outcome=event["outcome"])
+        if "verification" in event:
+            phase4.attach(root,state,event["verification"])
         state["step"] = "release-recorded"
         return
     if action == "checkpoint":
@@ -1690,12 +1683,13 @@ def process(state, event, root, path=None):
     if action == "finish":
         checked(phase == 3 and step == "implement" and not state["operations"], "Finish local implementation and verification first.")
         report = inspect(root, state, event["bundle"])
+        phase4.validate_plan(report["descriptor"])
         checked(all(report["version"] != row["version"] and report["descriptor"]["folder"] != row["folder"]
                     for row in state.get("previousReports", [])), "Use a new version and a fresh report folder.")
         blockers = qa_blockers(report, state["approvals"]["2"]["ids"])
         checked(set(report["items"]) == set(state["approvals"]["2"]["ids"]),
                 "Retest the complete approved scope even for a single correction.")
-        state.update(final=report, step="verification-needed" if blockers else "implementation-review")
+        state.update(final=report, plainReview=True, step="verification-needed" if blockers else "implementation-review")
         if not blockers and phase3.accepted(state):
             state["step"] = "deployment-question"
         return

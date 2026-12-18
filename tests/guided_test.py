@@ -194,13 +194,17 @@ class GuidedTests(unittest.TestCase):
         reply = card["ownerReply"]
         self.assertEqual(card["shortReply"], "Proceed to Phase 2, audit only.")
         for phrase in ("Continue in this chat", "recommended", "Start a new chat or switch assistants",
-                       "Proceed to Phase 2, audit only.", "one option", "Harbor Museum", "standard-4",
-                       "4 approved", "unchanged", "mismatches", "PAGE-AUDIT.pdf"):
+                       "Proceed to Phase 2, audit only.", "Harbor Museum", "unchanged"):
             self.assertIn(phrase, reply)
+        for phrase in ("standard-4", "PAGE-AUDIT.pdf", "mismatches"):
+            self.assertNotIn(phrase,reply)
+            self.assertIn(phrase,card["prompt"])
+        self.assertEqual(len(held["approvals"]["1"]["ids"]),4)
         full = Path(card["handoffPath"])
         self.assertIn(full.as_uri(), reply)
         receipt = Path(card["approvalPath"])
-        self.assertIn(receipt.as_uri(), reply)
+        self.assertNotIn(receipt.as_uri(), reply)
+        self.assertIn(receipt.name, full.read_text(encoding="utf-8"))
         self.assertIn(held["approvals"]["1"]["at"], receipt.read_text(encoding="utf-8"))
         body = full.read_text(encoding="utf-8")
         for value in (str(self.root), str(self.path), "exhibit", "standard-4", "Local fixtures only",
@@ -230,7 +234,8 @@ class GuidedTests(unittest.TestCase):
             self.approve(["caption"], True)
         plan = self.approve(["caption"], False, "I approve the plan only")
         self.assertIn("separately", plan["continuation"]["ownerReply"])
-        self.assertNotIn("start Phase 3", plan["continuation"]["shortReply"])
+        self.assertNotIn("shortReply", plan["continuation"])
+        self.assertNotIn("~~~", plan["continuation"]["ownerReply"])
         with self.assertRaises(ValueError):
             self.apply("proceed", reply="Proceed to Phase 3", messageRef="limited")
 
@@ -254,7 +259,8 @@ class GuidedTests(unittest.TestCase):
         body = file.read_text(encoding="utf-8")
         self.assertIn("body appearance", body)
         self.assertNotIn("title appearance", body)
-        self.assertIn("2 approved", card["ownerReply"])
+        self.assertEqual(result["approvals"]["1"]["ids"], ids[:2])
+        self.assertIn("selected", card["ownerReply"])
         with self.assertRaises(ValueError):
             self.apply("proceed", reply="Proceed maybe", messageRef="ambiguous")
         file.write_text("changed", encoding="utf-8")
@@ -344,17 +350,21 @@ class GuidedTests(unittest.TestCase):
         end = self.apply("release-report", path=pdf.name, outcome="simulated")
         self.assertNotIn("question", end)
         self.assertFalse(end["qa"]["eligible"])
-        self.handoff(end, "review", "Outstanding", "release check summary")
+        self.assertNotIn("continuation",end)
+        self.assertFalse(end["ready"])
+        self.assertEqual(self.state()["releaseReport"]["sha256"],guided.file_hash(pdf))
         guided.steering(self.path, "stop", "stop")
         recovered = guided.steering(self.path, "resume", "Resume")
-        self.assertIn("simulated", recovered["continuation"]["prompt"])
+        self.assertEqual(self.state()["releaseReport"]["outcome"],"simulated")
+        self.assertEqual(recovered["ownerReply"],end["ownerReply"])
+        self.assertNotIn("continuation", recovered)
         self.assertNotIn("question", recovered)
         with self.assertRaises(ValueError):
             self.apply("deploy")
         pdf.write_bytes(b"changed")
         self.assertNotIn("continuation", guided.status(self.path))
 
-    def test_operator_delivery_record_only_recommends_maintenance(self):
+    def test_operator_delivery_record_does_not_establish_availability(self):
         self.to_implementation()
         self.apply("finish", bundle=self.report("delivery"))
         review = self.accept_review()
@@ -367,7 +377,10 @@ class GuidedTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.apply("release-report", path="release.pdf", outcome="delivered")
         view = self.apply("release-report", path="release.pdf", outcome="delivered", **permission)
-        self.handoff(view, "review", "Maintenance", "prioritized remaining work")
+        self.assertNotIn("continuation", view)
+        self.assertFalse(view["ready"])
+        self.assertIn("cannot confirm",view["ownerReply"])
+        self.assertEqual(self.state()["releaseReport"]["outcome"],"delivered")
         self.assertNotIn("question", view)
 
     def test_missing_verification_never_recommends_deployment(self):

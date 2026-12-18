@@ -42,6 +42,7 @@ for (const [client, entry, directory] of [
       'references/phase-one-source-and-visual.md', 'references/guided.md', 'references/guided-records.md',
       'references/phase2-summary.md', 'scripts/phase2_review.py',
       'references/phase3-summary.md', 'scripts/phase3_review.py',
+      'references/release.md', 'scripts/phase4_review.py', 'templates/START-RELEASE.md',
       'scripts/guided.py', 'scripts/guided_packages.py', 'scripts/stage1.py',
       'scripts/worksheet_evidence.py', 'scripts/worksheet_io.py', 'scripts/worksheet_rules.py',
       'templates/STAGE1-WORKSHEET.json', 'templates/GUIDED-DECISION.md',

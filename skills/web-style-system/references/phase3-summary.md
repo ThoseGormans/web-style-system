@@ -56,7 +56,7 @@ Example factual review for a missing test condition
 - Show up to 2 labeled approved and implemented pairs side by side. Select from the actual measured comparisons.
 - Use the host's working local image display for those exact images. If an image cannot display, explain the gap and restore it before asking for acceptance.
 - Mention real concerns and material coverage limits in everyday language. Keep source locations, measurements, IDs and test logs private.
-- Say what happens next and include the exact copyable prompt. A blocked review offers safe recovery only.
+- Explain what you checked in the working copy. Use a copyable reply only if the owner must act. A blocked review offers safe recovery only.
 - If the owner requests details, show those details without reopening settled decisions.
 
 ## Corrections and acceptance
@@ -73,6 +73,7 @@ When prior owner acceptance already covers the exact source and scope, preserve 
 **Immediately** run `python scripts/guided.py owner STATE` and relay the Phase 4 explanation and filled prompt in the same response.
 Never stop at an acknowledgment. Phase 4 checks the accepted version and scope, delivers only with separate permission and verifies the result.
 Use a preparation-only prompt if the destination, access or release rules limit delivery.
+Bind the agreed review address and required checks as described in [release.md](release.md) before seeking acceptance.
 Never treat Phase 3 approval as release authority. Follow the [release procedure](release.md) only within separate permission.
 
 For standalone work, apply the same checks and owner experience to the verified exported approvals.

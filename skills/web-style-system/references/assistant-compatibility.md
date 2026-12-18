@@ -52,7 +52,7 @@ New runs use assistant-neutral filenames:
 | 1 · Define | `AI-AUDIT-PROMPT.md` | `CODEX-AUDIT-PROMPT.md` |
 | 2 · Audit | `AI-HANDOFF.md` | `CODEX-HANDOFF.md` |
 | 3 · Implement | `AI-RELEASE-PROMPT.md` | `CODEX-RELEASE-PROMPT.md` |
-| 4 · Release | `AI-CONTINUATION-PROMPT.md` | `CODEX-CONTINUATION-PROMPT.md` |
+| 4 · Release | `AI-CONTINUATION-PROMPT.md` only for requested follow-up work | `CODEX-CONTINUATION-PROMPT.md` |
 
 Existing `CODEX-*` artifacts remain usable. Do not rewrite historical PDFs or break their links simply to rename a handoff. The page-audit renderer writes both `AI-HANDOFF.md` and a byte-identical `CODEX-HANDOFF.md` compatibility copy; its existing CLI remains valid. If a project keeps another pair of aliases, generate them from one authoritative prompt and keep them identical.
 

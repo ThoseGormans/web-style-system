@@ -54,18 +54,18 @@ Never expose private screenshots. Give requested details separately without rest
 
 Show the overall result, a short table of approved styles, meaningful concerns and verification limits.
 Confirm the shared stylesheet approach and explain which local corrections and tests Phase 3 would perform.
-Give the copyable implementation prompt and end with exactly one Phase 3 question.
+For eligible work, give a copyable reply and end with exactly one Phase 3 question.
 Keep the application unchanged while waiting. A direct yes also works. Questions, silence and the generated prompt grant nothing.
 
 For an authorized standalone audit without a guided checkpoint, follow the same presentation rules.
 Preserve its named records and scope. Never invent checkpoint approvals. Use this wording for eligible work.
 
-> I approve Phase 3. Apply only the fixes in this summary. Use the shared stylesheet. Preserve all decisions and exceptions. Test the changes locally. Do not commit, push, merge or deploy.
+> I approve Phase 3. Make and test only the changes listed here in a private working copy. Keep my choices and exceptions. Keep all styles in one place. Do not share or publish changes.
 
 > Do you approve Phase 3 for these fixes?
 
-An explicit audit-only restriction keeps this run read-only. Give a prompt to review the outstanding work without edits. A separate request must authorize later work.
-When no verified fix remains, say so. Include a safe next step and a read-only prompt. Never request an empty approval.
+An explicit audit-only restriction keeps this run read-only. State that the application stays unchanged and omit the prompt. A separate request must authorize later work.
+When no verified fix remains, say so. Explain any remaining limits. Never request an empty approval or include a prompt when no action is needed.
 
 ## Record the decision
 

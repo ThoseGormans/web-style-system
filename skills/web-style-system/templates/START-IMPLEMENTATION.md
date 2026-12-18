@@ -42,8 +42,9 @@ Embed PDF media and fonts. Render and inspect every page. Retain all proof priva
 ## Owner review
 
 Give one short summary with actual changes, passed checks, a completion table and meaningful concerns.
-Show up to 2 verified pairs labeled Approved and Implemented. Include the next step and exact prompt for local acceptance.
+Explain that the changes are in the working copy. Show up to 2 verified pairs labeled Approved and Implemented. Include the next step and exact prompt for local acceptance.
 On correction, make the authorized changes, verify the full scope and show only the corrected items.
 
+Before acceptance, record the agreed address and required checks under [release.md](../references/release.md).
 After acceptance, immediately explain Phase 4 in plain language. Provide one ready-to-copy prompt for the exact permitted next step.
 Keep release authority separate. Never publish changes during Phase 3.

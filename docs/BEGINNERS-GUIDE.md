@@ -6,6 +6,42 @@ If a heading looks right on one page and too small on another, which size should
 
 [Start the full review](#start-the-guided-review) · [Update an older copy](#update-an-existing-installation) · [Request Phase 1 only](#2-paste-this-basic-phase-1-prompt) · [Verify an edited page](#stop-resume-or-check-one-page)
 
+## What you will see
+
+| Step | What happens | What you do |
+| --- | --- | --- |
+| 1. Choose the look | You see examples of colors, buttons and text. Your application stays the same. | Choose the styles you want. |
+| 2. Check the pages | You get one short list of differences and any pages I could not check. Nothing changes yet. | Approve the proposed fixes if you want them. |
+| 3. Compare the changes | You see the approved examples beside the changes in a private working copy. | Ask for corrections or approve what you see. |
+| 4. Try the updates | With your separate permission, I check that your updates appear in the agreed place. | Open the link and try your usual tasks. |
+
+You never need to approve the same choice twice. I keep your agreed exceptions.
+If I need a decision, I give you the exact words you can use.
+
+### When your updates are ready
+
+You’ll see **✅ Your updates are ready!** and a link called **Open your updated application**.
+The message tells you which copy you’re opening. A preview lets you try the changes before customers see them.
+
+**What to check**
+
+- Buttons and colors
+- Text size and spacing
+- Menus and page controls
+- How pages look on your phone and computer
+
+**What’s next?**
+
+Use your application as usual. If something looks wrong, send me a screenshot and tell me what you’d like changed.
+If everything looks good, you’re done!
+
+### When checks are still open
+
+I’ll tell you what I could confirm, what remains and whether I need your help.
+If I can see your updates but a check remains, you can open the link while I finish checking.
+If I cannot confirm your updates are there, I’ll say so and leave out the link.
+I’ll only say your customer website stayed the same if I checked it.
+
 ## 1. Prepare your project and access
 
 1. Install or load the complete skill from Web Style System’s `main` branch. If you already have a copy, follow the update steps below. [Assistant setup](AI-COMPATIBILITY.md#choose-a-loading-method)
@@ -39,7 +75,7 @@ Show me the complete style PDF and matching stylesheet first, then walk me
 through Phase 1 design choices. Audit every accessible page automatically in Phase 2. Give me one summary. Explain what each choice changes for
 someone using the site. Keep the wording, icons, meaningful colors and
 workflows. Once I approve a revised package and its next phase, continue in
-this chat. Ask me separately before deploying anything.
+this chat. Ask me separately before sharing any changes.
 ```
 
 [![Review the style PDF and approve the revised standard, approve selected fixes, then compare the local result before deciding whether to deploy to testing.](assets/guided-owner-workflow.png)](assets/guided-owner-workflow.png)
@@ -50,15 +86,15 @@ Phase 1 enables **Verify after page edits** if your project allows instruction c
 
 With Verify on, the assistant shows each edited page beside its approved reference once you approve the styles. Say “Turn off Verify after page edits” to check pages on demand. Your choice carries over when you restart Phase 1. [Manage page verification](PAGE-VERIFICATION.md#manage-verify-after-page-edits)
 
-Open `STYLE-STANDARD.pdf` to compare the current design with the proposal. The matching stylesheet, `proposed.css`, gives the exact values. Can you tell the main action from the secondary one? Are the wording and icons familiar? Compare text sizes and look at a whole table, including its header, rows and page controls. Check which pages and screen sizes the examples cover. [Sample style PDF](examples/cedar-studio/01-STYLE-STANDARD.pdf)
+Open `STYLE-STANDARD.pdf` to compare the current design with the proposal. One file keeps the exact design choices together. Can you tell the main action from the secondary one? Are the wording and icons familiar? Compare text sizes and look at a whole table, including its header, rows and page controls. Check which pages and screen sizes the examples cover. [Sample style PDF](examples/cedar-studio/01-STYLE-STANDARD.pdf)
 
 The assistant walks you through one illustrated choice at a time. You can approve it, ask for a revision or another example, keep an approved exception, or decide later. To review a few at once, say “Show me the next two choices together.” Name each choice and say where it applies.
 
-Your individual choices go into a revised PDF and stylesheet. Review the version, rules, exceptions and gaps before giving final approval. In a guided review the assistant asks, “Do you approve this version and its stated scope as the visual standard, and approve proceeding directly to Phase 2?”
+Check the updated guide and any exceptions. You can approve these styles and ask the assistant to check the agreed pages.
 
 Approve both to start the audit in the same chat. You can also limit the approval and pause. For example, “Approve this version for invoice forms only. Wait before starting Phase 2.”
 
-### Phase 2 · Review the audit
+### Phase 2 · Check the pages
 
 The assistant checks every available page against your approved styles. It keeps your choices and exceptions.
 It leaves the application unchanged. You can ask for the full report at any time.
@@ -66,13 +102,13 @@ It leaves the application unchanged. You can ask for the full report at any time
 If the assistant needs your help, it asks all remaining questions together after the checks.
 You receive one summary. It lists your standards, important concerns and any checks that could not finish.
 
-The summary explains how one shared stylesheet will guide the fixes. Phase 3 applies and tests them locally.
+A shared stylesheet keeps your design choices in one place. Phase 3 applies and tests them in a private copy.
 You can approve the work in one reply or copy the prompt into the same review.
-You keep control of any release. An audit-only request leaves implementation on hold.
+If you only ask for a review, the assistant stops without changing anything.
 
-### Phase 3 · Check the local result
+### Phase 3 · Compare the changes
 
-The assistant makes the approved changes on your local copy. It keeps your decisions and exceptions.
+The assistant makes the approved changes in a private working copy. It keeps your decisions and exceptions.
 It compares the finished screens with the examples you approved. It fixes differences and repeats the checks.
 The assistant also tests existing features and checks for security problems.
 
@@ -80,16 +116,13 @@ You get one summary with a small table and a few pictures side by side.
 If you ask for corrections, the assistant checks everything affected. You see only the corrected items.
 You can request the full reports at any time.
 
-Approving the local result keeps the changes on your computer. The assistant immediately explains Phase 4 and gives you the next prompt.
+Approving the pictures keeps the changes private. The assistant explains how to try them and asks for separate permission.
 
-### Phase 4 · Decide whether to release
+### Phase 4 · Try your updates
 
-The assistant names the version, the changes and the test site.
-You decide separately whether to send that version to the test site.
-If a check remains open, you get a safe follow-up prompt.
-
-Every phase tells you what finished and what comes next. You always get the exact words to copy.
-After delivery, you get the result and a follow-up prompt. You never need to repeat an earlier approval.
+You decide whether to put the approved changes on the test site.
+The assistant checks that the page opens and shows the right changes.
+[See what to check and when you’re done](#when-your-updates-are-ready).
 
 ### Stop, resume or check one page
 

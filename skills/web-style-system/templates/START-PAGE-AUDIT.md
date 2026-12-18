@@ -80,5 +80,5 @@ Ask any remaining factual questions together in one review. Use simple examples 
 
 Give one plain-language summary. Include the audit result, an approved standards table and meaningful concerns.
 Explain any missing checks, the shared stylesheet plan and the local changes and tests in Phase 3.
-Include the copyable implementation prompt. End with one Phase 3 approval question for eligible work.
+Ask once about Phase 3 only if there are confirmed changes and the request permits it. Omit the prompt otherwise.
 Honor any explicit audit-only restriction. Never change the application during Phase 2.

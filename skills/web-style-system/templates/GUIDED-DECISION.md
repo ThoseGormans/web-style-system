@@ -30,7 +30,7 @@ Include the linked comparison pages and their printed numbers. Show 100 unique r
 
 ## Decision card
 
-Link the full report in this response. Use the saved ID, terms and scope. Show the current phase, version and gaps.
+Link the visual guide. Use familiar names and explain any gaps. Keep the exact version, scope and evidence privately.
 
 **<Stable ID> · <What the person will see or do>**
 
@@ -44,7 +44,7 @@ Link the full report in this response. Use the saved ID, terms and scope. Show t
 
 **Impact** — <Explain how this helps the person complete the task.>
 
-**Details** — <Exact values, roles, selector/token, source, viewport/state and evidence limits. Name any affected earlier decision.>
+**What stays the same** — <Explain any earlier choice or exception that still applies. Keep technical details in the private record.>
 
 **Your choice** — <Ask whether to approve, adjust or defer. When there is an existing approved exception, also offer to keep it.>
 
