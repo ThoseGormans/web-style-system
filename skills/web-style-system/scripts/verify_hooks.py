@@ -219,7 +219,11 @@ def event(root,home,config,host,payload):
     if kind=="Stop" and status["event"] and status["event"]["kind"]=="Interrupt" and (
             status["event"].get("turn")==token):
         return "Interrupt"
-    save(home/"event.json",dict(host=host,kind=kind,time=now(),turn=token))
+    session=payload.get("session_id")
+    previous=status["event"] or {}
+    paired=bool(kind=="Stop" and previous.get("kind")=="PostToolUse" and previous.get("turn")==token)
+    save(home/"event.json",dict(host=host,kind=kind,time=now(),turn=token,paired=paired,
+                                session=digest(session) if isinstance(session,str) and session else None))
     return kind
 
 

@@ -518,6 +518,11 @@ def measure(root,home,config,trigger,full,start,plan,current,model,problem,edit,
                              hashes=current["files"],indexChanges=edit["indexChanges"]),
               standard=model["style"] if model else None,scope=[p["context"] for p in pages],
               pages=pages,checks=checks,comparison=pairs,impact=edit,summary=status,fixes=[])
+    if trigger in ("Stop","watch"):
+        from verify_protection import stamp
+        marker=stamp(home,config,edit,trigger)
+        if marker:
+            data["automaticEvidence"]=marker
     # The independent edit entry survives a failure anywhere in rendering or delivery.
     from verify_reports import reports
     if registry:
@@ -576,6 +581,8 @@ def status(root,home,config):
         info["nextAction"]="Verify is off or unset. Run a manual review only when requested."
     elif info["pending"]:
         info["nextAction"]="Source or evidence changed. Recheck before reporting success."
+    import verify_protection
+    info["protection"]=verify_protection.classify(home,config,info,last)
     return info
 
 
@@ -594,7 +601,11 @@ def perform(root,home,args,payload):
         return dashboard(home)
     if cmd in ("doctor","self-test") and not (home/"config.json").is_file():
         pref=hooks.pref(root,args.file or "AGENTS.md")
-        return dict(trigger="manual",preference=pref["status"],configured=pref["configured"],
+        import verify_protection
+        protection=verify_protection.manual()
+        if pref["configured"] and pref["status"]=="disabled":
+            protection.update(status="Disabled",action="Automatic checks are off by request.")
+        return dict(trigger="manual",preference=pref["status"],configured=pref["configured"],protection=protection,
                     manualCommand=hooks.command("run","--project",root,"--full"),
                     nextAction="Review your project plan and run setup. No V2 adapter installed.")
     config=load(local(home,"config.json"))
@@ -613,6 +624,8 @@ def perform(root,home,args,payload):
                 info["hostCheck"]=hooks.codex_probe(root,config)
                 if info["hostCheck"]["status"]!="loaded":
                     info.update(adapter="manual",trigger="manual")
+                    if info["preference"]=="enabled":
+                        info["protection"].update(status="Attention required",action="Review the project hooks and host permissions.")
                     if info["preference"]=="enabled" and not info["pending"]:
                         info["nextAction"]="Check the project and /hooks in Codex. Use the manual command meanwhile."
                 elif info["adapter"]=="ready" and not info["event"]:
@@ -718,6 +731,7 @@ def main():
 
 def watch(root,home,args):
     previous=None
+    session=state.new_id()
     try:
         while True:
             try:
@@ -727,6 +741,8 @@ def watch(root,home,args):
                             return 0
                         raise ValueError("Run setup before watching.")
                     config=load(local(home,"config.json"))
+                    if previous is None:
+                        save(local(home,"watch-session.json"),dict(id=session))
                     current=snapshot(root,config)[1]
                     key=digest([current,file_hash(local(root,config["file"]))])
                     if key!=previous:

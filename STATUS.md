@@ -1,5 +1,13 @@
 # Web Style System development status
 
+## V11.3 · Automatic check evidence | Built and tested
+
+- verify.py, verify_hooks.py and verify_protection.py bind each fresh automatic result to its setup, revision and session.
+- The doctor and self-test commands separate opt-outs, manual checks, configuration, missing evidence and active protection.
+- tests/v113_protection_test.py checks restarts, different sessions, missing evidence, altered results and permission changes.
+- 60 tests passed in an isolated snapshot. Two foreground watcher sessions detected two edits. Both reported incomplete browser evidence.
+- The Codex and Claude callback inputs and positive status classification used fixtures. Live client delivery remains unverified.
+
 ## A shorter introduction for new users | Built and tested
 
 - README.md leads with a shared button example, the install link and 3 benefits.
