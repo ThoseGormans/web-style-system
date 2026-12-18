@@ -59,7 +59,37 @@ The [supplemental Linux job](https://github.com/ThoseGormans/web-style-system/ac
 Chrome 158.0.8127.88 returned all 60 expected results. The job also passed 14 worksheet tests.
 The temporary workflow used read-only repository access. We removed it after verification.
 
-## Original regression tests
+## Regression tests
+
+### After the dimension correction
+
+We matched the results against all 1,169 Python test names. Each test counts once.
+Windows ran the 5 platform cases that Linux skipped. The additional browser examples are separate.
+
+| Suite | Passed | Failed | Pending |
+| --- | ---: | ---: | ---: |
+| Node | 214 | 0 | 0 |
+| Python on Linux | 1,164 | 0 | 0 |
+| Python on Windows, including Chrome 151 | 5 | 0 | 0 |
+| **Total** | **1,383** | **0** | **0** |
+
+A separate 4-button test followed the same approved worksheet through the audit and the later page check.
+The approved label size was 16px. The button geometry measured 44px wide.
+
+| Preview width | Text size | Verified buttons | Proposed changes | Page result |
+| --- | --- | --- | --- | --- |
+| 60px | 14px | 3 of 4 | 0 | Unverified |
+| 44px | 14px | 3 of 4 | 1 | Unverified |
+| 44px | 16px | 4 of 4 | 0 | Match |
+
+The conflicting width blocked the proposal until the measurements agreed.
+The assistant then proposed only the text correction. The original worksheet and checkpoint stayed identical.
+
+We also installed the package from `fff9094` in a disposable project with a saved approval.
+We upgraded, rolled back and upgraded again. Each installation matched the expected 182 package files.
+All 36 original project and approval files kept their hashes. The read-only view granted no edits.
+
+### Original V11.4 results
 
 The suites ran on Linux in a separate checkout with Python 3.12.16 and Node.js 24.24.0.
 The second run included the overlap correction and the updated installed instructions.

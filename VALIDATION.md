@@ -2,7 +2,8 @@
 
 ## V11.4 | Worksheet checks across all 4 phases
 
-[Read the V11.4 test record](docs/V11-4-VALIDATION.md) for the 6 corrections, installed upgrade, regression tests and remaining checks.
+[Read the V11.4 test record](docs/V11-4-VALIDATION.md) for the initial corrections, button dimension checks and platform results.
+All 1,383 distinct tests passed across Linux and Windows. Chrome 151 passed the inherited controls test.
 
 ## V11.3 | Installation, guided reviews and continuing checks
 

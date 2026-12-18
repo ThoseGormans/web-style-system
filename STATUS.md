@@ -1,5 +1,13 @@
 # Web Style System development status
 
+## V11.4 · Record final regression results | Built and tested
+
+
+- `VALIDATION.md` and `docs/V11-4-VALIDATION.md` record 1,383 distinct passes. Linux passed 214 Node and 1,164 Python tests. Windows passed the exact 5 remaining tests, including Chrome 151. No failures or pending tests remain.
+- All 310 runtime and test files matched across 7 copies. All 315 local links in the changed documents resolved.
+- The audit withheld a repair while the widths conflicted. It proposed 1 text correction after the widths agreed. The final check verified all 4 buttons. The upgrade and rollback trial preserved 36 file hashes.
+- The workflow files match `fff9094`. No application, approval or exception changed. No merge or deployment occurred.
+
 ## V11.4 · Verify all 5 platform tests and remove the temporary workflow | Tested
 
 
