@@ -98,6 +98,11 @@ def findings(rows):
 def render(home, data=None, attempt=None):
     from verify_reports import FILTER
     started=perf_counter()
+    phase4 = local(home, 'phase4.json').exists()
+    if phase4:
+        import verify_phase4
+    if data is None and phase4 and not local(home, 'config.json').exists():
+        data=verify_phase4.empty(home)
     if data is None:
         data=collect(home)
         import correction_metrics
@@ -124,6 +129,8 @@ def render(home, data=None, attempt=None):
     if (home / 'required-fields').exists() or (home / 'required-fields').is_symlink():
         from required_fields import snapshot
         data['requiredFields'] = snapshot(home)
+    if phase4:
+        data['phase4']=verify_phase4.snapshot(home, data)
     def resource(name):
         return (HERE/name).read_text(encoding='utf8')
     css=resource('verify_dashboard.css')
@@ -146,6 +153,8 @@ def render(home, data=None, attempt=None):
 <noscript>Enable local scripting to browse edits or open dashboard-summary.v3.json.</noscript>
 <script type="application/json" id="snapshot">{packed}</script><script type="module">{js}</script></body></html>"""
     result=publish(home,data,html.encode())
+    if phase4:
+        verify_phase4.published(home, data)
     if attempt:
         # Retain the first publication time separately. Reopening never creates a sample.
         row=next((r for r in data['rows'] if r['id']==attempt),None)

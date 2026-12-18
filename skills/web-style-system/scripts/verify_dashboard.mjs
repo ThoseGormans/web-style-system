@@ -635,6 +635,93 @@ function requiredFieldsView(summary){
   return panel;
 }
 
+// Phase 4 is a projection of existing receipts. It cannot grant consent or write project files.
+function designOverview(info){
+  const d=info.delivery, status=info.instructions;
+  const labels={prepared:'Awaiting a separate release decision',authorized:'Permission recorded · Delivery unconfirmed',
+    simulated:'Practice run only',
+    'not authorized':'Sharing on hold',blocked:'Update blocked',unverified:'Availability unconfirmed',
+    alert:'Customer site changed unexpectedly. Stop and check it now.',pending:'Checks still open',
+    verified:'Verified at the approved destination'};
+  const settings={installed:'Instructions installed',ready:'Waiting for permission to install instructions',
+    pending:'Instruction review pending',review:'Review existing design rules',held:'Existing instructions kept',
+    restricted:'Instruction changes are restricted',unknown:'Instruction status unverified',changed:'Review changed project instructions'};
+  const total=status.counts;
+  const summary=div('designStatus',
+    div('',heading('Project instructions'),p(settings[status.status]||settings.unknown),
+      status.verifyOff>0&&p('Automatic checks off in '+num(status.verifyOff)+' instruction files.'),
+      total&&meta(num(total.installed)+' of '+num(total.files)+' files · Kept '+num(total.kept)+
+        ' · Replaced '+num(total.replaced)+' · Deferred '+num(total.deferred)+' · Pending '+num(total.pending))),
+    div('',heading('Last release check'),p(labels[d.result]||labels.unverified),
+      meta(num(d.approvedChanges)+' approved changes · Open checks '+num(d.open)+
+        (d.ownerPending?' · Owner review pending':'')+' · Customer impact '+(d.customer||'unknown'))));
+  const header=div('designBanner',div('wrap',span('eyebrow','Phase 4 · Private dashboard'),
+    h('h1','','Design changes'),p(info.edits?num(info.edits)+' page edits since setup · '+num(info.affected)+
+      ' affected views · '+num(info.shared)+' shared changes':'No page edits recorded since setup.',
+    !info.configured?' Set up a Verify plan to check pages.':''),
+    meta('Since '+info.startedAt.slice(0,10)+' · Last refresh '+data.updated.slice(0,19).replace('T',' ')+' UTC')));
+  const outputs=info.outputs;
+  const content=div('wrap designBody',
+    d.result==='alert'&&div('notice bad',labels.alert),
+    div('stats sheet',
+      stat('doc','Edits checked',pct(info.coverage),'',info.recorded+' of '+info.edits+' results received'),
+      stat('bolt','Automatic',num(info.automatic),'',num(info.manual)+' manual results'),
+      stat('adjust','Differences',num(info.differences),'',info.matched+' matches · '+info.unverified+' unverified'),
+      stat('past','Fixed',num(info.corrected),'',info.returned+' repeat problems')),
+    summary);
+  if(data.warnings.length)content.append(div('notice','Partial history. Review the gaps before using these totals.'));
+  function comparison(kind,ref,current,before,after,root){
+    function side(caption,url,value,file){
+      const valid=root && typeof url==='string' && url.startsWith(root) &&
+        (file ? url===root+file : /^[\w-]+\.(?:png|jpe?g|webp)$/i.test(url.slice(root.length)));
+      let preview=meta('Image unavailable');
+      if(valid){
+        const img=h('img','');
+        img.alt=caption;
+        img.loading='lazy';
+        img.src=url;
+        preview=h('a','',img);
+        preview.href=url;
+      }
+      return h('figure','',h('figcaption','',caption),value&&p(value),preview);
+    }
+    return div('pair designPair',side('Approved design',ref,before,kind==='page'?null:'approved.png'),
+      side('Current '+kind,current,after,kind==='page'?null:'current.png'));
+  }
+  const latest=byId.get(data.current);
+  const findings=latest?.checks.filter(c=>c.status==='Adjust')||[];
+  if(findings.length && Date.parse(latest.at)>=Date.parse(info.startedAt)){
+    const box=div('sheet pad stack',heading('Web Style System found a design difference'));
+    const report=latest.links.Report;
+    const root=typeof report==='string' && /^(runs|exports)\/[a-f0-9]{32}\/PAGE-VERIFICATION\.md$/.test(report)
+      && report.split('/')[1]===latest.run?report.slice(0,report.lastIndexOf('/')+1):null;
+    for(const [i,c] of findings.entries()){
+      const pair=comparison('page',c.reference,c.current,valueOf(c.expected),valueOf(c.observed),root);
+      const name=title(c.page)+' · '+(c.component||c.rule||'Control');
+      const reason=p(c.description||c.reason||'Review the rendered control against the approved example.');
+      box.append(i===0?div('stack',h('h3','',name),reason,pair):disclosure(name,reason,pair));
+    }
+    if(root)box.append(fileLink('Review all differences',report));
+    content.append(box);
+  }
+  if(outputs.length){
+    const list=div('sheet pad stack',heading('Reports and emails'),
+      meta(outputs.filter(o=>o.kind==='report').length+' report views · '+outputs.filter(o=>o.kind==='email').length+
+        ' email views · '+outputs.filter(o=>o.outcome==='Adjust').length+' differences · '+
+        outputs.filter(o=>o.outcome==='Unverified').length+' unverified'));
+    for(const o of outputs){
+      const root=/^[a-f0-9]{64}$/.test(o.id)?'output-reviews/'+o.id+'/':null;
+      const name=o.label+' · '+o.component+' · '+o.outcome;
+      const items=[meta(o.fictional?'Fictional data · ':'',o.at),p(o.description),
+        comparison(o.kind,o.reference,o.current,null,null,root),
+        root&&o.path===root+'PAGE-VERIFICATION.md'&&fileLink('Review '+o.kind,o.path)];
+      list.append(o.outcome==='Adjust'?div('stack',h('h3','',name),...items):disclosure(name,...items));
+    }
+    content.append(list);
+  }
+  return [header,content];
+}
+
 function paint(focus){
   nav();
   const {current,previous}=selectPeriod(data.rows,state);
@@ -673,7 +760,10 @@ function paint(focus){
         p('Verified automatic repairs / attempts · '+ratio(k.verified,k.attempts))));
     }
     if(data.requiredFields!==undefined)body.append(requiredFieldsView(data.requiredFields));
-    if(governance){
+    if(data.phase4){
+      const history=data.phase4.configured?[...(governance?governanceView(governance):hero()),body]:[];
+      view.replaceChildren(...designOverview(data.phase4),...history);
+    }else if(governance){
       body.append(disclosure('Latest verification details',...hero()));
       view.replaceChildren(...governanceView(governance),body);
     }else view.replaceChildren(...hero(),body);

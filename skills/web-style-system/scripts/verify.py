@@ -589,6 +589,9 @@ def perform(root,home,args,payload):
         if not read_state(home):
             save(home/"state.json",dict(source=current))
         return status(root,home,config)
+    if cmd == "dashboard" and local(home,"phase4.json").exists() and not local(home,"config.json").exists():
+        from verify_reports import dashboard
+        return dashboard(home)
     if cmd in ("doctor","self-test") and not (home/"config.json").is_file():
         pref=hooks.pref(root,args.file or "AGENTS.md")
         return dict(trigger="manual",preference=pref["status"],configured=pref["configured"],

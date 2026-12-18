@@ -1,5 +1,15 @@
 # Web Style System development status
 
+## Phase 4 startup and ongoing design protection | Built and tested
+
+- In skills/web-style-system/scripts, guided.py and phase3_review.py start a private dashboard at the approved handoff. Local preparation and release permission stay separate.
+- phase4_protection.py connects the owner's decisions to the previewed instructions. A changed file requires a fresh review.
+- verify_phase4.py, verify.py and verify_dashboard.py preserve edit history and publish matching HTML and JSON.
+- verify_dashboard.mjs and verify_dashboard.css show changes, coverage, permission status and paired evidence for pages, reports and emails.
+- tests/phase4_dashboard_test.py, tests/phase4_protection_test.py and tests/phase4_dashboard.test.mjs cover startup, consent, recovery, recorded counts and feedback.
+- All 53 related Python checks passed. All 178 Node checks passed. A combined fictional project recorded 1 page edit and 2 output reviews.
+- Recovered missing approval questions and separated permission from confirmed delivery. No changes reached an application or test site.
+
 ## Show the owner what differs | Built and tested
 
 - Under skills/web-style-system/scripts, verify_reports.py and verify_review.py compare approved and current views. They describe measured differences in plain language.

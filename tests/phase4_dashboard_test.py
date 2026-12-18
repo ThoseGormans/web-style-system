@@ -1,0 +1,139 @@
+"""Verify dashboard startup and updates on disposable projects. No release or client tools."""
+import json
+import shutil
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import phase4_review_test as fixtures
+import guided
+import verify_state as vs
+from verify_cli_test import Command
+
+
+class Dashboard(unittest.TestCase):
+    def start(self, **opts):
+        self.flow = f = fixtures.CompletionTests()
+        self.addCleanup(f.doCleanups)
+        self.f = f.start(**opts)
+        self.home = self.f.root / vs.PRIVATE
+        self.file = self.home / "dashboard.html"
+        return self.f
+
+    def dashboard(self):
+        page = self.file.read_text(encoding="utf8")
+        data = json.loads((self.home / "dashboard-summary.v3.json").read_text(encoding="utf8"))
+        self.assertEqual(json.loads(page.split('id="snapshot">')[1].split('</script>')[0]), data)
+        return data
+
+    def test_starts_at_handoff_without_setting_up_hooks_or_instruction_writes(self):
+        f = self.start()
+        self.assertTrue(self.file.is_file())
+        self.assertIn("[Open design dashboard]("+vs.PRIVATE+"/dashboard.html)",self.flow.invite)
+        for name in ("AGENTS.md","CLAUDE.md",".codex/hooks.json",".claude/settings.local.json"):
+            self.assertFalse((f.root / name).exists())
+        self.assertFalse((self.home/"config.json").exists())
+        data = self.dashboard()
+        self.assertEqual(data["all"]["eligible"],0)
+        self.assertIsNone(data["phase4"]["coverage"])
+        self.assertFalse(data["phase4"]["configured"])
+        self.assertEqual(data["phase4"]["delivery"]["result"],"prepared")
+        self.assertEqual(data["phase4"]["delivery"]["approvedChanges"],1)
+        self.assertEqual((self.home/".gitignore").read_text().strip(),"*")
+        raw=self.file.read_text(encoding="utf8")
+        for private in (str(f.root), "Fictional owner",fixtures.URL,"observations.json"):
+            self.assertNotIn(private,raw)
+
+    def test_count_a_set_once_and_add_checks_without_repeating_delivery(self):
+        f = self.start()
+        self.flow.observe("mobile","pending")
+        self.flow.observe("ownerReview","pending")
+        self.flow.observe("customerSite","unchanged")
+        self.flow.record()
+        initial=self.dashboard()["phase4"]
+        self.assertEqual(initial["sets"],1)
+        self.assertEqual(initial["delivery"]["open"],2)
+        self.assertTrue(initial["delivery"]["available"])
+        self.assertTrue(initial["delivery"]["ownerPending"])
+        for key in ("mobile","ownerReview"): self.flow.observe(key)
+        self.flow.write("later.json",self.flow.proof)
+        self.assertTrue(f.apply("release-checks",verification="later.json")["ready"])
+        for turn in range(2):
+            view=guided.refresh_dashboard(f.path)
+            self.assertTrue(view["dashboard"]["available"])
+            info=self.dashboard()["phase4"]
+            self.assertEqual(info["sets"],1)
+            self.assertEqual(info["delivery"]["open"],0)
+            self.assertFalse(info["delivery"]["ownerPending"])
+            self.assertEqual(info["delivery"]["result"],"verified")
+            self.assertEqual(info["delivery"]["customer"],"unchanged")
+            self.assertEqual(info["startedAt"],initial["startedAt"])
+        self.assertEqual(sum(r["event"]["type"]=="release-report" for r in f.state()["journal"]),1)
+
+    def test_tampered_verification_or_dashboard_cannot_retain_current_success(self):
+        f=self.start()
+        self.flow.record()
+        self.file.write_bytes(self.file.read_bytes()+b"\nmodified")
+        self.assertFalse(guided.status(f.path)["dashboard"]["available"])
+        (f.root/"identity-passed-result.json").write_text("{}")
+        self.assertFalse(guided.refresh_dashboard(f.path)["ready"])
+        result=self.dashboard()["phase4"]["delivery"]
+        self.assertEqual(result["result"],"unverified")
+        self.assertIsNone(result["available"])
+        self.assertIsNone(result["open"])
+
+    def test_local_record_is_never_a_delivery(self):
+        f=self.start()
+        f.apply("release-report",path="result.pdf",outcome="simulated")
+        self.assertEqual(self.dashboard()["phase4"]["delivery"]["result"],"simulated")
+        self.assertFalse((f.root/"AGENTS.md").exists())
+        with self.assertRaises(ValueError):
+            self.flow.record()
+        guided.steering(f.path,"stop","Pause")
+        with self.assertRaises(ValueError):
+            guided.refresh_dashboard(f.path)
+
+    def test_real_verify_refresh_keeps_history_and_tracks_only_new_edits(self):
+        f=self.start()
+        command=Command()
+        command.root=f.root
+        source=Path(__file__).resolve().parents[1]/"examples"/"verify-v2"
+        shutil.copytree(source,f.root,dirs_exist_ok=True)
+        command.header=f.root/"site/header.css"
+        command.original=command.header.read_text()
+        command.setup()
+        command.edit()
+        command.call("run",code=2)
+        data=self.dashboard()
+        self.assertTrue(data["phase4"]["configured"])
+        self.assertEqual(data["phase4"]["edits"],1)
+        self.assertEqual(data["phase4"]["manual"],1)
+        self.assertEqual(data["phase4"]["automatic"],0)
+        self.assertGreater(data["phase4"]["unverified"],0)
+        self.assertEqual(data["phase4"]["affected"],3)
+        self.assertEqual(data["all"]["eligible"],1)
+        command.call("dashboard")
+        self.assertEqual(self.dashboard()["phase4"]["edits"],1)
+
+    def test_projection_outage_cannot_lose_decisions_or_cause_another_release(self):
+        f=self.start()
+        with patch("verify_dashboard.publish",side_effect=OSError):
+            view=self.flow.record()
+        self.assertTrue(view["ready"])
+        self.assertFalse(view["dashboard"]["available"])
+        self.assertTrue(guided.refresh_dashboard(f.path)["dashboard"]["available"])
+        with self.assertRaises(ValueError):
+            self.flow.record()
+        self.assertEqual(f.state()["approvals"],self.flow.before)
+
+    def test_tampered_or_unrelated_local_settings_are_never_reset(self):
+        f=self.start()
+        for name in ("config.json","phase4.json"):
+            path=self.home/name
+            before=path.read_bytes() if path.exists() else None
+            path.write_bytes(b"{}")
+            self.assertFalse(guided.refresh_dashboard(f.path)["dashboard"]["available"])
+            self.assertEqual(path.read_bytes(),b"{}")
+            if before is None: path.unlink()
+            else: path.write_bytes(before)
+        self.assertTrue(guided.refresh_dashboard(f.path)["dashboard"]["available"])

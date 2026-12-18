@@ -20,6 +20,8 @@ import phase1_review as review
 import phase2_review as phase2
 import phase3_review as phase3
 import phase4_review as phase4
+import verify_phase4 as design
+import phase4_protection as protection
 from specialist_reviews import ordered_roles
 from guided_packages import (archived_audit, archived_progress, bind_selection, inspect_bundle,
                              recover_test_counts, verify_evidence, verify_frozen)
@@ -418,6 +420,8 @@ def render_boundary(path, root, state, view, project_name):
     if state["phase"] == 3 and state.get("final"):
         if view["step"] == "deployment-question":
             body, short = phase3.handoff(state)
+            if view.get("dashboard", {}).get("available"):
+                body += "\n\n" + design.LINK
         else:
             body, short = phase3.summary(root,state,view["qa"]["blockers"])
         card.update(ownerReply=body, shortReply=short)
@@ -599,7 +603,14 @@ def status(path):
             f"Please inspect the evidence issue at Phase {state['phase']}, revision {state['revision']} "
             f"for {json.dumps(project_name or 'the current project')}. Identify the missing or changed records "
             "and recommend restoration. Read only. Preserve existing restrictions and leave approvals on hold.")
-    if state["step"] == "release-recorded":
+    if state["step"] in ("deployment-question", "release-recorded") and phase3.accepted(state):
+        view["dashboard"] = design.available(project(state,path), state) if not issue else design.UNAVAILABLE.copy()
+        view["protection"] = state.get("protection", dict(status="pending"))
+    if state["step"] == "deployment-question" and (state.get("phase4Grant") or state.get("phase4Preparation")) and not issue:
+        view.pop("question", None)
+        view["nextAction"] = ("Record the authorized outcome once." if state.get("phase4Grant") else
+                              "Local preparation only. Record the actual outcome without delivery.")
+    elif state["step"] == "release-recorded":
         view["ready"], view["ownerReply"] = result if result and not issue else (False, phase4.UNKNOWN)
         view["nextAction"] = "No action required." if view["ready"] else "Respect the recorded outcome. Do not repeat delivery."
     elif not issue and not state["operations"]:
@@ -1134,6 +1145,9 @@ def review_digest(state):
 
 
 def delivery_id(state, body):
+    # The dashboard is a private attachment. Its availability grants no authority.
+    if state["step"] == "deployment-question":
+        body = body.removesuffix("\n\n" + design.LINK)
     return phase2.digest([state["step"], phase3.candidate(state), state.get("clarification"),
                           state.get("acceptedImplementation"), state.get("releaseReport"), body])
 
@@ -1173,7 +1187,8 @@ def reopen_report(state):
     if state.get("acceptedImplementation"):
         saved["acceptance"] = state.pop("acceptedImplementation")
     state.setdefault("previousReports", []).append(saved)
-    state.pop("deliveredView",None)
+    for field in ("deliveredView", "protection", "protectionOffer", "phase4Grant", "phase4Preparation", "instructionPreview"):
+        state.pop(field, None)
     state.update(final=None, step="implement")
 
 
@@ -1294,6 +1309,47 @@ def review_reply(state, event, root, path):
     go(state)
 
 
+def check_protection(state, root):
+    checked(not state["stopped"] and not state["operations"] and state["step"] in
+            ("deployment-question", "release-recorded") and phase3.accepted(state),
+            "Use the approved Phase 4 handoff.")
+    for approval in state["approvals"].values():
+        verify_frozen(root, approval)
+    checked(not review_report(state, root), "Restore the reviewed implementation first.")
+    if state["step"] == "release-recorded":
+        receipt = state["releaseReport"]
+        checked(file_hash(safe_local_path(root, receipt["path"], {".pdf"})) == receipt["sha256"],
+                "Restore the recorded result before updating instructions.")
+
+
+def instruction_review(path):
+    """Keep instruction text out of public metrics and the saved event journal."""
+    with lock(path):
+        state = load(path)
+        root = project(state, path)
+        check_protection(state, root)
+        plan = protection.preview(root, state)
+        body = protection.owner_view(plan)
+        if state.get("instructionPreview") != plan["digest"]:
+            state["instructionPreview"] = plan["digest"]
+            record(state, dict(type="instruction-preview", digest=plan["digest"]))
+            store(path, state)
+        return dict(plan, ownerReply=body, revision=state["revision"])
+
+
+def release_permission(state, event):
+    body, request = phase3.handoff(state)
+    view = delivery_id(state, body)
+    checked(phase3.release_allowed(state) and state.get("deliveredView") == view,
+            "Show the current Phase 4 request first.")
+    if state.get("phase4Grant"):
+        checked(state["phase4Grant"]["view"] == view and not {"reply", "messageRef"}.intersection(event),
+                "Use only the existing authorization for this result.")
+    else:
+        checked(user_reply(state,event) == request, "Require separate, matching Phase 4 authorization.")
+    return view
+
+
 def process(state, event, root, path=None):
     action = event["type"]
     phase, step = state["phase"], state["step"]
@@ -1337,6 +1393,25 @@ def process(state, event, root, path=None):
             state["final"] = None
             pick_current(state)
         return
+    if action == "start-phase4":
+        checked(step == "deployment-question" and not state.get("phase4Grant") and not state.get("phase4Preparation")
+                and set(event) == {"type","atRevision","reply","messageRef"},
+                "Start only the displayed Phase 4 handoff once.")
+        check_protection(state, root)
+        if phase3.release_allowed(state):
+            state["phase4Grant"] = dict(view=release_permission(state, event), messageRef=event["messageRef"])
+        else:
+            body, request = phase3.handoff(state)
+            checked(state.get("deliveredView") == delivery_id(state, body) and user_reply(state, event) == request,
+                    "Confirm local preparation only.")
+            state["phase4Preparation"] = dict(view=state["deliveredView"], messageRef=event["messageRef"])
+        return
+    if action == "protect":
+        checked(set(event) == {"type","atRevision","reply","messageRef","reviewed","decisions"},
+                "Use a separate instruction decision.")
+        check_protection(state, root)
+        user_reply(state, event)
+        return
     if action == "release-checks":
         checked(phase == 3 and step == "release-recorded" and not state["operations"]
                 and set(event) == {"type","atRevision","verification"}
@@ -1364,9 +1439,7 @@ def process(state, event, root, path=None):
                 "Record the observed release outcome.")
         checked(phase3.accepted(state) and not review_report(state,root), "Local acceptance is required before Phase 4.")
         if event["outcome"] == "delivered":
-            body, request = phase3.handoff(state)
-            checked(phase3.release_allowed(state) and state.get("deliveredView") == delivery_id(state,body)
-                    and user_reply(state,event) == request, "Require separate, matching Phase 4 authorization.")
+            release_permission(state, event)
         report = safe_local_path(root, text(event.get("path"), "release PDF"), {".pdf"})
         state["releaseReport"] = dict(path=event["path"], sha256=file_hash(report), outcome=event["outcome"])
         if "verification" in event:
@@ -1706,13 +1779,50 @@ def apply(path, event):
     revision = state["revision"]
     checked(type(event.get("atRevision")) is int and event["atRevision"] == revision,
             "Stale event. Read the current checkpoint before continuing.")
-    phase = state["phase"]
-    process(state, event, project(state,path), path)
+    phase, previous = state["phase"], state["step"]
+    root = project(state, path)
+    process(state, event, root, path)
+    if previous != state["step"] and state["step"] == "deployment-question" and phase3.accepted(state):
+        state["protection"] = protection.offer(root, state)
+        state["protectionOffer"] = deepcopy(state["protection"])
     record(state, event)
     state["journal"][-1]["phase"] = phase
     with lock(path):
         checked(load(path)["revision"] == revision, "Checkpoint changed during preparation. Read status; discard stale work.")
+        if command == "protect":
+            protection.decide(root, state, event, event["reply"])
+        elif command == "start-phase4" or (command == "release-report" and event["outcome"] == "delivered"
+                                           and not state.get("phase4Grant")):
+            protection.install_clear(root, state)
         store(path, state)
+    if (state["step"] in ("deployment-question", "release-recorded") and
+            (previous != state["step"] or command in ("release-checks","protect","start-phase4"))):
+        view = refresh_dashboard(path)
+        requested = command == "start-phase4" or (command == "release-report" and event["outcome"] == "delivered")
+        if (requested and state.get("protection", {}).get("status") in ("review","changed")
+                and not state.get("instructionPreview")):
+            try:
+                review = instruction_review(path)
+                view.update(instructionReview=review, revision=review["revision"])
+            except design.ERRORS:
+                # Never lose or repeat an authorized release when the rule review is unavailable.
+                view["instructionIssue"] = "Check current restrictions and project instructions before making changes."
+        return view
+    return status(path)
+
+
+def refresh_dashboard(path):
+    state = load(path)
+    checked(not state["stopped"] and not state["operations"] and
+            state["step"] in ("deployment-question","release-recorded") and phase3.accepted(state),
+            "Use the accepted Phase 4 review.")
+    try:
+        design.refresh(path, state, project(state,path))
+    except design.ERRORS:
+        # A dashboard outage must never roll back a delivery or invite a second release.
+        view = status(path)
+        view["dashboard"] = design.UNAVAILABLE.copy()
+        return view
     return status(path)
 
 
@@ -1732,7 +1842,7 @@ def active_approval(path, phase):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("init", "event", "status", "owner", "decisions", "approval", "stop", "quit", "pause", "resume"):
+    for name in ("init", "event", "status", "dashboard", "instructions", "owner", "decisions", "approval", "stop", "quit", "pause", "resume"):
         command = sub.add_parser(name)
         command.add_argument("state", type=Path)
         if name == "init":
@@ -1754,6 +1864,10 @@ def main():
         return
     if args.command == "init":
         result = summary(init(path, args.root, args.owner, args.mode))
+    elif args.command == "instructions":
+        result = instruction_review(path)
+    elif args.command == "dashboard":
+        result = refresh_dashboard(path)
     elif args.command == "event":
         result = apply(path, read_json(args.input))
     elif args.command in ("stop", "quit", "pause", "resume"):

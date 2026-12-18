@@ -1,0 +1,187 @@
+"""Connect the private Phase 4 handoff to the existing read-only Verify dashboard."""
+from datetime import datetime
+import json
+import subprocess
+
+import phase3_review
+import phase4_review
+import phase4_protection
+from verify_hooks import now
+from verify_metrics import safe, summarize
+from verify_state import PRIVATE, digest, file_hash, load, local, lock, require, save, storage
+
+INDEX = "phase4.json"
+PUBLISHED = "phase4-published.json"
+PAGE = "dashboard.html"
+SUMMARY = "dashboard-summary.v3.json"
+LINK = f"[Open design dashboard]({PRIVATE}/{PAGE})"
+ERRORS = (OSError, ValueError, KeyError, AttributeError, TypeError, IndexError,
+          ImportError, RuntimeError, subprocess.SubprocessError)
+UNAVAILABLE = dict(available=False, reason="Check private dashboard storage and Verify settings. Refresh without repeating delivery.")
+
+
+def identity(state):
+    report = state["final"]
+    desc = report["descriptor"]
+    return digest([state["approvals"]["1"]["bundle"]["version"], report["sourceSha256"],
+                   desc["environment"], desc.get("reviewUrl"), desc["releaseScope"], state["approvals"]["2"]["ids"]])
+
+
+def checkpoint(state):
+    # Display acknowledgements and steering notes do not change the observed result.
+    return digest([phase3_review.candidate(state), state.get("releaseReport"), state.get("protection"), state.get("phase4Grant")])
+
+
+def read_index(home):
+    index = load(local(home, INDEX, must_exist=True))
+    require(index["schema"] == "design-history/1" and index["root"] == digest(str(home.parents[2]))
+            and index["active"] in index["sets"], "Review the original design history in this working copy.")
+    return index
+
+
+def refresh(path, state, root):
+    """Register a set once, then rebuild with the same lock and receipts as an edit."""
+    import guided
+    from verify_dashboard import render
+    require(path.absolute().is_relative_to(root) and path.resolve() == path.absolute(),
+            "Keep the guided record inside the project.")
+    relative = path.absolute().relative_to(root).as_posix()
+    home = storage(root)
+    with lock(home, wait=1):
+        source = local(root, relative, must_exist=True)
+        require(guided.load(source) == state and not state["stopped"] and not state["operations"]
+                and state["step"] in ("deployment-question", "release-recorded") and phase3_review.accepted(state),
+                "Refresh only the accepted Phase 4 handoff.")
+        index_file = local(home, INDEX)
+        if index_file.exists():
+            index = read_index(home)
+        else:
+            require(not local(home, PUBLISHED).exists(), "Restore the original dashboard history.")
+            index = dict(schema="design-history/1", root=digest(str(root)), startedAt=now(), sets={})
+        key = identity(state)
+        record = index["sets"].setdefault(key, dict(firstSeen=now()))
+        record.update(checkpoint=relative, result=checkpoint(state))
+        index["active"] = key
+        save(index_file, index)
+        if local(home, "config.json").exists():
+            from verify import inventory
+            inventory(root, home, load(local(home, "config.json")), "audit", observe=True)
+        render(home)
+    return available(root, state)
+
+
+def published(home, data):
+    if "phase4" not in data:
+        return
+    page = local(home, PAGE)
+    summary = local(home, SUMMARY)
+    body = json.dumps(data, ensure_ascii=True, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
+    require(json.loads(summary.read_bytes()) == json.loads(body) and
+            ('id="snapshot">' + body + '</script>').encode() in page.read_bytes(),
+            "Dashboard and summary disagree.")
+    save(local(home, PUBLISHED), dict(index=file_hash(local(home, INDEX)), html=file_hash(page), json=file_hash(summary)))
+
+
+def available(root, state):
+    """Only advertise a matching, intact local pair for this exact result."""
+    try:
+        home = local(root, PRIVATE)
+        receipt = load(local(home, PUBLISHED))
+        index = read_index(home)
+        key = identity(state)
+        if (index["active"] == key and index["sets"][key]["result"] == checkpoint(state)
+                and receipt["index"] == file_hash(local(home, INDEX))
+                and receipt["html"] == file_hash(local(home, PAGE))
+                and receipt["json"] == file_hash(local(home, SUMMARY))):
+            return dict(available=True, path=PRIVATE + "/" + PAGE)
+    except ERRORS:
+        pass
+    return UNAVAILABLE.copy()
+
+
+def empty(home):
+    """Start with no measurements. Never replace a broken or lost Verify setup with empty results."""
+    read_index(home)
+    require(not any(local(home, name).exists() for name in ("state.json", "edits", "runs", "results")),
+            "Restore the original Verify configuration before rebuilding history.")
+    return summarize(dict(schema="dashboard/3", updated=now(), rows=[], pages=[], gaps=[], warnings=[],
+                          fictional=False, revision=None, freshness="No page measurements",
+                          basis="No Verify plan. Page checks need an approved plan and current evidence."))
+
+
+def delivery(root, state):
+    import guided
+    result = dict(result="unverified", approvedChanges=len(state["approvals"]["2"]["ids"]),
+                  available=None, open=None, ownerPending=None, customer="unknown")
+    try:
+        require(phase3_review.accepted(state), "The accepted version changed.")
+        for approval in state["approvals"].values():
+            guided.verify_frozen(root, approval)
+        guided.verify_evidence(root, state["final"])
+        if state["step"] == "deployment-question":
+            if state.get("phase4Grant"):
+                body, _ = phase3_review.handoff(state)
+                require(phase3_review.release_allowed(state) and
+                        state["phase4Grant"]["view"] == guided.delivery_id(state, body) == state["deliveredView"],
+                        "Confirm the release scope before reporting authorization.")
+                return dict(result, result="authorized")
+            return dict(result, result="prepared")
+        receipt = state["releaseReport"]
+        require(state["step"] == "release-recorded" and
+                file_hash(local(root, receipt["path"], must_exist=True)) == receipt["sha256"],
+                "Check the original handoff.")
+        if receipt["outcome"] in phase4_review.OTHER:
+            return dict(result, result=receipt["outcome"])
+        if receipt.get("verification"):
+            checks = phase4_review.observations(root, state)
+            customer = checks.get("customerSite","unknown")
+            visible = all(checks.get(k) == "passed" for k in phase4_review.BASE)
+            outstanding = sum(v not in ("passed","unchanged") for v in checks.values())
+            outcome = "alert" if customer == "changed" else "pending" if outstanding else "verified"
+            return dict(result, result=outcome, available=visible, open=outstanding, customer=customer,
+                        ownerPending="ownerReview" in checks and checks["ownerReview"] != "passed")
+    except ERRORS:
+        pass
+    return result
+
+
+def snapshot(home, data):
+    import guided
+    index = read_index(home)
+    entry = index["sets"][index["active"]]
+    root = home.parents[2]
+    current = dict(result="unverified", approvedChanges=None, available=None, open=None,
+                   ownerPending=None, customer="unknown")
+    protection = dict(status="unknown")
+    try:
+        state = guided.load(local(root, entry["checkpoint"], must_exist=True))
+        require(guided.project(state, local(root, entry["checkpoint"])) == root and
+                identity(state) == index["active"] and checkpoint(state) == entry["result"],
+                "The monitored change set has changed.")
+        current = delivery(root, state)
+        protection = phase4_protection.public_status(root, state)
+    except ERRORS:
+        pass
+    since = datetime.fromisoformat(index["startedAt"])
+    rows = [r for r in data["rows"] if datetime.fromisoformat(r["at"]) >= since]
+    edits = [r for r in rows if r.get("eligible") and not r.get("reused")]
+    checks = [c for r in edits for c in r["checks"]]
+    recorded = sum(bool(r.get("origin")) for r in edits)
+    row_ids = {row["id"] for row in rows}
+    history = [e["type"] for issue in data["issues"] for e in issue["events"]
+               if e["id"] in row_ids]
+    outputs = []
+    if local(home, "output-reviews").exists():
+        from verify_review import surface_summary
+        outputs = [r for r in surface_summary(home) if r["at"] is None or datetime.fromisoformat(r["at"]) >= since]
+    return safe(dict(startedAt=index["startedAt"], sets=len(index["sets"]), delivery=current,
+                     configured=local(home,"config.json").is_file(), instructions=protection,
+                     edits=len(edits), affected=len({key for row in edits for key in row["affected"]}),
+                     manual=sum(r.get("origin") == "manual" for r in edits),
+                     automatic=sum(r.get("origin") in ("watch","Stop","PostToolUse") for r in edits),
+                     coverage=round(100 * recorded / len(edits), 1) if edits and not data["warnings"] else None,
+                     recorded=recorded, shared=sum(len(r["affected"]) > 1 for r in edits),
+                     matched=sum(c["status"] == "Match" for c in checks),
+                     differences=sum(c["status"] == "Adjust" for c in checks),
+                     unverified=sum(c["status"] not in ("Match","Adjust") for c in checks),
+                     corrected=history.count("Fixed"), returned=history.count("Returned"), outputs=outputs))

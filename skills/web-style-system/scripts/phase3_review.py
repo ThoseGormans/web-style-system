@@ -203,9 +203,18 @@ def handoff(state):
     if state.get("plainReview"):
         intro = ("**Phase 3 approved.** Your changes are still in the working copy.\n\n"
                  "**Next — Phase 4** lets you try the updates. I’ll check that the right changes appear there.")
+        offer = state.get("protectionOffer", {})
+        if offer:
+            intro += "\n\nThe private dashboard tracks changes to pages, reports, PDFs and emails."
+        if offer.get("status") == "review":
+            intro += " I found existing style rules. I’ll show each proposed change before replacing any rule."
+        protection = ""
+        if offer.get("status") == "ready":
+            protection = (" Add the shared design instructions for new and updated pages, reports, PDFs and emails."
+                          " Keep existing style rules and verification settings.")
         if not release_allowed(state):
             request = ("I approve Phase 4 preparation only. Check what remains and explain it to me. "
-                       "Keep all changes private.")
+                       "Keep all changes private.") + protection
             return intro + "\n\nFor now, I can only prepare for this step." + prompt(request), request
         version = report["version"]
         which = "the version I just approved" if re.fullmatch(r"[0-9a-fA-F]{7,64}", version) else f"version {version}"
@@ -213,7 +222,7 @@ def handoff(state):
         destination = f"the test copy ({desc['environment']})" + (" at " + url if url else "")
         request = (f"I approve Phase 4 for {which}. Show only these changes in {destination}. "
                    f"Approved changes — {desc['releaseScope']}. Check the result and tell me about any problems. "
-                   "Keep my customer website and saved project history unchanged.")
+                   "Keep my customer website and saved project history unchanged.") + protection
         return intro + prompt(request), request
     # Retain the exact text of a previously displayed permission request.
     intro = ("**Phase 3 approved.** Your changes are still local.\n\n"
