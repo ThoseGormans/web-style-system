@@ -9,6 +9,9 @@ Include the Phase 1 system, role, theme, fixture, viewport, state and scroll pos
 Check repeated controls even when the selected rule matches. Show the approved and current renders together when available.
 Explain changed values. Keep missing images and new objects open. Preserve every kept value and approved exception.
 For reports, PDFs and emails, use the existing output review with the matching approved reference.
+Use the latest valid measurement for the current revision and worksheet. A recheck must not add an edit.
+Report the scope of the check. List all available open rows and link the current comparison when available.
+Show separate counts for objects, buttons, open items, kept choices and exceptions. Keep a partial check separate from full coverage.
 
 ## Start from the accepted version
 

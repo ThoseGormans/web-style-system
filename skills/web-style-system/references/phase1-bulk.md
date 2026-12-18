@@ -5,7 +5,9 @@ Start with the [discovery ledger](discovery-ledger.md). Scan all routes, nested 
 ## Prepare the proposal privately
 
 Build the [object worksheet](object-inventory.md) during discovery.
-Collect the complete [button inventory](object-capture.md) for each authorized view.
+Collect the complete [button and component inventories](object-capture.md) for each authorized view.
+Compare each current value with its original evidence. Record known source lines and local overrides.
+Keep unknown locations explicit. Resolve conflicting measurements before saving the baseline.
 Use stable IDs for each occurrence. Include disabled controls, menus, dialogs and repeated rows.
 Keep measurements and technical details private. The owner chooses once per displayed design decision.
 

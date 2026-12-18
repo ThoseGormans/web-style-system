@@ -36,7 +36,7 @@ Use the same host and destination each time. Use `--project ROOT` to select a di
 
 Repeating setup with the same files leaves the application copy unchanged.
 The first matching run records the identity of an identical unmanaged copy.
-The updater also recognizes original packages from `828bafe`, `c626795` and `dd9c2b3`.
+The updater also recognizes original packages from `6851da5`, `828bafe`, `c626795` and `dd9c2b3`.
 It checks file names and bytes, including line endings from Windows checkouts. It ignores generated Python bytecode.
 
 The installer keeps private records and backups in `.local/web-style-system/installations/`.

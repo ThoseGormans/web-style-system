@@ -6,6 +6,9 @@ Use these records when preparing a guided Phase 3 package. The owner sees the il
 
 Use the Phase 3 seed and [object worksheet](object-inventory.md) together.
 The worksheet defines checks. Only the approved correction IDs authorize changes.
+Use the same worksheet digest as the Phase 2 observations. Retain complete button and component inventories in the measurement.
+Compare all assigned styles and button geometry, including controls without selected changes.
+Use [supplemental observations](object-inventory.md#check-later-captures) for the remaining views. Keep missing and conflicting evidence open.
 Reconcile every observed object before requesting local acceptance.
 
 After the last authorized edit, take a checkpoint of the local files that determine the selected result. Include the component, stylesheet, consuming views, runtime styles, assets, configuration and relevant build inputs. Include uncommitted files. A scoped file manifest proves the bytes of the files it lists. Document dependencies that could not be bound and keep affected checks unverified.

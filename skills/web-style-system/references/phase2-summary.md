@@ -14,8 +14,9 @@ Respect a stop, pause or change of scope immediately.
 5. Follow the [full audit procedure](page-audit.md#process-and-evidence). Reconcile source, navigation, sitemap and runtime discovery with every inherited condition. Inspect all authorized pages, roles, states, themes, screen sizes and scroll positions.
 6. Continue through access or evidence gaps. Complete independent checks before any clarification. Use existing access only. Never submit forms, change settings, edit the application, install hooks or trigger business actions.
 7. Compare actual and approved views under the same conditions. Resolve routine differences from existing rules. Keep behavioral changes, conflicting rules and unverifiable corrections out of the proposal.
-8. Save sanitized evidence, coverage, test records, reports, inspected PDF and handoff in the private review workspace. Keep them available on request. Do not add reports to application source or change its documentation.
-9. Validate the complete audit. Record real barriers and affected areas. Never convert missing evidence into a pass. Resume outstanding accessible checks automatically.
+8. In guided reviews, [reconcile the draft with the Phase 1 worksheet](object-inventory.md#prepare-the-phase-2-audit) before rendering. Use the resulting `page-audit.json` for all reports.
+9. Save sanitized evidence, coverage, test records, reports, inspected PDF and handoff in the private review workspace. Keep them available on request. Do not add reports to application source or change its documentation.
+10. Validate the complete audit. Record real barriers and affected areas. Never convert missing evidence into a pass. Resume outstanding accessible checks automatically.
 
 The assistant runs these steps. A report renderer cannot discover pages or sign in.
 If access or tooling limits verification, explain the affected views in plain language.
@@ -53,6 +54,8 @@ Never expose private screenshots. Give requested details separately without rest
 ## One summary and one request
 
 Show the overall result, a short table of approved styles, meaningful concerns and verification limits.
+Keep the count of affected objects separate from the number of shared styles. State the measured difference when available.
+A missing image, a protected value or an unclear mapping cannot authorize a change.
 Confirm the shared stylesheet approach and explain which local corrections and tests Phase 3 would perform.
 For eligible work, give a copyable reply and end with exactly one Phase 3 question.
 Keep the application unchanged while waiting. A direct yes also works. Questions, silence and the generated prompt grant nothing.

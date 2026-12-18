@@ -1,5 +1,11 @@
 # Web Style System development status
 
+## V11.4 · Connect the installed workflow to the worksheet | Built and tested
+
+- `SKILL.md`, `references/phase1-bulk.md`, `object-capture.md` and `object-inventory.md` describe both inventories, decision limits, source evidence and the read-only view.
+- `phase2-summary.md`, `implementation-evidence.md`, `phase4-protection.md` and `installation.md` cover reconciliation, full measurements, rechecks and upgrades.
+- All 214 Node tests passed. A temporary linked test path prevented Node from starting the audit command. The installer requires real directories. Retesting from the actual installation passed all 50 V11.4 Python tests. Rollback restored 180 files. No saved decision changed. All 591 local links resolved.
+
 ## V11.4 · Preserve overlapping decisions through implementation | Built and tested
 
 - `object_audit.py` holds a proposed property change when another decision protects it in the same view. Independent properties stay eligible.

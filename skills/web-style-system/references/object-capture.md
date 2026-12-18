@@ -1,4 +1,4 @@
-# Capture every button in one page state
+# Capture buttons and other styled objects in 1 page state
 
 1. Open an authorized page with a sanitized fixture. Wait for the document and fonts to finish loading.
 2. Run [collect-dom.js](../scripts/collect-dom.js) with the approved read-only browser tool.
@@ -25,12 +25,15 @@ The command cannot approve rules or edit the project.
 ```
 
 Use reviewed IDs instead of document IDs, field contents or labels. Keep each repeated control distinct.
+When present, an existing `data-wss-object` must be unique in that view and match its reviewed object ID.
+Never insert attributes during discovery. Never use account details or labels as IDs.
 Recheck the mapping when controls move or change order. A selector alone cannot establish identity across changes.
 
 ## Coverage and gaps
 
-The generic sample stops at 500 visible components. The separate `buttonInventory` covers the current document without that limit.
-It includes native buttons, button roles and button, submit, reset and image inputs. Disabled and off-screen controls remain in scope.
+The preview stops at 500 visible components. Keep both independent inventories with each new capture.
+`componentInventory` records other supported visible elements, including links. Keep their selectors, measurements and bounds.
+`buttonInventory` includes native buttons, button roles and button, submit, reset and image inputs. Disabled and off-screen controls remain in scope.
 
 Unmapped controls keep their measurements with empty `styleIds`. Hidden or collapsed controls have no measured styles or assigned rules.
 Open the relevant state through an authorized interaction. Capture that state separately with its own viewport and scroll position.
