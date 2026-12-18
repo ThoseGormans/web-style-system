@@ -260,6 +260,12 @@ def evidence(home, edit, run, *, dashboard=True):
     if dashboard:
         from verify_reports import review_notes
         result.update(notes=review_notes(home,run),**observation(folder,folder/'page-verification.json'))
+        if any("objectReview" in page for page in run["pages"]):
+            from object_review import totals
+            objects=totals(run["pages"])
+            require(objects is not None and (not objects["open"] and objects["scopeKnown"]
+                    or outcome != "Verified"), "Incomplete object coverage cannot pass.")
+            result["objectReview"]=objects
     if dashboard and 'receipt' not in result and run['trigger'] in ('Stop','PostToolUse','watch'):
         # Timestamp of first observation through the original receipt write is only an estimate.
         when=(home/'results'/(edit['id']+'.json')).stat().st_mtime

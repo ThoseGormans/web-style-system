@@ -66,6 +66,7 @@ const managed=[
   'scripts/correction_engine.py','scripts/correction_policy.py','scripts/correction_transaction.py','scripts/correction_metrics.py',
   'scripts/install.mjs','scripts/install-package.mjs','scripts/install-runtime.mjs',
   'scripts/project_discovery.py','scripts/style_scan.py','scripts/worksheet_io.py',
+  'scripts/object_inventory.py','scripts/object_capture.py','scripts/object_review.py',
   'scripts/project-protection.mjs','scripts/project-verify.mjs','scripts/phase4_protection.py',
   'scripts/verify_state.py','scripts/verify_hooks.py','scripts/verify_phase4.py','scripts/verify_review.py',
   'scripts/verify_metrics.py','scripts/verify_dashboard.py','scripts/verify_dashboard.mjs','scripts/verify_dashboard.css',

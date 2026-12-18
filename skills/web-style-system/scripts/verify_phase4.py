@@ -201,6 +201,26 @@ def activity(home, instructions, data):
     return result
 
 
+def object_status(review, stale):
+    if not stale:
+        return review
+    return dict(review, verified=0, open=review["total"], buttonsVerified=0,
+                buttonsOpen=review["buttons"], scopeKnown=False, examples=[])
+
+
+def object_snapshot(review, worksheet_hash, edits, data, stale, first_seen):
+    """Keep the accepted result separate from a fresh check of just the changed views."""
+    if edits and datetime.fromisoformat(edits[-1]["at"]) >= datetime.fromisoformat(first_seen):
+        last = edits[-1]
+        actual = last.get("objectReview") or {}
+        if (worksheet_hash and actual.get("worksheetSha256") == worksheet_hash
+                and data.get("freshness") == "Current at refresh" and last.get("source") == data.get("revision")
+                and not last.get("inventoryUnknown") and not last.get("scopeUnknown")):
+            return actual
+        stale = True
+    return object_status(review, stale)
+
+
 def snapshot(home, data):
     import guided
     index = read_index(home)
@@ -209,11 +229,17 @@ def snapshot(home, data):
     current = dict(result="unverified", approvedChanges=None, available=None, open=None,
                    ownerPending=None, customer="unknown")
     protection = dict(status="unknown")
+    review = None
+    worksheet_hash = None
     try:
         state = guided.load(local(root, entry["checkpoint"], must_exist=True))
         require(guided.project(state, local(root, entry["checkpoint"])) == root and
                 identity(state) == index["active"] and checkpoint(state) == entry["result"],
                 "The monitored change set has changed.")
+        review = state["final"]["coverage"].get("objectReview")
+        if review is not None:
+            original = guided.verify_frozen(root, state["approvals"]["1"])
+            worksheet_hash = original["artifacts"]["objectWorksheet"]["sha256"]
         current = delivery(root, state)
         protection = phase4_protection.public_status(root, state)
     except ERRORS:
@@ -231,7 +257,12 @@ def snapshot(home, data):
         from verify_review import surface_summary
         outputs = [r for r in surface_summary(home) if r["at"] is None or datetime.fromisoformat(r["at"]) >= since]
     metrics = executive(edits, data)
+    objects = {}
+    if review is not None:
+        objects["objectReview"] = object_snapshot(review, worksheet_hash, edits, data,
+                                                   current["result"] == "unverified", entry["firstSeen"])
     return safe(dict(protection=activity(home, protection, data), metrics=metrics,
+                     **objects,
                      startedAt=index["startedAt"], sets=len(index["sets"]), delivery=current,
                      configured=local(home,"config.json").is_file(), instructions=protection,
                      edits=len(edits), affected=len({key for row in edits for key in row["affected"]}),

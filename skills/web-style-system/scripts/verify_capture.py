@@ -384,11 +384,18 @@ def _capture(settings, ctx, revision, rules):
         extent=first["extent"]
         offsets=scroll_offsets(ctx,extent)
         images=[]
+        extra={}
+        if settings.get("_objects"):
+            # This is the bundled collector, never an expression from the host project or plan.
+            script_body=Path(__file__).with_name("collect-dom.js").read_text(encoding="utf-8")
+            collector="return (\n"+script_body+"\n);"
         for position in offsets:
             result=measure(position)
             if position==y:
                 require(result==first,"Measurements changed before capture. Wait for a stable view and retry.")
             require(result["extent"]==extent and not result["nested"],"Review changing content or nested scrolling.")
+            if position == y and settings.get("_objects"):
+                extra["objectSample"]=execute(collector)
             frame=request(driver,"GET",base+"/screenshot")
             if any(a.get('visual') for a in args):
                 time.sleep(.1)
@@ -396,7 +403,8 @@ def _capture(settings, ctx, revision, rules):
                         "Unstable visual capture. Wait for the page to settle.")
             images.append(base64.b64decode(frame,validate=True))
             require(measure(position)==result,"Measurements changed during capture.")
-        extra={}
+            if position == y and settings.get("_objects"):
+                require(execute(collector)==extra["objectSample"], "The object inventory changed during capture.")
         if queries:
             extra["styleObservation"]=first["styleObservation"]
         if settings.get('_probe') and engine=='chrome':
@@ -442,7 +450,12 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None,captures=Non
     rules={row["id"]:row for row in model["style"]["rules"]} if model else {}
     selected=[]
     lists=[]
+    worksheet=(model or {}).get("objectWorksheet")
+    sample=None
     def finish():
+        if worksheet:
+            from object_review import inspect_edit
+            inspect_edit(worksheet,result,sample)
         if lists:
             result['listControls']=[row for item,spec in lists for row in
                 list_controls.grade(item['id'],spec,item['listObserved'],item['listExpected'])]
@@ -474,7 +487,9 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None,captures=Non
     if settings.get('_preferences'):
         import preference_runtime
         settings=preference_runtime.prepare(root,plan,page,settings,revision)
-    if not selected and not settings.get('_probe'):
+    if worksheet:
+        settings=dict(settings,_objects=True)
+    if not selected and not settings.get('_probe') and not worksheet:
         return finish()
     try:
         if 'usability' in plan:
@@ -506,6 +521,8 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None,captures=Non
             atomic(path,data)
             result["images"].append(dict(path=path.name,sha256=file_hash(path)))
         result.update(engineVersion=observed["engineVersion"],extent=observed["extent"],offsets=offsets)
+        if worksheet:
+            sample=observed.get("objectSample")
         if 'styleObservation' in observed:
             result['styleObservation']=observed['styleObservation']
         if 'preferenceObservation' in observed:
@@ -514,6 +531,7 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None,captures=Non
             result["usability"]=observed["usability"]
     except Exception as exc:
         result["images"].clear()
+        sample=None
         reason=capture_reason(exc)
         for _,item in selected:
             item["reason"]=reason

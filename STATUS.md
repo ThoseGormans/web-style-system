@@ -1,5 +1,12 @@
 # Web Style System development status
 
+## V11.3 · Use the same object decisions during implementation and later edits | Built and tested
+
+- `guided.py`, `guided_packages.py`, `object_review.py` and `implementation_evidence.py` carry approved targets and original values forward. Verify every mapped object and flag missing, extra or changed controls. Keep current grants no edit.
+- `verify.py`, `verify_state.py`, `verify_capture.py`, `verify_hooks.py` and `install-package.mjs` connect private worksheet checks to authorized edits, runtime identity and installation.
+- `phase3_review.py`, `verify_review.py`, `verify_metrics.py`, `verify_phase4.py` and `verify_dashboard.{mjs,css}` show the affected object IDs, paired evidence, totals and incomplete checks.
+- `object_review_test.py`, `object_summary_test.py` and `phase4_dashboard.test.mjs` cover omissions, scope, measured differences, stale totals and escaped labels. Resolved duplicate counts across styles and components and rejected a changed keep-current record. Staged tests passed (23 Node and 140 Python).
+
 ## V11.3 · Capture every observed button in Phase 1 | Built and tested
 
 - `collect-dom.js` and `object_capture.py` retain and check structural button measurements past the 500-component sample. Hidden controls and unsupported surfaces remain explicit gaps.

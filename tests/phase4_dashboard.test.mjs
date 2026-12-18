@@ -87,3 +87,42 @@ test('owner summary separates completed checks, attempts, gaps and restoration e
   assert.match(render({...info,protection:{status:'Disabled',action:'Checks are off.'}}).text,/Disabled.*Checks are off/s);
   assert.match(render({...info,protection:{status:'Active',action:'Complete.'}}).text,/Active.*Complete/s);
 });
+
+const objectReview={total:8,verified:3,open:2,kept:2,exceptions:1,buttons:4,buttonsVerified:2,buttonsOpen:2,
+  scopeKnown:true,examples:[{page:'Orders',objectId:'pay',styleId:'primary',state:'disabled',status:'unverified'}]};
+
+test('object coverage separates open buttons, kept styles and approved exceptions',()=>{
+  const view=render({...phase4,objectReview});
+  assert.match(view.text,/2 of 4 buttons verified.*2 buttons unverified/s);
+  assert.match(view.text,/3 of 8 objects verified.*2 open/s);
+  assert.match(view.text,/Kept current style · 2.*Approved exceptions · 1/s);
+  const detail=view.all.find(n=>n.tag==='details'&&n.text.includes('Object and style IDs'));
+  assert.ok(detail&&!detail.open);
+  assert.match(detail.text,/Orders.*pay.*primary.*disabled.*unverified/s);
+  assert.doesNotMatch(render(phase4).text,/buttons verified|Object and style IDs/);
+});
+
+test('known examples cannot prove page coverage or create markup',()=>{
+  const examples=Array.from({length:5},(_,i)=>({page:'<script>sample()</script>',objectId:'object-'+i,
+    state:'<img src="bad">',styleId:'javascript:sample()',status:'verified'}));
+  const view=render({...phase4,objectReview:{...objectReview,scopeKnown:false,verified:8,buttonsVerified:4,
+    open:0,buttonsOpen:0,exceptions:0,kept:0,examples}});
+  assert.match(view.text,/4 of 4 buttons verified/);
+  assert.match(view.text,/Page coverage still needs evidence/);
+  assert.doesNotMatch(view.text,/all buttons verified|full coverage|100%|object-3/i);
+  const detail=view.all.find(n=>n.tag==='details'&&n.text.includes('Object and style IDs'));
+  assert.match(detail.text,/object-0.*object-2/s);
+  assert.ok(detail.all.every(n=>!['script','a','img','iframe'].includes(n.tag)&&!n.href&&!n.src));
+});
+
+test('impossible, missing and empty button totals do not imply success',()=>{
+  for(const sample of [null,{}, {...objectReview,buttonsVerified:9}, {...objectReview,buttonsOpen:-1},
+                       {...objectReview,open:'0'}, {...objectReview,total:1}]){
+    const view=render({...phase4,objectReview:sample});
+    assert.match(view.text,/Object and button counts are unverified/);
+    assert.doesNotMatch(view.text,/buttons verified|Object and style IDs/);
+  }
+  const empty=render({...phase4,objectReview:{...objectReview,buttons:0,buttonsOpen:0,buttonsVerified:0,examples:[]}});
+  assert.match(empty.text,/No buttons recorded/);
+  assert.doesNotMatch(empty.text,/0 of 0|Object and style IDs/);
+});

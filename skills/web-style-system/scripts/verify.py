@@ -490,6 +490,7 @@ def measure(root,home,config,trigger,full,start,plan,current,model,problem,edit,
         except (ValueError,KeyError,IndexError,OSError,TypeError,AttributeError):
             health_gaps.append('Style Health evidence unavailable. Review the capture.')
     gaps=list(edit["gaps"])+health_gaps
+    gaps.extend(p["page"]+" · "+p["objectGap"] for p in pages if "objectGap" in p)
     gaps.extend(verify_lists.gaps(pages, model["style"] if model else None, capture=True))
     if problem:
         gaps.insert(0,problem)

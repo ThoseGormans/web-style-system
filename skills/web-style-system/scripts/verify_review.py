@@ -112,6 +112,17 @@ def owner_review(data):
     lines = []
     for page in data['pages']:
         pairs = {row['check']: row for row in page['comparisons']}
+        for row in page.get("objectResults", [])[:3]:
+            oid = label(row.get("objectId"), "Control")
+            status = label(row.get("status"), "unverified")
+            lines.append(f"### {oid} · {status}")
+            for prop, values in list(row["differences"].items())[:3]:
+                lines.append(difference(prop, values["expected"], values["actual"]))
+            check = next((c for c in page["checks"] if c["ruleId"] == row["styleId"]), {})
+            comparison = pairs.get(check.get("id"), {})
+            image = (page.get("images") or [None])[0]
+            lines.append(pair(comparison.get("reference"), comparison.get("current", image), "page"))
+            lines.append("Check the recorded decision. Preserve kept styles and approved exceptions.")
         for check in page['checks']:
             if check['outcome'] != 'Adjust':
                 continue

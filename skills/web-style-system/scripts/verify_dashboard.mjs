@@ -635,6 +635,33 @@ function requiredFieldsView(summary){
   return panel;
 }
 
+function objectCoverage(review){
+  const panel=div('sheet pad designObjects',heading('Buttons and other objects'));
+  if(review?.latestEdit===true)panel.append(meta('Latest edit · Only the affected views checked in this run'));
+  const fields=['total','verified','open','kept','exceptions','buttons','buttonsVerified','buttonsOpen'];
+  if(fields.some(k=>!Number.isSafeInteger(review?.[k])||review[k]<0||review[k]>review.total)||
+      Math.max(review.buttonsVerified,review.buttonsOpen)>review.buttons){
+    panel.append(p('Object and button counts are unverified. Check the recorded evidence.'));
+    return panel;
+  }
+  const {verified,total,buttons,buttonsVerified,buttonsOpen,kept,exceptions}=review;
+  panel.append(div('objectTotals',
+    div('',b(buttons?buttonsVerified+' of '+countLabel(buttons,'button')+' verified':'No buttons recorded'),
+      meta(countLabel(buttonsOpen,'button')+' unverified')),
+    div('',b(total?verified+' of '+countLabel(total,'object')+' verified':'No objects recorded'),meta(review.open+' open')),
+    div('',b('Kept current style · '+kept),meta('Approved exceptions · '+exceptions))));
+  if(review.scopeKnown!==true)panel.append(badge('offline','Partial coverage. Page coverage still needs evidence.'));
+  const rows=Array.isArray(review.examples)?review.examples.slice(0,3).filter(row=>row&&typeof row==='object'&&!Array.isArray(row)):[];
+  if(rows.length){
+    const fields=[['Page','page'],['Object ID','objectId'],['Style ID','styleId'],['State','state'],['Result','status']];
+    panel.append(disclosure('Object and style IDs',rows.map(row=>div('objectExample',fields.map(([name,key])=>{
+      const value=typeof row[key]==='string'?row[key].trim():'';
+      return div('',meta(name),span('',value||'Unknown'));
+    })))));
+  }
+  return panel;
+}
+
 // Phase 4 is a projection of existing receipts. It cannot grant consent or write project files.
 function designOverview(info){
   const d=info.delivery, status=info.instructions;
@@ -677,6 +704,7 @@ function designOverview(info){
       stat('bolt','Automatic',pct(k.automaticCoverage),'',num(k.autoChecked)+' complete · '+count(info.manual,'manual result')),
       stat('adjust','Differences',num(info.differences),'',count(info.matched,'match','matches')+' · '+info.unverified+' unverified'),
       stat('past','Fixed',num(info.corrected),'',count(info.returned,'repeat problem'))),
+    info.objectReview!==undefined&&objectCoverage(info.objectReview),
     summary);
   if(data.warnings.length)content.append(div('notice','Partial history. Review the gaps before using these totals.'));
   function comparison(kind,ref,current,before,after,root){

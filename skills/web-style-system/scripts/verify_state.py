@@ -235,6 +235,12 @@ def standard(root,plan):
         require(approval,"No applicable Phase 1 approval.")
         style,images=approved_style(root,approval)
         model=dict(style=style,references=images)
+        if "objectWorksheet" in approval["bundle"]["artifacts"]:
+            from guided_packages import object_sheet
+            from object_review import plan as object_plan
+            sheet = object_sheet(root, approval["bundle"])
+            if any(c["enumerated"] for c in sheet["conditions"]) or "discovery" in approval["bundle"]["artifacts"]:
+                model["objectWorksheet"] = object_plan(sheet, approval, style)
     scan_private(model)
     style=model["style"]
     require(style["status"]=="approved" and style["version"] and

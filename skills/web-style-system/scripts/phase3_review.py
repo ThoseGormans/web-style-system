@@ -1,5 +1,6 @@
 """Private Phase 3 evidence, a short owner review and a separate Phase 4 invitation."""
 
+from html import escape
 from pathlib import Path
 import re
 from urllib.parse import quote
@@ -95,6 +96,44 @@ def comparisons(root, report, ids):
     return rows
 
 
+def object_summary(review):
+    """Count only recorded objects. Keep example identifiers inside the optional detail."""
+    keys = ("total","verified","open","kept","exceptions","buttons","buttonsVerified","buttonsOpen")
+    if (not isinstance(review,dict) or any(type(review.get(k)) is not int or not 0 <= review[k] < 2**53 for k in keys)
+            or any(review[k] > review["total"] for k in ("verified","open","kept","exceptions","buttons"))
+            or max(review["buttonsVerified"],review["buttonsOpen"]) > review["buttons"]):
+        return ["", "**Object and button counts are unverified.** Check the recorded evidence."], True
+
+    def unit(n, label):
+        return f"{n} {label}" + ("" if n == 1 else "s")
+
+    buttons = (f"{review['buttonsVerified']} of {unit(review['buttons'],'button')} verified"
+               if review["buttons"] else "No buttons recorded")
+    objects = (f"{review['verified']} of {unit(review['total'],'object')} verified"
+               if review["total"] else "No objects recorded")
+    lines = ["", f"**{buttons}** · {unit(review['buttonsOpen'],'button')} unverified",
+             "", f"{objects} · {review['open']} open",
+             "", f"Kept current style · {review['kept']} · Approved exceptions · {review['exceptions']}"]
+    partial = review.get("scopeKnown") is not True
+    if partial:
+        lines.extend(["", "**Partial coverage.** Page coverage still needs evidence."])
+    samples = review.get("examples")
+    rows = [row for row in samples[:3] if isinstance(row,dict)] if isinstance(samples,list) else []
+    if rows:
+        def cell(value):
+            label = " ".join(value.split()) if isinstance(value,str) else ""
+            return "<td>" + escape(label or "Unknown") + "</td>"
+
+        lines.extend(["", "<details><summary>Object and style IDs</summary>",
+                      "<table><thead><tr><th>Page</th><th>Object ID</th><th>Style ID</th>"
+                      "<th>State</th><th>Result</th></tr></thead><tbody>"])
+        for row in rows:
+            cells = (cell(row.get(key)) for key in ("page","objectId","styleId","state","status"))
+            lines.append("<tr>" + "".join(cells) + "</tr>")
+        lines.append("</tbody></table></details>")
+    return lines, bool(partial or not review["total"] or review["open"] or review["buttonsOpen"])
+
+
 def summary(root, state, blockers):
     report = state["final"]
     simple = state.get("plainReview")
@@ -128,6 +167,10 @@ def summary(root, state, blockers):
         result = ("Complete" if icon == "✓" else "Incomplete") if simple else f"{len(items)} of {len(ids)}"
         lines.append(f"| {label} | {icon} {result} |")
     lines.extend(f"| {label} | {'✓ Complete' if ok else '○ Incomplete'} |" for label,ok in table)
+    object_gaps = False
+    if "objectReview" in counts:
+        detail, object_gaps = object_summary(counts["objectReview"])
+        lines.extend(detail)
     visuals = comparisons(root,report,verified)
     if visuals:
         lines.extend(["","| Item | Approved | Implemented |","| --- | --- | --- |"])
@@ -136,6 +179,8 @@ def summary(root, state, blockers):
             lines.append(f"| {label} | ![Approved {label}]({ref}) | ![Implemented {label}]({actual}) |")
     if blockers:
         gaps = []
+        if object_gaps:
+            gaps.append("Some page objects need a style check. Your kept styles and exceptions still apply.")
         if len(verified) != len(ids):
             gaps.append("I could not verify every change against its approved example.")
         if not checks.get("security"):
@@ -164,7 +209,8 @@ def summary(root, state, blockers):
                       "", "**Next** — Finish the remaining local checks. Release stays on hold."])
         return "\n".join(lines) + prompt(RECHECK), RECHECK
     audit = state["approvals"]["2"]["bundle"].get("coverage",{})
-    concerns = "None found in the tested changes."
+    concerns = ("I can confirm only the objects with verified evidence." if object_gaps
+                else "None found in the tested changes.")
     if not correction and (audit.get("discoveryComplete") is False or any(audit.get(k)
             for k in ("blockedChecks","partialChecks","uninspectedChecks","unmappedConditions"))):
         concerns = "Some views were unavailable during the audit. This review covers only the approved changes."

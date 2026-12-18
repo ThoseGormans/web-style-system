@@ -233,6 +233,9 @@ def qa_blockers(bundle, selected):
                 for key, item in bundle["items"].items() if item.get("status") != "verified"]
     if not selected or counts.get("verified") != len(selected) or counts.get("total") != len(selected) or set(bundle["items"]) != set(selected):
         blockers.append("Verify each selected fix with passing tests and matching visual evidence.")
+    review = counts.get("objectReview")
+    if review is not None and (review.get("open") != 0 or review.get("scopeKnown") is not True):
+        blockers.append("Recheck the Phase 1 worksheet. Resolve missing objects and style differences before acceptance.")
     for name in ("pages", "consumers", "states"):
         scope = counts.get(name)
         if scope and scope.get("verified") != scope.get("selected"):
@@ -269,7 +272,9 @@ def handoff_scope(approval):
                 individualScopes=approval.get("decisionScopes", {}),
                 exceptions=sorted(set(approval.get("retainedExceptionIds", [])) |
                                   {key for row in rows if row["choice"] == "retained" for key in row["members"]}),
-                rejected=[key for row in rows if row["choice"] == "rejected" for key in row["members"]],
+                **({"keepCurrent": approval["keepCurrentIds"]} if approval.get("keepCurrentIds") else {}),
+                rejected=[key for row in rows if row["choice"] == "rejected" and not row.get("keepCurrent")
+                          for key in row["members"]],
                 deferred=[key for row in rows if row["choice"] == "deferred" for key in row["members"]])
 
 
@@ -840,12 +845,13 @@ def decision_queue(state, progress):
     intro = f"I have {total} style decision{'s' if total != 1 else ''} for your approval"
     intro += (" so far" if provisional else "") + (f" ({label})." if ids else ".")
     intro += (" Compare Current and Proposed to choose consistent styles. "
-              "Approve, reject or adjust by ID. You can change the batch size anytime.")
+              "Approve, keep current, reject or adjust by ID. You can change the batch size anytime.")
     summary = (f"{span or 'Review summary'} · {total} unique{' so far' if provisional else ''} · "
                f"{approved} approved · {len(pending)} remaining · {len(exceptions)+len(conflicts)} open exceptions")
     return dict(total=total, remaining=len(pending), display=display, provisional=provisional,
                 askPace=False, opening=intro, groupSize=size, summary=summary, approved=approved,
-                rejected=[k for k,d in register.items() if d["choice"] == "rejected"],
+                rejected=[k for k,d in register.items() if d["choice"] == "rejected" and not d.get("keepCurrent")],
+                kept=[k for k,d in register.items() if d.get("keepCurrent")],
                 exceptions=exceptions, conflicts=conflicts, comparisonBatches=page_groups, pageSize=page_size)
 
 
@@ -863,6 +869,7 @@ def reopen(state, key):
         if item["id"] in affected or affected.intersection(item["dependsOn"]):
             affected.add(item["id"])
             item["choice"] = "pending"
+            item.pop("keepCurrent", None)
     state.update(current=key, step="review", shown=None, final=None)
     state.pop("batch", None)
 
@@ -873,7 +880,8 @@ def decision_export(state):
     fields = ("id", "members", "choice", "scope", "terms", "dependsOn")
     history = [row for row in state["journal"] if row["phase"] == phase
                and row["event"]["type"] in ("choose", "choose-batch", "revise", "reopen")]
-    return {"schemaVersion": "guided-decisions/2", "phase": phase, "items": [{k: item[k] for k in fields} for item in state["decisions"].values()],
+    return {"schemaVersion": "guided-decisions/2", "phase": phase,
+            "items": [{k:item[k] for k in (*fields,"keepCurrent") if k in item} for item in state["decisions"].values()],
             "history": history}
 
 
@@ -964,11 +972,22 @@ def inspect(root, state, descriptor):
     return bundle
 
 
+def check_object_bindings(initial, candidate):
+    def observations(package):
+        return {r["id"]: {k:r.get(k) for k in ("objects", "pageId", "page", "state", "role", "viewport",
+                                                "system", "theme", "fixture", "scroll", "disposition")}
+                for r in package.get("inventory", []) if "objects" in r}
+    checked(observations(initial) == observations(candidate),
+            "Reconcile changed page objects and measurements before final approval.")
+
+
 def rules_for_final(state, bundle):
     checked(bundle["version"] != state["initial"]["version"], "Use a fresh reconciled package version.")
     checked(bundle["descriptor"]["folder"] != state["initial"]["descriptor"]["folder"], "Preserve the initial package folder.")
     checked(set(bundle["itemIds"]) == set(state["initial"]["itemIds"]), "Reconcile added or removed decisions before presenting the final package.")
     checked(bundle.get("decisionHistory") == decision_export(state), "The revised package must include the current decision register and history.")
+    if state["phase"] == 1:
+        check_object_bindings(state["initial"], bundle)
     checked(state["phase"] != 2 or bundle["descriptor"].get("plan"), "The reconciled audit needs its implementation plan.")
     if "proposalReview" in bundle:
         review.final_check(state, bundle)
@@ -1034,7 +1053,11 @@ def decision_card(root, state, event):
 def choose_item(root, state, event, shown, reply):
     item = state["decisions"][event["id"]]
     choice = event.get("choice")
-    if choice == "reject" and state["phase"] == 1:
+    if choice == "keep-current" and state["phase"] == 1:
+        checked(re.fullmatch(r"\s*(?:keep|preserve) (?:the )?current(?: (?:style|design))?(?:\s+" +
+                             re.escape(item["id"]) + r")?[.!\s]*", reply, re.I),
+                "Keep only the explicitly named or displayed current style.")
+    elif choice == "reject" and state["phase"] == 1:
         checked(re.fullmatch(r"\s*(?:reject|decline)(?:\s+" + re.escape(item["id"]) + r")?[.!\s]*", reply, re.I),
                 "Reject only the explicitly named or displayed proposal.")
     else:
@@ -1067,6 +1090,10 @@ def choose_item(root, state, event, shown, reply):
         checked(re.search(r"\b(?:keep|retain|preserve)\b", reply, re.I)
                 and not re.search(r"\b(?:no|not|never|don.t|cannot|can.t|unless|if)\b", reply, re.I),
                 "Record the owner's explicit choice to keep this exception.")
+    if choice == "keep-current":
+        # Decline the proposal without turning a kept baseline into an approved CSS rule.
+        item["keepCurrent"] = True
+        choice = "reject"
     item["choice"] = {"approve": "approved", "reject":"rejected", "defer": "deferred", "adjust": "adjust", "retain": "retained"}[choice]
     if "scope" in event:
         if state["initial"].get("proposalReview"):
@@ -1709,6 +1736,7 @@ def process(state, event, root, path=None):
                         updated["descriptor"]["folder"] != state["initial"]["descriptor"]["folder"],
                         "Rebuild in a fresh version.")
                 review.check_bindings(state, updated)
+                check_object_bindings(state["initial"], updated)
                 for other in state["decisions"].values():
                     checked(all(updated["items"].get(k) == v for k,v in other["expected"].items()),
                             "Reconcile changed terms across affected decisions.")
@@ -1769,6 +1797,10 @@ def process(state, event, root, path=None):
                     decisionScopes={m:accepted[m]["scope"] for m in ids}, bundle=state["final"],
                     retainedExceptionIds=[m for m in ids if accepted[m]["choice"] == "retained"],
                     selection=selection, advance=advance, reply=reply, messageRef=event["messageRef"])
+        if phase == 1:
+            kept = [key for d in state["decisions"].values() if d.get("keepCurrent") for key in d["members"]]
+            if kept:
+                state["approvals"]["1"]["keepCurrentIds"] = kept
         if phase == 1 and state.get("discovery"):
             conditions = event.get("conditions")
             plans = state["final"].get("proposalReview")
@@ -1904,11 +1936,40 @@ def active_approval(path, phase):
     return root, state["approvals"][str(phase)]
 
 
+def objects(path):
+    """Return a private, read-only view across phases. Never alter a sealed worksheet."""
+    from guided_packages import audit_seed, object_sheet
+    state = load(path)
+    root = project(state, path)
+    if "1" not in state["approvals"]:
+        bundle = state["final"] or state["initial"]
+        checked(bundle, "Build the Phase 1 pack first.")
+        verify_evidence(root, bundle)
+        sheet = object_sheet(root, bundle)
+        answers = {key:("keep-current" if d.get("keepCurrent") else d["choice"])
+                   for d in state["decisions"].values() for key in d["members"]}
+        for row in sheet["rows"]:
+            if row["decision"] != "exception":
+                row["decision"] = answers.get(row["styleId"], row["decision"])
+        sheet["finalApproval"] = False
+        return sheet
+    sheet = audit_seed(root, state["approvals"]["1"]).get("objectWorksheet")
+    checked(sheet, "This previous approval predates object tracking. Keep its original evidence.")
+    sheet["finalApproval"] = True
+    report = state["final"]
+    if report and report.get("phase") == 3 and "objectReview" in report["coverage"]:
+        verify_evidence(root, report)
+        model = read_json(safe_local_path(root, report["artifacts"]["build"]["path"]))
+        checked(model["objectWorksheetSha256"] == sheet["sha256"], "The implementation used another worksheet.")
+        sheet.update(review=model["coverage"]["objectReview"], results=model["objectResults"])
+    return sheet
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     for name in ("start", "next", "init", "event", "status", "dashboard", "instructions", "owner", "decisions",
-                 "approval", "stop", "quit", "pause", "resume"):
+                 "approval", "objects", "stop", "quit", "pause", "resume"):
         command = sub.add_parser(name)
         command.add_argument("state", type=Path)
         if name in ("init", "start"):
@@ -1949,6 +2010,8 @@ def main():
         state = load(path)
         checked(str(args.phase) in state["approvals"], "No final scope approval is recorded.")
         result = state["approvals"][str(args.phase)]
+    elif args.command == "objects":
+        result = objects(path)
     elif args.command == "decisions":
         result = decision_export(load(path))
     else:

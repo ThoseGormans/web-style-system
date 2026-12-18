@@ -88,27 +88,13 @@ def test_counts(cases):
             for status in ("passed", "failed", "skipped", "blocked", "deferred", "excluded", "uninspected")}
 
 
-def measure_pair(root, pair, rule, source, artifacts, raster_size, historical_selector):
-    """Check the report caption against the independent read-only measurement for this actual image."""
-    path = safe_local_path(root, pair.get("measurement"), {".json"})
-    capture = read_json(path)
-    scan_private(capture)
-    artifacts.add(path)
+def check_measurement(root, capture, source, raster_size):
+    """Use the same image, source and viewport checks for every measured page."""
     require(capture.get("sourceSha256") == source["sha256"], "Measurement belongs to another source checkpoint.")
-    require(capture.get("image", {}).get("path") == pair["actual"], "Measurement describes another image.")
     checked_file(root, capture["image"])
     require(capture.get("method") in ("authorized-ui", "disposable-local-fixture", "native-render")
             and capture.get("stateOrigin") == "application-flow", "Use an observed application state.")
-    context = pair["context"]
-    require(capture.get("context") == context, "Screenshot caption differs from the measured capture context.")
-    binding = capture["binding"]
-    require(binding.get("path") in source["files"], "Current binding is outside the scoped source checkpoint.")
-    contents = safe_local_path(root, binding["path"]).read_text(encoding="utf-8-sig").splitlines()
-    line = binding.get("line")
-    require(type(line) is int and 0 < line <= len(contents) and text(binding.get("anchor"))
-            and binding["anchor"] in contents[line - 1], "Stale source binding at the reported line.")
-    selector = pair.get("selector")
-    require(text(selector) and selector == binding.get("selector"), "Stale selector in the report caption.")
+    context = capture["context"]
     observations = capture["sample"]
     viewport = context["viewport"]
     require(observations.get("viewport") == viewport and observations.get("scroll") == context["scroll"],
@@ -122,7 +108,32 @@ def measure_pair(root, pair, rule, source, artifacts, raster_size, historical_se
             and frame["width"] > 0 and frame["height"] > 0
             and all(abs(raster_size[i] - frame[k] * scale) <= 1 for i, k in enumerate(("width", "height"))),
             "Image dimensions disagree with the capture's scale or bounds.")
+    return observations, scale, frame
+
+
+def measure_pair(root, pair, rule, source, artifacts, raster_size, historical_selector):
+    """Check the report caption against the independent read-only measurement for this actual image."""
+    path = safe_local_path(root, pair.get("measurement"), {".json"})
+    capture = read_json(path)
+    scan_private(capture)
+    artifacts.add(path)
+    require(capture.get("image", {}).get("path") == pair["actual"], "Measurement describes another image.")
+    context = pair["context"]
+    require(capture.get("context") == context, "Screenshot caption differs from the measured capture context.")
+    observations, scale, frame = check_measurement(root, capture, source, raster_size)
+    viewport = context["viewport"]
+    binding = capture["binding"]
+    require(binding.get("path") in source["files"], "Current binding is outside the scoped source checkpoint.")
+    contents = safe_local_path(root, binding["path"]).read_text(encoding="utf-8-sig").splitlines()
+    line = binding.get("line")
+    require(type(line) is int and 0 < line <= len(contents) and text(binding.get("anchor"))
+            and binding["anchor"] in contents[line - 1], "Stale source binding at the reported line.")
+    selector = pair.get("selector")
+    require(text(selector) and selector == binding.get("selector"), "Stale selector in the report caption.")
     objects = [o for o in observations["components"] if o["selector"] == selector]
+    if not objects and "buttonInventory" in observations:
+        from object_capture import buttons
+        objects = [o for o in buttons(observations) if o["selector"] == selector and o.get("bounds")]
     require(len(objects) == 1, "Current selector must resolve to the specific measured object.")
     obj = objects[0]
     native = capture["method"] == "native-render"
@@ -222,6 +233,12 @@ def report_summary(coverage):
         count = coverage[key]
         lines.append(f"{prefix} {key} verified: {count['verified']} of {count['selected']}")
     tests = coverage["automatedTests"]
+    if "objectReview" in coverage:
+        review = coverage["objectReview"]
+        lines.append(f"Buttons verified: {review['buttonsVerified']} of {review['buttons']}")
+        lines.append(f"Objects verified: {review['verified']} of {review['total']} ({review['open']} open)")
+        if not review["scopeKnown"]:
+            lines.append("Object coverage is incomplete.")
     lines.append(f"Automated tests passed: {tests['passed']} of {tests['recorded']} recorded")
     lines.append("Owner visual acceptance: " + coverage["ownerAcceptance"]["status"])
     lines.append("PDF pages inspected: see the final inspection receipt")
