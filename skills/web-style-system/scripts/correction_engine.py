@@ -32,6 +32,17 @@ def groups(data):
     return grouped
 
 
+def describe(summary,event,targets,original):
+    """Return only this run's decisions. Patches and grant details stay in the private journal."""
+    if summary is None or event['original']!=original:
+        return
+    row={key:event[key] for key in ('status','affected','reason','changes')}
+    row['rules']=sorted({check['ruleId'] for _,check in targets})
+    if event['status']=='rolledBack':
+        row['restorationVerified']=event['restorationVerified']
+    summary.append(row)
+
+
 def proposal(root,current,model,data,permission,key,targets):
     selector,prop=key
     require(selector and prop,'Identify a unique measured source declaration.')
@@ -72,14 +83,16 @@ def proposal(root,current,model,data,permission,key,targets):
     name=files[0]
     consumers={k for k,v in current['pages'].items() if name in v}
     require(pages==consumers,'Review every consumer and conflicting variant before a shared correction.')
+    hashes={p:sheet_hashes(root,current['pages'][p],name) for p in pages}
     for page,check in targets:
-        require(check.get('sheetHashes',{}).get(prop) in sheet_hashes(root,current['pages'][page],name),
+        require(check.get('sheetHashes',{}).get(prop) in hashes[page],
                 'Map the measured stylesheet to its exact local source.')
+    selected={c['id'] for _,c in targets}
     for page in data['pages']:
         for check in page['checks']:
             require((page['page'],check['ruleId']) not in active,'Review the exception on this consumer.')
-            if check['outcome']=='Match' and data['correctionSources'].get(check['id'],{}).get(prop)==selector:
-                raise ValueError('A matching sibling may depend on this declaration.')
+            if check['id'] not in selected and data['correctionSources'].get(check['id'],{}).get(prop)==selector:
+                raise ValueError('Review the sibling that also uses this declaration.')
     before=policy.source(root,name).read_bytes()
     require(sha256(before).hexdigest()==current['files'][name],'Source changed after capture.')
     specs={r['id']:r['rule'] for r in model['style']['rules']}
@@ -89,13 +102,15 @@ def proposal(root,current,model,data,permission,key,targets):
     return name,before,after,[dict(property=prop,**{'from':observed,'to':expected})]
 
 
-def process(root,home,config,plan,current,model,data,record,start):
+def process(root,home,config,plan,current,model,data,record,start,summary=None):
     permission=policy.current(root,home)
     if not model or not model.get('governance') or data['summary']['outcome']!=verify.ADJUST:
         return data,record,current
     initial=data['runId']
-    for key in list(groups(data)):
-        targets=groups(data).get(key)
+    grouped=groups(data)
+    # Never add new causes from a correction. Refresh remaining targets after each verified patch.
+    for key in tuple(grouped):
+        targets=grouped.get(key)
         if not targets:
             continue
         affected=sorted({page for page,_ in targets})
@@ -106,7 +121,8 @@ def process(root,home,config,plan,current,model,data,record,start):
             name,before,after,changes=proposal(root,current,model,data,permission,key,targets)
         except (ValueError,KeyError,TypeError,OSError) as error:
             reason=str(error) if type(error) is ValueError else 'Review incomplete scope or source evidence.'
-            transaction.skip(home,**meta,reason=reason)
+            event=transaction.skip(home,**meta,reason=reason)
+            describe(summary,event,targets,data['runId'])
             continue
 
         def guard():
@@ -134,22 +150,26 @@ def process(root,home,config,plan,current,model,data,record,start):
             evidence[fresh['runId']]=(fresh,entry,source)
             fixed={c['id'] for _,c in targets} if stage=='corrected' else set()
             selector,prop=key
+            active=exceptions(new_model['governance'])
             mapped=all(fresh['correctionSources'].get(c['id'],{}).get(prop)==selector
                        and c.get('sheetHashes',{}).get(prop) in sheet_hashes(root,source['pages'][p['page']],name)
                        for p in fresh['pages'] for c in p['checks'] if c['id'] in fixed)
             passed=(mapped and complete(fresh) and consistent(data['checks'],fresh['checks'],fixed)
                     and not fresh['summary']['coverageGaps'] and not fresh['summary']['fitConcerns']
                     and verify.correction_evidence(home,data['runId'])==data
-                    and not any((p,c['ruleId']) in exceptions(new_model['governance']) for p,c in targets))
+                    and not any((p,c['ruleId']) in active for p,c in targets)
+                    and (stage=='restored' or verify.hooks.pref(root,config['file'])['status']=='enabled'))
             return dict(run=fresh['runId'],passed=passed)
 
         event=transaction.execute(root,home,**meta,file=name,before=before,after=after,changes=changes,
                                   guard=guard,verify=recheck)
+        describe(summary,event,targets,data['runId'])
         if event['status'] in ('verified','rolledBack'):
             require(event.get('restored') in evidence or event.get('corrected') in evidence,
                     'Interrupted publication. Reconcile the correction history before retrying.')
         if event['status']=='verified':
             data,record,current=evidence[event['corrected']]
+            grouped=groups(data)
         elif event['status']=='rolledBack':
             require(event['restored'] in evidence,'Restored source requires a fresh manual review.')
             data,record,current=evidence[event['restored']]

@@ -384,9 +384,10 @@ def run(root,home,config,trigger,full=False,observe=False,turn=None,continuation
     data,record=measure(root,home,config,trigger,full,start,plan,current,model,problem,edit,last,
                         correction or recovering)
     first_pass=data["summary"]["outcome"]==PASS
+    corrections=[]
     if correction:
         from correction_engine import process
-        data,record,current=process(root,home,config,plan,current,model,data,record,start)
+        data,record,current=process(root,home,config,plan,current,model,data,record,start,corrections)
         edit=data["impact"]
         require(snapshot(root,config)[1]==current,"Source changed during correction. Review the pending edit.")
         if saved["pending"]!=edit:
@@ -414,7 +415,10 @@ def run(root,home,config,trigger,full=False,observe=False,turn=None,continuation
             pass
     from verify_reports import dashboard
     dashboard(home,attempt=edit["id"])
-    return brief(data)
+    result=brief(data)
+    if corrections:
+        result["correctionSummary"]=corrections
+    return result
 
 
 def measure(root,home,config,trigger,full,start,plan,current,model,problem,edit,last,correction=False):

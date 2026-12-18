@@ -302,7 +302,7 @@ def execute(root, home, *, edit, cause, rule, file, before, after, original, aff
                     'Editor changed the source.')
             if grant['mode'] == 'preview':
                 return save(home, rows, row, status='preview', patchMs=elapsed(start),
-                            reason='Review the patch and all affected views. Restore the original if recheck fails.')
+                            reason='Preview only. Review the proposed change and affected views. No CSS was changed.')
             staged = artifact(home,row,'stage')
             vs.atomic(staged, after)
             staged.chmod(row['sourceIdentity'][-1])

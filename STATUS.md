@@ -1,5 +1,12 @@
 # Web Style System development status
 
+## V11.3 · Scoped CSS corrections | Built and tested
+
+- correction_engine.py checks every consumer before a correction. A new opt-out during a recheck causes rollback.
+- correction_transaction.py and verify.py return the rules, changed values, affected views and restoration status for this run.
+- tests/correction_pipeline_test.py adds scope, preview, rollback, interrupted work and shared declaration checks.
+- 89 correction and verification tests passed. 3 Windows-only transaction cases could not run on Linux.
+
 ## V11.3 · Phase 4 dashboard | Built and tested
 
 - verify_phase4.py separates complete comparisons from attempts and tracks automatic coverage, measured matches, timing and confirmed restorations.

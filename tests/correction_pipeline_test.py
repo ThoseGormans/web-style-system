@@ -132,6 +132,10 @@ class Pipeline(Command):
         self.assertFalse(event['attempted'])
         self.assertIn('consumer',event['reason'])
         self.assertIn('14px',self.header.read_text())
+        summary,=result['correctionSummary']
+        self.assertEqual(summary['status'],'skipped')
+        self.assertEqual(summary['changes'],[])
+        self.assertIn('consumer',summary['reason'])
 
     def test_rollback_receipt_survives_publication_interruption(self):
         import correction_engine
@@ -186,11 +190,15 @@ class Pipeline(Command):
         first=verify.correction_evidence(self.home,events[0]['original'])
         self.assertEqual(first['summary']['counts']['Adjust'],3)
         self.assertEqual(events[0]['corrected'],result['runId'])
+        summary,=result['correctionSummary']
+        self.assertEqual(summary['status'],'verified')
+        self.assertEqual(summary['affected'],['orders','returns','shipments'])
         lookup=runpy.run_path(str(SCRIPTS/'local-result.py'))['current_result']
         self.assertEqual(lookup(self.root,self.home)['runId'],result['runId'])
         before=self.header.stat().st_mtime_ns
         repeat=verify.run(self.root,self.home,self.config,'Stop',turn='ordinary')
         self.assertTrue(repeat['reused'])
+        self.assertNotIn('correctionSummary',repeat)
         self.assertEqual(repeat['runId'],result['runId'])
         self.assertEqual(self.header.stat().st_mtime_ns,before)
         self.assertEqual(self.calls,6)
@@ -240,7 +248,24 @@ class Pipeline(Command):
         with patch.object(verify.browser,'capture',side_effect=self.measure):
             result=verify.run(self.root,self.home,self.config,'Stop',turn='unrelated')
         self.assertEqual(result['counts']['Adjust'],3)
+        self.assertNotIn('correctionSummary',result)
         self.assertIn('14px',self.header.read_text())
+
+    def test_opt_out_during_automatic_recheck_restores_original(self):
+        normal=self.measure
+        def disable(*args):
+            if self.calls==3:
+                self.assertIn('16px',self.header.read_text())
+                verify.hooks.pref(self.root,self.config['file'],'disable')
+            return normal(*args)
+        self.measure=disable
+        result=self.check('automatic')
+        self.assertEqual(verify.hooks.pref(self.root,self.config['file'])['status'],'disabled')
+        self.assertIn('14px',self.header.read_text())
+        self.assertEqual(result['counts']['Adjust'],3)
+        summary,=result['correctionSummary']
+        self.assertEqual(summary['status'],'rolledBack')
+        self.assertTrue(summary['restorationVerified'])
 
     def test_read_only_and_disabled_do_not_write(self):
         policy.configure(self.root,self.home,'automatic',['TABLE-01'],['site/header.css'])
@@ -281,6 +306,34 @@ class Pipeline(Command):
         self.assertIn('14px',self.header.read_text())
         from correction_transaction import history
         self.assertEqual(history(self.home)[0]['status'],'preview')
+        summary,=result['correctionSummary']
+        self.assertEqual(set(summary),{'status','affected','rules','reason','changes'})
+        self.assertEqual(summary['status'],'preview')
+        self.assertEqual(summary['rules'],['TABLE-01'])
+        self.assertEqual(summary['affected'],['orders','returns','shipments'])
+        self.assertEqual(summary['changes'],[{'property':'font-size','from':'14px','to':'16px'}])
+        self.assertEqual(self.calls,3)
+
+    def test_same_declaration_cannot_change_a_sibling_with_multiple_differences(self):
+        from copy import deepcopy
+        from correction_engine import groups, proposal
+        result=self.check('preview')
+        data=verify.correction_evidence(self.home,result['runId'])
+        _,current,model,_=verify.snapshot(self.root,self.config)
+        grant=policy.current(self.root,self.home)
+        page=data['pages'][-1]
+        sibling=deepcopy(page['checks'][0])
+        sibling['id']='sibling'
+        sibling['differences'].append('color')
+        sibling['expected']['color']='rgb(0, 0, 0)'
+        sibling['observed']['color']='rgb(1, 1, 1)'
+        data['correctionSources']['sibling']={'font-size':'th'}
+        page['checks'].append(sibling)
+        page['comparisons'].append(dict(page['comparisons'][0],check='sibling'))
+        data['checks'].append(sibling)
+        key=('th','font-size')
+        with self.assertRaisesRegex(ValueError,'sibling'):
+            proposal(self.root,current,model,data,grant,key,groups(data)[key])
 
     def test_correct_value_from_another_sheet_is_rolled_back(self):
         normal=self.measure
@@ -313,6 +366,7 @@ class Pipeline(Command):
         self.assertEqual(event['status'], 'rolledBack')
         self.assertFalse(event['restorationVerified'])
         self.assertEqual(result['counts']['Unverified'], 3)
+        self.assertFalse(result['correctionSummary'][0]['restorationVerified'])
 
     def test_failed_recheck_restores_original(self):
         normal=self.measure
@@ -331,6 +385,24 @@ class Pipeline(Command):
 
 
 class SiblingChecks(Command):
+    def test_one_shared_preview_names_each_rule_once_and_ignores_prior_runs(self):
+        from correction_engine import groups,describe
+        data={'pages':[],'correctionSources':{}}
+        for page,rule in [('one','title'),('two','title'),('three','subtitle')]:
+            row=dict(id=page+':'+rule,ruleId=rule,differences=['font-size'],outcome='Adjust')
+            data['pages'].append(dict(page=page,checks=[row]))
+            data['correctionSources'][row['id']]={'font-size':'.heading'}
+        targets,=groups(data).values()
+        summary=[]
+        event=dict(original='current',status='preview',reason='Preview only.',affected=['one','three','two'],
+                   changes=[{'property':'font-size','from':'14px','to':'16px'}],
+                   patch='private',permission='private',file='private')
+        describe(summary,event,targets,'other')
+        self.assertEqual(summary,[])
+        describe(summary,event,targets,'current')
+        self.assertEqual(summary[0]['rules'],['subtitle','title'])
+        self.assertNotIn('private',json.dumps(summary))
+
     def test_approved_sibling_improvement_and_regression(self):
         from correction_engine import consistent
         first=dict(id='footer',context={},expected={'flex-direction':'row'},selector='footer',ruleId='Actions',outcome='Adjust',observed={'flex-direction':'column'})
