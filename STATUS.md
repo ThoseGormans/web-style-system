@@ -1,5 +1,13 @@
 # Web Style System development status
 
+## V11.3 · Affected page performance | Built and tested
+
+- verify_state.py parses identical sources once per snapshot and traces shared inputs once per distinct dependency set.
+- Ambiguous imports, dynamic calls and missing Sass dependencies stay visible. Approval checks compare every recorded digest.
+- tests/v113_performance_test.py adds dependency and cache checks. tests/v113_performance.py compares identical results across 12 paired runs.
+- 126 tests passed. Local medians on 500 view variants changed from 40.656 to 26.698 ms for inventory, 1.385 to 0.290 ms for impact and 39.710 to 4.494 ms for approval validation.
+- The timing trial excludes rendering and editor delivery.
+
 ## V11.3 · Scoped CSS corrections | Built and tested
 
 - correction_engine.py checks every consumer before a correction. A new opt-out during a recheck causes rollback.

@@ -20,7 +20,8 @@ CODE = {".html", ".htm", ".js", ".mjs", ".ts", ".tsx", ".jsx", ".vue", ".svelte"
         ".css", ".scss", ".sass", ".less", ".astro", ".hbs", ".jinja", ".mdx"}
 ASSETS={".woff",".woff2",".ttf",".otf",".eot",".ico",".png",".jpg",".jpeg",".webp",".gif",".avif"}
 EXT = sorted(CODE | {".json", ".svg"} | ASSETS)
-LINK = re.compile(r"""(?:\b(?:src|href)\s*=\s*|\b(?:import|export|from|require|include|@use)\s*\(?\s*)["']([^"']+)["']|url\(\s*['"]?([^'")\s]+)""",re.I)
+LINK = re.compile(r"""(?:\b(?:src|href)\s*=\s*|@(?:use|forward|import)\s*|\b(?:import|export|from|require|include)\s*\(?\s*)["']([^"']+)["']|url\(\s*['"]?([^'")\s]+)""",re.I)
+DYNAMIC = re.compile(r"""\b(?:import|require)\s*\((?!\s*(?:"[^"\r\n]*"|'[^'\r\n]*')\s*[,)])""")
 
 
 def require(ok, message):
@@ -242,13 +243,20 @@ def standard(root,plan):
     require(len({r["id"] for r in style["rules"]})==len(style["rules"]), "Duplicate approved rule ID.")
     extended={r['id'] for r in style['rules'] if
               {'visual','accessibility','actionGroup','listControls'}.intersection(r.get('rule',{}))}
+    # Reuse hashes only within this validation. Compare every recorded digest separately.
+    hashes={}
+    def reference_hash(name):
+        image=local(root,name)
+        if name not in hashes:
+            hashes[name]=file_hash(image)
+        return hashes[name]
     for rule_id,items in model["references"].items():
         for item in items:
             img=item["image"]
             for offset,extra in item.get("scrollImages",{}).items():
                 require(re.fullmatch(r"[0-9]+",offset),"Invalid scroll offset.")
                 try:
-                    actual=file_hash(local(root,extra["path"]))
+                    actual=reference_hash(extra["path"])
                 except (OSError,ValueError):
                     actual=None
                 if actual!=extra["sha256"]:
@@ -257,13 +265,13 @@ def standard(root,plan):
             if rule_id in extended:
                 # A missing picture invalidates reuse. Independent measurements still apply.
                 try:
-                    actual=file_hash(local(root,img["path"]))
+                    actual=reference_hash(img["path"])
                 except (ValueError,OSError):
                     actual=None
                 if actual!=img["sha256"]:
                     item["unavailable"]=True
             else:
-                require(file_hash(local(root,img["path"]))==img["sha256"],"Reference digest changed.")
+                require(reference_hash(img["path"])==img["sha256"],"Reference digest changed.")
     return model
 
 
@@ -276,27 +284,48 @@ def branch(root):
     return git("symbolic-ref","--short","-q","HEAD") or git("rev-parse","--verify","HEAD") or "unknown"
 
 
-def dependency(name,raw,files,sources):
+def dependency(name,raw,files,sources,*,gaps=None,stylesheet=False):
     raw=re.split("[?#]",raw)[0]
     if not raw or raw.startswith(("data:","http:","https:","//")):
         return None
     candidates = [posixpath.normpath(posixpath.join(posixpath.dirname(name),raw))]
     if raw.startswith("/"):
-        candidates=[posixpath.join(s,raw.lstrip("/")) for s in sources]
+        candidates=[posixpath.join(s,posixpath.normpath(raw).lstrip("/")) for s in sources]
+    if stylesheet and name.endswith((".scss",".sass")):
+        for item in tuple(candidates):
+            folder,base=posixpath.split(item)
+            if not base.startswith("_"):
+                candidates.append(posixpath.join(folder,"_"+base))
+    matches={}
     for item in candidates:
         if item in files:
-            return item
+            matches[item]=None
+            continue
         for ext in EXT:
-            for suffix in [ext,"/index"+ext]:
+            for suffix in (ext,"/index"+ext):
                 if item+suffix in files:
-                    return item+suffix
-    return None
+                    matches[item+suffix]=None
+    if gaps is not None and len(matches)>1:
+        gaps.add(name)
+        return None
+    return next(iter(matches),None)
+
+
+def source_links(raw):
+    """Keep first occurrence order and retain unresolved dynamic calls as coverage gaps."""
+    src=raw.decode("utf-8",errors="replace").replace("\r\n","\n").replace("\r","\n")
+    links={}
+    for match in LINK.finditer(src):
+        path=match[1] or match[2]
+        if not path.startswith(("http:","https:","data:")):
+            links[re.split("[?#]",path,1)[0],match[0].startswith("@")]=None
+    return tuple(links),bool(DYNAMIC.search(src))
 
 
 def snapshot(root,plan):
     """Hash actual working bytes including untracked inputs. Do not read credentials or generated evidence."""
     files,edges,gaps={}, {},set()
-    references={}
+    references,parsed={},{}
     def inspect_file(path):
         name=path.relative_to(root).as_posix()
         if name in files:  # Overlapping source folders describe the same input.
@@ -306,11 +335,12 @@ def snapshot(root,plan):
             return
         # Bind dependencies to exactly the bytes hashed, even during an edit.
         raw=path.read_bytes()
-        files[name]=hashlib.sha256(raw).hexdigest()
-        src=raw.decode("utf-8",errors="replace").replace("\r\n","\n").replace("\r","\n")
-        links=(m[1] or m[2] for m in LINK.finditer(src))
-        references[name]=[link for link in links if not link.startswith(("http:","https:","data:"))]
-        if re.search(r"""(?:import|require)\s*\(\s*[^'"\s]""",src):
+        fingerprint=files[name]=hashlib.sha256(raw).hexdigest()
+        # Identical bytes have the same literal links. Resolve them relative to each source.
+        if fingerprint not in parsed:
+            parsed[fingerprint]=source_links(raw)
+        references[name],dynamic=parsed[fingerprint]
+        if dynamic:
             gaps.add(name)
 
     def scan(directory):
@@ -331,29 +361,35 @@ def snapshot(root,plan):
                 inspect_file(path)
     for source in plan["source"]:
         scan(local(root,source))
+    parsed.clear()
     for name in files:
         edges[name]=[]
-        for raw in references.pop(name,()):
-            target=dependency(name,raw,files,plan["source"])
-            if target:
+        for raw,sheet in references.pop(name,()):
+            target=dependency(name,raw,files,plan["source"],gaps=gaps,stylesheet=sheet)
+            if target and (not sheet or target.lower().endswith((".css",".scss",".sass",".less"))):
                 edges[name].append(target)
-            elif raw.startswith(("./","../")) or (PurePosixPath(raw).suffix.lower() in EXT and not raw.endswith(".html")):
+            elif sheet or raw.startswith(("./","../")) or (PurePosixPath(raw).suffix.lower() in EXT and not raw.endswith(".html")):
                 gaps.add(name)
-    pages={}
+    pages,trees={},{}
     for p in plan["pages"]:
-        queue=[[name] for name in [p["file"],*p.get("dependencies",[])]]
-        paths={}
-        for chain in queue:
-            name=chain[-1]
-            if name in paths:
-                continue
-            paths[name]=chain
+        roots=(p["file"],*p.get("dependencies",[]))
+        if roots in trees:
+            pages[p["id"]]={name:chain.copy() for name,chain in trees[roots].items()}
+            continue
+        # Discover each input once, keeping the first shortest chain even with cycles.
+        paths={name:[name] for name in roots}
+        queue=list(paths)
+        for name in queue:
             if name not in files:
                 gaps.add(name)
-            queue.extend(chain+[x] for x in edges.get(name,()))
-        pages[p["id"]]=paths
+            for child in edges.get(name,()):
+                if child not in paths:
+                    paths[child]=paths[name]+[child]
+                    queue.append(child)
+        pages[p["id"]]=trees[roots]=paths
+    registered={p["file"] for p in plan["pages"]}
     for name in files:
-        if name.endswith((".html",".htm")) and name not in {p["file"] for p in plan["pages"]}:
+        if name.endswith((".html",".htm")) and name not in registered:
             gaps.add(name)
     index={}
     if (root/".git").exists():
@@ -399,8 +435,8 @@ def impact(old,new):
     affected={}
     mapped=set()
     for key,paths in new["pages"].items():
-        known={**old["pages"].get(key,{}),**paths}
-        chains=[known[file] for file in delta if file in known]
+        prior=old["pages"].get(key,{})
+        chains=[paths[file] if file in paths else prior[file] for file in delta if file in paths or file in prior]
         mapped.update(c[-1] for c in chains)
         if chains or invalidate:
             affected[key]=chains
