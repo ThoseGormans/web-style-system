@@ -143,10 +143,11 @@ def recover_test_counts(root, report):
     """Read a verified pre-summary report in memory, leaving its signed inputs unchanged."""
     counts = report.get("coverage", {})
     descriptor = report["descriptor"]
-    if "tests" in counts or not report.get("sourceSha256") or not descriptor.get("testResults"):
+    if ("tests" in counts and "requiredChecks" in counts) or not report.get("sourceSha256") or not descriptor.get("testResults"):
         return
     cases = implementation.inspect_tests(root, descriptor, {"sha256": report["sourceSha256"]}, set())
-    report["coverage"]["tests"] = implementation.test_counts(cases)
+    counts["tests"] = implementation.test_counts(cases)
+    counts["requiredChecks"] = implementation.required_checks(cases)
 
 
 def verify_frozen(root, approval):
@@ -271,7 +272,9 @@ def implementation_seed(root, approval):
                 decisionScopes=approval.get("decisionScopes", {}), handoff=bundle["artifacts"]["handoff"],
                 plan=bundle["artifacts"]["plan"], instructions="Implement only the listed IDs, within the intersection "
                 "of each plan row's scope, its individual decision scope and the final scope. The attached reports "
-                "can describe a broader plan. Stop dependent work if the intersection is unclear.")
+                "can describe a broader plan. Stop dependent work if the intersection is unclear. "
+                "Follow references/phase3-summary.md. Apply approved styles locally and verify actual renders. "
+                "Correct differences, rerun regression and security checks. Never commit, push, merge or deploy.")
 
 
 def compare_rasters(base, reference, current, context, references, differences):
@@ -481,7 +484,8 @@ def implementation_inputs(root, descriptor, style_approval, approval, files, *, 
             "List the outstanding project QA requirements as nonempty reasons.")
     if progress is not None:
         # The ledger and tests are already hashed. Keep the existing report identity format.
-        progress.update(tests=implementation.test_counts(cases), qaBlockers=blockers)
+        progress.update(tests=implementation.test_counts(cases), qaBlockers=blockers,
+                        requiredChecks=implementation.required_checks(cases))
     captions, conditions = [], []
     for key in ("testEvidence", "visualEvidence"):
         require(isinstance(descriptor.get(key), list) and descriptor[key], f"Supply results or documented gaps for {key}.")
@@ -571,7 +575,8 @@ def inspect_implementation(root, descriptor, folder, files, style_approval, appr
     for key, path in (("build", build), ("pdf", pdf), ("handoff", handoff)):
         files[key] = artifact(root, path)
     return dict(items=findings, version=descriptor["version"], decisionHistory=[], sourceSha256=model["sourceSha256"],
-                coverage=dict(model["coverage"], tests=progress["tests"]), qaBlockers=progress["qaBlockers"],
+                coverage=dict(model["coverage"], tests=progress["tests"], requiredChecks=progress["requiredChecks"]),
+                qaBlockers=progress["qaBlockers"],
                 pdfComparisons=pdf_checks,
                 environment=descriptor["environment"], releaseScope=descriptor["releaseScope"])
 
@@ -662,6 +667,9 @@ def main():
         revision = load(args.checkpoint)["revision"]
         root, approval = active_approval(args.checkpoint, args.phase - 1)
         payload = audit_seed(root, approval) if args.phase == 2 else implementation_seed(root, approval)
+        if args.phase == 3:
+            payload["editIds"] = load(args.checkpoint).get("correctionIds", approval["ids"])
+            payload["instructions"] += " Only edit editIds. Recheck all selected fixes and shared consumers."
         with lock(args.checkpoint):
             require(load(args.checkpoint)["revision"] == revision, "Checkpoint changed during preparation; check stop status.")
             write_json(args.out, payload)

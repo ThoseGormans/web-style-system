@@ -369,6 +369,53 @@ class PackageTests(unittest.TestCase):
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode,0,result.stderr)
         self.assertEqual(gp.read_json(new_input), gp.read_json(impl/"implementation-inputs.json"))
+        # Exercise the real checkpoint, measured pair, PDF inspection and missing security evidence.
+        path = self.root/"review-state.json"
+        state = guided.init(path,self.root,self.style["by"])
+        state.update(phase=3,step="implement",approvals={"1":self.style,"2":audit_approval})
+        guided.store(path,state)
+        def event(kind, **values):
+            return guided.apply(path,dict(type=kind,atRevision=guided.load(path)["revision"],**values))
+        missing = event("finish",bundle=desc3)
+        self.assertFalse(missing["qa"]["eligible"])
+        self.assertIn("Security",guided.owner_message(path))
+        event("recheck",reason="Finish the missing security and regression checks")
+        earlier = impl,pdf,desc3
+        impl = self.root/"checked"
+        impl.mkdir()
+        pdf = impl/"IMPLEMENTATION-REVIEW.pdf"
+        desc3 = dict(desc3,folder="checked",version="v4",inspection="checked/review/inspection.json",
+                     testResults="checked/tests.json",testEvidence=list(desc3["testEvidence"]))
+        for purpose in ("security","regression"):
+            proof = impl/(purpose+".txt")
+            proof.write_text("Simulated test output for "+purpose)
+            receipt = gp.artifact(self.root,proof)
+            desc3["testEvidence"].append(receipt["path"])
+            tests.append(dict(id=purpose,kind="automated",purpose=purpose,status="passed",
+                              result="Fictional test case",evidence=receipt))
+        gp.write_json(impl/"tests.json",results)
+        report()
+        ready = event("finish",bundle=desc3)
+        self.assertEqual(ready["step"],"implementation-review")
+        self.assertFalse(ready["qa"]["eligible"])
+        message = guided.owner_message(path)
+        self.assertIn("Action label",message)
+        self.assertIn("reference.png",message)
+        self.assertIn("actual.png",message)
+        self.assertIn("sample data",message)
+        self.assertNotIn("fixture.css",message)
+        self.assertNotIn(".pdf",message)
+        self.assertFalse(guided.owner_message(path))
+        proof.write_text("Edited test output")
+        self.assertIn("evidenceIssue",guided.status(path))
+        with self.assertRaises(ValueError):
+            event("accept",reply="Yes",messageRef="stale")
+        proof.write_text("Simulated test output for regression")
+        accepted = event("accept",reply=message.split("~~~")[1].strip(),messageRef="approved-local")
+        self.assertFalse(accepted["qa"]["eligible"], "A simulated result cannot authorize real delivery.")
+        self.assertIn("Phase 4",accepted["continuation"]["ownerReply"])
+        self.assertEqual(guided.load(path)["approvals"],state["approvals"])
+        impl,pdf,desc3 = earlier
         original = pdf.read_bytes()
         pdf.write_bytes(original + b"\n% fictional post-inspection edit\n")
         with self.assertRaisesRegex(ValueError, "different PDF"):

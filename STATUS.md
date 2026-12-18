@@ -1,4 +1,22 @@
 # Web Style System development status
+## Phase 3 and phase handoffs | Built and tested on develop from 4876dbe
+
+- scripts/guided.py separates local verification, owner acceptance, corrections and the Phase 4 invitation. It never performs release operations.
+- scripts/phase3_review.py selects up to 2 inspected image pairs, reports material limits and restricts release prompts to eligible test destinations.
+- scripts/guided_packages.py limits correction edits to the requested items while retaining full verification scope.
+- scripts/implementation_evidence.py derives required regression and security results from the source-bound test record.
+- scripts/phase2_review.py supplies safe follow-up prompts for read-only and empty reviews. Authorized implementation stays local.
+- SKILL.md, agents/openai.yaml, README.md, REQUIREMENTS.md and docs/BEGINNERS-GUIDE.md explain the owner experience.
+- references/phase3-summary.md, phase2-summary.md, guided.md, guided-records.md and workflow.md describe the exact review sequence.
+- references/apply.md, implementation-evidence.md and release.md retain private evidence and separate local approval from release authorization.
+- templates/PHASE-COMPLETION.md, START-STYLE-REVIEW.md, START-IMPLEMENTATION.md and START-RELEASE.md identify the next permitted action.
+- tests/phase3_review_test.py, guided_test.py and guided_packages_test.py exercise approval boundaries, recovery, scoped corrections and verified pairs.
+- tests/implementation_evidence_test.py checks a measured mismatch and correction. tests/assistant_install.test.mjs checks the installed review resources.
+- Corrections included an early delivery question, missing security evidence, missing image pairs and a release prompt that missed a local-only restriction.
+- Final affected suites on Linux passed 203 Python and 57 Node tests with no skips. The staged credential scan found no matches.
+- All 34 documentation links on changed lines resolved. The controller rejected changed security evidence and held the release invitation.
+- The end-to-end example used disposable data, measured sample records and simulated inspections. No live application or human acceptance was tested.
+- No application commit, push, merge or deployment occurred. Previous native editor delivery remains unverified.
 ## Phase 2 | Built and tested on develop from 72aac57
 
 - scripts/phase2_review.py prepares the approved standards table, plain coverage limits and one scoped decision.

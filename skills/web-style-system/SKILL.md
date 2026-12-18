@@ -56,12 +56,12 @@ Read [workflow.md](references/workflow.md). Use [guided review](references/guide
 1. For Phase 1, give the owner the whole package before asking for a choice.
 2. For Phase 1, finish discovery and [validate every occurrence](references/phase1-bulk.md) before asking. Group equivalent choices once. Present [the first recommendations](templates/GUIDED-DECISION.md#phase-1-opening) immediately. Default to 100 unique decisions and 25 page comparisons per group. Remember changes to either size. Follow every answer with progress and the next available group. Keep the decision ID, recommendation and scope consistent across chat, reports and saved records.
 3. Rebuild the Phase 1 package with the recorded decisions for final approval.
-4. At other phase boundaries, including single-phase tasks and recovery, give the [owner handoff](references/workflow.md#owner-handoff) **in the same response** as the results. State what finished and was approved, the next phase, purpose, deliverables and recommendation. Use the verified checkpoint’s ownerReply. When permission is missing, show **Continue in this chat** with the exact short reply and **Start a new chat or switch assistants** with the linked current full prompt. Recommend one route and explain that either suffices. Do not paste both prompts or offer either on an authorized transition. Links alone are incomplete.
+4. End **every phase** with the completed work, what happens next and the exact ready-to-copy prompt. Use the [owner handoff](references/workflow.md#owner-handoff). Never require a second reply to start authorized work.
 5. Start already authorized work immediately. Never ask the owner to paste the prompt to unlock work they authorized. Otherwise explain the specific missing permission and offer the scoped request now. Respect stop or quit first. Deployment requires its own explicit grant.
 
-Stop, pause or quit in chat or steering interrupts any mode. Save the checkpoint and wait for explicit resume. On Phase 2 resume, continue privately from the last verified check. For other phases, show the current phase, last decision and next allowed action. Reuse verified work and identify stale evidence before relying on it.
+Stop, pause or quit in chat or steering interrupts any mode. Save the checkpoint and wait for explicit resume. On Phase 2 or 3 resume, continue privately from the last verified check. For other phases, show the current phase, last decision and next allowed action. Reuse verified work and identify stale evidence before relying on it.
 
-Phase 1 defines styles, Phase 2 audits their use, Phase 3 implements approved local fixes, and Phase 4 documents a separately authorized release. Keep the Phase 2 PDF and handoff internal unless requested. The default format-only Phase 1 PDF is **CSS Format Review**; component alignment uses **Visual Style Standard**. Both use `STYLE-STANDARD` filenames. Lead with actual rendered objects and specimens. Show button-only crops without page chrome.
+Phase 1 defines styles, Phase 2 audits their use, Phase 3 implements approved local fixes, and Phase 4 documents a separately authorized release. Keep the detailed Phase 2 and Phase 3 reports internal unless requested. The default format-only Phase 1 PDF is **CSS Format Review**; component alignment uses **Visual Style Standard**. Both use `STYLE-STANDARD` filenames. Lead with actual rendered objects and specimens. Show button-only crops without page chrome.
 
 | Mode | Result | Read |
 | --- | --- | --- |
@@ -100,11 +100,11 @@ Use labeled rows and text for status. Keep technical evidence in the appendix an
 
 Keep Phase 2 progress internal. Record reviewed versus required checks, blocked checks, open decisions and verified versus selected fixes. Separate tests passed, failed and skipped from PDF pages inspected and owner acceptance. Mark unknown counts as unknown. Keep partial coverage visible and list approved exclusions separately.
 
-Phase 3 produces `IMPLEMENTATION-REVIEW.pdf`, a finding-status ledger and `AI-RELEASE-PROMPT.md`.
+**Phase 3 uses the [local implementation review](references/phase3-summary.md).** Apply all approved changes within the recorded selection. Preserve prior approvals, exceptions and limits. Complete local implementation, visual comparisons, corrections, tests, security checks and regression tests independently. Never commit, push, merge or deploy during Phase 3.
 
-Keep the report available when QA is blocked. Lead with the missing evidence and next corrective step, including when 0 of 1 selected fixes are verified. Report completion gives no QA clearance or owner acceptance.
+Combine any unavoidable questions once after independent work. Present one short summary with completion indicators, important concerns and selected approved versus implemented images. For a correction, test the full scope and show only the corrected items. Preserve the inspected report, ledger and evidence privately.
 
-Apply the target project’s QA rules. Only when eligible, show the exact version, full release scope and named QA environment. Check separate release authority for this exact version, scope and environment. Ask only if missing.
+Wait for explicit local acceptance. Immediately explain Phase 4 and provide the filled authorization prompt in the same response. Never interpret acceptance as release permission. When checks remain open, explain the limit and offer the safe recovery prompt.
 
 Phase 4 produces `RELEASE-HANDOFF.pdf` with observed source/deployment identity, permitted availability checks, exclusions and remaining owner review, plus `AI-CONTINUATION-PROMPT.md`. New handoffs use `AI-*` names; existing `CODEX-*` counterparts remain accepted as described in the compatibility guidance. A fictional release example must say **Simulated - not deployed**, with no invented deployment evidence. See the [phase templates](templates/START-STYLE-REVIEW.md).
 
@@ -165,7 +165,7 @@ Approve the intended visual direction and concrete change plan before modifying 
 
 General design heuristics and optional named plugin advice are advisory. Record availability and what was actually consulted; do not install a plugin, upload material or convert a website to native iOS merely to obtain advice. The preservation contract takes precedence over those suggestions.
 
-Use the existing designated branch while defining the style or auditing pages. Phase 3 records the branch required for implementation/impact validation; when a new branch is requested or required, agree its baseline/name and obtain explicit approval under the project's branch policy before creating it. Do not infer permission to commit, push, open a PR, add Actions, or deploy from invoking this skill. Follow any existing authorization for the specific operation.
+Use the existing designated branch. Leave application changes local throughout Phase 3. Apply the target project's release safeguards in Phase 4.
 
 ## Required visual verification
 
@@ -173,6 +173,6 @@ Compare the supplied or latest approved reference with the actual component at a
 
 If observable mismatches remain during authorized implementation, fix within that scope, recapture, and compare. In read-only Verify mode, report them and prepare the fix handoff without editing the application. Show the project owner or designated design approver both views together, clearly labeled, preferably side by side. Explain legitimate differences in dynamic data or rendering. If either view is unavailable, report the limitation and do not claim a match. The owner retains final visual and usability acceptance.
 
-Record checks, failures, exceptions, gaps, acceptance and queued work. In Phase 2, disclose material limits in the summary. Share the details only on request. Keep private run artifacts local unless their sharing is explicitly authorized.
+Record checks, failures, exceptions, gaps, acceptance and queued work. In Phases 2 and 3, disclose material limits in the summary. Share the details only on request. Keep private run artifacts local unless their sharing is explicitly authorized.
 
 Public demonstrations must be independently fictional, with synthetic data and an explicit note that the real application is withheld while in development. Rebranding private captures or copying its design is not a fictional demonstration. Publication of the skill does not install or release a target application.

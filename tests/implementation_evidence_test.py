@@ -39,6 +39,14 @@ class ImplementationEvidenceTests(unittest.TestCase):
         self.assertIn("390 x 844", result["caption"])
         self.assertEqual((result["selector"],result["source"],result["historicalSelector"]),(".meter","fixture.css:1",".old"))
 
+    def test_wrong_style_fails_until_actual_measurement_matches_the_approval(self):
+        measured = self.capture["sample"]["components"][0]["styles"]
+        measured["color"] = "rgb(255, 0, 0)"
+        with self.assertRaisesRegex(ValueError,"approved rule"):
+            self.measure()
+        measured["color"] = "rgb(255, 255, 255)"
+        self.assertEqual(self.measure()["actual"],"capture.bin")
+
     def test_wrong_viewport_and_crop_are_rejected(self):
         self.capture["sample"]["viewport"]["width"] = 393
         with self.assertRaisesRegex(ValueError,"viewport"):

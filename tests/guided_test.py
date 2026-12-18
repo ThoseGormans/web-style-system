@@ -43,8 +43,8 @@ class GuidedTests(unittest.TestCase):
     def state(self):
         return guided.load(self.path)
 
-    def apply(self, kind, **args):
-        return guided.apply(self.path, dict(type=kind, atRevision=self.state()["revision"], **args))
+    def apply(self, event_type, **args):
+        return guided.apply(self.path, dict(type=event_type, atRevision=self.state()["revision"], **args))
 
     def package(self, version, ids, size="16px", **extra):
         phase = self.state()["phase"]
@@ -116,14 +116,43 @@ class GuidedTests(unittest.TestCase):
         self.final()
         self.approve(["body"])
 
-    def report(self, name, verified=True, **extra):
-        coverage = dict(verified=int(verified), total=1, ownerAcceptance={"status":"pending"},
-                        states=dict(verified=int(verified), selected=1),
+    def report(self, name, verified=True, ids=("caption",), **extra):
+        count = len(ids) if verified else 0
+        coverage = dict(verified=count, total=len(ids), ownerAcceptance={"status":"pending"},
+                        states=dict(verified=count, selected=len(ids)),
+                        requiredChecks={"security":verified,"regression":verified},
                         tests=dict(passed=int(verified), failed=0, skipped=0, blocked=0))
-        desc = self.package(name, ["caption"], coverage=coverage, **extra)
-        item = self.bundles[name]["items"]["caption"]
-        item.update(status="verified" if verified else "blocked", reason="Missing mobile capture")
+        desc = self.package(name, list(ids), coverage=coverage, **extra)
+        report = self.bundles[name]
+        folder = self.root/name
+
+        def save(key, filename, data):
+            path = folder/filename
+            path.write_bytes(data)
+            file = name+"/"+filename
+            report["artifacts"][key or "evidence:"+file] = dict(path=file,sha256=guided.file_hash(path))
+            return file
+
+        source = evidence.source_checkpoint(self.root, [name+"/brief.pdf"])
+        desc["sourceCheckpoint"] = save(None,"source.json",json.dumps(source).encode())
+        report["sourceSha256"] = source["sha256"]
+        captions = []
+        report["pdfComparisons"] = []
+        for key in ids:
+            item = report["items"][key]
+            item.update(status="verified" if verified else "blocked", reason="Missing mobile capture")
+            if verified:
+                ref = save(None,key+"-approved.png",PIXEL)
+                actual = save(None,key+"-implemented.png",PIXEL)
+                item.update(visualEvidence=[ref,actual])
+                captions.append(dict(findingId=key,checkId="phone",reference=ref,actual=actual))
+                report["pdfComparisons"].append(dict(findingId=key,checkId="phone",page=1,method="matched embedded pair"))
+        save("build","implementation-inputs.json",json.dumps(dict(captions=captions)).encode())
         return desc
+
+    def accept_review(self):
+        self.assertIn("Phase 3",guided.owner_message(self.path))
+        return self.apply("accept",reply="I approve Phase 3.",messageRef="accept-"+str(self.state()["revision"]))
 
     def to_implementation(self):
         self.to_audit()
@@ -302,7 +331,10 @@ class GuidedTests(unittest.TestCase):
 
     def test_release_report_recovers_without_repeating_release(self):
         self.to_implementation()
-        report = self.apply("finish", bundle=self.report("delivery"))
+        review = self.apply("finish", bundle=self.report("delivery"))
+        self.assertFalse(review["qa"]["eligible"])
+        self.assertNotIn("deploy", review["question"].lower())
+        report = self.accept_review()
         prompt = self.handoff(report, "release-review", "Phase 4", "RELEASE-HANDOFF.pdf")
         for text in ("Fictional test environment", "Fictional caption fix", "delivery", "Read only"):
             self.assertIn(text, prompt)
@@ -325,10 +357,16 @@ class GuidedTests(unittest.TestCase):
     def test_operator_delivery_record_only_recommends_maintenance(self):
         self.to_implementation()
         self.apply("finish", bundle=self.report("delivery"))
+        review = self.accept_review()
+        request = review["continuation"]["shortReply"]
+        self.assertIn(request,guided.owner_message(self.path))
+        permission = dict(reply=request,messageRef="later-release-authorization")
         with self.assertRaises(ValueError):
-            self.apply("release-report", path="../outside.pdf", outcome="delivered")
+            self.apply("release-report", path="../outside.pdf", outcome="delivered", **permission)
         (self.root/"release.pdf").write_bytes(b"%PDF-test")
-        view = self.apply("release-report", path="release.pdf", outcome="delivered")
+        with self.assertRaises(ValueError):
+            self.apply("release-report", path="release.pdf", outcome="delivered")
+        view = self.apply("release-report", path="release.pdf", outcome="delivered", **permission)
         self.handoff(view, "review", "Maintenance", "prioritized remaining work")
         self.assertNotIn("question", view)
 
@@ -381,6 +419,9 @@ class GuidedTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "new version"):
             self.apply("finish", bundle=desc)
         done = self.apply("finish", bundle=self.report("verified"))
+        self.assertFalse(done["qa"]["eligible"])
+        self.assertEqual(done["step"],"implementation-review")
+        done = self.accept_review()
         self.assertTrue(done["qa"]["eligible"])
         self.assertIn("verified", done["question"])
         self.assertTrue((self.root/"blocked"/"brief.pdf").is_file())
@@ -454,7 +495,10 @@ class GuidedTests(unittest.TestCase):
         guided.store(self.path, checkpoint)
         result = guided.status(self.path)
         self.assertEqual(result["progress"]["tests"]["passed"], 1)
-        self.assertIn("question", result)
+        # An old general pass cannot prove that security and regression checks ran.
+        self.assertNotIn("question", result)
+        self.assertFalse(result["qa"]["eligible"])
+        self.assertIn("security"," ".join(result["qa"]["blockers"]))
         self.assertEqual(self.state(), checkpoint)
         (self.root / "fixture.css").write_text(".caption { color: blue }")
         self.assertNotIn("question", guided.status(self.path))
@@ -468,6 +512,7 @@ class GuidedTests(unittest.TestCase):
         self.assertNotIn("question", result)
         self.apply("recheck", reason="Verify every selected consumer")
         self.apply("finish", bundle=self.report("all"))
+        self.accept_review()
         with self.assertRaisesRegex(ValueError, "deployment decision"):
             self.apply("recheck", reason="Ignore the approved limit")
 
@@ -489,6 +534,9 @@ class GuidedTests(unittest.TestCase):
         self.apply("operation-end", id="edit", outcome="Completed and checked")
         desc = self.report("delivery")
         end = self.apply("finish", bundle=desc)
+        self.assertEqual(end["step"],"implementation-review")
+        self.assertFalse(end["qa"]["eligible"])
+        end = self.accept_review()
         self.assertIn("Fictional test environment", end["question"])
         self.assertIn("delivery", end["question"])
         self.assertIn("Fictional caption fix", end["question"])

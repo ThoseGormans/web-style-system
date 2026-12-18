@@ -46,16 +46,15 @@ Use the [Phase 2 owner review](phase2-summary.md). Finish every available audit 
 
 Present one summary with material limits and a table of approved styles. Explain how the shared stylesheet will guide local changes and tests. Include the implementation prompt and end with one explicit approval request for the proposed scope. Keep all application files unchanged until authorization. Honor explicit audit-only limits.
 
-**Phase 3.** Follow [local implementation](apply.md) on the selected findings. Preserve queued work, architecture, permissions, data behavior, wording and assets. Obey project branch, specialist, test and release rules. If a material choice falls outside scope, pause that part, explain the choice and continue independent authorized work. Compare approved references to actual local results at matching viewport, fixture, state and scroll. Correct in-scope differences, recapture and retest. Show both together and identify any missing comparison.
+**Phase 3.** Follow the [local implementation procedure](apply.md) and [owner review](phase3-summary.md).
+Complete all approved work locally. Keep the original decisions, exceptions, queued work and project safeguards.
+Compare actual views with approved examples, correct differences and repeat security and regression checks.
+Combine open factual questions once. Never commit, push, merge or deploy.
 
-When verification is incomplete, lead with the missing evidence and the next corrective action. For example, “The mobile capture is missing. Capture the selected state and rerun its test. We verified 0 of 1 selected fixes.” Keep the inspected report available even when QA cannot proceed.
-
-1. Link the inspected `IMPLEMENTATION-REVIEW.pdf`, finding ledger, tests, comparisons and release handoff.
-2. Report the [evidence counts](implementation-evidence.md) for this source checkpoint.
-3. Check the target project's QA, branch, release and access requirements.
-4. If a requirement remains open, record the reason and follow the [recheck procedure](guided-records.md#recover-a-blocked-report).
-5. For eligible work, show the exact version, full proposed release scope and named QA environment.
-6. Show the [owner handoff](workflow.md#owner-handoff). Ask the separate deployment question only if the exact current release lacks explicit permission. An eligible report alone grants none.
+Keep reports and detailed proof private. Give one plain summary, a small table and selected comparison images.
+After feedback, show only corrected items. Ask for local acceptance once.
+Immediately explain Phase 4 on acceptance and supply its exact authorization prompt.
+If verification is incomplete, recover the missing evidence before offering any release.
 
 **Phase 4.** Follow [release.md](release.md). Include the maintenance or recovery prompt alongside the final report. Record the actual outcome separately. On restart check that record before considering any delivery action.
 
@@ -65,7 +64,7 @@ A completed report can describe blocked work. A passing test cannot establish vi
 
 An instruction to **stop**, **pause** or **quit**, in chat or in a steering message, takes priority even during long operations. Stop queueing or launching work immediately. Cancel owned workers, tests or other active operations when safely possible. If one cannot be interrupted, report its actual state. Perform only safe cleanup and the brief resumable checkpoint. Acknowledge the stop without offering the next decision or launching another check. A status question can be answered from the checkpoint while stopped. Only an explicit resume instruction re-enables the previously authorized work.
 
-Resume Phase 2 silently from the saved evidence. In other phases, show the phase, last owner decision, current item and next permitted action. Use `progress.summary` for the counts. Name the last approved subset when approval was partial. Keep a deferred choice closed unless the owner reopens it. Address `evidenceIssue` before requesting a choice.
+Resume Phases 2 and 3 silently from the saved evidence. In other phases, show the phase, last owner decision, current item and next permitted action. Use `progress.summary` for the counts. Name the last approved subset when approval was partial. Keep a deferred choice closed unless the owner reopens it. Address `evidenceIssue` before requesting a choice.
 
 Read the checkpoint after context loss, on resume and immediately before advancing or launching work. Recheck frozen files before using a handoff. Resume from the recorded phase, decision and authorized action. Never reconstruct approvals from a finished PDF, a generated prompt, an assistant summary or elapsed time. Use the prepared `AI-*` handoffs internally. Resolve legacy `CODEX-*` names using [assistant compatibility](assistant-compatibility.md). A change of assistant does not enlarge the scope.
 

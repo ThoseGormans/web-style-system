@@ -47,11 +47,23 @@ On the finding, use `controlChecks` keyed by check ID. Within each consumer/chec
 
 Use any specialist sequence required by the project and recorded in the approved implementation plan. Keep the [implementation review](apply.md) and the owner's visual acceptance separate. `ownerAcceptance` defaults to pending. A different status (`accepted`, `partial`, `declined`) records the real `by`, `at`, `messageRef`, `scope` and `sourceSha256`.
 
+## Security and regression results
+
+Run the permitted security checks and regressions on the final local source.
+Use `"purpose":"security"` and `"purpose":"regression"` on their respective test cases.
+Each needs its own observed result and original output linked through the test index.
+Include at least one passing case for each purpose. Every required case must pass.
+Generic or earlier test passes cannot establish the missing checks.
+Never change a result or remove a check to clear a gate.
+
 ## Check project QA requirements
 
 Read the target project's rules before preparing the ledger. Record each unmet requirement in the ledger's `qaBlockers` list. For example, use `"qaBlockers": ["The project requires a keyboard test before QA."]`. Include required skipped cases and any missing required sign-off. Keep the reason until evidence resolves it. An empty list cannot override a project rule.
 
-A missing comparison, failed or blocked test, unverified selected consumer or unresolved owner rejection holds the deployment question. A pending visual review remains pending unless the owner supplies a decision. If the project requires acceptance before QA, record that requirement as a blocker.
+Missing comparisons, required tests, security checks, specialist reviews or unresolved feedback hold release.
+Keep local acceptance pending until the owner accepts the verified result. This separate acceptance step occurs after the local review.
+Always record independent project requirements. Never let a passing test imply visual acceptance.
+Keep reports private unless requested. Follow the [Phase 3 review](phase3-summary.md).
 
 ## Prepare, inspect and bind the report
 

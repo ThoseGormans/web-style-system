@@ -20,7 +20,7 @@ Before application edits, establish a concrete plan: decisions to apply, files/c
 
 Inspect existing work and record an appropriate local baseline. Preserve staged, unstaged, and untracked work. Do not reset, clean, stash, or overwrite it to manufacture a clean tree. If changes overlap ambiguously, resolve that overlap before touching those lines while continuing independent work.
 
-Use the current designated branch. Obtain explicit owner approval under the project's branch policy before creating any local or remote branch. Follow the project's rules for commits, pushes, PRs, Actions, and deployments. This skill grants none of those permissions by itself. Do not add an automatic publication side effect to a code push.
+Use the current designated branch. Phase 3 never commits, pushes, merges, creates release actions or deploys. Preserve queued work. Keep publication decisions for a separate instruction after local acceptance.
 
 ## Build a new page
 
@@ -56,7 +56,7 @@ If a native fixture cannot load its data, compare its initialization, identity/s
 
 Compare the supplied reference, or latest approved reference, with the actual implementation. Check layout, size, spacing, typography, colors, imagery, selected states, and relevant interactions. For motion inspect transition and settled states. Fix observable mismatches within the authorized implementation scope, recapture, and compare again before declaring visual work complete. A read-only verification records Adjust and a fix handoff instead of making application edits.
 
-Show the project owner or designated design approver both reference and implementation together, clearly labeled, preferably side by side. Explain legitimate differences in dynamic data or browser rendering. If either is unavailable, explicitly state the limitation and do not claim a match. The owner retains final visual and usability acceptance even when automated checks pass.
+Keep every comparison privately. Show a small selection of verified reference and implementation pairs together in the [owner review](phase3-summary.md). Explain material differences and missing evidence plainly. The owner retains final visual and usability acceptance.
 
 For button-specimen sheets, provide paired actual button crops/style details without surrounding headers, footers or forms. Separately show real page-context annotations, including approved frame/table/symmetry examples. Use `IMPLEMENTATION-REVIEW.pdf` for this stage; CSS Format Review remains the default Phase 1 title. Recommendations stay visibly separate from applied rules.
 
@@ -68,6 +68,6 @@ Use the [implementation evidence contract](implementation-evidence.md) to bind t
 
 In `IMPLEMENTATION-REVIEW.pdf` and the ledger, report separate counts for approved correction groups implemented, application pages/consumers/states verified, automated tests passed, PDF pages inspected, and the owner's visual acceptance. Name each denominator and any unknown totals. Keep blocked, deferred, excluded and uninspected checks visible, including other consumers of a shared component.
 
-Report whether changes are local, committed, pushed, or deployed based on observed facts. Do not move to a later stage solely because the checks pass. Keep private screenshots and run artifacts local unless sharing is explicitly authorized.
+Record local edits and checks internally. Resolve routine issues automatically. Keep the application local even after every check passes.
 
-Provide `AI-RELEASE-PROMPT.md` using [the release template](../templates/START-RELEASE.md), tied to the tested version, proposed testing environment, complete queued release scope, exclusions and project rules. Present the inspected PDF and direct links to the finding ledger, test evidence and release prompt. In a [guided run](guided.md), check the target project QA rules. If blocked, show the missing evidence and next corrective step first. Keep the report available. Only when eligible, show the exact version, release scope and QA environment. Check for separate authorization of this exact delivery. Ask only if missing and include the [owner handoff](workflow.md#owner-handoff). Producing the prompt grants no release authority. Follow [release.md](release.md) only when the owner separately authorizes delivery.
+Keep a private `AI-RELEASE-PROMPT.md` using [the release template](../templates/START-RELEASE.md). Bind the exact version, environment, complete scope, exclusions and project rules. Follow the [Phase 3 summary](phase3-summary.md). Explain Phase 4 upon local acceptance and give the ready-to-copy authorization prompt. A prepared handoff grants no release permission.

@@ -1,6 +1,6 @@
 interface:
   display_name: "Web Style System"
   short_description: "Define, audit and align consistent website styles"
-  default_prompt: "Use $web-style-system to guide me through the complete visual review. Keep my approved choices. Audit all available pages automatically in Phase 2. Give me one summary and ask once before Phase 3. Ask separately before deployment."
+  default_prompt: "Use $web-style-system for the full visual review. Keep my approvals. Audit automatically. Apply approved changes locally and verify the result. Show one summary per audit or implementation review. End each phase with the next prompt. Ask separately before release."
 policy:
   allow_implicit_invocation: true

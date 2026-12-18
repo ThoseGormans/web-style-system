@@ -73,6 +73,15 @@ def inspect_tests(root, descriptor, source, artifacts):
     return cases
 
 
+def required_checks(cases):
+    """Use the source-bound test index and original outputs, never a summary assertion."""
+    result = {}
+    for purpose in ("regression", "security"):
+        group = [case for case in cases.values() if case.get("purpose") == purpose]
+        result[purpose] = bool(group) and all(case["status"] == "passed" for case in group)
+    return result
+
+
 def test_counts(cases):
     """Count manual and automated results once each. Keep explicit skips separate from other gaps."""
     return {status: sum(case["status"] == status for case in cases.values())

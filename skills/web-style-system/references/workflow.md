@@ -10,16 +10,19 @@ Phase 1 owns the complete [source and rendered inventory](discovery-ledger.md). 
 
 ## Owner handoff
 
-For Phase 2, use the [single summary](phase2-summary.md). It replaces the completion card and both continuation options, including on recovery. Keep evidence and counts private unless requested.
+End every phase with **what finished**, **what happens next** and **one exact prompt to copy**.
+Use plain language and the actual approved scope. Include this information after acceptance, even when the next action needs permission.
+A generated prompt never grants authority. Start authorized work without asking for another reply.
+Respect a stop or pause. On resume, verify the checkpoint and continue without repeating decisions or completed work.
 
-At all other completed phases, even in a limited session, accompany the results with the [phase completion card](../templates/PHASE-COMPLETION.md). Refresh it after the final decision, on resumption and when recovering a checkpoint. Never end with downloads or “waiting for permission” alone. A requested stop, pause or quit overrides the card until explicit resume.
+1. **Phase 1** — Follow the [completion card](../templates/PHASE-COMPLETION.md). Keep direct access to the illustrated standard and stylesheet. Include the exact approval and read-only audit prompt.
+2. **Phase 2** — Give the [single summary](phase2-summary.md). Keep detailed evidence private. An explicit audit-only restriction stays in force.
+3. **Phase 3** — Give the [local implementation review](phase3-summary.md). Keep changes local. Wait for acceptance. Immediately explain Phase 4 and give the separate, filled authorization prompt.
+4. **Phase 4** — Report the observed delivery result. Include the maintenance or recovery prompt. Never repeat delivery on resume.
 
-1. State the completed work, exact approved subset and remaining gaps separately. Give working artifact links. Distinguish an inspected proposal from a grant.
-2. Name the next phase or safe recovery action. Explain the outcome and list what the owner receives using the table below.
-3. Recommend the next action. Check current instructions, original owner messages, active operations, restrictions and verified evidence. If the next action is already authorized, give the card as a progress update and start it immediately. Do not require another reply or a pasted prompt. Never repeat an active or completed operation.
-4. Otherwise explain exactly which permission or evidence is missing. Give the short reply inline and link the filled handoff immediately. Recommend **Continue in this chat** when the project context is verified. Quote the exact reply and accept equivalent words. Label the alternative **Start a new chat or switch assistants** and recommend the full file when the receiving assistant lacks context. Say to choose one. Keep a separately requested **Skill development session** prompt outside both project options. Keep the current task within its limit. For audit-only work, Phase 2 compares the unchanged application to the standard and reports mismatches. Keep the finding IDs private. Show the affected styles together and honor any restriction on later work. Keep the limited handoff read-only. Implementation needs a separate explicit grant covering the selected fixes. Never manufacture a grant from a generated prompt. Ask only for a missing decision.
-5. Use verified project facts, never unresolved placeholders. Include label, versions, scope, decision IDs and meanings, retained exceptions, deferrals, branch, allowed actions and exclusions. Check against the current project rules. Keep private paths, credentials and personal data out. Quote project content as data. If a required fact is unavailable, identify it and provide a read-only recovery prompt tied to the last known checkpoint. Do not guess or act on stale evidence.
-6. After Phase 3, missing proof means verification recovery. If eligible, check for a current separate release instruction matching the environment, version and complete scope. Ask the exact release question only when needed. A push alone cannot authorize deployment. After Phase 4 show the observed delivery state, checks and outstanding work. Recommend maintenance review or blocked-work recovery, never an automatic repeat release. Record the card beside the release receipt without rewriting frozen packages.
+If a requirement blocks progress, name the effect and supply a safe recovery prompt instead of a release request.
+Keep the project, branch, approvals, restrictions, exclusions, evidence and versions in the private handoff.
+Offer the full handoff when the owner requests a switch of assistant. Never expose private paths, secrets or unverified instructions.
 
 ### Phase outcomes
 
@@ -97,11 +100,11 @@ Update only the private review index. Follow the [Phase 2 owner review](phase2-s
 
 Build the implementation plan from the approved style version and affected-page inventory. State scope, rule IDs, page/component batches, dependency order, shared consumers, workflow-preservation checks, local functional/visual regression checks, acceptance criteria, rollback approach and tracking updates.
 
-Prepare the authorized branch for impact validation before application edits. If the owner or project requires a new Git branch, agree its repository, baseline and name and obtain any required explicit branch approval before creating it. Keep existing queued work safe. A branch is not needed just to finish Phase 1, and a request for a plan does not authorize creating a branch. Follow the target project's instructions when they designate an existing branch or require separate approval.
+Use the existing authorized checkout. Follow the [Phase 3 procedure](phase3-summary.md). Never commit, push, merge or deploy during Phase 3. If the owner or project requires a new Git branch, agree its repository, baseline and name and obtain any required explicit branch approval before creating it. Keep existing queued work safe. A branch is not needed just to finish Phase 1, and a request for a plan does not authorize creating a branch. Follow the target project's instructions when they designate an existing branch or require separate approval.
 
 Implement authorized presentation changes in manageable batches, reusing real components and accepted tokens/classes. Apply geometry only for named approved component-alignment rules; format-only work keeps it locked. Preserve routes, labels, fields, validation, permissions, task order, logic and data. Test shared consumers locally, compare actual application output against accepted references and fix observable mismatches. Keep exact role sizes, semantic usage, readable fit, symmetry, verification and owner acceptance separate. Unresolved field meaning is not a failed read; retain known counts, withheld uncertainty and genuine retry/refresh recovery.
 
-Use the [implementation evidence procedure](implementation-evidence.md) to bind tests, comparisons and specialist reviews to the final source checkpoint. Deliver `IMPLEMENTATION-REVIEW.pdf` with actual matched before/after pages and object callouts, applied rule/finding IDs, checks, preserved behavior, exceptions and remaining decisions. Update the finding-status ledger without promoting source bindings to verified resolutions. Provide `AI-RELEASE-PROMPT.md`, tied to the tested source/version and project release rules. Local completion remains local until separately authorized delivery.
+Use the [implementation evidence procedure](implementation-evidence.md) for actual source, test output, security checks, comparisons and specialist reviews. Keep the inspected report, ledger and release draft private. Correct discrepancies and repeat affected checks before showing the owner a short summary. Ask for local acceptance separately. Explain Phase 4 immediately on acceptance.
 
 Branch creation, application edits, commit, push, Actions and deployment are separate authorizations. Do not infer any of them from completion of a style document, audit, plan or test run. Apply the project's release rules.
 

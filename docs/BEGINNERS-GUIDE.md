@@ -72,17 +72,24 @@ You keep control of any release. An audit-only request leaves implementation on 
 
 ### Phase 3 · Check the local result
 
-In `IMPLEMENTATION-REVIEW.pdf`, compare the approved reference with the updated page at the same size and in the same state. If Save changed, check whether you can reach it with the keyboard, what a second click does and how you recover from a failed save.
+The assistant makes the approved changes on your local copy. It keeps your decisions and exceptions.
+It compares the finished screens with the examples you approved. It fixes differences and repeats the checks.
+The assistant also tests existing features and checks for security problems.
 
-Check how many groups of approved fixes were implemented and which pages and states were verified. The report separates tests passed, failed and skipped from PDF pages inspected. You decide whether the page looks and works as intended. [Sample implementation PDF](examples/cedar-studio/03-IMPLEMENTATION-REVIEW.pdf)
+You get one summary with a small table and a few pictures side by side.
+If you ask for corrections, the assistant checks everything affected. You see only the corrected items.
+You can request the full reports at any time.
 
-You can open a finished report even when quality assurance (QA) is blocked. If **0 of 1 selected fixes** are verified, look first for the missing evidence and the next check. The assistant asks about deployment only when your project’s QA requirements are met.
-
-At handoff, the assistant confirms the Verify setting for future edits. If the rule is missing and the project allows it, the assistant adds it once. If you turned it off, it stays off.
+Approving the local result keeps the changes on your computer. The assistant immediately explains Phase 4 and gives you the next prompt.
 
 ### Phase 4 · Decide whether to release
 
-When the work is ready for QA, the assistant asks separately about deployment. Check that the version, testing environment and full list of changes agree with `AI-RELEASE-PROMPT.md`. You can keep the changes local. If you authorize a release under your project’s rules, `RELEASE-HANDOFF.pdf` records what reached that environment and which checks ran there. [Simulated Cedar Studio release](examples/cedar-studio/04-RELEASE-HANDOFF.pdf)
+The assistant names the version, the changes and the test site.
+You decide separately whether to send that version to the test site.
+If a check remains open, you get a safe follow-up prompt.
+
+Every phase tells you what finished and what comes next. You always get the exact words to copy.
+After delivery, you get the result and a follow-up prompt. You never need to repeat an earlier approval.
 
 ### Stop, resume or check one page
 

@@ -4,6 +4,12 @@ This is Phase 4. The skill describes evidence and checks; it does not install a 
 
 Carry the approved [component and formatting decisions](component-standard.md), candidate-bound test evidence, affected consumers and open checks into the owner handoff. Identify which results came from local tests and which were observed at the authorized destination.
 
+## Owner authorization
+
+After Phase 3 acceptance, explain what Phase 4 will do. Provide one ready-to-copy prompt using the exact tested version, approved scope and named testing destination.
+Honor restrictions and existing approvals. If release is unavailable, provide a preparation-only prompt.
+The owner must separately authorize delivery. The local acceptance reply cannot double as release permission.
+
 ## Before delivery
 
 Read the selected standard, implementation plan/status, actual local checks and owner decisions. Confirm repository, designated branch, complete queued change scope, exclusions, allowed destination and exact version. Preserve existing work and keep secrets, private evidence and machine-specific files out. Follow any explicit complete-work check-in policy; do not silently publish only the latest task's files.
@@ -17,6 +23,9 @@ Use the project's authorized delivery mechanism and destination. Verify the comm
 Record failures and exclusions, including blocked checks. A prepared release prompt, source commit, build success or generated hosting URL is not evidence that the intended destination has been updated. Do not call blocked, simulated or local-only work deployed. Keep owner visual/usability acceptance distinct from delivery.
 
 ## Required handoff
+
+End with the observed result, what happens next and a complete maintenance or recovery prompt.
+A simulated, blocked or unauthorized attempt must never imply successful delivery.
 
 Produce `RELEASE-HANDOFF.pdf` with:
 

@@ -11,6 +11,12 @@ The private status and event results are never owner prompts. A delivery updates
 The individual cards, decision export and separate final presentation below describe Phase 1 and historical records.
 Only an actual reply to the Phase 3 question can bind the proposed corrections and authorize local work.
 
+## Phase 3 owner messages
+
+Use the [local implementation review](phase3-summary.md). Keep the private JSON internal. After an event, use the latest revision.
+Use `python scripts/guided.py owner STATE` once for each new owner message. An empty result means no new message.
+A delivery updates the revision. Preserve the exact question, answer and message reference.
+
 ## Open or recover a review
 
 Run `python scripts/guided.py init STATE --root PROJECT --owner NAME` once. Use an ignored private path for STATE. On every later turn read `python scripts/guided.py status STATE`. Respect `stopped`, outstanding operations, `current` and `nextAction`. Initialize the private worksheet with the [Phase 1 project startup command](phase-one-source-and-visual.md#build-and-check-the-worksheet) and add `--guided`. Give each version its own manifest, pack folder and PDF inspection folder so earlier artifacts remain reproducible.
@@ -48,7 +54,10 @@ Use the real reply and a unique conversation reference (a local turn number is s
 | `approve` | Owner's `reply`, `messageRef`, accepted member `ids`, exact `scope` and boolean `advance`. Use true only for an affirmative answer to the combined question. With false, freeze the approval and show both continuation options immediately. Keep the next phase pending. A later explicit continuation uses `proceed` with the real reply and message reference. |
 | `operation-start` / `operation-end` | Record owned operation `id`, `description` and authorized finding `ids` for implementation before launch. Record `outcome` on completion or confirmed cancellation. |
 | `checkpoint` | Store lists of `completed` and `remaining` work. |
-| `finish` | Bind the inspected Phase 3 `bundle`. A blocked report stays available at `verification-needed`. |
+| `ask` / `clarify` | In Phase 3 group all open factual questions once. Show the review. Record one `reply` with its `messageRef`. No change in authority. |
+| `finish` | Bind the entire inspected Phase 3 `bundle`. Resolve recoverable failures internally. Show the verified local result once at `implementation-review`. |
+| `correct` | Record the actual correction request in `reply` and `messageRef`. Supply only the requested approved `ids`. Use a fresh report and verify the complete selection. |
+| `accept` | Bind the actual `reply` and unique `messageRef` to the displayed local result. Immediately show the Phase 4 explanation and prompt. |
 | `recheck` | Supply a `reason` to repeat incomplete or stale verification within the approved scope. |
 
 ## Resume an earlier review
@@ -59,8 +68,8 @@ If current checks reject an earlier record, present a fresh version. This includ
 
 ## Recover a blocked report
 
-1. Show `qa.blockers` and `nextAction` first.
-2. Link the report and identify the affected fixes.
+1. Read `qa.blockers` and `nextAction` privately. Complete available work automatically.
+2. Keep the report available. Disclose only material limitations unless the owner requests more.
 3. If a frozen approval changed, restore the approved files or obtain a fresh scoped review.
 4. For a blocked or stale implementation report, submit a `recheck` event with the current revision and a specific reason.
 5. Correct only the approved findings and repeat affected checks.
@@ -69,7 +78,9 @@ If current checks reject an earlier record, present a fresh version. This includ
 
 The checkpoint keeps earlier PDF receipts in `previousReports`. An explicit stop prevents rechecking. While stopped, status reads the saved checkpoint without launching verification. On resume, status checks the frozen approvals, active files and recorded source inputs. Changed evidence suppresses the question.
 
-`qa.reportComplete` records report completion. `qa.eligible` means the evidence permits a separate question, subject to the project's current QA rules. Show `qa.version`, `qa.scope` and `qa.environment` before asking. Never infer acceptance, permission or deployment from a report or a handoff.
+`qa.reportComplete` records report completion. `qa.eligible` requires local acceptance and matching verification evidence.
+The saved `deployment-question` step is an invitation for a separate decision. It grants no permission.
+A previous approval remains valid only for the same tested result and scope. Keep earlier evidence when corrections reopen verification.
 
 ## Bind the artifacts
 
@@ -99,13 +110,13 @@ Include the public project label and current limits in the normal checkpoint eve
 
 Set handoffContext before the final decision. Verify the project label, current checkout and existing branch against the project itself. Keep the checkpoint and generated files in an ignored private directory outside reviewed packages. For a legacy checkpoint missing branch information, supply it in a checkpoint event preserving the existing limits and progress. Mark auditOnly true for a run restricted to review. It remains read-only through recovery. An implementation request needs separate scope and explicit authority. Do not change permissions to make a handoff work.
 
-Read status privately. Outside Phase 2, relay continuation.ownerReply in the same turn. When a decision is needed, status derives a dated DECISIONS record and a separate CONTINUE text file beside the checkpoint. Never rewrite the draft or reuse a stale link. Verify file access and use working client links in place of local URIs when needed. Keep private checkout paths and evidence local. No upload is implied. If handoffIssue appears, explain the missing prerequisite, repair it and reread status. A new assistant must compare the revision, current owner instruction, verified scope, branch and evidence to the file before acting. A prompt alone is never approval. If continuation.mode is continue, report progress and consume the authorized handoff in this turn without asking. A deployment question applies only in the absence of matching separate release authority.
+Use the [completion card](../templates/PHASE-COMPLETION.md) for all boundaries. Phase 1 retains the dated decision record and portable handoff.
+Use the combined Phase 2 or Phase 3 message without additional prompts. Confirm current permissions and evidence privately.
+A stop overrides the card. Restore stale evidence before relying on a decision. Standalone work follows the same owner experience.
 
-Outside Phase 2, populate the [completion card](../templates/PHASE-COMPLETION.md) from its continuation. Expand IDs with their meanings and confirm the project and restrictions from current instructions. Older checkpoints fall back to the root folder label. Never treat labels, limits or prompts as authority. Only a fresh owner reply can authorize a held transition. Consume existing authorized handoffs immediately.
-
-Stop overrides the card. Reconcile active operations first. If evidence is stale provide a scoped restoration prompt instead of forwarding invalid approval. For standalone phases other than Phase 2 use the same card directly without creating guided grants.
-
-After eligible Phase 3 verification and a separate Phase 4 handoff, record the observed outcome using the current revision, project-relative PDF and outcome (delivered, blocked, simulated or not authorized).
+After Phase 3 acceptance, follow the separate [release procedure](release.md). Record the actual Phase 4 outcome with a project-relative PDF.
+For a delivered release, include the exact later authorization `reply` and a unique `messageRef` for the displayed version, scope and test destination.
+An accepted review, generated draft, simulated outcome or preparation prompt cannot prove delivery.
 
 ```json
 {"type":"release-report","atRevision":24,"path":"handoffs/v4/RELEASE-HANDOFF.pdf","outcome":"simulated"}

@@ -194,10 +194,10 @@ Say **“Turn off Verify after page edits”** to keep checks on demand. That ch
 | --- | --- | --- | --- |
 | 1 · Define | The assistant compares your source with the running site. You review the examples and gaps, then approve a specific version of the guide and stylesheet. | [Style Standard PDF](docs/examples/cedar-studio/01-STYLE-STANDARD.pdf) | [Audit prompt](docs/examples/cedar-studio/01-CODEX-AUDIT-PROMPT.md) |
 | 2 · Audit | The assistant checks each page, component and state in scope from top to bottom against that version. One summary explains the standards, concerns, gaps and proposed use of one shared stylesheet. | [Page Audit PDF](docs/examples/cedar-studio/02-PAGE-AUDIT.pdf) | [Implementation prompt](docs/examples/cedar-studio/02-CODEX-IMPLEMENTATION-PROMPT.md) |
-| 3 · Implement | You choose the fixes. The assistant applies them locally, compares the results with the approved design and confirms the [Verify setting for future edits](#verify-a-page-after-editing). | [Implementation Review PDF](docs/examples/cedar-studio/03-IMPLEMENTATION-REVIEW.pdf) | [Release prompt](docs/examples/cedar-studio/03-CODEX-RELEASE-PROMPT.md) |
+| 3 · Implement | The assistant applies approved changes locally. You see a short summary, visual comparisons and any concerns. Corrections return for review on their own. | [Implementation Review PDF](docs/examples/cedar-studio/03-IMPLEMENTATION-REVIEW.pdf) | [Release prompt](docs/examples/cedar-studio/03-CODEX-RELEASE-PROMPT.md) |
 | 4 · Release | You authorize deployment separately. The assistant checks that the intended version is available at the agreed destination and records your acceptance or any recovery work. | [Release Handoff PDF](docs/examples/cedar-studio/04-RELEASE-HANDOFF.pdf) | [Continuation prompt](docs/examples/cedar-studio/04-CODEX-CONTINUATION-PROMPT.md) |
 
-If a required check blocks quality assurance (QA), the report shows the gap and the next corrective step. You can still review the report. Once the work qualifies for QA, you decide whether to deploy that version and scope to the named environment.
+Every phase tells you what finished, what comes next and what to copy. Phase 3 stays local. You can request the detailed reports at any time. After your review, you decide separately whether to release the approved version.
 
 Each report separates observations, proposals, approvals and verified results. You have the final say on how the pages look and work.
 

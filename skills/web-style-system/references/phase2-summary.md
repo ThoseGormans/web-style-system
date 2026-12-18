@@ -60,12 +60,12 @@ Keep the application unchanged while waiting. A direct yes also works. Questions
 For an authorized standalone audit without a guided checkpoint, follow the same presentation rules.
 Preserve its named records and scope. Never invent checkpoint approvals. Use this wording for eligible work.
 
-> I approve Phase 3. Apply only the fixes in this summary. Use the shared stylesheet. Preserve all decisions and exceptions. Test the changes locally. Do not merge or deploy.
+> I approve Phase 3. Apply only the fixes in this summary. Use the shared stylesheet. Preserve all decisions and exceptions. Test the changes locally. Do not commit, push, merge or deploy.
 
 > Do you approve Phase 3 for these fixes?
 
-An explicit audit-only restriction keeps this run read-only. A separate request must authorize later work.
-When no verified fix remains, report that fact and omit an empty approval request.
+An explicit audit-only restriction keeps this run read-only. Give a prompt to review the outstanding work without edits. A separate request must authorize later work.
+When no verified fix remains, say so. Include a safe next step and a read-only prompt. Never request an empty approval.
 
 ## Record the decision
 

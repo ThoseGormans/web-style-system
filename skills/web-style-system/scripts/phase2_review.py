@@ -5,7 +5,7 @@ import json
 import re
 
 PROMPT = ("I approve Phase 3. Apply only the fixes in this summary. Use the shared stylesheet. "
-          "Preserve all decisions and exceptions. Test the changes locally. Do not merge or deploy.")
+          "Preserve all decisions and exceptions. Test the changes locally. Do not commit, push, merge or deploy.")
 SCOPE = ("Local presentation changes only. Apply the frozen style values only to the listed checks "
          "within both Phase 1 scopes. Preserve all exceptions, behavior and data. No merge or deployment.")
 
@@ -206,9 +206,13 @@ def message(review):
                   "One shared stylesheet will control the approved styles. All agreed exceptions stay in place.", ""])
     fixes = review["fixes"]
     if not fixes:
-        lines.append("No confirmed changes are ready for Phase 3. The application will stay unchanged.")
+        lines.extend(["No confirmed changes are ready for Phase 3. The application will stay unchanged.", "",
+                      "**Next** — Check for any remaining gaps.", "", "~~~",
+                      "Review any open checks against the approved styles. Keep the application unchanged.", "~~~"])
     elif review["auditOnly"]:
-        lines.append("This review covers the audit only. Phase 3 needs separate permission for local changes and tests.")
+        lines.extend(["This review covers the audit only. Phase 3 needs separate permission for local changes and tests.",
+                      "", "**Next** — Review the proposed changes without editing.", "", "~~~",
+                      "Explain the proposed changes and limits. Keep this review read-only.", "~~~"])
     else:
         labels = areas(review,fixes)
         count = "1 fix" if len(fixes)==1 else f"{len(fixes)} fixes"

@@ -60,8 +60,8 @@ The package must not claim that initialized data is a completed audit, a fiction
 | Phase | Human owner | Assistant and records |
 | --- | --- | --- |
 | 1. Define the visual standard | `STYLE-STANDARD.pdf` with brand/color usage, typography/CSS callouts, table/frame/component variants and annotated page examples | Shared stylesheet/tokens, version/decisions, Markdown/HTML, `AI-AUDIT-PROMPT.md` |
-| 2. Audit every in-scope page | `PAGE-AUDIT.pdf` with page/role/state dispositions, expected-versus-current objects, priorities and coverage gaps | `page-audit.json`, `AFFECTED-PAGES.md`/HTML, `AI-HANDOFF.md` |
-| 3. Implement and verify locally | `IMPLEMENTATION-REVIEW.pdf` with actual matched before/after pages, applied findings, tests, fit and open decisions | Implementation plan, finding-status ledger, local evidence, `AI-RELEASE-PROMPT.md` |
+| 2. Audit every in-scope page | One summary with approved standards, verification limits and the next prompt | Private `PAGE-AUDIT.pdf`, `page-audit.json`, `AFFECTED-PAGES.md`/HTML and `AI-HANDOFF.md` |
+| 3. Implement and verify locally | One summary with status, approved versus implemented images and local acceptance prompt | Private `IMPLEMENTATION-REVIEW.pdf`, plan, ledger, tests, security results and `AI-RELEASE-PROMPT.md` |
 | 4. Report authorized release | `RELEASE-HANDOFF.pdf` with actual delivery identity/checks, destination, exclusions, known issues and acceptance | Release identity/check record and `AI-CONTINUATION-PROMPT.md` |
 
 Each phase completes only its requested operation. A handoff alone gives no permission to start the next phase. Every PDF embeds media/fonts for offline use, uses readable normal paper sizes, and must be rendered and visually inspected. Paper size is independent of browser viewport. A fictional release sample says **Simulated - not deployed** and invents no deployment ID, source version or production result.
@@ -86,15 +86,18 @@ Existing `CODEX-*` handoff names remain accepted aliases. The page-audit helper 
 
 ## Owner decisions and progress
 
-- Present the complete review before asking for a choice. Use the same decision ID, recommendation and scope in chat and reports.
-- Lead with the first supported comparison, its impact and the next allowed action. Show missing evidence as a gap.
-- Review 1 choice at a time unless the owner requests a batch. Record each answer separately.
-- Count each required page, role, state and viewport combination once. Record the finding ID on every check it cites.
-- Show partial, blocked and uninspected work. List approved exclusions separately. Use the same counts across formats.
-- Derive progress from local records. Keep unknown values explicit. Separate verified fixes, tests, PDF inspection and owner acceptance.
-- On resume, show the phase, last decision and next allowed action. Recheck evidence that may have changed.
-- Preserve reports when checks block QA. Explain how to resolve each blocker before requesting deployment.
-- Follow the project's QA rules. Only when eligible, request separate authorization for the exact version, complete scope and testing environment.
+- End each phase with completed work, next action and one exact prompt. Preserve prior approvals and exceptions.
+- Use the agreed Phase 1 group size and keep approval evidence tied to the version and scope.
+- Run Phase 2 read-only. Run Phase 3 locally. Finish independent work before grouping outstanding questions.
+- Keep detailed records private. Preserve every consumer, coverage gap, image, test result and decision.
+- Count each page, role, state and viewport combination once. Keep finding IDs linked to each cited check.
+- Preserve measured coverage, unknown totals, exclusions, partial checks and blocked work across formats.
+- Keep test results, verified fixes, PDF inspection and human acceptance separate. Verify stale evidence on resume.
+- Follow the project's QA rules. Explain unresolved blockers before any release decision.
+- Apply only the authorized selection. Compare actual views to approved references. Correct discrepancies and repeat the affected checks.
+- Run regression and security checks for the final local version. Never commit, push, merge or deploy during Phase 3.
+- Show the verified local result once. After corrections, show only affected items. Require separate visual acceptance.
+- Explain Phase 4 immediately after local acceptance. Only separate authorization can permit release to the specified destination.
 
 ## Design and approval requirements
 
