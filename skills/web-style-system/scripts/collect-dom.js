@@ -110,43 +110,124 @@
   };
   const counters = {};
   const components = [];
+  const gaps = new Set();
+  const positions = new WeakMap();
+  function selector(node) {
+    const parts = [];
+    while (node && node.nodeType === 1 && node !== document.documentElement) {
+      const parent = node.parentElement;
+      const name = node.tagName.toLowerCase();
+      if (!parent || !/^[a-z][a-z0-9-]{0,63}$/.test(name)) throw Error('Unsupported structure');
+      if (!positions.has(node)) {
+        const counts = new Map();
+        for (const peer of parent.children) {
+          const key = peer.tagName.toLowerCase();
+          counts.set(key, (counts.get(key) || 0) + 1);
+          positions.set(peer, counts.get(key));
+        }
+      }
+      if (!positions.has(node)) throw Error('Detached control');
+      parts.unshift(name + ':nth-of-type(' + positions.get(node) + ')');
+      node = parent;
+    }
+    if (node !== document.documentElement || !parts.length) throw Error('Unsupported root');
+    return 'html > ' + parts.join(' > ');
+  }
+  const required = ('color background-color font-family font-size font-weight line-height text-align display ' +
+    'width height align-items justify-content padding-left padding-right padding-top padding-bottom').split(' ');
+  const buttonProperties = new Set([...properties, ...required, ...(
+    'font-style font-variant-numeric vertical-align text-transform text-decoration white-space overflow-wrap ' +
+    'word-break min-width min-height max-height column-gap row-gap justify-items justify-self align-content ' +
+    'align-self flex-direction flex-wrap flex-basis border border-top border-right border-bottom border-left ' +
+    'border-inline-start border-inline-end opacity outline outline-offset outline-color outline-style outline-width ' +
+    'box-sizing object-position fill stroke stroke-width padding padding-block padding-inline padding-block-start ' +
+    'padding-block-end padding-inline-start padding-inline-end margin margin-block margin-inline margin-block-start ' +
+    'margin-block-end margin-inline-start margin-inline-end').split(' ')]);
+  function styles(style, fields, button = false) {
+    const result = {};
+    for (const name of fields) {
+      const value = style.getPropertyValue(name);
+      if (!value && button) continue; // Compound properties may have no single computed value.
+      if (typeof value !== 'string' || value.length > 1024 ||
+          !/^[\p{L}\p{N}\p{M} _.,'"#%()+*\/-]*$/u.test(value) ||
+          value.replace(/ \/ (?=[0-9.])/g, ' ').includes('/') ||
+          /(?:url|attr|expression|image-set|var)\s*\(/i.test(value)) {
+        if (button) gaps.add('unsupported-style');
+        else result[name] = '';
+      } else result[name] = value;
+    }
+    if (button && required.some(key => !result[key]?.trim())) gaps.add('unsupported-style');
+    return result;
+  }
+  const bounds = box => ({x:box.x, y:box.y, width:box.width, height:box.height});
+  const inputButtons = ['button','submit','reset','image'];
+  const buttons = [];
+  const addresses = new Set();
+  let buttonCount = 0;
+  // This inventory has no sampling limit. Include hidden controls without claiming a measurement.
+  if (document.readyState && document.readyState !== 'complete') gaps.add('document-loading');
+  if (document.fonts && document.fonts.status !== 'loaded') gaps.add('fonts-loading');
+  for (const element of document.querySelectorAll('*')) {
+    try {
+      const tag = element.tagName.toLowerCase();
+      if (['iframe','frame','fencedframe'].includes(tag)) gaps.add('frame');
+      if (element.shadowRoot) gaps.add('shadow-root');
+      else if (tag.includes('-') || ['object','embed','portal'].includes(tag) ||
+               element.hasAttribute?.('is') || element.hasAttribute?.('shadowrootmode')) gaps.add('unsupported-host');
+      const role = (element.getAttribute?.('role') || '').toLowerCase().split(/\s+/).includes('button') ? 'button' : null;
+      const type = tag === 'input' ? (element.getAttribute('type') || '').toLowerCase() : '';
+      const inputType = inputButtons.includes(type) ? type : null;
+      if (tag !== 'button' && !role && !inputType) continue;
+      buttonCount++;
+      const path = selector(element);
+      if (addresses.has(path)) throw Error('Duplicate structure');
+      addresses.add(path);
+      const style = getComputedStyle(element);
+      const box = element.getBoundingClientRect();
+      if (!Object.values(bounds(box)).every(Number.isFinite)) throw Error('Unsupported bounds');
+      const visible = !element.hidden && box.width > 0 && box.height > 0 && style.display !== 'none' &&
+        !['hidden','collapse'].includes(style.visibility) && Number(style.opacity) !== 0 &&
+        style.contentVisibility !== 'hidden' && element.checkVisibility?.({
+          checkOpacity:true, checkVisibilityCSS:true, opacityProperty:true, visibilityProperty:true
+        }) !== false;
+      buttons.push({selector:path, tag, role, inputType, visible, bounds:visible ? bounds(box) : null,
+        styles:visible ? styles(style, buttonProperties, true) : {}});
+    } catch { gaps.add('unsupported-control'); }
+  }
   let scanned = 0;
   let eligible = 0;
   const maxSamples = 500;
   for (const element of document.querySelectorAll(selection)) {
     scanned += 1;
-    const box = element.getBoundingClientRect();
-    const style = getComputedStyle(element);
+    let box, style, path, observed;
+    try {
+      box = element.getBoundingClientRect();
+      style = getComputedStyle(element);
+    } catch { gaps.add('unsupported-control'); continue; }
     if (style.display === 'none' || style.visibility === 'hidden' || box.width === 0 || box.height === 0) continue;
     eligible += 1;
     if (components.length >= maxSamples) continue;
+    try {
+      path = selector(element);
+      observed = styles(style, properties);
+    } catch { gaps.add('unsupported-control'); continue; }
     const tag = element.tagName.toLowerCase();
     const listControl = listCandidate(element, tag);
     counters[tag] = (counters[tag] || 0) + 1;
-    const selector = (node) => {
-      const parts = [];
-      while (node && node.nodeType === 1 && node !== document.documentElement) {
-        const name = node.tagName.toLowerCase();
-        const peers = node.parentElement ? [...node.parentElement.children].filter(x => x.tagName === node.tagName) : [node];
-        parts.unshift(`${name}:nth-of-type(${peers.indexOf(node) + 1})`);
-        node = node.parentElement;
-      }
-      return 'html > ' + parts.join(' > ');
-    };
     const allowedRole = ['button', 'dialog', 'alert', 'tab', 'status', 'switch', 'checkbox', 'navigation', 'main', 'banner', 'contentinfo'].includes(element.getAttribute('role')) ? element.getAttribute('role') : null;
-    const rawType = tag === 'input' ? element.getAttribute('type') || 'text' : undefined;
-    const inputType = ['text', 'email', 'password', 'number', 'date', 'checkbox', 'radio', 'search', 'tel', 'url', 'file', 'hidden', 'range', 'color', 'submit', 'button'].includes(rawType) ? rawType : undefined;
+    const rawType = tag === 'input' ? (element.getAttribute('type') || 'text').toLowerCase() : undefined;
+    const inputType = ['text', 'email', 'password', 'number', 'date', 'checkbox', 'radio', 'search', 'tel', 'url', 'file', 'hidden', 'range', 'color', ...inputButtons].includes(rawType) ? rawType : undefined;
     components.push({
       id: `${tag}-${counters[tag]}`,
       tag,
       ...(listControl ? { listControl } : {}),
       role: allowedRole,
-      ...(tag==='button'||allowedRole==='button'||['button','submit','reset'].includes(rawType)
+      ...(tag==='button'||allowedRole==='button'||inputButtons.includes(rawType)
         ? {buttonFacts:buttonFacts(element)} : {}),
-      selector: selector(element),
+      selector: path,
       ...(inputType ? { inputType } : {}),
-      styles: Object.fromEntries(properties.map(name => [name, style.getPropertyValue(name)])),
-      bounds: { x: box.x, y: box.y, width: box.width, height: box.height },
+      styles: observed,
+      bounds: bounds(box),
       disabled: 'disabled' in element ? Boolean(element.disabled) : false,
       accessibleNamePresent: Boolean(element.getAttribute('aria-label')?.trim() || element.getAttribute('aria-labelledby')?.trim() || element.labels?.length || (tag === 'img' && element.hasAttribute('alt')) || (tag !== 'input' && tag !== 'select' && tag !== 'textarea' && element.textContent?.trim())),
       ...(tag === 'img' ? { altPresent: element.hasAttribute('alt'), decorativeAlt: element.getAttribute('alt') === '' } : {})
@@ -160,6 +241,8 @@
     scanned,
     captured: components.length,
     truncated: eligible > maxSamples,
+    buttonInventory: {schemaVersion:'button-inventory/1', scanned:buttonCount, captured:buttons.length,
+      truncated:buttons.length !== buttonCount, gaps:[...gaps], buttons},
     limitations: ['Current document and visible elements only.', 'No iframe or shadow-root traversal.', 'Text, URLs, HTML, and input values excluded.', 'Boolean name presence is not an accessibility pass.', 'Hover, focus, themes, and other routes require separate inspections.'],
     components
   };

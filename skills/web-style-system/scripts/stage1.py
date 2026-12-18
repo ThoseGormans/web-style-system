@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 
+import object_inventory
 import phase1_inventory as discovery
 import phase1_review
 from worksheet_evidence import SYSTEMS, mark_inspection_raster, validate_evidence
@@ -25,6 +26,7 @@ HERE = Path(__file__).resolve().parent
 LEGACY_FILES = ("STYLE-STANDARD.pdf", "proposed.css", "STYLE-STANDARD.md", "STYLE-STANDARD.html", "AI-AUDIT-PROMPT.md")
 REGISTER = "DECISION-REGISTER.json"
 FILES = (*LEGACY_FILES, REGISTER)
+OBJECT_WORKSHEET = object_inventory.FILE
 CHECKS = ("readability", "clipping", "imagesAndAnnotations")
 AUDIT_INPUTS = {"branch": "Designated branch", "origins": "Permitted origins and paths",
                 "accessPolicy": "Access instructions", "outputPaths": "Fresh audit output paths"}
@@ -196,15 +198,16 @@ def decision_summary(worksheet):
         for selection in selections:
             if selection.get("choice") == "adjust" and selection.get("amendment"):
                 amendments.setdefault(selection["id"], []).append(selection["amendment"])
-    labels = {"approved": "Selected for final review", "deferred": "Deferred", "rejected": "Rejected", "retained": "Retained exception"}
+    labels = {"approved": "Selected for final review", "deferred": "Deferred", "rejected": "Rejected",
+              "retained": "Retained exception", "keep-current": "Keep current"}
     rows = []
     for item in choices:
         members = item.get("members")
         if (not isinstance(members, list) or not members or any(key not in rules for key in members)
-                or item.get("choice") not in labels
+                or item.get("choice") not in labels or item.get("choice") == "keep-current"
                 or any(not isinstance(item.get(key), str) or not item[key].strip() for key in ("id", "scope", "terms"))):
             raise ValueError("Each revised decision needs resolved choices, rule IDs, terms and a named scope.")
-        title = f"{item['id']} · {labels[item['choice']]}"
+        title = f"{item['id']} · {labels[object_inventory.saved_choice(item)]}"
         details = [item["terms"], "Applies to " + item["scope"], "Rules: " + ", ".join(f"{k} ({rules[k]})" for k in members)]
         details.extend("Requested revision: " + change for change in amendments.get(item["id"], []))
         rows.append((title, details))
@@ -460,6 +463,8 @@ def fresh_output(destination, receipt_name):
                 path = destination / file.name
                 with file.open("rb") as source, path.open("xb") as target:
                     copied.append(path)
+                    if file.name == OBJECT_WORKSHEET:
+                        path.chmod(0o600)
                     shutil.copyfileobj(source, target)
         except OSError:
             for path in copied:
@@ -473,6 +478,7 @@ def build(manifest, parent):
     data, css, stats = checked(manifest)
     import verify_buttons
     verify_buttons.proposals(data)
+    objects = object_inventory.build(data)
     stats["decisionSummary"] = decision_summary(data["worksheet"])
     stats["ownerChoice"] = next_choice(data, stats)
     stats["reviewSummary"] = review_summary(data["worksheet"], stats)
@@ -481,9 +487,11 @@ def build(manifest, parent):
         (stage / "proposed.css").write_bytes(css)
         count = render_pdf(data, manifest.parent, stage / "STYLE-STANDARD.pdf", stats)
         write_json(stage / REGISTER, decision_register(data, stats["cssSha256"], file_hash(stage / FILES[0])))
+        write_json(stage / OBJECT_WORKSHEET, objects)
         write_companions(stage, data, stats)
         write_json(stage / "build.json", {
-            "schemaVersion": "stage1-build/3", "version": data["version"], "manifestSha256": file_hash(manifest),
+            "schemaVersion": "stage1-build/4", "version": data["version"], "manifestSha256": file_hash(manifest),
+            "objectWorksheetSha256": file_hash(stage / OBJECT_WORKSHEET),
             "pageCount": count, "artifacts": {name: file_hash(stage / name) for name in FILES},
         })
     print(f"Built {destination}. Document inspection: 0/{count} pages. {coverage_text(stats)}")
@@ -497,7 +505,7 @@ def verify_pack(manifest, parent):
     if receipt["version"] != data["version"] or receipt["manifestSha256"] != file_hash(manifest):
         raise ValueError("Manifest changed after build. Revalidate the examples and build a fresh version.")
     legacy = "schemaVersion" not in receipt and set(receipt["artifacts"]) == set(LEGACY_FILES) and not (folder / REGISTER).exists()
-    if not legacy and (receipt.get("schemaVersion") not in ("stage1-build/2", "stage1-build/3")
+    if not legacy and (receipt.get("schemaVersion") not in ("stage1-build/2", "stage1-build/3", "stage1-build/4")
                        or set(receipt["artifacts"]) != set(FILES)):
         raise ValueError("Build receipt has an unsupported format or incomplete artifact inventory.")
     for name in LEGACY_FILES if legacy else FILES:
@@ -507,6 +515,15 @@ def verify_pack(manifest, parent):
     data, css, stats = _checked_data(manifest, data, legacy=legacy or receipt["schemaVersion"] == "stage1-build/2")
     if (folder / "proposed.css").read_bytes() != css:
         raise ValueError("Delivered CSS differs from the canonical worksheet rules.")
+    # Keep older packages untouched. The private inventory is separate from the owner-facing file list.
+    worksheet = folder / OBJECT_WORKSHEET
+    if (receipt.get("schemaVersion") == "stage1-build/4" or "objectWorksheetSha256" in receipt
+            or worksheet.exists() or worksheet.is_symlink()):
+        if (worksheet.is_symlink() or not worksheet.is_file() or worksheet.stat().st_nlink != 1
+                or file_hash(worksheet) != receipt.get("objectWorksheetSha256")):
+            raise ValueError("Missing, linked or changed object worksheet.")
+        if json.dumps(read_json(worksheet), sort_keys=True) != json.dumps(object_inventory.build(data), sort_keys=True):
+            raise ValueError("Object worksheet differs from the original condition inventory.")
     return folder, receipt, data, stats
 
 

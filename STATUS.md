@@ -1,5 +1,12 @@
 # Web Style System development status
 
+## V11.3 · Capture every observed button in Phase 1 | Built and tested
+
+- `collect-dom.js` and `object_capture.py` retain and check structural button measurements past the 500-component sample. Hidden controls and unsupported surfaces remain explicit gaps.
+- `object_inventory.py` and `stage1.py` generate and verify the versioned private worksheet. The original pack verification path still handles earlier receipts.
+- `object-capture.md`, `object-inventory.md` and `phase-one-source-and-visual.md` describe the inputs and evidence limits.
+- `object_capture.test.mjs`, `object_capture_test.py` and `object_inventory_test.py` cover collection, repeated controls, invalid bindings and receipt changes. Staged tests passed (4 Node, 69 Python including existing Phase 1 and guided tests). Browser tests used a simulated document.
+
 ## V11.3 · Guides and regression evidence | Built and tested
 
 - README.md keeps the installation pitch and one start request. docs/README.md links the owner, troubleshooting and developer guides.

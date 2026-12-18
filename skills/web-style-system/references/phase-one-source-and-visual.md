@@ -90,7 +90,7 @@ python scripts/stage1.py verify WORK/worksheet.json --packs PACKS --inspection W
 
    A base selector such as `.save` can identify the captured action. Explicit state selectors must match the interaction, including simple `:not()` conditions. Use `[aria-disabled="true"]` or `[aria-disabled="false"]` because `[aria-disabled]` matches both values.
 
-   New previews and revisions emit only the variables their CSS uses. New packages use `stage1-build/3`. Verification uses the original CSS rules for older packages after checking their recorded hashes. Preserve the original package and create a new version for any change.
+   New previews and revisions emit only the variables their CSS uses. New packages use `stage1-build/4`. Each build checks the [object worksheet](object-inventory.md) against its manifest and saved hash. Verification uses the original CSS rules for older packages after checking their recorded hashes. Preserve the original package and create a new version for any change.
 
 2. **Render both sides before running `check`.** Load the exact preview CSS into the isolated application renderer. Retain its printed SHA-256. Use the [atlas sheet and callout fields](workflow.md#annotated-visual-atlas-pdf-helper). A pair contains a Proposed sheet and its Current `reference`. Record the same page, state, viewport, renderer, engine, fixture, user role, theme, scroll and crop context on both. Use each side's own measured bounds. Record legitimate visual differences in sheet/reference notes. For a missing counterpart use a single sheet and `comparisonGap` explaining why. Rejected captures belong in gap records.
 
