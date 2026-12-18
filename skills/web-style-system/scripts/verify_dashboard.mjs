@@ -646,28 +646,29 @@ function designOverview(info){
   const settings={installed:'Instructions installed',ready:'Waiting for permission to install instructions',
     pending:'Instruction review pending',review:'Review existing design rules',held:'Existing instructions kept',
     restricted:'Instruction changes are restricted',unknown:'Instruction status unverified',changed:'Review changed project instructions'};
+  const count=(n,unit,plural=unit+'s')=>num(n)+' '+(n===1?unit:plural);
   const total=status.counts;
   const summary=div('designStatus',
     div('',heading('Project instructions'),p(settings[status.status]||settings.unknown),
-      status.verifyOff>0&&p('Automatic checks off in '+num(status.verifyOff)+' instruction files.'),
-      total&&meta(num(total.installed)+' of '+num(total.files)+' files · Kept '+num(total.kept)+
+      status.verifyOff>0&&p('Automatic checks off in '+count(status.verifyOff,'instruction file')+'.'),
+      total&&meta(num(total.installed)+' of '+count(total.files,'file')+' · Kept '+num(total.kept)+
         ' · Replaced '+num(total.replaced)+' · Deferred '+num(total.deferred)+' · Pending '+num(total.pending))),
     div('',heading('Last release check'),p(labels[d.result]||labels.unverified),
-      meta(num(d.approvedChanges)+' approved changes · Open checks '+num(d.open)+
+      meta(count(d.approvedChanges,'approved change')+' · Open checks '+num(d.open)+
         (d.ownerPending?' · Owner review pending':'')+' · Customer impact '+(d.customer||'unknown'))));
   const header=div('designBanner',div('wrap',span('eyebrow','Phase 4 · Private dashboard'),
-    h('h1','','Design changes'),p(info.edits?num(info.edits)+' page edits since setup · '+num(info.affected)+
-      ' affected views · '+num(info.shared)+' shared changes':'No page edits recorded since setup.',
+    h('h1','','Design changes'),p(info.edits?count(info.edits,'page edit')+' since setup · '+
+      count(info.affected,'affected view')+' · '+count(info.shared,'shared change'):'No page edits recorded since setup.',
     !info.configured?' Set up a Verify plan to check pages.':''),
     meta('Since '+info.startedAt.slice(0,10)+' · Last refresh '+data.updated.slice(0,19).replace('T',' ')+' UTC')));
   const outputs=info.outputs;
   const content=div('wrap designBody',
     d.result==='alert'&&div('notice bad',labels.alert),
     div('stats sheet',
-      stat('doc','Edits checked',pct(info.coverage),'',info.recorded+' of '+info.edits+' results received'),
-      stat('bolt','Automatic',num(info.automatic),'',num(info.manual)+' manual results'),
-      stat('adjust','Differences',num(info.differences),'',info.matched+' matches · '+info.unverified+' unverified'),
-      stat('past','Fixed',num(info.corrected),'',info.returned+' repeat problems')),
+      stat('doc','Edits checked',pct(info.coverage),'',info.recorded+' of '+count(info.edits,'result')+' received'),
+      stat('bolt','Automatic',num(info.automatic),'',count(info.manual,'manual result')),
+      stat('adjust','Differences',num(info.differences),'',count(info.matched,'match','matches')+' · '+info.unverified+' unverified'),
+      stat('past','Fixed',num(info.corrected),'',count(info.returned,'repeat problem'))),
     summary);
   if(data.warnings.length)content.append(div('notice','Partial history. Review the gaps before using these totals.'));
   function comparison(kind,ref,current,before,after,root){
@@ -706,8 +707,9 @@ function designOverview(info){
   }
   if(outputs.length){
     const list=div('sheet pad stack',heading('Reports and emails'),
-      meta(outputs.filter(o=>o.kind==='report').length+' report views · '+outputs.filter(o=>o.kind==='email').length+
-        ' email views · '+outputs.filter(o=>o.outcome==='Adjust').length+' differences · '+
+      meta(count(outputs.filter(o=>o.kind==='report').length,'report view')+' · '+
+        count(outputs.filter(o=>o.kind==='email').length,'email view')+' · '+
+        count(outputs.filter(o=>o.outcome==='Adjust').length,'difference')+' · '+
         outputs.filter(o=>o.outcome==='Unverified').length+' unverified'));
     for(const o of outputs){
       const root=/^[a-f0-9]{64}$/.test(o.id)?'output-reviews/'+o.id+'/':null;

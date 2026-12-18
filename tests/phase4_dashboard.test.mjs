@@ -60,3 +60,14 @@ test('email and report comparisons handle unverified and unsafe images without e
   assert.deepEqual(view.all.filter(n=>n.tag==='img').map(n=>n.src),[item.reference,item.current]);
   assert.ok(view.all.every(x=>x.tag!=='script'&&(!x.href||x.href.startsWith(folder))));
 });
+
+test('a single edit and an instruction opt-out stay legible in the summary',()=>{
+  const single=render({...phase4,edits:1,affected:1,recorded:1,manual:1,shared:1,differences:1,matched:1,returned:1,
+    delivery:{result:'authorized',approvedChanges:1,open:null,customer:'unknown'},
+    instructions:{status:'installed',verifyOff:1,counts:{files:1,installed:1,pending:0,kept:0,replaced:0,deferred:0}}});
+  for(const words of ['1 page edit since setup','1 affected view ·','1 shared change','1 manual result',
+    '1 match ·','1 repeat problem','1 approved change ·','1 instruction file.','Delivery unconfirmed']){
+    assert.ok(single.text.includes(words),words);
+  }
+  assert.doesNotMatch(single.text,/1 (?:manual results|instruction files|repeat problems|shared changes)/);
+});

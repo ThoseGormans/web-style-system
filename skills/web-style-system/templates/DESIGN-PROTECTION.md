@@ -4,7 +4,9 @@
 Apply these rules when creating or updating pages, components, forms, dialogs, reports, PDFs, emails and templates.
 Review both new and existing designs. Follow the installed Web Style System skill.
 Use `references/verify.md` for pages and `references/visual-mismatch.md` for reports and emails.
-Check every affected use of shared styles, templates and components.
+For approved style changes, update the shared source once. Keep frozen approvals unchanged.
+Version any revised standard. Check every affected use of shared styles, templates and components.
+Use the approved values for inline email styles and printed output.
 
 1. Read the approved design standard, decisions and exceptions before each visual change.
 2. Reuse the centralized stylesheet, approved design values and shared components. Avoid duplicate styles.

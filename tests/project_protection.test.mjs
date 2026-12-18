@@ -45,7 +45,7 @@ test('an empty project gets one high-priority rule only after a matching grant',
   const text=await read('AGENTS.md');
   assert.equal(text.trim(),preview.block);
   for(const value of ['high priority','existing','new','pages','reports','PDF','email','templates',
-    'centralized stylesheet','approved','exceptions','side by side','opt-out','dashboard','release']){
+    'centralized stylesheet','update the shared source once','frozen approvals','approved','exceptions','side by side','opt-out','dashboard','release']){
     assert.ok(text.toLowerCase().includes(value.toLowerCase()),value);
   }
   const status=call('status');
