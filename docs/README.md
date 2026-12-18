@@ -1,5 +1,9 @@
 # The Web Style System process
 
+[Install](INSTALLATION.md) · [First review](INSTALLATION.md#start-with-a-clear-request) · [Examples](EXAMPLES.md) · [Project and credits](PROJECT.md)
+
+[Check later edits](PAGE-VERIFICATION.md) · [Security](../SECURITY.md) · [Discussions](PROJECT.md#join-the-discussion) · [Support the project](PROJECT.md#buy-me-a-tea)
+
 When the same table looks different on two pages, which one should the next page use? With Web Style System, you choose a reference from your site, review the proposed styles and see where the pages differ. Your assistant applies the fixes you approve while preserving how the site works.
 
 If this is your first review, the owner walkthrough gives you a prompt to get started, sign-in options and examples of how to approve, revise or defer a choice. [Owner walkthrough](BEGINNERS-GUIDE.md#start-the-guided-review) · [AI setup](AI-COMPATIBILITY.md)

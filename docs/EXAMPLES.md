@@ -4,7 +4,21 @@
 
 [Video](#watch-the-process-in-60-seconds) · [Sample reports](#see-the-owner-facing-documents) · [Local demo](#try-the-fictional-site-locally) · [What gets checked](#what-consistency-includes)
 
+## 1 change, 6 views
+
+We changed 1 shared color on a test site. **Send order** and **Save return** changed at 320, 768 and 1280 pixels.
+Both **Cancel** buttons kept their original style.
+
+In a separate test, we changed Cancel outside the approved scope.
+Web Style System caught the difference and restored the previous stylesheet.
+
+[Compare all 6 views](v11-2/chrome-158/README.md) · [Inspect the rollback test](V11-2-VALIDATION.md) · [See the test dashboard](v11-2/chrome-158/dashboard-1500.png)
+
 ## See a change before you approve it
+
+[Compare the approved 26px heading with a 14px version](process/04-release.md#see-the-exact-difference).
+The review explains how smaller text affects readability and recommends a shared fix.
+
 
 Open the [Cedar Studio link comparison](examples/cedar-studio/owner-review/README.md).
 The first project name looks like ordinary text. The proposed underline shows readers where to open the project.

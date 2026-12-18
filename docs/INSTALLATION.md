@@ -8,14 +8,16 @@
 
 ## Before you start
 
-Use the [main branch](https://github.com/ThoseGormans/web-style-system/tree/main) for installs and updates.
+Use [main](https://github.com/ThoseGormans/web-style-system/tree/main) for regular installs and updates.
+Choose [develop](https://github.com/ThoseGormans/web-style-system/tree/develop) to try the new [Phase 4 dashboard and project instructions](process/04-release.md).
+Use a separate test folder for this preview.
 Use an assistant with permission to open the project and the site.
 Check any subscription requirements before you start.
 
 Use Node.js 22 or later for the installers and JavaScript tools. They need no npm packages.
 For PDF reports, use Python 3.11 or later with the [report packages](README.md#rebuild-the-example-documents).
 
-1. Download the main branch with **Code → Download ZIP** on GitHub.
+1. Download your selected branch with **Code → Download ZIP** on GitHub.
 2. Extract the folder.
 3. Check that it contains the [implementation evidence guide](../skills/web-style-system/references/implementation-evidence.md).
 4. Open a terminal in the Web Style System folder.
@@ -66,6 +68,12 @@ Otherwise, give your assistant access to the whole skill folder. Ask it to read 
 Check file, browser, terminal and PDF access in the session you plan to use. A chat-only assistant can work from examples you provide. A live page comparison requires a browser, and inspecting a PDF requires a way to render its pages.
 
 ## Start with a clear request
+
+For a quick start, open your project and ask your assistant for a review.
+
+> Start Web Style System. Show me where my pages differ. Ask before changing my design.
+
+For a guided review, use the longer request below. [See the 4 phases](README.md).
 
 Open your application project and paste this into **Codex chat**. In Claude Code, begin with `/web-style-system`.
 

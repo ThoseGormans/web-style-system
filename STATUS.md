@@ -1,5 +1,14 @@
 # Web Style System development status
 
+## A shorter introduction for new users | Built and tested
+
+- README.md leads with a shared button example, the install link and 3 benefits.
+- docs/INSTALLATION.md includes a short first request and distinguishes regular installs from the Phase 4 preview.
+- docs/EXAMPLES.md holds the 6 tested views, rollback evidence and dashboard example.
+- docs/README.md links the setup, project, security and support guides.
+- Checked 170 local links and assets on 6 pages, including 40 section links. All 22 previous destinations remain accessible.
+- All 9 installer and publication tests passed. The offline previews fit 320, 390 and 860 pixels.
+
 ## Owner guide and regression evidence | Built and tested
 
 - README.md, REQUIREMENTS.md and docs/README.md connect the benefits to Phase 4 and its measures.
