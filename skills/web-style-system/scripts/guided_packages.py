@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 
 import implementation_evidence as implementation
+import object_audit
 import object_review
 from specialist_reviews import ordered_roles, review_specialists
 import stage1
@@ -251,7 +252,8 @@ def object_sheet(root, bundle):
         context = {key:row[key] for key in object_review.CONTEXT if key in row}
         conditions.append(dict(context, id=row["id"], pageId=row.get("pageId", "Page"),
                                disposition=row["disposition"], enumerated="objects" in row))
-    return dict(worksheet, sha256=record["sha256"], conditions=conditions, editAuthorized=False)
+    return dict(worksheet, sha256=record["sha256"], conditions=conditions,
+                application=bundle["coverage"].get("mode") == "application", editAuthorized=False)
 
 
 def audit_seed(root, approval):
@@ -288,6 +290,9 @@ def audit_seed(root, approval):
                              "owner exclusions and exceptions. Empty applicability grants nothing. Audit only.")
     if "objectWorksheet" in bundle["artifacts"]:
         result["objectWorksheet"] = object_review.plan(object_sheet(root, bundle), approval, style)
+        result["instructions"] += (" Include the complete DOM sample, current image receipt and approved images in "
+                                   "each check's evidence. Run guided_packages.py reconcile before rendering. "
+                                   "Keep unverified rows open. Never edit from the worksheet alone.")
     return result
 
 
@@ -314,7 +319,7 @@ def compare_rasters(base, reference, current, context, references, differences):
             "Comparison reference or capture conditions differ from the frozen approved specimen.")
 
 
-def validate_audit(root, path, seed, *, with_counts=False):
+def validate_audit(root, path, seed, *, with_counts=False, archived=False):
     node = shutil.which("node")
     require(node, "Node.js is required for the existing offline page audit validator.")
     result = subprocess.run([node, str(Path(__file__).with_name("page-audit.mjs")), "summary", str(path)],
@@ -356,7 +361,40 @@ def validate_audit(root, path, seed, *, with_counts=False):
         compare_rasters(path.parent, ref, current, pair.get("context"), seed["references"][finding["ruleId"]],
                         pair.get("differences"))
         audit_capture_check(audit, finding, pair, path.parent)
-    return (audit, json.loads(result.stdout)) if with_counts else audit
+    counts = json.loads(result.stdout)
+    if not archived:
+        counts.update(object_audit.inspect(path.parent, audit, seed))
+    return (audit, counts) if with_counts else audit
+
+
+def reconcile_draft(checkpoint, draft):
+    """Prepare a fresh private audit with measured differences. Do not amend submitted records."""
+    from guided import active_approval, load, lock
+    revision = load(checkpoint)["revision"]
+    root, approval = active_approval(checkpoint, 1)
+    seed = audit_seed(root, approval)
+    draft = draft.resolve(strict=True)
+    require(draft.is_relative_to(root) and draft.suffix == ".json",
+            "Use a private audit draft inside the review project.")
+    audit, counts = validate_audit(root, draft, seed, with_counts=True)
+    path = draft.with_name("page-audit.json")
+    require(not path.exists(), "Use a new audit folder. Preserve the earlier report.")
+    prepared = object_audit.complete(audit, counts)
+    # Validate generated pairs and all cross-references before publishing a new audit.
+    with tempfile.NamedTemporaryFile(dir=draft.parent, suffix=".json", delete=False) as tmp:
+        transient = Path(tmp.name)
+    try:
+        transient.write_text(json.dumps(prepared, ensure_ascii=False, allow_nan=False), encoding="utf-8")
+        _, checked = validate_audit(root, transient, seed, with_counts=True)
+        require(not checked.get("objectPending"), "Reconcile every measured occurrence before review.")
+        with lock(checkpoint):
+            require(load(checkpoint)["revision"] == revision, "Checkpoint changed during preparation. Check stop status.")
+            active_approval(checkpoint, 1)
+            write_json(path, prepared)
+    finally:
+        transient.unlink(missing_ok=True)
+    return dict(added=len(counts.get("objectPending", [])), held=len(checked.get("objectHolds", [])),
+                objectReview=checked.get("objectReview"), editAuthorized=False)
 
 
 def reconcile_inventory(audit, inventory):
@@ -397,6 +435,9 @@ def audit_coverage(counts, seed, audit):
                 "blockedChecks", "uninspectedChecks", "excludedChecks", "openDecisions", "discoveryComplete")}
     coverage.update(pages=counts["discoveredPages"], inheritedConditions=len(seed["inventory"]),
                     unmappedConditions=sum(not row["checkIds"] for row in audit["inventoryReconciliation"]))
+    if "objectReview" in counts:
+        for key in ("objectReview", "objectResults", "objectWorksheetSha256", "objectHolds"):
+            coverage[key] = counts[key]
     return coverage
 
 
@@ -415,7 +456,12 @@ def inspect_audit(root, descriptor, folder, files, approval, recorded=None):
     for key, name in auth_files.items():
         files[key] = artifact(root, path_in(root, folder, name))
     files["handoff"] = artifact(root, alias(root, folder, "AI-HANDOFF.md"))
-    audit, counts = validate_audit(root, path_in(root, folder, "page-audit.json"), seed, with_counts=True)
+    previous = recorded is not None and "objectReview" not in recorded["coverage"]
+    audit, counts = validate_audit(root, path_in(root, folder, "page-audit.json"), seed,
+                                   with_counts=True, archived=previous)
+    if recorded is None:
+        require(not counts.get("objectPending"),
+                "The worksheet found missing repairs. Reconcile the draft before rendering the audit.")
     findings = indexed(audit["findings"], "findings")
     pages = audit["pages"]
     checks = [check for page in pages for check in page["checks"]]
@@ -441,6 +487,10 @@ def inspect_audit(root, descriptor, folder, files, approval, recorded=None):
                 ids = fix["checkIds"]
                 require(isinstance(ids, list) and ids and len(set(ids)) == len(ids) and set(ids) <= set(finding["checkIds"]),
                         f"Plan for {key} must identify distinct checks within the finding's observed scope.")
+        if recorded is None and (seed.get("phase1", {}).get("discovery") or
+                                 seed.get("objectWorksheet", {}).get("application")):
+            require(not set(fixes).intersection(coverage.get("objectHolds", [])),
+                    "Plan includes a protected or unverified worksheet occurrence.")
         result["fixes"] = fixes
     receipt = path_in(root, folder, "audit-build.json")
     files["build"] = artifact(root, receipt)
@@ -481,11 +531,15 @@ def comparison_rows(item, check_ids):
     return pairs
 
 
-def implementation_inputs(root, descriptor, style_approval, approval, files, *, progress=None):
+def implementation_inputs(root, descriptor, style_approval, approval, files, *, progress=None, archived=False):
     """Collect the same verified inputs before report authoring and again at final inspection."""
     scan_private(descriptor)
     seed = implementation_seed(root, approval)
     style_seed = audit_seed(root, style_approval)
+    observed_hash = approval["bundle"]["coverage"].get("objectWorksheetSha256")
+    if observed_hash:
+        require(observed_hash == style_seed.get("objectWorksheet", {}).get("sha256"),
+                "The Phase 2 observations belong to a different worksheet.")
     references = style_seed["references"]
     approved_rules = {r["id"]:r for r in style_seed["style"]["rules"]}
     audit = read_json(path_in(root, root, approval["bundle"]["artifacts"]["audit"]["path"]))
@@ -601,7 +655,7 @@ def implementation_inputs(root, descriptor, style_approval, approval, files, *, 
     coverage["evidenceMode"] = worksheet["evidenceMode"]
     results = None
     if sheet and (coverage["evidenceMode"] == "application" or any(c["enumerated"] for c in sheet["conditions"])):
-        coverage["objectReview"], results = object_review.reconcile(sheet, audit, measurements)
+        coverage["objectReview"], results = object_review.reconcile(sheet, audit, measurements, archived=archived)
     model = dict(schema="implementation-report/1", version=descriptor["version"], sourceSha256=source["sha256"],
                  environment=descriptor["environment"], releaseScope=descriptor["releaseScope"],
                  styleVersion=style_seed["style"]["version"], approvedCssSha256=style_seed["style"]["cssSha256"],
@@ -620,9 +674,12 @@ def implementation_inputs(root, descriptor, style_approval, approval, files, *, 
     return model, findings
 
 
-def inspect_implementation(root, descriptor, folder, files, style_approval, approval):
+def inspect_implementation(root, descriptor, folder, files, style_approval, approval, recorded=None):
     progress = {}
-    model, findings = implementation_inputs(root, descriptor, style_approval, approval, files, progress=progress)
+    if recorded is not None:
+        verify_evidence(root, recorded)
+    model, findings = implementation_inputs(root, descriptor, style_approval, approval, files,
+                                             progress=progress, archived=recorded is not None)
     build = path_in(root, folder, "implementation-inputs.json")
     require(model == read_json(build), "Final report inputs changed; regenerate the report and inspection.")
     pdf = path_in(root, folder, "IMPLEMENTATION-REVIEW.pdf")
@@ -656,7 +713,7 @@ def inspect_bundle(root, phase, descriptor, style_approval=None, implementation_
             # Preserve the original receipt. The added counters are for display only.
             bundle["coverage"] = recorded["coverage"]
     else:
-        bundle = inspect_implementation(root, descriptor, folder, files, style_approval, implementation_approval)
+        bundle = inspect_implementation(root, descriptor, folder, files, style_approval, implementation_approval, recorded)
     require(nonempty(bundle["version"]), "Name the version presented to the owner.")
     pdf = path_in(root, root, files["pdf"]["path"])
     count = check_inspection(root, pdf, inspection, files, bundle.get("pageCount"))
@@ -696,6 +753,9 @@ def main():
     seed.add_argument("checkpoint", type=Path)
     seed.add_argument("--phase", type=int, choices=(2, 3), required=True)
     seed.add_argument("--out", type=Path, required=True)
+    reconcile = commands.add_parser("reconcile", help="Prepare page-audit.json from a private Phase 2 draft.")
+    reconcile.add_argument("checkpoint", type=Path)
+    reconcile.add_argument("draft", type=Path)
     verify = commands.add_parser("verify-standard", help="Read the approved style for a page check; leave phase authorization unchanged.")
     verify.add_argument("project", type=Path)
     source = verify.add_mutually_exclusive_group(required=True)
@@ -704,6 +764,8 @@ def main():
     args = parser.parse_args()
     if args.command == "render-inspection":
         render_inspection(args.pdf, args.out, args.previous_pdf, args.previous_inspection)
+    elif args.command == "reconcile":
+        print(json.dumps(reconcile_draft(args.checkpoint, args.draft), indent=2))
     elif args.command == "verify-standard":
         root = args.project.resolve(strict=True)
         if args.checkpoint:

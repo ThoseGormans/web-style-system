@@ -84,6 +84,13 @@ def limitations(audit, counts):
         gaps.append(f"I could not check all views of {names}." if names else "Some views were unavailable or incomplete.")
     if counts.get("excludedChecks"):
         gaps.append("The audit excludes the areas you left out.")
+    objects = counts.get("objectReview")
+    if objects and (objects["open"] or not objects["scopeKnown"]):
+        if objects["total"]:
+            gaps.append(f'{objects["verified"]} of {objects["total"]} recorded objects matched. '
+                        f'{objects["open"]} still need review.')
+        if not objects["scopeKnown"]:
+            gaps.append("Some objects lack complete evidence.")
     if run["status"] != "complete" and not gaps:
         gaps.append("I could not verify every view.")
     return gaps
@@ -103,6 +110,7 @@ def prepare(audit, counts, style, *, previous=(), questions=None, audit_only=Fal
     checked = {c["id"] for p in audit["pages"] for c in p["checks"] if c["disposition"] == "reviewed"
                and all(item["status"] in ("complete","not-applicable") for item in c.get("coverage",{}).values())}
     fixes, open_ids, held, affected, priority = {}, set(), [], {}, {}
+    protected = set(counts.get("objectHolds", ()))
     for finding in audit["findings"]:
         key, rid = finding["id"], finding["ruleId"]
         decision = prior.get(key, {})
@@ -114,7 +122,7 @@ def prepare(audit, counts, style, *, previous=(), questions=None, audit_only=Fal
             continue
         affected[key] = plain(rule.get("description"), "other styles")
         pair = finding.get("comparison", {})
-        if (rid not in style["ids"] or rid not in rules or rule.get("priorApproval") or rule.get("exceptions")
+        if (key in protected or rid not in style["ids"] or rid not in rules or rule.get("priorApproval") or rule.get("exceptions")
                 or rule["rule"].get("binding","css") != "css" or not finding["expected"].get("styles")
                 or choice not in ("pending","approved") or finding["classification"] != "confirmed"
                 or not pair.get("reference") or not pair.get("current") or pair.get("gap")
@@ -147,8 +155,11 @@ def prepare(audit, counts, style, *, previous=(), questions=None, audit_only=Fal
             raise ValueError("Ask only distinct, unresolved scope questions in plain language.")
         asked.add(question.casefold())
         open_ids.difference_update(ids)
-    return dict(plainLanguage=True, standards=standards(rules.values(),retained), limitations=gaps, fixes=fixes, affected=affected,
-                held=held, priority=priority, questions=questions, auditOnly=audit_only, answered=False)
+    review = dict(plainLanguage=True, standards=standards(rules.values(),retained), limitations=gaps, fixes=fixes, affected=affected,
+                  held=held, priority=priority, questions=questions, auditOnly=audit_only, answered=False)
+    if "objectReview" in counts:
+        review["styleGroups"] = {f["id"]: f["ruleId"] for f in audit["findings"] if f["id"] in fixes}
+    return review
 
 
 def answer(review, reply):
@@ -239,6 +250,9 @@ def message(review):
     else:
         labels = areas(review,fixes)
         count = "1 fix" if len(fixes)==1 else f"{len(fixes)} fixes"
+        if review.get("styleGroups"):
+            group_count = len({review["styleGroups"][key] for key in fixes})
+            count += f" across {group_count} shared " + ("style" if group_count == 1 else "styles")
         details = "" if set(priority) == set(fixes) else f" Affected areas include {labels}."
         next_step = (f"**Phase 3** — I can make and test {count} in a private working copy." if simple else
                      f"**Phase 3** would apply and test {count} locally.")

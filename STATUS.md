@@ -1,5 +1,12 @@
 # Web Style System development status
 
+## V11.4 · Build the repair list from measured worksheet rows | Built and tested
+
+- `object_audit.py`, `guided_packages.py` and `phase2_review.py` reconcile measurements before the audit summary. Verified differences become pending proposals. Duplicate, unpaired and protected changes stay on hold.
+- `guided.py` reads audit results beside original decisions. `page-audit.mjs` and `implementation_evidence.py` resolve objects beyond the preview. Old report replay uses the original comparison only for sealed records.
+- `install-package.mjs` recognizes the exact 180-file package from `6851da5`. `install_managed.test.mjs` checks refusal of an incomplete upgrade.
+- `tests/v114_audit_test.py` first reproduced 0 findings with a 14px label. Added tests exposed duplicate proposals, partial scope and a later selector missing from the preview. Retest passed 65 Python and 51 Node checks. Two confirmed differences shared 1 prompt and produced exactly 2 selected fixes.
+
 ## V11.4 · Show all open worksheet entries | Built and tested
 
 - `phase3_review.py` and `verify_review.py` show every open row. The private comparison includes available images and all measured differences.

@@ -440,7 +440,17 @@ async function checkMeasuredFinding(finding, files) {
   if ((observed.scroll.container ?? 'viewport') !== (pair.context.scroll.container ?? 'viewport')) {
     throw Error('The measurement uses a different scroll container.');
   }
-  const matches = observed.components?.filter(component => component.selector === finding.selector);
+  let matches = observed.components?.filter(component => component.selector === finding.selector);
+  if (matches?.length===0 && observed.schemaVersion==='dom-sample-1.0') {
+    // A generic preview can stop at 500. Only a full, visible census can supply a later object.
+    for (const key of ['button','component']) {
+      const census=observed[key+'Inventory'], rows=census?.[key+'s'];
+      if (census?.schemaVersion!==key+'-inventory/1' || !Array.isArray(rows) ||
+          census.scanned!==rows.length || census.captured!==rows.length ||
+          census.truncated!==false || !Array.isArray(census.gaps) || census.gaps.length) continue;
+      matches.push(...rows.filter(row=>row.selector===finding.selector && row.visible===true));
+    }
+  }
   if (matches?.length !== 1) throw Error('The current selector must identify one measured object.');
   const target = matches[0];
   if (!Number.isFinite(target.bounds?.width) || !Number.isFinite(target.bounds?.height) ||

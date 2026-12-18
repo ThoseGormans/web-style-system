@@ -55,6 +55,7 @@ export async function read(file) {
 // Exact copies from known checkouts without an installation record. Ignore only generated Python bytecode.
 // Windows checkouts may convert every tracked text file from LF to CRLF.
 const baselines=new Map([
+  ['1a5facc13be1e3234a947cec8568170aff978ad478b32de0d032593ec3b430b2','6851da5'],
   ['03457789d1570a312b7dc39e7101e5029f28183fa8fb8e4a92bac74ef7c5b303','828bafe'],
   ['02e5d432a3b40fbc3da87226a0b76a4c6c2786834e7da48e66795ef3ff79ee4e','c626795'],
   ['35669afe9e8e8bf6fc80d8ef24252e24b36cd2646548fb8fd998f239402acdee','dd9c2b3']
@@ -67,7 +68,7 @@ const managed=[
   'scripts/correction_engine.py','scripts/correction_policy.py','scripts/correction_transaction.py','scripts/correction_metrics.py',
   'scripts/install.mjs','scripts/install-package.mjs','scripts/install-runtime.mjs',
   'scripts/project_discovery.py','scripts/style_scan.py','scripts/worksheet_io.py',
-  'scripts/object_inventory.py','scripts/object_capture.py','scripts/object_review.py',
+  'scripts/object_inventory.py','scripts/object_capture.py','scripts/object_review.py','scripts/object_audit.py',
   'scripts/project-protection.mjs','scripts/project-verify.mjs','scripts/phase4_protection.py',
   'scripts/verify_state.py','scripts/verify_hooks.py','scripts/verify_phase4.py','scripts/verify_review.py',
   'scripts/verify_metrics.py','scripts/verify_dashboard.py','scripts/verify_dashboard.mjs','scripts/verify_dashboard.css',

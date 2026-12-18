@@ -958,6 +958,11 @@ def inspect(root, state, descriptor):
     older = (state["phase"] == 2 and saved and saved.get("phase") == 2 and
              (state["step"] in ("review","rebuild","final","no-fixes") or state.get("resumedAudit")))
     recorded = saved if (older or archived_audit(saved)) and saved["descriptor"] == descriptor else None
+    if state["phase"] == 3 and saved and saved.get("phase") == 3 and saved["descriptor"] == descriptor:
+        original = saved.get("coverage", {}).get("objectReview")
+        if original and "openRows" not in original:
+            # Only the exact, previously presented report may use its original comparison method.
+            recorded = saved
     bundle = inspect_bundle(root, state["phase"], descriptor, approvals.get("1"), approvals.get("2"), recorded)
     if state["phase"] == 1:
         if state.get("discovery") or "discovery" in bundle["artifacts"]:
@@ -1956,12 +1961,18 @@ def objects(path):
     sheet = audit_seed(root, state["approvals"]["1"]).get("objectWorksheet")
     checked(sheet, "This previous approval predates object tracking. Keep its original evidence.")
     sheet["finalApproval"] = True
-    report = state["final"]
+    report = state["final"] or state["initial"]
+    audit = state["approvals"].get("2", {}).get("bundle") or report
+    if audit and audit.get("phase") == 2 and "objectReview" in audit["coverage"]:
+        verify_evidence(root, audit)
+        coverage = audit["coverage"]
+        checked(coverage["objectWorksheetSha256"] == sheet["sha256"], "The audit used another worksheet.")
+        sheet.update(review=coverage["objectReview"], results=coverage["objectResults"], reviewPhase=2)
     if report and report.get("phase") == 3 and "objectReview" in report["coverage"]:
         verify_evidence(root, report)
         model = read_json(safe_local_path(root, report["artifacts"]["build"]["path"]))
         checked(model["objectWorksheetSha256"] == sheet["sha256"], "The implementation used another worksheet.")
-        sheet.update(review=model["coverage"]["objectReview"], results=model["objectResults"])
+        sheet.update(review=model["coverage"]["objectReview"], results=model["objectResults"], reviewPhase=3)
     return sheet
 
 

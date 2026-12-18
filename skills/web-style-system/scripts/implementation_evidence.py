@@ -132,8 +132,9 @@ def measure_pair(root, pair, rule, source, artifacts, raster_size, historical_se
     require(text(selector) and selector == binding.get("selector"), "Stale selector in the report caption.")
     objects = [o for o in observations["components"] if o["selector"] == selector]
     if not objects and "buttonInventory" in observations:
-        from object_capture import buttons
-        objects = [o for o in buttons(observations) if o["selector"] == selector and o.get("bounds")]
+        from object_capture import buttons, inventory
+        records = (inventory(observations) if "componentInventory" in observations else (buttons(observations),))
+        objects = [o for group in records for o in group if o["selector"] == selector and o.get("bounds")]
     require(len(objects) == 1, "Current selector must resolve to the specific measured object.")
     obj = objects[0]
     native = capture["method"] == "native-render"
