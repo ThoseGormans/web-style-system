@@ -1990,6 +1990,8 @@ def main():
                 command.add_argument("--mode", default="guided")
         elif name == "event":
             command.add_argument("input", type=Path)
+        elif name == "objects":
+            command.add_argument("--html", action="store_true", help="Print the read-only worksheet for private viewing.")
         elif name == "instructions":
             command.add_argument("--reopen", action="store_true", help="Revisit a held choice on explicit owner request.")
         elif name == "approval":
@@ -2023,6 +2025,10 @@ def main():
         result = state["approvals"][str(args.phase)]
     elif args.command == "objects":
         result = objects(path)
+        if args.html:
+            from object_view import render
+            sys.stdout.buffer.write(render(result).encode("utf-8"))
+            return
     elif args.command == "decisions":
         result = decision_export(load(path))
     else:

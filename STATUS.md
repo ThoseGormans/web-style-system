@@ -1,5 +1,11 @@
 # Web Style System development status
 
+## V11.4 · Give owners a private worksheet view | Built and tested
+
+- `guided.py` and `object_view.py` can print a read-only HTML snapshot sorted by style and page. A filter isolates open rows. Unknown measurements and source locations remain explicit.
+- `tests/v114_sheet_test.py` checks escaped content, missing rows, source lines and the unchanged approval. `install-package.mjs` and `tests/install_managed.test.mjs` protect the viewer during upgrades.
+- All 214 Node tests and 8 focused Python tests passed. A disposable upgrade from 180 to 182 files preserved the saved decisions. Rollback restored every prior file.
+
 ## V11.4 · Build the repair list from measured worksheet rows | Built and tested
 
 - `object_audit.py`, `guided_packages.py` and `phase2_review.py` reconcile measurements before the audit summary. Verified differences become pending proposals. Duplicate, unpaired and protected changes stay on hold.

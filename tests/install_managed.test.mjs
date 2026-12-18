@@ -301,7 +301,7 @@ test('a partial V11.3 checkout cannot replace working owner or protection tools'
   await f.codex();
   await f.update();
   for(const part of ['owner_flow.py','verify_protection.py','correction_engine.py','verify_capture.py',
-                     'object_inventory.py','object_capture.py','object_review.py','object_audit.py']){
+                     'object_inventory.py','object_capture.py','object_review.py','object_audit.py','object_view.py']){
     const file=path.join(f.bundle,'scripts',part), original=await fs.readFile(file);
     await fs.unlink(file);
     await assert.rejects(f.codex('--upgrade'),/incomplete/);
