@@ -1,5 +1,13 @@
 # Web Style System development status
 
+## V11.3 · One-command installation and upgrades | Built and tested
+
+- install.mjs selects the project copy. install-package.mjs checks package contents, backup identity and recovery.
+- install-runtime.mjs checks available Python and report tools without installing them or loading project startup files.
+- references/installation.md explains setup, updates, recovery and opt-outs. tests/install_managed.test.mjs covers integrity and interruptions.
+- 21 installer tests passed. Separate checks restored exact c626795 and dd9c2b3 files with LF and simulated CRLF line endings.
+- Existing permissions remain separate from setup. A new check must confirm delivery after an update.
+
 ## V11.3 · Affected page performance | Built and tested
 
 - verify_state.py parses identical sources once per snapshot and traces shared inputs once per distinct dependency set.
