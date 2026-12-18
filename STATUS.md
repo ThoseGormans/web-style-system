@@ -1,5 +1,11 @@
 # Web Style System development status
 
+## V11.4 · Run the approved temporary platform checks
+
+
+- `.github/workflows/wss-v114-acceptance.yml` targets 4 Windows tests, inherited controls in Chrome 151 and supplemental button checks.
+- Validated YAML, shell syntax and embedded Python. Limited both jobs to the approved repository and starting revision. Results pending.
+
 ## V11.4 · Reject inconsistent button dimensions | Built and tested
 
 
