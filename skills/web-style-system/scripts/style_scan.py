@@ -462,6 +462,28 @@ def _graph(files,sources,pages,gaps):
     return edges,graph
 
 
+def _entry_choices(records,edges,graph):
+    linked={s['path'] for s in records if s['kind']=='css' and
+            s['ownership'] in ('application-owned','shared') and graph and set(s['consumers'])==set(graph)}
+    return sorted(linked-{child for path in linked for child in edges[path]})
+
+
+def discovery_graph(documents,sources,pages,gaps):
+    """Use the same static dependencies and entry criteria before a source scope exists."""
+    files={}
+    for path,text in documents:
+        ext=PurePosixPath(path).suffix.lower()
+        parsed=_File(path,text).parse(ext)
+        # Keep only the inputs to the graph, including the generated-file marker check.
+        files[path]=dict(path=path,sheet=ext in SHEETS,content=text[:512],declarations=[],
+                         kind=parsed['kind'],links=parsed['links'],gaps=parsed['gaps'])
+    edges,graph=_graph(files,sources,pages,gaps)
+    names={page['id']:page['file'] for page in pages}
+    shared=[dict(file=path,consumers=sorted(names[key] for key in item['consumers']))
+            for path,item in files.items() if len(item['consumers'])>1]
+    return _entry_choices(files.values(),edges,graph),shared
+
+
 def scan(root,sources,pages,cache=None):
     """Scan configured folders. Optional cache is private to one trusted workspace and parser version."""
     discovery=pages is None
@@ -653,9 +675,7 @@ def scan(root,sources,pages,cache=None):
                  duplicates=sum(f['kind']=='duplicate-declaration' for f in findings),candidates=len(edits))
     if discovery:
         # A read-only initial review cannot supply executable edits or approve a standard.
-        linked={s['path'] for s in records if s['kind']=='css' and
-                s['ownership'] in ('application-owned','shared') and graph and set(s['consumers'])==set(graph)}
-        choices=sorted(linked-{child for path in linked for child in edges[path]})
+        choices=_entry_choices(records,edges,graph)
         fresh=not files and not gaps and len(sources)==1 and not any(local(Path(root),sources[0]).iterdir())
         proposed=(sources[0]+'/styles.css' if fresh else
                   choices[0] if len(choices)==1 and not gaps else None)

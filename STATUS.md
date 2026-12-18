@@ -1,5 +1,12 @@
 # Web Style System development status
 
+## V11.3 · Project discovery | Built and tested
+
+- project_discovery.py and style_scan.py identify candidate projects, frameworks, shared files, route patterns and stylesheets without executing application code.
+- references/project-discovery.md describes discovery gaps and the handoff to the style inventory. No suggestion becomes an approval.
+- tests/project_discovery_test.py covers new and existing projects, multi-project scope, ambiguous imports, unsafe links and private names.
+- 121 discovery, style and preservation tests passed. 1 Windows-only test did not run on Linux. Confirm runtime routes during capture.
+
 ## V11.3 · Automatic check evidence | Built and tested
 
 - verify.py, verify_hooks.py and verify_protection.py bind each fresh automatic result to its setup, revision and session.
