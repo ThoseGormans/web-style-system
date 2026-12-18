@@ -10,7 +10,7 @@
 
 🟣 **Make one change count.** Reuse your approved colors, fonts and spacing across pages, reports and emails.
 
-🔵 **Catch mistakes early.** [Compare both versions](docs/process/04-release.md#see-the-exact-difference) side by side and choose what to fix.
+🔵 **Catch mistakes early.** [Find missed buttons](docs/OBJECT-WORKSHEET.md), [compare both versions](docs/process/04-release.md#see-the-exact-difference) and choose what to fix.
 
 🟢 **Track fixes.** Your private dashboard shows which checks ran, what changed and which problems came back.
 

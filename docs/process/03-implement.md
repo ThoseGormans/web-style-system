@@ -3,7 +3,9 @@
 # 03 - Implement and compare locally
 
 The assistant checks every [recorded object](../OBJECT-WORKSHEET.md), including repeated buttons.
-Missing buttons, changed exceptions and incomplete measurements stay open.
+Each button needs the approved style, enough space and correct alignment.
+A clipped icon or missing button stays open even when the text size matches.
+The assistant checks kept values and exceptions again. It leaves unapproved changes on hold.
 
 Your assistant makes the fixes you selected. You see each updated page beside the approved reference, with an explanation of what changed and what still needs attention.
 

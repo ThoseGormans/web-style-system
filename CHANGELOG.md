@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- V11.4 uses the [Phase 1 worksheet](docs/OBJECT-WORKSHEET.md) in all 4 phases. Filter open rows by selecting **Show only open rows**.
+- Audits now catch missing repairs, conflicting measurements and overlapping decisions. Approved exceptions stay in place.
+- Checks include button fit and objects beyond the preview. Dashboard rechecks refresh counts without adding edits. [Tests and limits](docs/V11-4-VALIDATION.md)
+
 - V11.3 adds [project setup and recovery](docs/INSTALLATION.md), source discovery and [one guided review](docs/BEGINNERS-GUIDE.md).
 - Phase 4 groups instruction conflicts, keeps prior decisions and separates automatic coverage from attempts.
 - Scoped repairs check opt-outs again. Shared inputs need less repeated work. [Evidence and limits](docs/V11-3-VALIDATION.md)

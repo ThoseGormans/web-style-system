@@ -1,5 +1,11 @@
 # Web Style System requirements
 
+[V11.4](docs/V11-4-VALIDATION.md) uses the [same worksheet](docs/OBJECT-WORKSHEET.md) for all 4 phases.
+Bind each original measurement to its page, state, object and style. Preserve approved versions and exceptions.
+Check every recorded occurrence before selecting fixes. Require explicit approval for eligible changes.
+Recheck all affected styles, button geometry and neighboring objects. Record new or incomplete measurements separately.
+Show all open results. Count rechecks separately from edits.
+
 [V11.3](docs/V11-3-VALIDATION.md) keeps 4 phases. Start or return to the same project and owner.
 Review proposed sources and grouped conflicts before changing a rule. Preserve previous decisions, exceptions, opt-outs and approvals.
 Verify the active package and back up recognized copies before updates. Stop on unexpected local changes.

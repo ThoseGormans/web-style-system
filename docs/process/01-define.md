@@ -4,6 +4,7 @@
 
 Choose **Approve** or **Keep current** for a displayed style.
 Your assistant records each occurrence in a [private worksheet](../OBJECT-WORKSHEET.md).
+It checks each original value before saving your choice. Ask **“Show my style worksheet”** to see the page, object and style IDs.
 
 In Phase 1, you decide how your site should look and where each style belongs. You work from examples on your own pages. An annotation might point to a table header, show its font and alignment, and name the CSS rule that controls its appearance.
 

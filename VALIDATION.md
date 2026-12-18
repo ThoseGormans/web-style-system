@@ -1,5 +1,9 @@
 # Package validation
 
+## V11.4 | Worksheet checks across all 4 phases
+
+[Read the V11.4 test record](docs/V11-4-VALIDATION.md) for the 6 corrections, installed upgrade, regression tests and remaining checks.
+
 ## V11.3 | Installation, guided reviews and continuing checks
 
 [Read the V11.3 test record](docs/V11-3-VALIDATION.md) for the 10 improvements, regression results and open checks.

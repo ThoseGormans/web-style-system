@@ -3,7 +3,8 @@
 # 02 - Audit every in-scope page
 
 The audit uses the [same object worksheet](../OBJECT-WORKSHEET.md) for each page and state.
-The assistant keeps your existing decisions and shows unresolved items together.
+The assistant checks for missed objects even when the initial audit lists no findings.
+It groups confirmed differences by style. You get 1 summary. Your existing decisions and exceptions still apply.
 
 The audit shows you where the site differs from the approved design and how each difference affects the page. It also lists the pages and states the assistant couldn't check.
 

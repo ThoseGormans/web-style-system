@@ -7,7 +7,10 @@ It shows new edits, affected pages, checks, fixes and repeat problems.
 It leaves your application home page unchanged.
 
 Open **Buttons and other objects** to see the [verification counts](../OBJECT-WORKSHEET.md).
-Expand **Object and style IDs** for examples of items that need attention.
+Expand **Object and style IDs** for all open rows from the current check.
+Select **Review measurements and images** when the comparison is available.
+A new measurement can change the match count without adding an edit.
+The dashboard identifies a full recheck or a check of selected views.
 
 ## See the exact difference
 

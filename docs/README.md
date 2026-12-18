@@ -3,7 +3,7 @@
 [Install or update](INSTALLATION.md) · [Owner guide](BEGINNERS-GUIDE.md) · [Troubleshooting](TROUBLESHOOTING.md) · [Developer guide](PROJECT.md)
 
 **Start Web Style System.** Your assistant finds shared styles and continues your review.
-[See examples](EXAMPLES.md) · [Check every button](OBJECT-WORKSHEET.md) · [V11.3 validation](V11-3-VALIDATION.md)
+[See examples](EXAMPLES.md) · [See the worksheet](OBJECT-WORKSHEET.md) · [V11.4 validation](V11-4-VALIDATION.md) · [V11.3 validation](V11-3-VALIDATION.md)
 
 [Check later edits](PAGE-VERIFICATION.md) · [Security](../SECURITY.md) · [Discussions](PROJECT.md#join-the-discussion) · [Support the project](PROJECT.md#buy-me-a-tea)
 
@@ -15,7 +15,7 @@ If this is your first review, the owner walkthrough gives you a prompt to get st
 
 | Phase | What you see | What the assistant keeps for the next phase | Guide |
 | --- | --- | --- | --- |
-| 1. Define | Annotated examples of your colors, text styles, controls and layout, with rules for what should line up | A versioned stylesheet, the rules you choose and an audit prompt | [Define the style](process/01-define.md) |
+| 1. Define | Annotated examples of your colors, text styles, controls and layout, with rules for what should line up | The approved stylesheet, page and object worksheet, choices and exceptions | [Define the style](process/01-define.md) |
 | 2. Audit | Which elements differ from the approved design, how much it matters and which pages still need review | A record of each finding and a plan for the fixes you select, tied to the approved version | [Audit the pages](process/02-audit.md) |
 | 3. Implement | The approved design beside each local result, with the fixes, test results and gaps | The tested changes and a prompt to prepare a release | [Implement and compare](process/03-implement.md) |
 | 4. Release and protect | A private dashboard, proposed instruction changes and any verified release | Approved project rules and comparison history | [Release and maintain](process/04-release.md) |

@@ -1,5 +1,12 @@
 # Web Style System development status
 
+## V11.4 · Document the 6 corrections and verify the package | Built and tested
+
+- `README.md`, `docs/README.md`, `docs/OBJECT-WORKSHEET.md` and `docs/process/01-define.md` through `04-release.md` explain how to find a missed button and keep prior choices.
+- `CHANGELOG.md`, `REQUIREMENTS.md`, `VALIDATION.md` and `docs/V11-4-VALIDATION.md` record the scope, upgrade checks and remaining limits. All 610 local links resolved across 36 pages.
+- The full retest passed 214 Node and 1,161 Python tests with 0 failures. The 5 skips require Windows or Chromium 151. All 371 package and test files matched the tested copy.
+- The final staged copy passed all 214 Node and 63 focused Python checks. Reopening a synthetic approval from `6851da5` preserved all 32 file hashes. Live browser, native assistant and owner acceptance remain open. No application changes, merge or deployment.
+
 ## V11.4 · Connect the installed workflow to the worksheet | Built and tested
 
 - `SKILL.md`, `references/phase1-bulk.md`, `object-capture.md` and `object-inventory.md` describe both inventories, decision limits, source evidence and the read-only view.
