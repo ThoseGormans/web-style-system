@@ -12,6 +12,8 @@
 
 🔵 **Catch mistakes early.** [Compare both versions](docs/process/04-release.md#see-the-exact-difference) side by side and choose what to fix.
 
-🟢 **Track fixes.** Your private dashboard shows what passed and which problems came back.
+🟢 **Track fixes.** Your private dashboard shows which checks ran, what changed and which problems came back.
+
+After installation, say **“Start Web Style System.”**
 
 [Explore examples](docs/EXAMPLES.md) · [Read the guides](docs/README.md)

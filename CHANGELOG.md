@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- V11.3 adds [project setup and recovery](docs/INSTALLATION.md), source discovery and [one guided review](docs/BEGINNERS-GUIDE.md).
+- Phase 4 groups instruction conflicts, keeps prior decisions and separates automatic coverage from attempts.
+- Scoped repairs check opt-outs again. Shared inputs need less repeated work. [Evidence and limits](docs/V11-3-VALIDATION.md)
+
 - V11.2 adds [central style management](skills/web-style-system/references/central-styles.md), dependency tracing, protected comparisons and selected CSS changes.
 - [Style Health](docs/V11-2-KPI.md) reports source coverage, exceptions, changes, rollback results and timing. [Review the trial limits](docs/V11-2-VALIDATION.md).
 

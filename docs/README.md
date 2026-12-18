@@ -1,6 +1,9 @@
 # The Web Style System process
 
-[Install](INSTALLATION.md) · [First review](INSTALLATION.md#start-with-a-clear-request) · [Examples](EXAMPLES.md) · [Project and credits](PROJECT.md)
+[Install or update](INSTALLATION.md) · [Owner guide](BEGINNERS-GUIDE.md) · [Troubleshooting](TROUBLESHOOTING.md) · [Developer guide](PROJECT.md)
+
+**Start Web Style System.** Your assistant finds shared styles and continues your review.
+[See examples](EXAMPLES.md) · [V11.3 validation](V11-3-VALIDATION.md)
 
 [Check later edits](PAGE-VERIFICATION.md) · [Security](../SECURITY.md) · [Discussions](PROJECT.md#join-the-discussion) · [Support the project](PROJECT.md#buy-me-a-tea)
 
@@ -39,7 +42,7 @@ Decide which cards, columns, controls and page edges should line up and how thei
 
 ## Start with your application
 
-Install or update the skill from the main branch. You can use the following request in Codex. [Repository instructions](../README.md)
+Use the [installer for your version](INSTALLATION.md). For Phase 1 only, use the following request in Codex. [Repository instructions](../README.md)
 
 > Use $web-style-system for Phase 1 only. Review this application's existing branding and real components. Propose a versioned style standard covering typography, color usage, buttons, links, tables, headers, footers and named symmetry groups. Preserve workflows, copy, icons and data. Produce the human PDF and a project-filled AI prompt for Phase 2. Record the allowed properties and keep unapproved layout changes separate.
 

@@ -5,9 +5,18 @@ description: Guide an owner through visual standards, page audits and local fixe
 
 # Web Style System
 
-For “Start Web Style System”, centralized styles or CSS cleanup, follow [the shared style workflow](references/central-styles.md).
-Start with read-only discovery. Reuse current approvals and preserve each project’s opt-out.
-Show the owner the standard, affected pages, comparison evidence and unresolved decisions before requesting any write permission.
+**Start Web Style System** starts or continues [1 review across 4 phases](references/owner-flow.md).
+Use these steps unless the owner requests a narrower task.
+
+1. Confirm the project, checkout, applicable instructions and existing permissions. Preserve approvals, exceptions and opt-outs.
+2. Check the [installed copy](references/installation.md). Handle an authorized update separately. Never change project trust.
+3. Run [read-only discovery](references/project-discovery.md) for this project. Confirm scope and any gaps before the [shared style inventory](references/central-styles.md).
+4. Use `guided.py start` with the original checkpoint and approver. Respect a pause. Use `guided.py next` after each recorded event.
+5. Work through the current authorized phase. Show one plain summary and group unresolved decisions. Keep command output private.
+6. Show the approved example beside the actual result. Check affected views after each authorized change.
+
+A start request grants no permission to edit the application, replace rules, send messages or release changes.
+For a specific CSS change, use the [shared style workflow](references/central-styles.md) within existing permissions.
 
 Apply [Button Alignment and Padding](references/button-alignment.md) throughout discovery, design, audit, implementation, automatic correction and Verify. Hold every button proposal until rendered checks and visual inspection pass.
 
@@ -112,6 +121,8 @@ With permission, install the managed section in applicable project instructions.
 For every new or changed page, component, report, PDF, email or template, reuse approved shared styles and check affected outputs.
 Show [each design difference](references/visual-mismatch.md) side by side. Name the item, measured difference, effect and recommended correction.
 Refresh the dashboard after each review. Report any missing evidence.
+Read [automatic check status](references/verify-runtime.md#confirm-execution) after setup, restarts and upgrades.
+Explain what ran and what remains unverified. Never infer protection from a saved preference.
 
 **Phase 4 uses the [verified result](references/release.md) and [plain completion message](templates/PHASE-COMPLETION.md).** After separate authorization, confirm the approved changes at the agreed address. Link directly to the application only after confirming access and identity. Call it ready only after every required check passes. State the actual destination and any customer impact you verified. If checks remain, explain what remains in plain language.
 

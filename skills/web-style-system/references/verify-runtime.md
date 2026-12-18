@@ -94,6 +94,29 @@ the driver uses its default browser and the ordinary window sizing procedure.
 
 ## Confirm execution
 
+Read `protection` in the local `doctor` or `self-test` result. The Phase 4 dashboard checks this status at refresh.
+An opt-out takes priority. Respect the existing project settings during setup and updates.
+
+| Status | Evidence |
+| --- | --- |
+| Manual | The project uses checks on request. |
+| Configured | Settings or a watcher exist. Verify the current session with a new edit. |
+| Active | A new automatic receipt matches this setup, session and revision. The real application has complete comparison evidence. |
+| Attention required | Check the stated problem. A partial comparison, changed installation or missing receipt needs a fresh check. |
+| Disabled | The project turned checks off. Keep manual checks available on request. |
+
+For the local watcher, the process must still hold its lock.
+A restart gives the process a new identity.
+For a client adapter, Verify pairs the observation and completion events in the same session and turn.
+It saves hashes of identifiers. A manual run, an unchanged retry or a practice comparison cannot establish active protection.
+A complete comparison can find a difference. Check the outcome separately.
+
+Project callbacks alone cannot authenticate the editor. A replay can imitate an event.
+Run the independent editor trial below before claiming native enforcement.
+Recheck after a client restart. A local dashboard records the last refresh and cannot detect an idle client closing.
+After an upgrade, review the original approved plan and refresh its adapter within existing permissions.
+Check the same paths, host, build and driver. Never accept project trust automatically.
+
 1. Run `python -B .agents/skills/web-style-system/scripts/verify.py self-test`.
 2. Compare the script location, version fingerprint, setting, host registration and manual command.
 3. Check project trust with the owner. Never accept trust or grant permissions from a callback.

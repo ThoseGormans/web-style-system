@@ -1,5 +1,11 @@
 # Web Style System requirements
 
+[V11.3](docs/V11-3-VALIDATION.md) keeps 4 phases. Start or return to the same project and owner.
+Review proposed sources and grouped conflicts before changing a rule. Preserve previous decisions, exceptions, opt-outs and approvals.
+Verify the active package and back up recognized copies before updates. Stop on unexpected local changes.
+Verify all affected consumers. Record missing measurements and recheck each authorized correction.
+Require new automatic evidence after setup or restart. Show checks, coverage, corrections and restoration results separately.
+
 [V11.2](skills/web-style-system/references/central-styles.md) requires 1 reviewed CSS entry per application.
 Trace each approved definition to its consumers before editing.
 Preserve original approvals, images and measurements for each affected condition.

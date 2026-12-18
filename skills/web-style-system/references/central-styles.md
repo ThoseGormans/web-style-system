@@ -29,7 +29,7 @@ Do not ask again about unchanged decisions.
 
 1. Identify the selected application, checkout, branch, project instructions and current permissions.
 2. Check for opt-outs and existing approvals.
-3. Locate the application source folders.
+3. Use [project discovery](project-discovery.md) to identify candidate applications and source folders.
 4. Run discovery on these folders only.
 5. Reconcile the result with the actual routes, states, components and protected pages.
 6. Present the existing [design review](design.md) with examples and open coverage gaps.
@@ -38,6 +38,8 @@ Use `APP` for the application root. Use `SCRIPTS` for the installed skill's scri
 Replace `site` with a project-relative source folder. Repeat `--source` for other folders.
 
 ```sh
+python3 -B "$SCRIPTS/project_discovery.py" --project "$APP"
+# Check the proposed source folders and unresolved routes before continuing.
 python3 -B "$SCRIPTS/styles.py" discover --project "$APP" --source site
 ```
 

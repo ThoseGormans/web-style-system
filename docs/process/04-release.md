@@ -34,6 +34,9 @@ Your release settings, existing exceptions and choices about automatic checks re
 Use **Open design dashboard** in the Phase 4 handoff. Refresh the page after the next check.
 You can also open `.local/web-style-system/v2/dashboard.html` in your working copy.
 It starts empty if you have no previous checks.
+Read the [automatic check status](../TROUBLESHOOTING.md) first.
+Open **How we counted** for timing and correction evidence.
+Expand **Edit history and technical details** for individual results.
 
 - **Pages** show measured styles, differences and the approved and current views.
 - **Reports and emails** show comparisons of approved and current previews. The assistant needs both rendered outputs.

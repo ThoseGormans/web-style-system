@@ -8,7 +8,10 @@ Once you approve a style standard in Phase 1, you can check a new or revised pag
 ## Phase 4 dashboard
 
 [Phase 4](process/04-release.md) creates the private dashboard at the handoff, even before you configure page checks.
-Check the first section for edits since setup, results, repeated problems and missing evidence.
+First check the [protection status](TROUBLESHOOTING.md) and the suggested action.
+The overview counts complete page comparisons separately from attempted checks.
+Open **How we counted** to see timing and rollback evidence.
+Expand **Edit history and technical details** to inspect earlier checks.
 A recorded check can still find a problem. Open the comparison to see what needs attention.
 [Report and email comparisons](../skills/web-style-system/references/visual-mismatch.md) use approved local renders and have separate counts.
 Automatic checks require a working project trigger. The dashboard preserves any existing opt-out.

@@ -1,5 +1,10 @@
 # Package validation
 
+## V11.3 | Installation, guided reviews and continuing checks
+
+[Read the V11.3 test record](docs/V11-3-VALIDATION.md) for the 10 improvements, regression results and open checks.
+Keep live host validation, browser comparisons and owner acceptance separate.
+
 ## V11.2 | Shared styles and CSS cleanup
 
 The [V11.2 test record](docs/V11-2-VALIDATION.md) covers work after [1271311](https://github.com/ThoseGormans/web-style-system/commit/1271311a544e34085c18c74a474bded89e0d0ed6) on `develop`.
@@ -49,7 +54,7 @@ These tests do not establish native editor delivery.
 
 1. Use a compatible local Codex host with the standard sandbox enabled.
 2. Run the [driver checks](#outstanding-driver-validation) against a matching current browser and dedicated driver.
-3. Follow the [native procedure](V2-CODEX-HANDOFF.md#2-prepare-a-separate-editing-session) on this feature branch.
+3. Follow the [native procedure](docs/V2-CODEX-HANDOFF.md#2-prepare-a-separate-editing-session) on this feature branch.
 4. Require a started editor session, loaded hooks, inactive watcher and ready driver before reference capture.
 5. Record each ordinary edit, fresh receipt, screenshot comparison and source digest. Check for duplicates.
 6. Keep the button test's direct hook calls separate from real editor delivery. Preserve the earlier results.

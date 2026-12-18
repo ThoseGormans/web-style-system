@@ -16,7 +16,12 @@ Check the [validation record](../VALIDATION.md) for the scope of each result.
 [Phase 4 design protection](../skills/web-style-system/references/phase4-protection.md) starts a private dashboard, reviews existing project rules and records authorized choices.
 [See an example](process/04-release.md#see-the-exact-difference) of a visible heading difference.
 
-**V11.2 on develop** · Say “Start Web Style System” to review shared styles and CSS cleanup.
+**V11.3 on develop** · Say “Start Web Style System” to resume the selected project.
+
+[Check installation](../skills/web-style-system/references/installation.md) · [Find sources and routes](../skills/web-style-system/references/project-discovery.md) · [Resume the workflow](../skills/web-style-system/references/owner-flow.md) · [Test results and limits](V11-3-VALIDATION.md)
+
+For each authorized update, review the approved component, shared stylesheet and active exceptions.
+Check affected consumers and keep incomplete measurements visible. [Shared style guidance](../skills/web-style-system/references/central-styles.md)
 The assistant first shows the proposed standard, affected pages and open decisions.
 [Owner guide](../skills/web-style-system/references/central-styles.md) · [Style Health](V11-2-KPI.md) · [Results and comparisons](V11-2-VALIDATION.md)
 

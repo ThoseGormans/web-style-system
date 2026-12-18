@@ -1,5 +1,17 @@
 # Web Style System development status
 
+## V11.3 · Guides and regression evidence | Built and tested
+
+- README.md keeps the installation pitch and one start request. docs/README.md links the owner, troubleshooting and developer guides.
+- BEGINNERS-GUIDE.md and INSTALLATION.md give short steps. ADVANCED-SETUP.md, REVIEW-EXAMPLES.md and TROUBLESHOOTING.md hold alternatives and recovery.
+- PROJECT.md, PAGE-VERIFICATION.md and process/04-release.md explain the dashboard and checks.
+- SKILL.md, central-styles.md, phase4-protection.md and verify-runtime.md connect setup, discovery, resumed work and automatic evidence.
+- CHANGELOG.md, REQUIREMENTS.md, VALIDATION.md, docs/V11-3-VALIDATION.md and docs/v11-3/performance.json record scope, test results and 12 paired timing runs.
+- Regression passed 202 Node and 1,069 Python tests. 4 Windows-only cases and 1 Chromium case could not run. No failures.
+- Repeated all 202 Node checks and 27 integrated Python checks on the final package. Checked 516 local links across 24 Markdown pages.
+- The installed upgrade preserved the original files and approvals. 4 separate watcher runs detected all 4 changes and reported incomplete browser evidence.
+- Native editor delivery, browser timing, live layout and owner acceptance remain open. No QA or production deployment.
+
 ## V11.3 · Installed application checks | Built and tested
 
 - install-package.mjs now rejects updates missing any new flow, protection or correction entry point.

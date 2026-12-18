@@ -120,7 +120,11 @@ Rebuild a missing snapshot with `python -B scripts/guided.py dashboard STATE.jso
 
 | Measurement | Meaning |
 | --- | --- |
-| Edits checked | Recorded results divided by new eligible page edits since setup. No edits or incomplete history gives unknown coverage. |
+| Edits checked | Eligible edits with complete measurements and both views divided by eligible edits since setup. Missing history or no edits gives unknown coverage. |
+| Automatic coverage | Complete automatic comparisons divided by eligible edits. See [status and limits](verify-runtime.md#confirm-execution). |
+| Compliance | Matching measurements on fully checked edits divided by all measurements on those edits. Check incomplete edits separately. |
+| Timing | Median and 95th percentile for independently timed automatic single-page comparisons. Exclude estimates, practice runs, retries and shared changes. |
+| Corrections | Count verified fixes and confirmed restorations against rollback attempts since setup. Missing correction evidence stays unknown. |
 | Automatic and manual | Separate recorded triggers. A saved preference alone proves no execution. |
 | Affected views | Distinct page conditions. A shared edit affects multiple views. |
 | Checks | Matches, differences and unverified checks. Coverage alone says nothing about compliance. |
