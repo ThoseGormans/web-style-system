@@ -148,7 +148,7 @@ function nav(){
     if(data.styleHealth)classes.push('healthNav');
     document.getElementById('header').replaceChildren(div(classes.join(' '),
       h('nav','wrap row spread',button('logo',()=>go('Overview'),'Web Style System'),
-        div('menu',entries),span('eyebrow',data.styleHealth?'V11.2 LOCAL':hasPlatforms?'V8 LOCAL':hasUsability?'V7 LOCAL':'V6 LOCAL')),mobile));
+        div('menu',entries),span('eyebrow',data.phase4?'V11.3 LOCAL':data.styleHealth?'V11.2 LOCAL':hasPlatforms?'V8 LOCAL':hasUsability?'V7 LOCAL':'V6 LOCAL')),mobile));
     return;
   }
   const toggle=button('mobile',()=>{menu.hidden=!menu.hidden;toggle.setAttribute('aria-expanded',String(!menu.hidden))},icon('menu',22));
@@ -638,6 +638,13 @@ function requiredFieldsView(summary){
 // Phase 4 is a projection of existing receipts. It cannot grant consent or write project files.
 function designOverview(info){
   const d=info.delivery, status=info.instructions;
+  const protection=info.protection||{status:'Manual',action:'Confirm the current setup.'};
+  const k=info.metrics||{};
+  const tone=protection.status==='Active'?'on':protection.status==='Attention required'?'attention':'waiting';
+  const receipt=protection.observed?protection.source+' · '+(protection.complete?'Complete comparison':'Incomplete comparison'):'';
+  const health=div('designProtection '+tone,
+    div('stack',div('row',icon(tone==='on'?'pass':tone==='attention'?'adjust':'clock'),b('Automatic checks · '+protection.status)),
+      p(protection.action)),receipt&&meta(receipt));
   const labels={prepared:'Awaiting a separate release decision',authorized:'Permission recorded · Delivery unconfirmed',
     simulated:'Practice run only',
     'not authorized':'Sharing on hold',blocked:'Update blocked',unverified:'Availability unconfirmed',
@@ -656,7 +663,7 @@ function designOverview(info){
     div('',heading('Last release check'),p(labels[d.result]||labels.unverified),
       meta(count(d.approvedChanges,'approved change')+' · Open checks '+num(d.open)+
         (d.ownerPending?' · Owner review pending':'')+' · Customer impact '+(d.customer||'unknown'))));
-  const header=div('designBanner',div('wrap',span('eyebrow','Phase 4 · Private dashboard'),
+  const header=div('designBanner',div('wrap',span('eyebrow',data.fictional?'Phase 4 · Fictional data':'Phase 4 · Private dashboard'),
     h('h1','','Design changes'),p(info.edits?count(info.edits,'page edit')+' since setup · '+
       count(info.affected,'affected view')+' · '+count(info.shared,'shared change'):'No page edits recorded since setup.',
     !info.configured?' Set up a Verify plan to check pages.':''),
@@ -664,9 +671,10 @@ function designOverview(info){
   const outputs=info.outputs;
   const content=div('wrap designBody',
     d.result==='alert'&&div('notice bad',labels.alert),
+    health,
     div('stats sheet',
-      stat('doc','Edits checked',pct(info.coverage),'',info.recorded+' of '+count(info.edits,'result')+' received'),
-      stat('bolt','Automatic',num(info.automatic),'',count(info.manual,'manual result')),
+      stat('doc','Edits checked',pct(info.coverage),'',num(k.checked)+' of '+count(info.edits,'edit')+' fully checked'),
+      stat('bolt','Automatic',pct(k.automaticCoverage),'',num(k.autoChecked)+' complete · '+count(info.manual,'manual result')),
       stat('adjust','Differences',num(info.differences),'',count(info.matched,'match','matches')+' · '+info.unverified+' unverified'),
       stat('past','Fixed',num(info.corrected),'',count(info.returned,'repeat problem'))),
     summary);
@@ -721,6 +729,16 @@ function designOverview(info){
     }
     content.append(list);
   }
+  content.append(div('sheet designHelp',disclosure('How we counted',
+    div('stack',
+      p(count(info.recorded,'result')+' received · '+num(info.automatic)+' automatic. Only complete comparisons count toward coverage.'),
+      p('Approved styles matched · '+pct(k.compliance)+' of measurements on fully checked edits.'),
+      p('Single-page checks · Median '+seconds(k.medianMs)+' · 95th percentile '+seconds(k.p95Ms)),
+      meta(count(k.samples,'timed result')+' · Goal under 10 seconds. Excludes estimated times, demos and retries.'),
+      Number.isFinite(k.verifiedFixes)?
+        p(count(k.verifiedFixes,'verified fix','verified fixes')+' · '+num(k.restored)+' of '+count(k.rollbacks,'rollback')+' confirmed'):
+        p('No confirmed automatic correction history.'),
+      p('Active means the latest edit has a complete automatic comparison at refresh. It does not grant release approval.')))));
   return [header,content];
 }
 
@@ -764,7 +782,14 @@ function paint(focus){
     if(data.requiredFields!==undefined)body.append(requiredFieldsView(data.requiredFields));
     if(data.phase4){
       const history=data.phase4.configured?[...(governance?governanceView(governance):hero()),body]:[];
-      view.replaceChildren(...designOverview(data.phase4),...history);
+      const panels=designOverview(data.phase4);
+      if(history.length){
+        const diagnostics=disclosure('Edit history and technical details',...history);
+        diagnostics.open=!!state.expandedHistory;
+        diagnostics.ontoggle=()=>{state.expandedHistory=diagnostics.open};
+        panels.push(div('wrap designDiagnostics',diagnostics));
+      }
+      view.replaceChildren(...panels);
     }else if(governance){
       body.append(disclosure('Latest verification details',...hero()));
       view.replaceChildren(...governanceView(governance),body);

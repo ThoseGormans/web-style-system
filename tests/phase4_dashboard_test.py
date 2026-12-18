@@ -37,6 +37,9 @@ class Dashboard(unittest.TestCase):
         self.assertEqual(data["all"]["eligible"],0)
         self.assertIsNone(data["phase4"]["coverage"])
         self.assertFalse(data["phase4"]["configured"])
+        self.assertEqual(data["phase4"]["protection"]["status"], "Manual")
+        self.assertIsNone(data["phase4"]["metrics"]["compliance"])
+        self.assertIsNone(data["phase4"]["metrics"]["medianMs"])
         self.assertEqual(data["phase4"]["delivery"]["result"],"prepared")
         self.assertEqual(data["phase4"]["delivery"]["approvedChanges"],1)
         self.assertEqual((self.home/".gitignore").read_text().strip(),"*")
@@ -111,6 +114,13 @@ class Dashboard(unittest.TestCase):
         self.assertEqual(data["phase4"]["automatic"],0)
         self.assertGreater(data["phase4"]["unverified"],0)
         self.assertEqual(data["phase4"]["affected"],3)
+        self.assertEqual(data["phase4"]["recorded"],1)
+        self.assertEqual(data["phase4"]["coverage"],0)
+        self.assertEqual(data["phase4"]["metrics"]["checked"],0)
+        self.assertEqual(data["phase4"]["metrics"]["automaticCoverage"],0)
+        # Setup created AGENTS.md after the handoff. Flag this change independently of manual mode.
+        self.assertEqual(data["phase4"]["instructions"]["status"],"changed")
+        self.assertEqual(data["phase4"]["protection"]["status"],"Attention required")
         self.assertEqual(data["all"]["eligible"],1)
         command.call("dashboard")
         self.assertEqual(self.dashboard()["phase4"]["edits"],1)
@@ -137,3 +147,35 @@ class Dashboard(unittest.TestCase):
             if before is None: path.unlink()
             else: path.write_bytes(before)
         self.assertTrue(guided.refresh_dashboard(f.path)["dashboard"]["available"])
+
+    def test_summary_excludes_partial_checks_unmeasured_latency_and_failed_rollbacks(self):
+        from verify_phase4 import executive
+        check=dict(status="Match", measured=True, reference="ref.png", current="now.png")
+        one=dict(id="a", origin="Stop", checks=[check], affected=["a"], receipt=2400,
+                 outcome="Verified",kind="one page")
+        mismatch=dict(one,id="b",checks=[dict(check,status="Adjust")],receipt=9200,outcome="Needs adjustment")
+        edits=[one,mismatch,dict(one,id="c",estimated=True,receipt=100),
+               dict(one,id="d",origin="manual"),dict(one,id="e",affected=["a","b"],kind="shared"),
+               dict(one,id="f",checks=[dict(check,reference=None)]),dict(one,id="g",outcome="Incomplete"),
+               dict(one,id="h",origin=None),dict(one,id="i",scopeUnknown=True)]
+        events=[dict(edit="a",credited=True,status="verified"),
+                dict(edit="b",status="rolledBack",evidenceGap=False),
+                dict(edit="c",status="rolledBack",evidenceGap=True),
+                dict(edit="other",credited=True,status="verified")]
+        data=dict(warnings=[],corrections=dict(status="Current",events=events))
+        report=executive(edits,data)
+        self.assertEqual(report["checked"],5)
+        self.assertEqual(report["automaticCoverage"],44.4)
+        self.assertEqual(report["medianMs"],5800)
+        self.assertEqual(report["p95Ms"],9200)
+        self.assertEqual(report["samples"],2)
+        self.assertEqual(report["verifiedFixes"],1)
+        self.assertEqual(report["rollbacks"],2)
+        self.assertEqual(report["restored"],1)
+        self.assertEqual(report["compliance"],80)
+        data["warnings"]=["gap"]
+        report=executive(edits,data)
+        for key in ("coverage","automaticCoverage","compliance","medianMs","p95Ms"):
+            self.assertIsNone(report[key])
+        data["corrections"]["status"]="Unknown"
+        self.assertIsNone(executive(edits,data)["verifiedFixes"])

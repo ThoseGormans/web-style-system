@@ -1,5 +1,13 @@
 # Web Style System development status
 
+## V11.3 · Phase 4 dashboard | Built and tested
+
+- verify_phase4.py separates complete comparisons from attempts and tracks automatic coverage, measured matches, timing and confirmed restorations.
+- verify_dashboard.mjs and verify_dashboard.css show the check status first. Expand the counting rules and history when needed.
+- phase4_dashboard_test.py and phase4_dashboard.test.mjs cover incomplete evidence, timing exclusions, rollback gaps and the owner view.
+- 106 Python and 39 Node checks passed. The offline example opened 6 comparison images and 12 local links.
+- Matched print views used the same fixture at 320, 390 and 630 pixels. Live browser layout and owner acceptance remain open.
+
 ## V11.3 · Project discovery | Built and tested
 
 - project_discovery.py and style_scan.py identify candidate projects, frameworks, shared files, route patterns and stylesheets without executing application code.

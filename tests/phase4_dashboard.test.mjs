@@ -71,3 +71,19 @@ test('a single edit and an instruction opt-out stay legible in the summary',()=>
   }
   assert.doesNotMatch(single.text,/1 (?:manual results|instruction files|repeat problems|shared changes)/);
 });
+
+test('owner summary separates completed checks, attempts, gaps and restoration evidence',()=>{
+  const info={...phase4,configured:true,edits:2,automatic:1,recorded:2,coverage:50,manual:1,
+    protection:{status:'Attention required',source:'Watcher',observed:true,complete:false,action:'Review missing evidence.'},
+    metrics:{checked:1,autoChecked:0,automaticCoverage:0,compliance:100,samples:0,
+      medianMs:null,p95Ms:null,rollbacks:2,restored:1,verifiedFixes:3}};
+  const view=render(info);
+  assert.match(view.text,/Attention required.*Review missing evidence.*1 of 2.*0%/s);
+  assert.match(view.text,/3 verified fixes.*1 of 2 rollbacks/s);
+  assert.match(view.text,/Median.*Unknown.*95th percentile.*Unknown/s);
+  const panels=view.all.filter(e=>e.tag==='details');
+  assert.ok(panels.some(n=>n.text.includes('How we counted')&&!n.open));
+  assert.ok(panels.some(n=>n.text.includes('Edit history')&&!n.open));
+  assert.match(render({...info,protection:{status:'Disabled',action:'Checks are off.'}}).text,/Disabled.*Checks are off/s);
+  assert.match(render({...info,protection:{status:'Active',action:'Complete.'}}).text,/Active.*Complete/s);
+});

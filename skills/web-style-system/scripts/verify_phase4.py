@@ -145,6 +145,62 @@ def delivery(root, state):
     return result
 
 
+def executive(edits, data):
+    """Count only complete comparisons. A receipt alone proves delivery, not coverage."""
+    def complete(row):
+        return (row.get("origin") in ("manual","Stop","watch","PostToolUse")
+                and row.get("outcome") in ("Verified","Needs adjustment")
+                and not row.get("scopeUnknown") and not row.get("inventoryUnknown")
+                and row["checks"] and all(c.get("measured") and c.get("current") and c.get("reference")
+                                          and c["status"] in ("Match","Adjust") for c in row["checks"]))
+    checked = [r for r in edits if complete(r)]
+    automatic = [r for r in checked if r["origin"] != "manual"]
+    checks = [c for r in checked for c in r["checks"]]
+    def rate(n, total):
+        return round(100*n/total, 1) if total and not data["warnings"] else None
+    # Compare measured end-to-end observations only. File timestamps yield estimates.
+    times = sorted(r["receipt"] for r in automatic if r.get("kind") == "one page"
+                   and len(r["affected"]) == 1 and not r.get("estimated")
+                   and r.get("receipt") is not None and not data.get("fictional"))
+    n = len(times)
+    med = p95 = None
+    if n and not data["warnings"]:
+        med = round((times[(n-1)//2]+times[n//2])/2, 2)
+        p95 = times[(95*n-1)//100]
+    fixes = data.get("corrections", {})
+    verified = rollbacks = restored = None
+    if fixes.get("status") == "Current":
+        scope = {r["id"] for r in edits}
+        events = [e for e in fixes["events"] if e["edit"] in scope]
+        verified = sum(bool(e.get("credited")) for e in events)
+        attempts = [e for e in events if e["status"] == "rolledBack"]
+        rollbacks = len(attempts)
+        restored = sum(e.get("evidenceGap") is False for e in attempts)
+    return dict(checked=len(checked), coverage=rate(len(checked),len(edits)),
+                autoChecked=len(automatic), automaticCoverage=rate(len(automatic),len(edits)),
+                compliance=rate(sum(c["status"]=="Match" for c in checks),len(checks)),
+                samples=n, medianMs=med, p95Ms=p95, verifiedFixes=verified, rollbacks=rollbacks, restored=restored)
+
+
+def activity(home, instructions, data):
+    import verify_protection
+    result = verify_protection.manual()
+    if instructions.get("verifyOff"):
+        return dict(result,status="Disabled",action="Project instructions turn off automatic checks.")
+    if local(home, "config.json").is_file():
+        try:
+            import verify
+            result = verify.status(home.parents[2], home, load(local(home, "config.json")))["protection"]
+        except ERRORS:
+            return dict(result,status="Attention required",action="Review the local adapter and its saved evidence.")
+    if result["status"] != "Disabled":
+        if instructions["status"] in ("changed","unknown","review"):
+            return dict(result,status="Attention required",action="Review the project instructions before the next edit.")
+        if data["warnings"] or data["gaps"]:
+            return dict(result,status="Attention required",action="Review the missing evidence and page coverage.")
+    return result
+
+
 def snapshot(home, data):
     import guided
     index = read_index(home)
@@ -174,12 +230,14 @@ def snapshot(home, data):
     if local(home, "output-reviews").exists():
         from verify_review import surface_summary
         outputs = [r for r in surface_summary(home) if r["at"] is None or datetime.fromisoformat(r["at"]) >= since]
-    return safe(dict(startedAt=index["startedAt"], sets=len(index["sets"]), delivery=current,
+    metrics = executive(edits, data)
+    return safe(dict(protection=activity(home, protection, data), metrics=metrics,
+                     startedAt=index["startedAt"], sets=len(index["sets"]), delivery=current,
                      configured=local(home,"config.json").is_file(), instructions=protection,
                      edits=len(edits), affected=len({key for row in edits for key in row["affected"]}),
                      manual=sum(r.get("origin") == "manual" for r in edits),
                      automatic=sum(r.get("origin") in ("watch","Stop","PostToolUse") for r in edits),
-                     coverage=round(100 * recorded / len(edits), 1) if edits and not data["warnings"] else None,
+                     coverage=metrics["coverage"],
                      recorded=recorded, shared=sum(len(r["affected"]) > 1 for r in edits),
                      matched=sum(c["status"] == "Match" for c in checks),
                      differences=sum(c["status"] == "Adjust" for c in checks),
