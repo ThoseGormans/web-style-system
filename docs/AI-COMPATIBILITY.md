@@ -2,7 +2,7 @@
 
 [Repository home](../README.md) · [Beginner guide](BEGINNERS-GUIDE.md) · [Process guide](README.md) · [Validation](../VALIDATION.md)
 
-Use `main` for new installs and updates. Codex, Claude Code and other assistants use the same skill files. Where you install them and how you start a review depend on your assistant. For a full visual review, you’ll need a browser that can open your site and a way to render the reports. [Installation options](../README.md#install-for-your-ai-assistant)
+Use `main` for new installs and updates. Codex, Claude Code and other assistants use the same skill files. Where you install them and how you start a review depend on your assistant. For a full visual review, you’ll need a browser that can open your site and a way to render the reports. [Installation options](INSTALLATION.md)
 
 The examples below stop after the proposal. You can also [start a guided review](BEGINNERS-GUIDE.md#start-the-guided-review) or [verify an edited page](PAGE-VERIFICATION.md). Older requests such as “Stage 1 only” still work.
 
@@ -45,7 +45,7 @@ If the skill doesn’t appear, open a fresh session. In Claude Code, check that 
 
 ## Install through the Skills CLI
 
-For your first install, use the bundled installer above. If you already use Skills CLI 1.9.1, you'll need Node.js 22.20+ and `main` as the skill source. The `ThoseGormans/web-style-system@v0.3.1` commands in the README are a record of tests on an earlier release. [CLI reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md)
+For your first install, use the bundled installer above. If you already use Skills CLI 1.9.1, you'll need Node.js 22.20+ and `main` as the skill source. The `ThoseGormans/web-style-system@v0.3.1` commands in the [installation history](INSTALLATION.md#earlier-installation-tests) are a record of tests on an earlier release. [CLI reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md)
 
 Run the CLI from your project. Use `--agent` to choose the assistant and `--copy` to make an independent copy. Check the destination before you confirm. The CLI can replace a skill with the same name. If you already have a copy, review the differences first or use the bundled installers with `--dry-run`.
 

@@ -1,5 +1,21 @@
 # Web Style System development status
 
+## README refresh | Built and tested from dd9c2b3
+
+- README.md explains the benefit with a shared button color change and a separate rollback test.
+- docs/assets/shared-action.svg illustrates the approved color change on Orders and Returns.
+- docs/INSTALLATION.md collects installation steps, example prompts and previous installer results.
+- docs/EXAMPLES.md collects the 4 phases, sample reports, video and local demo.
+- docs/PROJECT.md preserves the feature history, test commands, license, credits and support links.
+- docs/AI-COMPATIBILITY.md points readers to the new installation guide and history.
+- An initial check caught a moved contribution link. The corrected draft passed all 141 local link and asset checks.
+- 9 Node installation and publication tests passed. All 18 existing Phase 4 review tests passed on synthetic records.
+- The local server returned 5 exact files and 5 correct header responses. It rejected 20 write requests and 3 invalid paths.
+- The archived screenshots matched all 14 recorded hashes. No live site was checked.
+- Offline Markdown previews at 320, 390 and 860 pixels fit the available width. Visual acceptance and live GitHub rendering remain open.
+- The current Phase 4 controller still needs dashboard startup and an owner decision before replacing style instructions.
+- No application, workflow or release changes.
+
 ## Plain owner messages and Phase 4 verification | Built and tested on develop from 3d09631
 
 - scripts/phase4_review.py checks destination evidence and produces a short result with a verified link only when the approved changes are visible.
