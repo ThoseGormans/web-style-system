@@ -148,6 +148,10 @@ def delivery(root, state):
 def executive(edits, data):
     """Count only complete comparisons. A receipt alone proves delivery, not coverage."""
     def complete(row):
+        review = row.get("objectReview")
+        if review is not None and (review.get("scopeKnown") is not True or
+                (review.get("open") and not any(c["status"] == "Adjust" for c in row["checks"]))):
+            return False
         return (row.get("origin") in ("manual","Stop","watch","PostToolUse")
                 and row.get("outcome") in ("Verified","Needs adjustment")
                 and not row.get("scopeUnknown") and not row.get("inventoryUnknown")
@@ -204,21 +208,25 @@ def activity(home, instructions, data):
 def object_status(review, stale):
     if not stale:
         return review
-    return dict(review, verified=0, open=review["total"], buttonsVerified=0,
-                buttonsOpen=review["buttons"], scopeKnown=False, examples=[])
+    return dict(total=review["total"], verified=0, open=review["total"],
+                buttons=review["buttons"], buttonsVerified=0, buttonsOpen=review["buttons"],
+                kept=review["kept"], exceptions=review["exceptions"], scopeKnown=False, examples=[])
 
 
-def object_snapshot(review, worksheet_hash, edits, data, stale, first_seen):
-    """Keep the accepted result separate from a fresh check of just the changed views."""
-    if edits and datetime.fromisoformat(edits[-1]["at"]) >= datetime.fromisoformat(first_seen):
-        last = edits[-1]
+def object_snapshot(review, worksheet_hash, rows, data, stale, first_seen):
+    """Use the latest measurement in this set, including retries. Never reuse an earlier pass."""
+    last = next((row for row in reversed(rows) if not row.get("reused")), None)
+    if last and datetime.fromisoformat(last["at"]) >= datetime.fromisoformat(first_seen):
         actual = last.get("objectReview") or {}
         if (worksheet_hash and actual.get("worksheetSha256") == worksheet_hash
-                and data.get("freshness") == "Current at refresh" and last.get("source") == data.get("revision")
+                and data.get("freshness") == "Current at refresh" and last.get("source")
+                and last["source"] == data.get("revision")
                 and not last.get("inventoryUnknown") and not last.get("scopeUnknown")):
-            return actual
+            edit = last.get("eligible", True)
+            return dict(actual, latestEdit=edit, latestRecheck=not edit, full=bool(last.get("full")),
+                        observationId=last.get("id"))
         stale = True
-    return object_status(review, stale)
+    return object_status(review, stale or data.get("freshness") not in ("Current at refresh", "No page measurements"))
 
 
 def snapshot(home, data):
@@ -259,7 +267,7 @@ def snapshot(home, data):
     metrics = executive(edits, data)
     objects = {}
     if review is not None:
-        objects["objectReview"] = object_snapshot(review, worksheet_hash, edits, data,
+        objects["objectReview"] = object_snapshot(review, worksheet_hash, rows, data,
                                                    current["result"] == "unverified", entry["firstSeen"])
     return safe(dict(protection=activity(home, protection, data), metrics=metrics,
                      **objects,

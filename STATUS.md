@@ -1,5 +1,11 @@
 # Web Style System development status
 
+## V11.4 · Refresh worksheet counts after a recheck | Built and tested
+
+- `verify_phase4.py` uses the latest measurement for the current worksheet and revision. A recheck does not count as another edit.
+- `tests/v114_recheck_test.py` first reproduced stale counts in both directions. The isolated retest passed 60 Python checks.
+- A simulated page check went from 4 matches to 3 and back to 4. A cached repeat preserved 4 matches and 1 edit. The approval bytes stayed unchanged.
+
 ## V11.3 · Document the worksheet and record regression results | Built and tested
 
 - `docs/OBJECT-WORKSHEET.md`, `docs/README.md` and `docs/process/01-define.md` through `04-release.md` show the owner how 1 missed button remains open.
