@@ -98,21 +98,66 @@ function managed(body,templateText) {
 // Only isolated, affirmative sentences with a fixed subject and value are safe for automatic replacement.
 // Other potential style instructions require human review. Never substitute arbitrary owner-supplied text.
 const styleWords=/\b(?:styles?|styling|style[- ]?sheets?|css|colou?rs?|typography|fonts?|padding|spacing|margins?|themes?|branding|borders?|alignment|layouts?|buttons?|line[- ]height|text size|[0-9]+(?:px|rem|em|pt)|contrast|radius|design (?:system|tokens?|rules?|standards?))\b/i;
-const guarded=/\b(?:security|accessibility|permissions?|authorization|privacy|access|releases?|deploy\w*|wcag|contrast|exceptions?|opt[- ]?out|restricted|secrets?)\b/i;
+const visualTerms=/\b(?:backgrounds?|bold|italics?|align(?:ment)?|line[- ]?spacing|typeface|underlin(?:e|ed)|shadows?|inline (?:formatting|overrides?)|(?:fixed|min|max)[- ](?:width|height)s?|h[1-6])\b|\b(?:gap|display|width|height|opacity|outline|flex|grid|text-decoration)\s*:|!important\b|\b(?:var\(--|(?:rgb|hsl)a?\()/i;
+const guarded=/\b(?:security|accessibility|permissions?|authorization|privacy|access|releases?|deploy\w*|wcag|contrast|exceptions?|opt[- ]?outs?|restricted|secrets?|a11y|screen[- ]readers?|keyboard|focus|safety|waivers?|legal|consent|reduced[- ]motion|protected|locked|(?:do not|never|don['’]t) (?:change|edit|replace|modify))\b/i;
 const subject='((?:all |the )?(?:(?:primary|secondary|tertiary|action|body|heading|form|navigation|table|button|header) )?(?:buttons?|links?|headings?|labels?|text|captions?|headers?|footers?|titles?))';
-const colour='(?:#[a-f0-9]{3}|#[a-f0-9]{6}|red|blue|green|yellow|orange|purple|pink|black|white|gr[ae]y|navy|teal|brown)';
+const namesToHex={red:'ff0000',blue:'0000ff',green:'008000',yellow:'ffff00',orange:'ffa500',purple:'800080',
+  pink:'ffc0cb',black:'000000',white:'ffffff',gray:'808080',grey:'808080',navy:'000080',teal:'008080',brown:'a52a2a'};
+const colour='(#[a-f0-9]{3}|#[a-f0-9]{6}|'+Object.keys(namesToHex).join('|')+')';
 const colourFirst=new RegExp('^Use '+colour+' (?:for |on )?'+subject+'\\.?$','i');
 const subjectFirst=new RegExp('^'+subject+' (?:must be|must use|are) '+colour+'\\.?$','i');
-const sizeFirst=new RegExp('^Use [0-9]{1,3}px (?:for |on )?'+subject+'\\.?$','i');
+const subjectHint=new RegExp('\\b'+subject+'\\b','i');
+const colourHint=new RegExp('(?:^|[^a-z0-9_])'+colour+'\\b','i');
+const sizeFirst=new RegExp('^Use (a font size of )?([1-9][0-9]{0,2}px) (?:for |on )?'+subject+'\\.?$','i');
+const shared=new RegExp('^(?:Use the approved shared (?:color|font size) for '+subject+'|'+subject+
+  ' must use the approved shared color)\\.$','i');
+const sharedSheet=/^Use the (?:approved )?shared stylesheet(?: for (?:pages, reports and emails|pages, reports, PDFs and emails))?\.?$/i;
+function control(target,property,value,proposed) {
+  const words=target.toLowerCase().replace(/^(?:all|the) /,'');
+  const topic=words+(/(?:text|s)$/.test(words)?'':'s')+' · '+property;
+  value=value.toLowerCase();
+  if (property==='color') {
+    value=namesToHex[value]??value.slice(1);
+    if (value.length===3) value=value.replace(/./g,'$&$&');
+  }
+  return {topic,value,proposed};
+}
+
 function replacement(line) {
   const [,prefix,body]=/^((?:[-*+] |\d+[.)] )?)(.*)$/.exec(line);
   const color=colourFirst.exec(body);
-  if (color) return prefix+'Use the approved shared color for '+color[1]+'.';
-  const control=subjectFirst.exec(body);
-  if (control) return prefix+control[1]+' must use the approved shared color.';
+  if (color) return control(color[2],'color',color[1],prefix+'Use the approved shared color for '+color[2]+'.');
+  const rule=subjectFirst.exec(body);
+  if (rule) return control(rule[1],'color',rule[2],prefix+rule[1]+' must use the approved shared color.');
   const size=sizeFirst.exec(body);
-  if (size) return prefix+'Use the approved shared font size for '+size[1]+'.';
+  // A bare pixel count for a button might describe its height, padding or icon size.
+  if (size && (size[1] || /\b(?:text|headings?|labels?|captions?|titles?)$/i.test(size[3]))) {
+    return control(size[3],'font size',size[2],prefix+'Use the approved shared font size for '+size[3]+'.');
+  }
   return null;
+}
+
+function groups(rules) {
+  const rows=new Map();
+  const reasons={
+    reference:'The saved instructions point to an earlier approved file. Check the new reference.',
+    protected:'A condition or protected requirement may apply here. Keep this text unchanged.',
+    manual:'The meaning is unclear. Check the original wording before considering a change.',
+    fixed:'A fixed value may stop following the shared style when the design changes.',
+    repeated:'These rules repeat the same value. They may fall behind when the shared style changes.',
+    different:'These rules set different values. Check whether they apply to different pages or approved exceptions.'
+  };
+  for (const [i,rule] of rules.entries()) {
+    const {kind,topic,value}=rule.review??{kind:'reference',topic:'Approved files'};
+    if (!rows.has(topic)) rows.set(topic,{topic,kind,numbers:[],values:new Set()});
+    const row=rows.get(topic);
+    row.numbers.push(i+1);
+    if (value) row.values.add(value);
+  }
+  return [...rows.values()].map(({topic,kind,numbers,values})=>{
+    if (kind==='fixed' && numbers.length>1) kind=values.size>1?'different':'repeated';
+    return {topic,kind,numbers,reason:reasons[kind]};
+  });
 }
 
 function inspectLines(info,block) {
@@ -120,7 +165,7 @@ function inspectLines(info,block) {
   const rules=[], imports=[];
   const lines=body.match(/[^\r\n]*(?:\r\n?|\n|$)/g);
   const front=top(body);
-  let offset=0, fence=null, comment=false;
+  let offset=0, fence=null, comment=false, conditional=false;
   const headings=[];
   for (const [i,raw] of lines.entries()) {
     const start=offset;
@@ -131,23 +176,35 @@ function inspectLines(info,block) {
     }
     if ([section,verify].some(range=>range && start>=range.start && start<range.stop)) continue;
     if (start<front && !text.startsWith('# ')) continue;
-    const marker=/^ {0,3}(\x60{3,}|~{3,})/.exec(text);
+    const marker=!comment && /^ {0,3}(\x60{3,}|~{3,})/.exec(text);
     if (marker) {
       if (!fence) fence=marker[1];
       else if (marker[1].startsWith(fence)) fence=null;
       continue;
     }
     if (fence) continue;
-    if (comment || /^\s*<!--/.test(text)) {
-      comment=!text.includes('-->');
-      continue;
+    let visible=text;
+    if (comment) {
+      const close=text.indexOf('-->');
+      if (close<0) continue;
+      visible=text.slice(close+3);
+      comment=false;
     }
-    const heading=/^(#{1,6})\s+(.+)$/.exec(text);
-    if (heading) {
-      headings.length=heading[1].length;
-      headings[heading[1].length-1]=heading[2];
-      continue;
+    visible=visible.replace(/<!--.*?(?:-->|$)/g,part=>{
+      comment=!part.endsWith('-->');
+      return ' ';
+    });
+    if (!visible.trim()) continue;
+    const heading=/^ {0,3}(#{1,6})\s+(.+)$/.exec(visible);
+    const underline=guarded.test(visible) && /^ {0,3}(=+|-+)\s*$/.exec(lines[i+1]||'');
+    if (heading || underline) {
+      headings.length=heading?heading[1].length:underline[1][0]==='='?1:2;
+      headings[headings.length-1]=heading?heading[2]:visible;
+      conditional=false;
+      // Headings can contain a requirement themselves. Never rewrite the heading.
+      if (!heading || !/\b(?:always|never|only|must|use|set|override|ignore|avoid)\b/i.test(heading[2])) continue;
     }
+    if (/[:,]\s*$/.test(visible)) conditional=guarded.test(visible) || /^\s*(?:for|if|only|except|unless|when|while|where)\b/i.test(visible);
     const reference=/^\s*@([^\s]+\.md)\s*$/.exec(text);
     if (reference && names.has(path.posix.basename(reference[1]))) {
       const source=path.posix.join(path.posix.dirname(file),reference[1]);
@@ -155,14 +212,19 @@ function inspectLines(info,block) {
       imports.push(source);
       continue;
     }
-    const proposed=replacement(text);
-    if (!proposed && !styleWords.test(text)) continue;
-    if (/^(?:[-*+] |\d+[.)] )?(?:Use the approved shared (?:color|font size) for .+|.+ must use the approved shared color)\.$/i.test(text)) continue;
-    const continuation=/^(?:[ \t]+\S|(?:except|and|unless|but|where|when|only|if|while|with)\b)/i.test(lines[i+1]||'');
-    const safe=proposed && !continuation && !headings.some(h=>guarded.test(h));
+    const candidate=replacement(visible.trim());
+    if (!candidate && !styleWords.test(visible) && !visualTerms.test(visible) &&
+       !(subjectHint.test(visible) && colourHint.test(visible))) continue;
+    const sentence=text.replace(/^(?:[-*+] |\d+[.)] )?/,'');
+    if (shared.test(sentence) || sharedSheet.test(sentence)) continue;
+    const continuation=/^(?:[ \t]+\S|(?:[-*+] |\d+[.)] )?(?:exceptions?|except|and|unless|but|where|when|only|if|while|with)\b)/i.test(lines[i+1]||'');
+    const protectedRule=heading || continuation || conditional || guarded.test(visible) || headings.some(h=>guarded.test(h));
+    const safe=candidate && !protectedRule && text===visible.trim();
+    const review=safe?{kind:'fixed',topic:candidate.topic,value:candidate.value}:
+      protectedRule?{kind:'protected',topic:'Protected or conditional rules'}:{kind:'manual',topic:'Review in the file'};
     rules.push({line:i+1,start,stop:start+text.length,replaceable:!!safe,
       current:safe?text:'Inspect this instruction in its file. It needs a manual review.',
-      proposed:safe?proposed:null});
+      proposed:safe?candidate.proposed:null,review});
   }
   return {imports,rules:rules.map(rule=>({...rule,file,id:hash(JSON.stringify([file,rule.line,rule.current,rule.proposed])).slice(0,20)}))};
 }
@@ -205,7 +267,8 @@ async function plan(project,input) {
     entry.source=source;
   }
   const scope=hash(JSON.stringify([project,standard,stylesheet,block,[...entries.keys()]]));
-  const digest=hash(JSON.stringify([scope,rules,[...entries.values()].map(e=>
+  // Keep existing receipts valid for unchanged proposals. Explanations grant no permission.
+  const digest=hash(JSON.stringify([scope,rules.map(({review,...fields})=>fields),[...entries.values()].map(e=>
     e.original?hash(e.original.bytes):null)]));
   return {entries,rules,digest,block,scope};
 }
@@ -218,7 +281,7 @@ function describe(plan,preview) {
   const installed=files.filter(f=>f.installed).length;
   return {digest,status:rules.length?'review':installed===files.length?'installed':'ready',changed:false,files,
     rules:rules.map(({id,file,line,current,proposed,replaceable})=>
-      ({id,file,line,replaceable,...(preview?{current,proposed}:{})})),...(preview?{block}:{}),
+      ({id,file,line,replaceable,...(preview?{current,proposed}:{})})),...(preview?{block,groups:groups(rules)}:{}),
     counts:{files:files.length,installed,pending:rules.length,replaced:0,kept:0,deferred:0}};
 }
 

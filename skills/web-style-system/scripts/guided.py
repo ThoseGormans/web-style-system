@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 
+import owner_flow
 import phase1_inventory as discovery
 import stage1
 import phase1_review as review
@@ -118,7 +119,7 @@ def load(path):
     return state
 
 
-def init(path, root, owner, mode="guided"):
+def init(path, root, owner, mode="guided", *, simple=False):
     checked(mode == "guided", "Use the existing single-phase or Verify entry point for a limited request.")
     root = Path(root).resolve(strict=True)
     checked(root.is_dir(), "The project root must be a directory.")
@@ -129,6 +130,8 @@ def init(path, root, owner, mode="guided"):
                  decisions={}, current=None, initial=None, final=None, approvals={}, shown=None,
                  reviewFormat="batch", groupSize=100, pageSize=25, reviewVersion=3,
                  operations={}, completed=[], remaining=[], journal=[])
+    if simple:
+        state["ownerFlow"] = 1
     path.parent.mkdir(parents=True, exist_ok=True)
     with lock(path):
         checked(not path.exists(), "A checkpoint already exists. Recover its status.")
@@ -138,6 +141,16 @@ def init(path, root, owner, mode="guided"):
 
 def project(state, path):
     return (path.resolve().parent / state["root"]).resolve(strict=True)
+
+
+def start(path, root, owner):
+    """Start once. Returning to an existing review never resumes a stop or changes a permission."""
+    checked(not path.is_symlink(), "Use the original checkpoint file.")
+    state = load(path) if path.exists() else init(path, root, owner, simple=True)
+    checked(state["mode"] == "guided" and state["owner"] == text(owner, "the named approver")
+            and project(state, path) == Path(root).resolve(strict=True),
+            "Use the original project and approver for this review.")
+    return next_step(path, state)
 
 
 def last_decision(state):
@@ -514,6 +527,8 @@ def summary(state, issue=None, frozen=False, audit_counts=None):
                 view["question"] = QUESTIONS[phase]
         if phase == 1 and step == "final":
             words = "I approve these styles for the pages we discussed. Start Phase 2. Keep my application unchanged."
+            if state.get("ownerFlow"):
+                words = "Approve these styles and start Phase 2."
             view["ownerReply"] = ("**Phase 1** — Your style guide is ready. Your application is unchanged.\n\n"
                                   "Check the examples for colors, buttons and text.\n\n"
                                   "**Next** — I can check your application against these styles." + phase3.prompt(words))
@@ -535,7 +550,7 @@ def summary(state, issue=None, frozen=False, audit_counts=None):
     return view
 
 
-def status(path):
+def status(path, *, navigation=False):
     state = load(path)
     if state["stopped"]:
         return summary(state)
@@ -617,8 +632,50 @@ def status(path):
         followup = continuation(state, view, project_name)
         if followup:
             view["continuation"] = followup
-            render_boundary(path, root, state, view, project_name)
+            # A navigation check must not create a cross-chat handoff file.
+            if not navigation or state["step"] != "held":
+                render_boundary(path, root, state, view, project_name)
     return view
+
+
+def next_step(path, state=None):
+    """Read a verified checkpoint without showing a prompt or consuming a decision."""
+    state = state or load(path)
+    view = status(path, navigation=True)
+    step = view["step"]
+    displayed, plan = False, None
+    if not state["stopped"] and not state["operations"] and not view.get("evidenceIssue"):
+        if step in ("clarify", "audit-summary"):
+            displayed = bool(state.get("ownerView"))
+            saved = state.get("ownerView") or state.get("preparedView")
+            if saved != review_digest(state) or audit_only(state) != state["auditReview"]["auditOnly"]:
+                view["evidenceIssue"] = "The prepared audit changed."
+        elif step == "held":
+            displayed = any(row["phase"] == state["phase"] and row["event"]["type"] == "owner-view"
+                            and row["event"]["view"] == step for row in state["journal"])
+        else:
+            body = view.get("ownerReply") or view.get("continuation", {}).get("ownerReply")
+            if step == "implementation-clarify":
+                body = phase3.questions(state["clarification"])
+            if body:
+                displayed = state.get("deliveredView") == delivery_id(state, body)
+        started = (state.get("phase4Grant") or state.get("phase4Preparation")
+                   or state.get("releaseReport", {}).get("outcome") == "delivered")
+        protection_status = state.get("protection", {}).get("status")
+        pending = protection_status in ("review", "changed") or (
+            step == "deployment-question" and protection_status == "installed")
+        if step in ("deployment-question", "release-recorded") and (
+                state.get("instructionPreview") or (started and pending)):
+            try:
+                plan = protection.preview(project(state, path), state)
+                if plan["status"] == "installed":
+                    plan = None
+            except protection.ERRORS:
+                # Keep delivery and any customer alert visible even when instructions are unavailable.
+                if step != "release-recorded" or displayed:
+                    view["evidenceIssue"] = "Instruction review unavailable."
+    checked(load(path) == state, "Checkpoint changed. Read the current step again.")
+    return owner_flow.guide(state, view, displayed, plan)
 
 
 def record(state, event):
@@ -1122,6 +1179,8 @@ def start_summary(state, event, root, bundle):
                         "Restore the original terms of the saved choice.")
     review_data = phase2.prepare(audit, counts, state["approvals"]["1"], previous=recorded + previous,
                                  questions=event.get("questions"), audit_only=audit_only(state))
+    if state.get("ownerFlow"):
+        review_data["shortReply"] = True
     review_data["specialistSequence"] = ordered_roles(event.get("specialistSequence", []))
     # Preserve each previously narrowed plan row, including its check IDs and specialist sequence.
     if "fixes" in bundle:
@@ -1322,15 +1381,20 @@ def check_protection(state, root):
                 "Restore the recorded result before updating instructions.")
 
 
-def instruction_review(path):
+def instruction_review(path, *, reopen=False):
     """Keep instruction text out of public metrics and the saved event journal."""
     with lock(path):
         state = load(path)
         root = project(state, path)
         check_protection(state, root)
         plan = protection.preview(root, state)
+        previous = state.get("protection", {})
+        held = previous.get("status") == "held" and previous.get("digest") == plan["digest"]
+        active = state.get("instructionPreview") == plan["digest"]
+        if plan["status"] == "installed" or (held and not active and not reopen):
+            return dict(plan, ownerReply="", revision=state["revision"], settled=True)
         body = protection.owner_view(plan)
-        if state.get("instructionPreview") != plan["digest"]:
+        if not active:
             state["instructionPreview"] = plan["digest"]
             record(state, dict(type="instruction-preview", digest=plan["digest"]))
             store(path, state)
@@ -1803,7 +1867,8 @@ def apply(path, event):
                 and not state.get("instructionPreview")):
             try:
                 review = instruction_review(path)
-                view.update(instructionReview=review, revision=review["revision"])
+                if review["ownerReply"]:
+                    view.update(instructionReview=review, revision=review["revision"])
             except design.ERRORS:
                 # Never lose or repeat an authorized release when the rule review is unavailable.
                 view["instructionIssue"] = "Check current restrictions and project instructions before making changes."
@@ -1842,15 +1907,19 @@ def active_approval(path, phase):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("init", "event", "status", "dashboard", "instructions", "owner", "decisions", "approval", "stop", "quit", "pause", "resume"):
+    for name in ("start", "next", "init", "event", "status", "dashboard", "instructions", "owner", "decisions",
+                 "approval", "stop", "quit", "pause", "resume"):
         command = sub.add_parser(name)
         command.add_argument("state", type=Path)
-        if name == "init":
+        if name in ("init", "start"):
             command.add_argument("--root", type=Path, required=True)
             command.add_argument("--owner", required=True)
-            command.add_argument("--mode", default="guided")
+            if name == "init":
+                command.add_argument("--mode", default="guided")
         elif name == "event":
             command.add_argument("input", type=Path)
+        elif name == "instructions":
+            command.add_argument("--reopen", action="store_true", help="Revisit a held choice on explicit owner request.")
         elif name == "approval":
             command.add_argument("phase", type=int, choices=[1,2])
         elif name in ("stop", "quit", "pause", "resume"):
@@ -1862,10 +1931,14 @@ def main():
         if body:
             sys.stdout.buffer.write((body + "\n").encode("utf-8"))
         return
-    if args.command == "init":
+    if args.command == "start":
+        result = start(path, args.root, args.owner)
+    elif args.command == "next":
+        result = next_step(path)
+    elif args.command == "init":
         result = summary(init(path, args.root, args.owner, args.mode))
     elif args.command == "instructions":
-        result = instruction_review(path)
+        result = instruction_review(path, reopen=args.reopen)
     elif args.command == "dashboard":
         result = refresh_dashboard(path)
     elif args.command == "event":

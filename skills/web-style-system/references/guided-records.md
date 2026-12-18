@@ -19,13 +19,30 @@ A delivery updates the revision. Preserve the exact question, answer and message
 
 ## Open or recover a review
 
-Run `python scripts/guided.py init STATE --root PROJECT --owner NAME` once. Use an ignored private path for STATE. On every later turn read `python scripts/guided.py status STATE`. Respect `stopped`, outstanding operations, `current` and `nextAction`. Initialize the private worksheet with the [Phase 1 project startup command](phase-one-source-and-visual.md#build-and-check-the-worksheet) and add `--guided`. Give each version its own manifest, pack folder and PDF inspection folder so earlier artifacts remain reproducible.
+Use an ignored private path for `STATE`.
+Run `python -B scripts/guided.py start STATE --root PROJECT --owner NAME`.
+This creates a new review or opens a matching checkpoint without changing earlier approvals.
+
+Use `python -B scripts/guided.py next STATE` on each later turn.
+Follow the [next action](owner-flow.md#start-or-return) and respect active operations or stops.
+Use `python -B scripts/guided.py status STATE` for private details.
+
+The short view shows Phase 4 at the accepted handoff.
+Older records keep their Phase 3 number and original handoff step internally.
+The original `init` command still supports earlier workflows.
+
+Initialize the worksheet with the [Phase 1 project startup command](phase-one-source-and-visual.md#build-and-check-the-worksheet) and add `--guided`.
+Give each version its own manifest, pack folder and PDF inspection folder.
 
 Use `lastDecision` to recover an individual choice, a batch, an approved subset or separate permission to proceed. A stop, resume or checkpoint note cannot replace it. Read `progress.summary` before opening the full records. Counts come from local files only. A missing count appears as `unknown` in the summary and `null` in structured fields.
 
 Count pending choices and requested adjustments as open decisions. Count reviewed checks against known in-scope checks. Keep approved exclusions and incomplete discovery visible. Phase 3 carries forward the approved audit counts and uses only the selected IDs for verification. Inspected PDF pages count report pages separately from application checks. Report owner acceptance independently.
 
-Submit one JSON event with `python scripts/guided.py event STATE EVENT.json`. Each event has a `type` and `atRevision` copied from the last status. A stale event must be reconsidered against the latest state. For example, after delivering the current card and receiving its reply, an individual choice could look like this:
+Submit 1 JSON event with `python -B scripts/guided.py event STATE EVENT.json`.
+Set `type` to the event name and `atRevision` to the latest revision from `next` or `status`.
+Check stale events against the current state before trying again.
+
+This example records the reply to a displayed choice.
 
 ```json
 {
@@ -120,6 +137,9 @@ Before Phase 3 acceptance, bind the [destination and required checks](release.md
 After Phase 3 acceptance, follow the separate [release procedure](release.md). Record the actual Phase 4 outcome with a project-relative PDF.
 Use [Phase 4 startup and instruction decisions](phase4-protection.md) before delivery.
 Record the matching `reply` and a unique `messageRef` in `start-phase4`. Use `protect` for separate instruction decisions.
+Use the [grouped comparison](owner-flow.md#review-instruction-conflicts-once) only for open rules.
+An empty `ownerReply` means the instructions need no new decision.
+Use `instructions STATE --reopen` only if the owner explicitly asks to revisit a held choice.
 When that start already recorded release permission, omit both reply fields from `release-report`.
 Otherwise a delivered result requires its own exact reply and unique message reference for the displayed version, scope and destination.
 A preparation-only decision never permits delivery.

@@ -1,5 +1,13 @@
 # Web Style System development status
 
+## V11.3 · Guided decisions and instruction review | Built and tested
+
+- guided.py and owner_flow.py start or reopen the matching checkpoint and show the next action without granting permission.
+- phase2_review.py and phase3_review.py simplify new replies. Earlier messages keep their original verification rules.
+- phase4_protection.py and project-protection.mjs group possible conflicts and show both choices. They preserve settled rules and hold ambiguous text.
+- owner-flow.md, guided.md and guided-records.md describe the flow. v113_guided_test.py and v113_conflict.test.mjs cover old and new checkpoints.
+- All 137 Python and 19 Node tests passed. Review complex free-form instructions manually.
+
 ## V11.3 · One-command installation and upgrades | Built and tested
 
 - install.mjs selects the project copy. install-package.mjs checks package contents, backup identity and recovery.

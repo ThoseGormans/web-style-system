@@ -4,9 +4,15 @@ For “Set up my design standards” and approved design preferences, use the [p
 
 Use this mode when someone asks for the complete process. “Phase 1 only”, “audit only”, “verify”, and “verify and fix” retain their existing limits. Treat a more restrictive instruction as binding even if a saved handoff offers a broader action. The owner can approve a rule for one page family while other families remain pending.
 
-## Workflow issue · silent pause after approval
+## Show 1 next action
 
-In an audit-only review, four choices and the exact revised standard were accepted. Returning downloads alone left the owner unsure whether the audit was running or which prompt to use. A recorded approval plus links is an incomplete reply. Report the actual next action from the checkpoint, including after recovery. For a held audit, explain that it compares the unchanged application with the approved standard and reports mismatches. Offer one short reply for this chat and link the full request for a new session. Use only one route. For combined approval, start the authorized work instead.
+Follow the [4-phase owner guide](owner-flow.md) for new and continuing reviews.
+Read the private checkpoint before asking for a decision.
+Continue authorized work without asking the owner to repeat a reply.
+
+For a held audit, explain that Phase 2 checks the unchanged application against the approved standard.
+Offer the short reply for this chat.
+Keep the full handoff available for another session.
 
 ## Prepare before asking for choices
 
@@ -71,14 +77,26 @@ Read the checkpoint after context loss, on resume and immediately before advanci
 
 ## Keep the checkpoint
 
-Use [guided.py](../scripts/guided.py) from the installed skill. Follow the [event and package reference](guided-records.md) for field names, package inputs and handoff commands. Keep the checkpoint, versioned packages and inspection receipts together across sessions. Paths in descriptors are relative to the project root. Start with `guided.py --help`. For example:
+Use [guided.py](../scripts/guided.py) from the installed directory.
+Keep the private checkpoint, versioned packages and inspection receipts together.
+Use project-relative paths in package descriptors.
 
 ```text
-python scripts/guided.py init STATE --root PROJECT --owner OWNER --mode guided
-python scripts/guided.py status STATE
-python scripts/guided.py event STATE EVENT.json
-python scripts/guided.py decisions STATE
-python scripts/guided.py approval STATE 1
+python -B scripts/guided.py start STATE --root PROJECT --owner OWNER
+python -B scripts/guided.py next STATE
 ```
 
-Use the current revision from `status` in each event. Associate choices with the actual owner reply and message reference. In Phase 1, present an inspected package, show the current card, record the choice, and use the decisions export when rebuilding. Bind the revised package before recording a final approval. Record active operations before launch and their real outcome afterwards. Use `stop STATE --message TEXT` and `resume STATE --message TEXT` for explicit directions. The checkpoint guards authorization and tracks work; the assistant controls its tools, delivers the visual and interprets the owner's actual answer. If a helper or tool is unavailable, preserve those same records and boundaries manually, disclose the missing check, and hold any transition whose required evidence or hashes cannot be verified.
+Use the [event and package reference](guided-records.md) for inputs and handoff commands.
+Use `status` when you need the full records.
+Keep earlier `init` checkpoints and their original permission text.
+
+1. Read the current action with `next`.
+2. Show the requested comparison or owner message once.
+3. Record the actual reply with its message reference and current revision.
+4. Bind the revised package before final approval.
+5. Record each active operation before launch.
+6. Record its actual outcome afterward.
+
+Use `stop STATE --message TEXT` and `resume STATE --message TEXT` for explicit directions.
+If a tool is unavailable, keep the same records and limits manually.
+Disclose missing checks and hold any transition that requires unverified evidence.

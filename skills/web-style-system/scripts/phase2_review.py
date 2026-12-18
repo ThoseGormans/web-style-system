@@ -181,6 +181,8 @@ def areas(review, ids):
 
 def approval_prompt(review):
     # Existing approval records bind the exact message the owner saw.
+    if review.get("shortReply"):
+        return "Approve Phase 3."
     if not review.get("plainLanguage"):
         return PROMPT
     return ("I approve Phase 3. Make and test only the changes listed here in a private working copy. "
@@ -240,7 +242,12 @@ def message(review):
         details = "" if set(priority) == set(fixes) else f" Affected areas include {labels}."
         next_step = (f"**Phase 3** — I can make and test {count} in a private working copy." if simple else
                      f"**Phase 3** would apply and test {count} locally.")
-        lines.extend([next_step + details,
-                      "", "To approve, reply “Yes” or copy this prompt.", "", "~~~", approval_prompt(review), "~~~", "",
-                      "Do you approve Phase 3 for these fixes?"])
+        question = "Do you approve Phase 3 for these fixes?"
+        if review.get("shortReply"):
+            lines.extend([next_step + details + " I will keep the changes private.", "", question,
+                          "", "~~~", approval_prompt(review), "~~~"])
+        else:
+            lines.extend([next_step + details,
+                          "", "To approve, reply “Yes” or copy this prompt.", "", "~~~", approval_prompt(review), "~~~",
+                          "", question])
     return "\n".join(lines)

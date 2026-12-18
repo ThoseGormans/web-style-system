@@ -173,7 +173,8 @@ def summary(root, state, blockers):
         lines.extend(["", "**Concerns** — " + concerns, "",
                       "**Next** — Compare the corrections above." if correction else "**Next** — Compare the pictures above.",
                       "If you approve, I’ll explain how you can try the updates. I’ll ask before sharing them."])
-        return "\n".join(lines) + prompt(ACCEPT), ACCEPT
+        reply = "I accept the Phase 3 result." if state.get("ownerFlow") else ACCEPT
+        return "\n".join(lines) + prompt(reply), reply
     lines.extend(["", "**Concerns** — " + concerns,
                   "", "**Next** — Review these corrections." if correction else "**Next** — Review the local result.",
                   "After your approval, I will explain Phase 4. Your approval here keeps the changes local."])
@@ -212,7 +213,14 @@ def handoff(state):
         if offer.get("status") == "ready":
             protection = (" Add the shared design instructions for new and updated pages, reports, PDFs and emails."
                           " Keep existing style rules and verification settings.")
+        if state.get("ownerFlow") and protection:
+            intro += ("\n\nI’ll add shared design instructions for new and updated pages, reports, PDFs and emails. "
+                      "Existing style rules and verification settings stay unchanged.")
+            protection = " Add the listed design instructions."
         if not release_allowed(state):
+            if state.get("ownerFlow"):
+                request = "I approve Phase 4 preparation only." + protection
+                return intro + "\n\nI can only prepare this step. All changes stay private." + prompt(request), request
             request = ("I approve Phase 4 preparation only. Check what remains and explain it to me. "
                        "Keep all changes private.") + protection
             return intro + "\n\nFor now, I can only prepare for this step." + prompt(request), request
@@ -220,6 +228,11 @@ def handoff(state):
         which = "the version I just approved" if re.fullmatch(r"[0-9a-fA-F]{7,64}", version) else f"version {version}"
         url = desc.get("reviewUrl")
         destination = f"the test copy ({desc['environment']})" + (" at " + url if url else "")
+        if state.get("ownerFlow"):
+            intro += (f"\n\nI’ll show only {desc['releaseScope']} in {destination}. "
+                      "Your customer website and saved project history stay unchanged.")
+            request = f"I approve Phase 4 for {which} in this test copy only." + protection
+            return intro + prompt(request), request
         request = (f"I approve Phase 4 for {which}. Show only these changes in {destination}. "
                    f"Approved changes — {desc['releaseScope']}. Check the result and tell me about any problems. "
                    "Keep my customer website and saved project history unchanged.") + protection

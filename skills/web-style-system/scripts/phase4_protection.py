@@ -99,25 +99,40 @@ def owner_view(plan):
     rules = plan["rules"]
     lines = ["**Web Style System · Project instructions**",
              "These instructions protect new and updated pages, reports, PDFs and emails.",
-             "They require shared styles and a visual review. Your verification settings stay unchanged."]
+             "They require shared styles and a visual review. Approved exceptions and verification settings stay unchanged."]
     for file in plan["files"]:
         name = file["file"]
         require(re.fullmatch(r"[\w ./-]+", name), "Review this file name locally.")
         scan_private(name)
         lines.append("File `" + name + "`" + (" · automatic checks off" if file["verifyOff"] else ""))
-    for i, rule in enumerate(rules, 1):
-        lines.append(f"**{i}.** `{rule['file']}`, line {rule['line']}")
-        if rule["replaceable"]:
-            for heading, field in (("Current", "current"), ("Proposed", "proposed")):
-                lines.append(f"{heading}\n\n~~~text\n{rule[field]}\n~~~")
-        else:
-            lines.append("Review this rule in its file. It may include another requirement. I will leave it unchanged.")
+    groups = plan["groups"]
+    require(sorted(i for group in groups for i in group["numbers"]) == list(range(1, len(rules) + 1)),
+            "Review each instruction exactly once.")
+    for group in groups:
+        lines.append(f"**{group['topic']}** — {group['reason']}")
+        locations = {}
+        for i in group["numbers"]:
+            rule = rules[i-1]
+            pair = ((rule["current"],rule["proposed"]) if rule["replaceable"] else
+                    ("Check the original in this file.", "Keep unchanged."))
+            locations.setdefault(pair, []).append(f"**{i}** · `{rule['file']}`, line {rule['line']}")
+        table = ["| Rule and location | Current | Proposed |", "| --- | --- | --- |"]
+        for (current, proposed), where in locations.items():
+            if group["kind"] == "reference":
+                # Preserve the complete approved template when its references change.
+                lines.append("\n".join(where))
+                lines.append(f"Current\n\n~~~text\n{current}\n~~~\n\nProposed\n\n~~~text\n{proposed}\n~~~")
+            else:
+                table.append(f"| {' · '.join(where)} | `{current}` | `{proposed}` |")
+        if len(table) > 2:
+            lines.append("\n".join(table))
     if rules:
-        lines.append("A local rule can override the shared style. A replacement follows future changes to the approved standard.")
         if all(r["replaceable"] for r in rules):
-            lines.append("Replace the displayed rules and add the design instructions? Reply **Yes** to approve all listed changes.")
+            question = ("Replace only the displayed rules?" if all(f["installed"] for f in plan["files"])
+                        else "Replace the displayed rules and add the design instructions?")
+            lines.append(question + " Reply **Yes** to approve all listed changes.")
         if len(rules) > 1:
-            lines.append("For separate choices, give each number with replace, keep or defer. Use the displayed order and commas.")
+            lines.append("For separate choices, give each number with replace, keep or defer. Use number order and commas.")
         lines.append("Keeping or deferring a rule leaves its entire instruction file and its shared source unchanged.")
     else:
         lines.append("Add the design instructions to the listed files? Reply **Yes** to approve.")
