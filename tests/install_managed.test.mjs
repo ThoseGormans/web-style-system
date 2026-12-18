@@ -295,3 +295,17 @@ test('concurrent setup cannot replace an active installation or a damaged local 
   assert.equal(await f.installed(),version1);
   await f.preserved();
 });
+
+test('a partial V11.3 checkout cannot replace working owner or protection tools',async t=>{
+  const f=await project(t);
+  await f.codex();
+  await f.update();
+  for(const part of ['owner_flow.py','verify_protection.py','correction_engine.py','verify_capture.py']){
+    const file=path.join(f.bundle,'scripts',part), original=await fs.readFile(file);
+    await fs.unlink(file);
+    await assert.rejects(f.codex('--upgrade'),/incomplete/);
+    assert.equal(await f.installed(),version1);
+    await fs.writeFile(file,original);
+  }
+  await f.preserved();
+});

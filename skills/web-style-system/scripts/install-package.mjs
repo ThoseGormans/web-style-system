@@ -61,6 +61,9 @@ const baselines=new Map([
 const required=['LICENSE','SKILL.md','agents/openai.yaml','scripts/verify.py','scripts/guided.py',
   'scripts/styles.py','references/verify.md','references/guided.md','templates/VERIFY-AFTER-EDITS.md'];
 const managed=[
+  'scripts/owner_flow.py','references/owner-flow.md','scripts/verify_protection.py','scripts/verify_capture.py',
+  'scripts/phase2_review.py','scripts/phase3_review.py','scripts/phase4_review.py','scripts/verify_reports.py',
+  'scripts/correction_engine.py','scripts/correction_policy.py','scripts/correction_transaction.py','scripts/correction_metrics.py',
   'scripts/install.mjs','scripts/install-package.mjs','scripts/install-runtime.mjs',
   'scripts/project_discovery.py','scripts/style_scan.py','scripts/worksheet_io.py',
   'scripts/project-protection.mjs','scripts/project-verify.mjs','scripts/phase4_protection.py',

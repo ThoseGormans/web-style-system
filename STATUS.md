@@ -1,5 +1,12 @@
 # Web Style System development status
 
+## V11.3 · Installed application checks | Built and tested
+
+- install-package.mjs now rejects updates missing any new flow, protection or correction entry point.
+- install_managed.test.mjs reproduced an unsafe partial package before the fix. The retest refused all 4 damaged updates.
+- v113_installed_test.py checks discovery, a saved review, stale setup, recovery and installation identity across actual CLI processes.
+- All 22 Node and 5 Python checks passed. The application approval, standard, plan, exception, opt-out, hooks and checkpoint retained their original bytes.
+
 ## V11.3 · Guided decisions and instruction review | Built and tested
 
 - guided.py and owner_flow.py start or reopen the matching checkpoint and show the next action without granting permission.
