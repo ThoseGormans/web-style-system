@@ -94,7 +94,12 @@
   }
   // END button geometry
   const properties = ['color', 'background-color', 'font-family', 'font-size', 'font-weight', 'line-height', 'letter-spacing', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'border-radius', 'border-width', 'border-style', 'border-color', 'box-shadow', 'display', 'gap', 'max-width', 'width', 'height', 'object-fit', 'aspect-ratio'];
-  const selection = 'h1,h2,h3,h4,h5,h6,p,a,button,input,select,textarea,label,table,th,td,nav,header,footer,main,section,article,aside,img,figure,[role="button"],[role="dialog"],[role="alert"],[role="tab"],[role="status"],[role="switch"],[role="checkbox"],[aria-sort],[data-list-control],#range,#current';
+  const selection = [
+    'h1,h2,h3,h4,h5,h6,p,a,button,input,select,textarea,label,table,tr,th,td,caption,nav,header,footer,main',
+    'section,article,aside,img,figure,figcaption,summary,details,legend,fieldset,output,progress,meter,dialog',
+    'li,dt,dd,canvas,video,svg,span,strong,em,small,div[class],div[style],[role],[aria-sort]',
+    '[data-list-control],[data-wss-object],#range,#current'
+  ].join(',');
   // Discovery hints only. Never copy field contents, IDs or labels into the report.
   const listCandidate = (element, tag) => {
     const words = ['id','role','aria-label','rel','type','data-list-control']
@@ -161,7 +166,31 @@
   }
   const bounds = box => ({x:box.x, y:box.y, width:box.width, height:box.height});
   const inputButtons = ['button','submit','reset','image'];
+  // The optional project anchor is a reviewed, nonpersonal worksheet ID. Never infer
+  // identity from DOM IDs, form values, labels, link targets or text.
+  const anchors = new Set();
+  function binding(element) {
+    const anchor = element.getAttribute('data-wss-object');
+    if (anchor == null) return {};
+    if (!/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(anchor) || anchors.has(anchor)) {
+      gaps.add('ambiguous-anchor');
+      return {};
+    }
+    anchors.add(anchor);
+    return {anchor};
+  }
+  function visibleAt(element, box, style) {
+    return !element.hidden && box.width > 0 && box.height > 0 && style.display !== 'none' &&
+      !['hidden','collapse'].includes(style.visibility) && Number(style.opacity) !== 0 &&
+      style.contentVisibility !== 'hidden' && element.checkVisibility?.({
+        checkOpacity:true, checkVisibilityCSS:true, opacityProperty:true, visibilityProperty:true
+      }) !== false;
+  }
   const buttons = [];
+  const measuredButtons = new WeakMap();
+  const objects = [];
+  const objectProperties = new Set([...buttonProperties, 'text-overflow', 'border-collapse',
+    'border-spacing', 'table-layout', 'grid-template-columns', 'grid-template-rows']);
   const addresses = new Set();
   let buttonCount = 0;
   // This inventory has no sampling limit. Include hidden controls without claiming a measurement.
@@ -185,33 +214,42 @@
       const style = getComputedStyle(element);
       const box = element.getBoundingClientRect();
       if (!Object.values(bounds(box)).every(Number.isFinite)) throw Error('Unsupported bounds');
-      const visible = !element.hidden && box.width > 0 && box.height > 0 && style.display !== 'none' &&
-        !['hidden','collapse'].includes(style.visibility) && Number(style.opacity) !== 0 &&
-        style.contentVisibility !== 'hidden' && element.checkVisibility?.({
-          checkOpacity:true, checkVisibilityCSS:true, opacityProperty:true, visibilityProperty:true
-        }) !== false;
-      buttons.push({selector:path, tag, role, inputType, visible, bounds:visible ? bounds(box) : null,
-        styles:visible ? styles(style, buttonProperties, true) : {}});
+      const visible = visibleAt(element, box, style);
+      const record = {selector:path, tag, role, inputType, visible, bounds:visible ? bounds(box) : null,
+        ...binding(element), buttonFacts:visible ? buttonFacts(element) : null,
+        styles:visible ? styles(style, buttonProperties, true) : {}};
+      buttons.push(record);
+      measuredButtons.set(element, record);
     } catch { gaps.add('unsupported-control'); }
   }
   let scanned = 0;
   let eligible = 0;
+  let objectCount = 0;
   const maxSamples = 500;
   for (const element of document.querySelectorAll(selection)) {
     scanned += 1;
+    const button = measuredButtons.get(element);
+    const tag = element.tagName.toLowerCase();
+    if (!button) objectCount++;
     let box, style, path, observed;
     try {
       box = element.getBoundingClientRect();
       style = getComputedStyle(element);
-    } catch { gaps.add('unsupported-control'); continue; }
-    if (style.display === 'none' || style.visibility === 'hidden' || box.width === 0 || box.height === 0) continue;
-    eligible += 1;
-    if (components.length >= maxSamples) continue;
-    try {
-      path = selector(element);
+      path = button ? button.selector : selector(element);
+      const visible = visibleAt(element, box, style);
+      // The generic sample remains bounded. The worksheet census is independent.
+      if (!button) {
+        if (addresses.has(path) || !Object.values(bounds(box)).every(Number.isFinite))
+          throw Error('Duplicate structure or unsupported bounds');
+        addresses.add(path);
+        objects.push({selector:path, tag, visible, ...binding(element),
+          bounds:visible ? bounds(box) : null, styles:visible ? styles(style, objectProperties, true) : {}});
+      }
+      if (!visible) continue;
+      eligible += 1;
+      if (components.length >= maxSamples) continue;
       observed = styles(style, properties);
     } catch { gaps.add('unsupported-control'); continue; }
-    const tag = element.tagName.toLowerCase();
     const listControl = listCandidate(element, tag);
     counters[tag] = (counters[tag] || 0) + 1;
     const allowedRole = ['button', 'dialog', 'alert', 'tab', 'status', 'switch', 'checkbox', 'navigation', 'main', 'banner', 'contentinfo'].includes(element.getAttribute('role')) ? element.getAttribute('role') : null;
@@ -222,8 +260,7 @@
       tag,
       ...(listControl ? { listControl } : {}),
       role: allowedRole,
-      ...(tag==='button'||allowedRole==='button'||inputButtons.includes(rawType)
-        ? {buttonFacts:buttonFacts(element)} : {}),
+      ...(button ? {buttonFacts:button.buttonFacts} : {}),
       selector: path,
       ...(inputType ? { inputType } : {}),
       styles: observed,
@@ -241,6 +278,8 @@
     scanned,
     captured: components.length,
     truncated: eligible > maxSamples,
+    componentInventory: {schemaVersion:'component-inventory/1', scanned:objectCount, captured:objects.length,
+      truncated:objects.length !== objectCount, gaps:[...gaps], components:objects},
     buttonInventory: {schemaVersion:'button-inventory/1', scanned:buttonCount, captured:buttons.length,
       truncated:buttons.length !== buttonCount, gaps:[...gaps], buttons},
     limitations: ['Current document and visible elements only.', 'No iframe or shadow-root traversal.', 'Text, URLs, HTML, and input values excluded.', 'Boolean name presence is not an accessibility pass.', 'Hover, focus, themes, and other routes require separate inspections.'],

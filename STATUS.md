@@ -1,5 +1,11 @@
 # Web Style System development status
 
+## V11.4 · Check button geometry and other styled objects together | Built and tested
+
+- `collect-dom.js` and `object_capture.py` retain separate control and component inventories beyond the 500-item preview. They validate optional stable identifiers and hold incomplete captures.
+- `object_review.py` and `verify_buttons.py` compare visible controls, geometry and assigned styles. A new link or a clipped sibling now remains open.
+- `tests/v114_objects_test.py` and `tests/v114_objects.test.mjs` cover missing observations, moved objects, protected dimensions and collection limits. Isolated tests passed 89 Python and 18 Node checks. The synthetic import retained all 502 objects.
+
 ## V11.4 · Protect the measured Phase 1 baseline | Built and tested
 
 - `object_inventory.py` checks current values, IDs and geometry against the original evidence. It records verified source locations and override flags when supplied.

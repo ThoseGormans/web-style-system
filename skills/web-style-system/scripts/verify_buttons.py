@@ -151,11 +151,23 @@ def audit(sample, policies=None):
     if sample.get('schemaVersion') != 'dom-sample-1.0':
         raise ValueError('Use a current DOM sample.')
     results = []
-    for c in sample['components']:
-        if (c.get('tag')=='button' or c.get('role')=='button' or 'buttonFacts' in c
-                or c.get('inputType') in ('submit','button','reset')):
-            limits = (policies or {}).get(c['id'],{})
-            results.append(dict(id=c['id'],**grade(c.get('buttonFacts'),limits)))
+    if 'buttonInventory' in sample:
+        # Inspect every control. Preserve the public sample ID where available.
+        from object_capture import buttons
+        examples = {c['selector']: c for c in sample['components']}
+        for index, row in enumerate(buttons(sample), 1):
+            example = examples.get(row['selector'], {})
+            key = example.get('id', 'inventory-' + str(index))
+            facts = row.get('buttonFacts', example.get('buttonFacts'))
+            if not row['visible'] or example.get('buttonFacts',facts) != facts:
+                facts = None
+            results.append(dict(id=key, **grade(facts,(policies or {}).get(key,{}))))
+    else:
+        for c in sample['components']:
+            if (c.get('tag')=='button' or c.get('role')=='button' or 'buttonFacts' in c
+                    or c.get('inputType') in ('submit','button','reset','image')):
+                limits = (policies or {}).get(c['id'],{})
+                results.append(dict(id=c['id'],**grade(c.get('buttonFacts'),limits)))
     ready = bool(results and sample.get('truncated') is False
                  and all(row['status']=='Match' for row in results))
     return dict(ready=ready,results=results)
