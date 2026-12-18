@@ -1,5 +1,11 @@
 # Web Style System development status
 
+## V11.4 · Retry the browser test on Windows
+
+
+- All 4 Windows replacement tests passed in run 50331785936. Linux ChromeDriver rejected session creation before the compatibility assertions.
+- Updated the temporary `.github/workflows/wss-v114-acceptance.yml` to run the unchanged Chromium 151 test on Windows. Separate button checks use the Linux runner browser. The workflow passed syntax checks.
+
 ## V11.4 · Run the approved temporary platform checks
 
 
