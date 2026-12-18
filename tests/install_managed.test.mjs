@@ -300,12 +300,25 @@ test('a partial V11.3 checkout cannot replace working owner or protection tools'
   const f=await project(t);
   await f.codex();
   await f.update();
-  for(const part of ['owner_flow.py','verify_protection.py','correction_engine.py','verify_capture.py']){
+  for(const part of ['owner_flow.py','verify_protection.py','correction_engine.py','verify_capture.py',
+                     'object_inventory.py','object_capture.py','object_review.py']){
     const file=path.join(f.bundle,'scripts',part), original=await fs.readFile(file);
     await fs.unlink(file);
     await assert.rejects(f.codex('--upgrade'),/incomplete/);
     assert.equal(await f.installed(),version1);
     await fs.writeFile(file,original);
   }
+  await f.preserved();
+});
+
+test('one unrecorded changed file cannot qualify a copied package for upgrade',async t=>{
+  const f=await project(t);
+  await fs.cp(f.bundle,f.target,{recursive:true});
+  const file=path.join(f.target,'scripts','object_review.py');
+  await fs.appendFile(file,'\n# Local adjustment\n');
+  const before=await fs.readFile(file,'utf8');
+  await f.update();
+  await assert.rejects(f.codex('--upgrade'),/Unrecognized or locally edited/);
+  assert.equal(await fs.readFile(file,'utf8'),before);
   await f.preserved();
 });

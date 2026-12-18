@@ -1,5 +1,11 @@
 # Web Style System development status
 
+## V11.3 · Upgrade an original V11.3 checkout without losing prior choices | Built and tested
+
+- `install-package.mjs` now recognizes the exact 175 files from `828bafe`. `installation.md` lists the known versions. A missing installer receipt on an original copy first reproduced a refusal.
+- `install_managed.test.mjs` checks all 3 new modules and a changed file without a receipt. All 210 Node tests and the Python installation test passed.
+- Direct preflight from the original V11.3 copy passed. Upgrade and rollback preserved approval and configuration bytes. CRLF conversion remained compatible. A single extra byte correctly stopped recognition.
+
 ## V11.3 · Use the same object decisions during implementation and later edits | Built and tested
 
 - `guided.py`, `guided_packages.py`, `object_review.py` and `implementation_evidence.py` carry approved targets and original values forward. Verify every mapped object and flag missing, extra or changed controls. Keep current grants no edit.

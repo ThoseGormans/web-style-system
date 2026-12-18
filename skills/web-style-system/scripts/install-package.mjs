@@ -52,9 +52,10 @@ export async function read(file) {
   }
 }
 
-// Exact pre-managed snapshots from the shared checkout. Ignore only generated Python bytecode.
+// Exact copies from known checkouts without an installation record. Ignore only generated Python bytecode.
 // Windows checkouts may convert every tracked text file from LF to CRLF.
 const baselines=new Map([
+  ['03457789d1570a312b7dc39e7101e5029f28183fa8fb8e4a92bac74ef7c5b303','828bafe'],
   ['02e5d432a3b40fbc3da87226a0b76a4c6c2786834e7da48e66795ef3ff79ee4e','c626795'],
   ['35669afe9e8e8bf6fc80d8ef24252e24b36cd2646548fb8fd998f239402acdee','dd9c2b3']
 ]);
