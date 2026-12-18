@@ -1,5 +1,11 @@
 # Web Style System development status
 
+## V11.4 · Preserve overlapping decisions through implementation | Built and tested
+
+- `object_audit.py` holds a proposed property change when another decision protects it in the same view. Independent properties stay eligible.
+- `phase2_review.py` shows 1 measured text size and its target. It omits raw labels and selectors.
+- `tests/v114_audit_test.py` reproduced the overlap and the missing measurements. All 33 checks passed after correction. The simulated ledger verified 2 fixes and 4 buttons. A later change to a different button reopened that row.
+
 ## V11.4 · Give owners a private worksheet view | Built and tested
 
 - `guided.py` and `object_view.py` can print a read-only HTML snapshot sorted by style and page. A filter isolates open rows. Unknown measurements and source locations remain explicit.

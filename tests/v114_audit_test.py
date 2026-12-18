@@ -109,6 +109,9 @@ class WorksheetAudit(unittest.TestCase):
         message = review.message(plan)
         self.assertNotIn('None found', message)
         self.assertIn('3 of 4', message)
+        self.assertIn('1 still needs review', message)
+        self.assertIn('14px', message)
+        self.assertIn('16px', message)
         self.assertFalse(plan['fixes'])
         self.assertEqual(coverage['objectReview']['open'], 1)
         self.assertEqual(coverage['objectResults'][1]['objectId'], 'save-copy')
@@ -179,6 +182,22 @@ class WorksheetAudit(unittest.TestCase):
             self.assertFalse(plan['fixes'])
             self.assertTrue(coverage['objectHolds'])
 
+    def test_overlap_with_a_protected_property_blocks_only_that_change(self):
+        self.save()
+        packages.reconcile_draft(self.checkpoint, self.path)
+        rows = self.seed['objectWorksheet']['rows']
+        protected = dict(rows[1], id='retained', styleId='local', target={'font-size':'14px'})
+        rows.append(protected)
+        for decision in ('keep-current', 'exception', 'approved'):
+            protected['decision'] = decision
+            with self.subTest(decision=decision):
+                coverage, plan = self.result(self.final)
+                self.assertFalse(plan['fixes'])
+                self.assertTrue(coverage['objectHolds'])
+                self.assertFalse(self.result()[0]['objectReview']['scopeKnown'])
+        protected.update(decision='keep-current', target={'color':'#ffffff'})
+        self.assertEqual(len(self.result(self.final)[1]['fixes']), 1)
+
     def test_no_reconciliation_during_pause(self):
         self.save()
         state = guided.load(self.checkpoint)
@@ -221,9 +240,64 @@ class WorksheetAudit(unittest.TestCase):
         self.assertEqual({entry['finding']['object'] for entry in plan['fixes'].values()}, {'save-copy','save-return'})
         self.assertEqual(guided.load(self.checkpoint)['approvals']['1'], self.signed)
         self.assertEqual(guided.objects(self.checkpoint),worksheet)
+        self.check_implementation(approved,plan)
+        self.assertEqual(guided.load(self.checkpoint)['approvals']['1'],self.signed)
         (self.folder/'sample.json').write_text('{}')
         with self.assertRaises(ValueError):
             guided.active_approval(self.checkpoint,2)
+
+    def check_implementation(self, approved, plan):
+        # Exercise the implementation ledger and the next edit with the very same sealed approval.
+        evidence = packages.implementation
+        source_file = self.root/'fixture.css'
+        selectors = [entry['finding']['selector'] for entry in plan['fixes'].values()]
+        source_file.write_text(''.join(s + ' {font-size: 16px;}\n' for s in selectors))
+        source = evidence.source_checkpoint(self.root, [source_file.name])
+        packages.write_json(self.root/'source.json',source)
+        desc = dict(version='updated', environment='fictional fixture', releaseScope='2 labels',
+                    sourceCheckpoint='source.json', ledger='ledger.json', testResults='tests.json',
+                    testEvidence=['result.txt'], visualEvidence=['private/approved.png', 'corrected.png'])
+        (self.root/'result.txt').write_text('Simulated button tests')
+        shutil.copy(self.folder/'approved.png', self.root/'corrected.png')
+        image = packages.artifact(self.root,self.root/'corrected.png')
+        sample = deepcopy(self.sample)
+        sample['imageSha256'] = image['sha256']
+        for component in sample['components']:
+            component['styles']['font-size'] = '16px'
+        context = self.check['evidence'][1]['capture']['context']
+        cases, ledger = [], []
+        for n,(key,selector) in enumerate(zip(plan['fixes'],selectors),1):
+            test = 'enabled-' + str(n)
+            cases.append(dict(id=test,kind='automated',status='passed',result='1 simulated action',
+                method='disposable-local-fixture', expected='1 action',fixture='sample-01',
+                evidence=packages.artifact(self.root,self.root/'result.txt'), criterion='enabled',
+                findingId=key, checkId='observed',
+                appearance=dict(ruleId='action',selector=selector,styles={'font-size':'16px'})))
+            matrix = {name:dict(status='not-applicable',reason='Single simulated state')
+                      for name in evidence.CONTROL_CHECKS}
+            matrix['enabled'] = dict(status='passed',caseId=test)
+            name = f'measured-{n}.json'
+            packages.write_json(self.root/name, dict(context=context, rasterScale=1, sourceSha256=source['sha256'],
+                image=image,method='disposable-local-fixture',stateOrigin='application-flow',sample=sample,
+                binding=dict(path=source_file.name,line=n,anchor=selector,selector=selector)))
+            pair = dict(reference='private/approved.png',actual='corrected.png',context=context,
+                        selector=selector,measurement=name)
+            ledger.append(dict(id=key,status='verified',testStatus='passed',testResult='Simulated pass',
+                testEvidence=desc['testEvidence'],visualEvidence=desc['visualEvidence'],
+                comparison=pair,controlChecks={'observed':matrix}))
+        packages.write_json(self.root/'ledger.json',dict(sourceSha256=source['sha256'],findings=ledger))
+        packages.write_json(self.root/'tests.json',dict(sourceSha256=source['sha256'],cases=cases))
+        report, _ = packages.implementation_inputs(self.root,desc,self.signed,approved,{})
+        self.assertEqual(report['coverage']['objectReview']['verified'],4)
+        self.assertEqual(report['coverage']['states'],dict(verified=2,selected=2))
+        sheet = self.seed['objectWorksheet']
+        self.assertEqual(report['objectWorksheetSha256'],sheet['sha256'])
+        sample['components'][0]['styles']['font-size'] = '14px'
+        page = dict(context=context,page='exhibit',checks=[dict(ruleId='action',outcome='Match')])
+        object_review.inspect_edit(sheet,page,sample)
+        self.assertEqual(page['objectReview']['verified'],3)
+        self.assertEqual(page['objectResults'][0]['objectId'],'save')
+        self.assertEqual(page['checks'][0]['outcome'],'Unverified')
 
     def test_independent_inventory_supplies_visible_selector_beyond_preview(self):
         for obj,component in zip(self.sample['buttonInventory']['buttons'],self.sample['components']):

@@ -87,8 +87,16 @@ def limitations(audit, counts):
     objects = counts.get("objectReview")
     if objects and (objects["open"] or not objects["scopeKnown"]):
         if objects["total"]:
-            gaps.append(f'{objects["verified"]} of {objects["total"]} recorded objects matched. '
-                        f'{objects["open"]} still need review.')
+            gaps.append(f'{objects["verified"]} of {objects["total"]} recorded objects matched.')
+        if objects["open"]:
+            verb = "needs" if objects["open"] == 1 else "need"
+            gaps.append(f'{objects["open"]} still {verb} review.')
+            for row in counts.get("objectResults", []):
+                size = row["differences"].get("font-size")
+                if size and all(re.fullmatch(r"[0-9]{1,4}(?:[.][0-9]{1,6})?px", str(size[k]))
+                                for k in ("actual", "expected")):
+                    gaps.append(f'One label measures {size["actual"]}. Its target is {size["expected"]}.')
+                    break
         if not objects["scopeKnown"]:
             gaps.append("Some objects lack complete evidence.")
     if run["status"] != "complete" and not gaps:

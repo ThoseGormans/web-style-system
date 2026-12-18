@@ -1,6 +1,7 @@
 """Compare the private Phase 1 inventory with fresh Phase 2 observations. Never grant an edit."""
 from collections import defaultdict
 from hashlib import sha256
+import json
 from math import isfinite
 
 import object_review
@@ -108,6 +109,24 @@ def _covers(finding, candidate):
                 and all(finding[side].get("styles") == candidate[side]["styles"] for side in ("current", "expected")))
 
 
+def _conflicts(rows):
+    """A proposed edit cannot change another decision for the same property in the same view."""
+    claims = defaultdict(list)
+    for row in rows:
+        if row["disposition"] == "excluded":
+            continue
+        view = json.dumps([row.get(k) for k in object_review.CONTEXT], sort_keys=True)
+        for prop, value in row["target"].items():
+            claims[view, row["selector"], prop].append((row["id"], row["decision"], value))
+    conflicts = defaultdict(set)
+    for (_, _, prop), group in claims.items():
+        if len(group) > 1 and any(decision != "approved" or value != group[0][2] for _, decision, value in group):
+            for key, decision, _ in group:
+                if decision == "approved":
+                    conflicts[key].add(prop)
+    return conflicts
+
+
 def inspect(folder, audit, seed):
     sheet = seed.get("objectWorksheet")
     if not sheet or not (any(c.get("enumerated") for c in sheet.get("conditions", ())) or
@@ -123,6 +142,7 @@ def inspect(folder, audit, seed):
                    for item in observations.values() for part in item["check"]["coverage"].values())):
         summary["scopeKnown"] = False
     rows = {r["id"]:r for r in sheet["rows"]}
+    conflicts = _conflicts(rows.values())
     matches = defaultdict(list)
     conditions = defaultdict(set)
     for entry in audit["inventoryReconciliation"]:
@@ -138,7 +158,9 @@ def inspect(folder, audit, seed):
         for cid in ids:
             key = (cid, row["selector"], row["styleId"])
             candidate = None
-            if len(ids) == 1 and conditions[cid] <= allowed.get(row["styleId"], set()):
+            if conflicts.get(row["id"], set()).intersection(result["differences"]):
+                summary["scopeKnown"] = False
+            elif len(ids) == 1 and conditions[cid] <= allowed.get(row["styleId"], set()):
                 candidate = _candidate(row, result, observations.get(cid), seed)
             matches[key].append(candidate)
 
