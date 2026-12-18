@@ -18,7 +18,7 @@ const previousBlockSha256 = new Set([
 ]);
 const normalLines = text => text.replace(/\r\n|\r/g, '\n');
 
-async function instructionPath(project, file) {
+export async function instructionPath(project, file) {
   if (!project || !file) throw Error('Supply --project ROOT and --file RELATIVE.md.');
   const parts = file.split(/[/\\]/);
   if (!/\.md$/i.test(file) || parts.some(p => !p || p === '.' || p === '..' || p.toLowerCase() === '.git' ||
@@ -55,7 +55,7 @@ async function checkedFile(target, expected, writable = false) {
   }
 }
 
-async function snapshot(target) {
+export async function snapshot(target) {
   let info;
   try {
     info = await lstat(target, {bigint:true});
@@ -88,11 +88,16 @@ function managedSetting(body, block) {
   return {start, stop, status:disabled ? 'disabled' : 'enabled', legacy};
 }
 
-function change(bytes, block, action) {
+export function instructionText(bytes) {
   const original = bytes?.toString('utf8') ?? '';
   if (original.includes('\0') || (bytes && !Buffer.from(original, 'utf8').equals(bytes))) {
     throw Error('Preserve this file manually or supply UTF-8 Markdown.');
   }
+  return original;
+}
+
+function change(bytes, block, action) {
+  const original = instructionText(bytes);
   const bom = original.startsWith('\uFEFF') ? '\uFEFF' : '';
   const body = original.slice(bom.length);
   const current = managedSetting(body, block);
@@ -109,57 +114,106 @@ function change(bytes, block, action) {
   return {...result, intended, bytes:Buffer.from(bom + next)};
 }
 
-export async function configureProjectVerify(action, {project, file, dryRun = false}) {
-  if (!['activate', 'enable', 'disable', 'status'].includes(action)) throw Error('Choose activate, enable, status or disable.');
-  const target = await instructionPath(project,file);
+async function verifyTemplate() {
   const block = normalLines(await readFile(template,'utf8')).replace(/\n$/, '');
   if (!block.startsWith(begin + '\n') || !block.endsWith('\n' + end) || block.split(prefix).length !== 3) {
     throw Error('The packaged Verify instruction template is invalid.');
   }
+  return block;
+}
+
+export async function verifySection(body) {
+  return managedSetting(body,await verifyTemplate());
+}
+
+export async function configureProjectVerify(action, {project, file, dryRun = false}) {
+  if (!['activate', 'enable', 'disable', 'status'].includes(action)) throw Error('Choose activate, enable, status or disable.');
+  const target = await instructionPath(project,file);
+  const block = await verifyTemplate();
   const original = await snapshot(target);
   const update = change(original?.bytes, block, action);
   const result = {file, status:update.status, configured:update.configured, changed:false};
   if (!update.bytes) return result;
   if (dryRun) return {...result, wouldChange:true, proposedStatus:update.intended, proposedConfigured:true};
-  if (original) {
-    // A writable parent can permit rename over a protected file. Require access to the file itself.
-    if (!(original.info.mode & 0o222n)) throw Error('The project instruction file is read-only.');
-    await checkedFile(target, original.info, true);
-  }
+  await writeInstructions(project,[{file,original,bytes:update.bytes}]);
+  const message = update.intended === 'enabled'
+    ? 'The Verify preference is on for Phase 1 visual comparisons. Run verify.py doctor to check automatic triggers. You can turn it off anytime.'
+    : 'Verify after page edits is off. You can still ask for a one-time Verify. Say “Turn on Verify after page edits” to restore the preference.';
+  return {file, status:update.intended, configured:true, changed:true, message};
+}
 
-  const parent = path.dirname(target);
-  const lockPath = target + '.wss-verify.lock';
-  const temporary = path.join(parent, '.wss-verify-' + randomUUID() + '.tmp');
-  const lock = await open(lockPath, 'wx').catch(err => {
-    if (err.code === 'EEXIST') throw Error('Another instruction update holds the project Verify lock. Retry when it finishes.');
-    throw err;
-  });
-  let tempHandle;
+async function unchanged(project, file, expected) {
+  const target = await instructionPath(project,file);
+  const current = await snapshot(target);
+  if (expected ? (!current || !sameInstruction(current.info, expected.info) ||
+      !expected.bytes.equals(current.bytes)) : current) {
+    throw Error('Project instructions changed during this update. Inspect the latest file and retry.');
+  }
+  return target;
+}
+
+async function replace(project, file, expected, bytes) {
+  const target = await instructionPath(project,file);
+  const temporary = path.join(path.dirname(target), '.wss-verify-' + randomUUID() + '.tmp');
+  const mode = expected ? Number(expected.info.mode & 0o777n) : 0o666;
+  const handle = await open(temporary, 'wx', mode);
   try {
-    const mode = original ? Number(original.info.mode & 0o777n) : 0o666;
-    tempHandle = await open(temporary, 'wx', mode);
-    await tempHandle.writeFile(update.bytes);
-    if (original) await tempHandle.chmod(mode);
-    await tempHandle.close();
-    await instructionPath(project,file);
-    const current = await snapshot(target);
-    if (original ? (!current || !sameInstruction(current.info, original.info) ||
-        !original.bytes.equals(current.bytes)) : current) {
-      throw Error('Project instructions changed during this update. Inspect the latest file and retry.');
+    let info;
+    try {
+      await handle.writeFile(bytes);
+      if (expected) await handle.chmod(mode);
+      info = await handle.stat({bigint:true});
+    } finally {
+      await handle.close();
     }
-    if (original) await rename(temporary,target);
-    else await link(temporary,target); // Exclusive create: never replace a concurrently created instruction file.
-    const message = update.intended === 'enabled'
-      ? 'The Verify preference is on for Phase 1 visual comparisons. Run verify.py doctor to check automatic triggers. You can turn it off anytime.'
-      : 'Verify after page edits is off. You can still ask for a one-time Verify. Say “Turn on Verify after page edits” to restore the preference.';
-    return {file, status:update.intended, configured:true, changed:true, message};
+    await unchanged(project,file,expected);
+    if (expected) await rename(temporary,target);
+    else await link(temporary,target); // Exclusive create. Never replace a concurrent file.
+    return {info,bytes};
   } finally {
-    if (tempHandle) {
-      await tempHandle.close();
-      await unlink(temporary).catch(err => { if (err.code !== 'ENOENT') throw err; });
+    await unlink(temporary).catch(err => { if (err.code !== 'ENOENT') throw err; });
+  }
+}
+
+// Verify and Phase 4 share locks, safe writes and rollback. Never roll back an independent edit.
+export async function writeInstructions(project,changes,confirm) {
+  const locks = [], written = [];
+  try {
+    for (const {file,original} of changes) {
+      const target = await unchanged(project,file,original);
+      if (original) {
+        // A writable parent can permit rename over a protected file. Require access to the file itself.
+        if (!(original.info.mode & 0o222n)) throw Error('The project instruction file is read-only.');
+        await checkedFile(target, original.info, true);
+      }
+      const lockPath = target + '.wss-verify.lock';
+      const lock = await open(lockPath, 'wx').catch(err => {
+        if (err.code === 'EEXIST') throw Error('Another instruction update holds the project Verify lock. Retry when it finishes.');
+        throw err;
+      });
+      locks.push({lock,lockPath});
     }
-    await lock.close();
-    await unlink(lockPath);
+    for (const {file,original,bytes} of changes) {
+      const saved = await replace(project,file,original,bytes);
+      written.push({file,original,saved});
+    }
+    for (const {file,saved} of written) await unchanged(project,file,saved);
+    if (confirm) return await confirm();
+  } catch (error) {
+    let incomplete = false;
+    for (const {file,original,saved} of written.reverse()) {
+      try {
+        if (original) await replace(project,file,saved,original.bytes);
+        else await unlink(await unchanged(project,file,saved));
+      } catch { incomplete = true; }
+    }
+    if (incomplete) throw Error('An independent edit or write error prevented full recovery. Review the instruction files.');
+    throw error;
+  } finally {
+    await Promise.all(locks.map(async ({lock,lockPath}) => {
+      await lock.close();
+      await unlink(lockPath);
+    }));
   }
 }
 

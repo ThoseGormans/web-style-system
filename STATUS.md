@@ -1,5 +1,12 @@
 # Web Style System development status
 
+## Project instructions | Built and tested
+
+- scripts/project-protection.mjs and scripts/project-verify.mjs check existing rules and update only the approved text. Both live under skills/web-style-system.
+- templates/DESIGN-PROTECTION.md under that skill covers new and changed pages, reports, PDFs and emails.
+- tests/project_protection.test.mjs covers preview, approval, refusal, changed files, duplicate prevention and recovery.
+- All 23 Node checks passed for protection and project verification. No customer instructions changed during testing.
+
 ## README refresh | Built and tested from dd9c2b3
 
 - README.md explains the benefit with a shared button color change and a separate rollback test.
