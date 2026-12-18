@@ -13,6 +13,9 @@ I built this because I kept fixing the same details on different pages. I'd get 
 Use [main](https://github.com/ThoseGormans/web-style-system/tree/main) for installation. Development features can differ from the published version.
 Check the [validation record](../VALIDATION.md) for the scope of each result.
 
+[Phase 4 design protection](../skills/web-style-system/references/phase4-protection.md) starts a private dashboard, reviews existing project rules and records authorized choices.
+[See an example](process/04-release.md#see-the-exact-difference) of a visible heading difference.
+
 **V11.2 on develop** · Say “Start Web Style System” to review shared styles and CSS cleanup.
 The assistant first shows the proposed standard, affected pages and open decisions.
 [Owner guide](../skills/web-style-system/references/central-styles.md) · [Style Health](V11-2-KPI.md) · [Results and comparisons](V11-2-VALIDATION.md)

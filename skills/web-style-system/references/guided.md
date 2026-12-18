@@ -56,7 +56,8 @@ After feedback, show only corrected items. Ask for local acceptance once.
 Immediately explain Phase 4 on acceptance and supply its exact authorization prompt.
 If verification is incomplete, recover the missing evidence before offering any release.
 
-**Phase 4.** Follow [release.md](release.md). Show only the [plain result](../templates/PHASE-COMPLETION.md). Omit a continuation prompt when the owner has nothing to do. Record the actual outcome separately. On restart check that record before considering any delivery action.
+**Phase 4.** Start [design protection](phase4-protection.md). Present any required instruction review separately from the release result.
+Follow [release.md](release.md). Show only the [plain result](../templates/PHASE-COMPLETION.md). Omit a continuation prompt when the owner has nothing to do. Record the actual outcome separately. On restart check that record before considering any delivery action.
 
 A completed report can describe blocked work. A passing test cannot establish visual acceptance. The deployment question grants no permission.
 

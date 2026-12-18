@@ -4,6 +4,12 @@ This is Phase 4. The skill describes evidence and checks; it does not install a 
 
 Carry the approved [component and formatting decisions](component-standard.md), candidate-bound test evidence, affected consumers and open checks into the private record. Identify which results came from local tests and which were observed at the authorized destination.
 
+## Dashboard and project instructions
+
+Follow [Phase 4 design protection](phase4-protection.md) at startup. Share the verified dashboard link during the handoff.
+Review existing instructions before changing them. Preserve project settings and explicit opt-outs.
+Show [paired evidence](visual-mismatch.md) for future design differences. Keep the application link and final availability result separate.
+
 ## Owner authorization
 
 After Phase 3 acceptance, explain what Phase 4 will do. Provide one ready-to-copy prompt using the exact tested version, approved scope and named testing destination.

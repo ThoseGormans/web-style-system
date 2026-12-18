@@ -120,6 +120,10 @@ Approving the pictures keeps the changes private. The assistant explains how to 
 
 ### Phase 4 · Try your updates
 
+Phase 4 creates your [private dashboard](process/04-release.md). It shows what changed and which checks need attention.
+The assistant asks before replacing any existing style rule. It shows you both versions and explains the effect.
+Your approved instructions cover new and changed pages, reports and emails.
+
 You decide whether to put the approved changes on the test site.
 The assistant checks that the page opens and shows the right changes.
 [See what to check and when you’re done](#when-your-updates-are-ready).

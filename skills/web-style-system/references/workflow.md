@@ -18,7 +18,7 @@ Respect a stop or pause. On resume, verify the checkpoint and continue without r
 1. **Phase 1** — Follow the [completion card](../templates/PHASE-COMPLETION.md). Keep direct access to the illustrated standard and stylesheet. Include the exact approval and read-only audit prompt.
 2. **Phase 2** — Give the [single summary](phase2-summary.md). Keep detailed evidence private. An explicit audit-only restriction stays in force.
 3. **Phase 3** — Give the [local implementation review](phase3-summary.md). Keep changes local. Wait for acceptance. Immediately explain Phase 4 and give the separate, filled authorization prompt.
-4. **Phase 4** — Use the [completion message](../templates/PHASE-COMPLETION.md). Give a verified application link when available. Never repeat delivery on resume.
+4. **Phase 4** — Start [design protection](phase4-protection.md). Use the [completion message](../templates/PHASE-COMPLETION.md). Give a verified application link when available. Never repeat delivery on resume.
 
 If a requirement blocks progress, explain the effect and whether the owner needs to act. Do not call unfinished work ready.
 Keep the project, branch, approvals, restrictions, exclusions, evidence and versions in the private handoff.

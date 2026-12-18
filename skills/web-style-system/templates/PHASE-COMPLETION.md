@@ -7,7 +7,7 @@ Give one copyable reply only when the owner needs to decide or act. Leave it out
 - **Phase 1** — Show the design examples. Say the application is unchanged. Ask about choices that remain open.
 - **Phase 2** — Give the [single summary](../references/phase2-summary.md). Ask once about confirmed fixes when permitted.
 - **Phase 3** — Give the [comparison](../references/phase3-summary.md). Say the changes are in a private working copy. Show only corrections after feedback. On acceptance, explain Phase 4 and request separate permission.
-- **Phase 4** — Follow the [availability checks](../references/release.md). Use the message below only when all required checks pass.
+- **Phase 4** — Start [design protection](../references/phase4-protection.md) at the handoff. Follow the [availability checks](../references/release.md). Use the message below only when all required checks pass.
 
 Keep the earlier approvals, exceptions, limits and stop requests. Continue work the owner already approved.
 Keep measurements, reports, file names, revision numbers and detailed test results in the private records.

@@ -2,6 +2,11 @@ Use the web-style-system skill for Phase 4, following this project's current rel
 
 Load the complete skill using the current assistant's supported invocation or explicit file access. Follow its [assistant compatibility guidance](../references/assistant-compatibility.md), including the capability check and portable handoff rules.
 
+Start [design protection](../references/phase4-protection.md) using the accepted checkpoint. Share the verified private dashboard link.
+Ask before replacing existing style instructions. Install the approved section only in the reviewed project files.
+Keep checking new and changed pages, reports, PDFs and emails under the owner's verification settings.
+Show [side-by-side evidence](../references/visual-mismatch.md) with the visible impact and next correction.
+
 ## Required release inputs
 
 - Operation authorized in the current request: <EXPLICIT_RELEASE_AUTHORIZATION_OR_PREPARATION_ONLY>

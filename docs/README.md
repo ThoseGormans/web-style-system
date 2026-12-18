@@ -11,7 +11,7 @@ If this is your first review, the owner walkthrough gives you a prompt to get st
 | 1. Define | Annotated examples of your colors, text styles, controls and layout, with rules for what should line up | A versioned stylesheet, the rules you choose and an audit prompt | [Define the style](process/01-define.md) |
 | 2. Audit | Which elements differ from the approved design, how much it matters and which pages still need review | A record of each finding and a plan for the fixes you select, tied to the approved version | [Audit the pages](process/02-audit.md) |
 | 3. Implement | The approved design beside each local result, with the fixes, test results and gaps | The tested changes and a prompt to prepare a release | [Implement and compare](process/03-implement.md) |
-| 4. Release | Which version reached the authorized destination, whether it was available and what still needs your review | A release record and instructions for future work | [Release and maintain](process/04-release.md) |
+| 4. Release and protect | A private dashboard, proposed instruction changes and any verified release | Approved project rules and comparison history | [Release and maintain](process/04-release.md) |
 
 Each phase includes a PDF you can open offline on your phone. Desktop and mobile screenshots appear in a readable report layout. You can also inspect the HTML, stylesheet and structured records.
 

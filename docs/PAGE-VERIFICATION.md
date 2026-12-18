@@ -5,6 +5,14 @@ scroll comparisons, accessibility evidence, migration and rollback.
 
 Once you approve a style standard in Phase 1, you can check a new or revised page against that version. Verify shows the updated page beside the approved design and flags differences. You can use it before the broader Phase 2 audit.
 
+## Phase 4 dashboard
+
+[Phase 4](process/04-release.md) creates the private dashboard at the handoff, even before you configure page checks.
+Check the first section for edits since setup, results, repeated problems and missing evidence.
+A recorded check can still find a problem. Open the comparison to see what needs attention.
+[Report and email comparisons](../skills/web-style-system/references/visual-mismatch.md) use approved local renders and have separate counts.
+Automatic checks require a working project trigger. The dashboard preserves any existing opt-out.
+
 ## Open the V3 dashboard
 
 After [project setup](../skills/web-style-system/references/verify-runtime.md), open

@@ -1,5 +1,20 @@
 # Web Style System development status
 
+## Owner guide and regression evidence | Built and tested
+
+- README.md, REQUIREMENTS.md and docs/README.md connect the benefits to Phase 4 and its measures.
+- docs/BEGINNERS-GUIDE.md, docs/PAGE-VERIFICATION.md, docs/PROJECT.md and docs/process/04-release.md explain owner decisions and limits.
+- docs/assets/phase4-orders.png shows the fictional 26px and 14px comparison from the sample review.
+- In skills/web-style-system, SKILL.md and references/phase4-protection.md define startup, approvals, ongoing checks and recovery.
+- The references central-styles.md, phase3-summary.md, guided.md, guided-records.md, release.md, workflow.md and verify.md route existing workflows to Phase 4.
+- Templates START-RELEASE.md and PHASE-COMPLETION.md separate the dashboard and release result.
+- tests/assistant_install.test.mjs verifies the new resources for Codex, Claude Code and portable installs.
+- The full Python rerun passed 1,025 checks. Existing platform conditions skipped 4 Windows checks and 1 Chromium check.
+- All 179 Node checks passed. Later targeted checks passed for the updated template, installer and dashboard text.
+- Checked 395 local links and assets across 23 Markdown files, excluding 104 generated line anchors. All resolved.
+- Reviewed offline README layouts at 320, 390 and 860 pixels. Inspected the sample page, report, email and both generated PDF pages.
+- No live client, hosted GitHub rendering, customer data, mailbox, production or QA deployment. Human acceptance remains open.
+
 ## Shared stylesheet maintenance and dashboard labels | Built and tested
 
 - skills/web-style-system/templates/DESIGN-PROTECTION.md calls for one approved shared change and protects frozen standards.
@@ -47,7 +62,7 @@
 - The local server returned 5 exact files and 5 correct header responses. It rejected 20 write requests and 3 invalid paths.
 - The archived screenshots matched all 14 recorded hashes. No live site was checked.
 - Offline Markdown previews at 320, 390 and 860 pixels fit the available width. Visual acceptance and live GitHub rendering remain open.
-- The current Phase 4 controller still needs dashboard startup and an owner decision before replacing style instructions.
+- The initial check identified missing dashboard startup and style decisions. The Phase 4 changes above address both.
 - No application, workflow or release changes.
 
 ## Plain owner messages and Phase 4 verification | Built and tested on develop from 3d09631

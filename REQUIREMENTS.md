@@ -103,6 +103,16 @@ Existing `CODEX-*` handoff names remain accepted aliases. The page-audit helper 
 - Show the verified local result once. After corrections, show only affected items. Require separate visual acceptance.
 - Explain Phase 4 immediately after local acceptance. Only separate authorization can permit release to the specified destination.
 
+## Phase 4 design protection
+
+- Create the private dashboard at the accepted handoff. Keep the application home page unchanged.
+- Protect every new and updated page, component, report, PDF, email and template through approved project instructions.
+- Show the current and proposed instructions. Require specific consent before replacing an existing style rule.
+- Preserve opt-outs, approvals and unrelated rules. Recheck the files before writing. Prevent duplicate instructions.
+- Show the approved and current views together. Explain the affected item, visible difference, impact and proposed correction.
+- Count distinct edits, affected views, coverage, manual and automatic checks, differences, unverified results, fixes and repeat findings.
+- Count output reviews, instructions and delivery checks separately. Never infer compliance or release from an empty dashboard.
+
 ## Design and approval requirements
 
 1. Use supplied approved branding when available. Otherwise clearly label a proposed direction derived from observed branding.

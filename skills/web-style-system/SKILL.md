@@ -61,7 +61,7 @@ Read [workflow.md](references/workflow.md). Use [guided review](references/guide
 
 Stop, pause or quit in chat or steering interrupts any mode. Save the checkpoint and wait for explicit resume. On Phase 2 or 3 resume, continue privately from the last verified check. For other phases, show the current phase, last decision and next allowed action. Reuse verified work and identify stale evidence before relying on it.
 
-Phase 1 defines styles, Phase 2 audits their use, Phase 3 implements approved local fixes, and Phase 4 documents a separately authorized release. Keep technical records internal across all phases unless requested. The default format-only Phase 1 PDF is **CSS Format Review**; component alignment uses **Visual Style Standard**. Both use `STYLE-STANDARD` filenames. Lead with actual rendered objects and specimens. Show button-only crops without page chrome.
+Phase 1 defines styles, Phase 2 audits their use, Phase 3 implements approved local fixes, and Phase 4 protects future changes and records any separately authorized release. Keep technical records internal across all phases unless requested. The default format-only Phase 1 PDF is **CSS Format Review**; component alignment uses **Visual Style Standard**. Both use `STYLE-STANDARD` filenames. Lead with actual rendered objects and specimens. Show button-only crops without page chrome.
 
 | Mode | Result | Read |
 | --- | --- | --- |
@@ -105,6 +105,13 @@ Keep Phase 2 progress internal. Record reviewed versus required checks, blocked 
 Combine any unavoidable questions once after independent work. Present one short summary with completion indicators, important concerns and selected approved versus implemented images. For a correction, test the full scope and show only the corrected items. Preserve the inspected report, ledger and evidence privately.
 
 Wait for explicit local acceptance. Immediately explain Phase 4 and provide the filled authorization prompt in the same response. Never interpret acceptance as release permission. Explain any remaining limits. Include a recovery request only when the owner needs to act.
+
+**Start Phase 4 with [ongoing design protection](references/phase4-protection.md).** Open the verified private dashboard at the accepted handoff.
+Follow the guided startup steps. Show existing style rules alongside proposed replacements. Record the owner's choices before changing any rule.
+With permission, install the managed section in applicable project instructions. Respect opt-outs and keep unrelated instructions.
+For every new or changed page, component, report, PDF, email or template, reuse approved shared styles and check affected outputs.
+Show [each design difference](references/visual-mismatch.md) side by side. Name the item, measured difference, effect and recommended correction.
+Refresh the dashboard after each review. Report any missing evidence.
 
 **Phase 4 uses the [verified result](references/release.md) and [plain completion message](templates/PHASE-COMPLETION.md).** After separate authorization, confirm the approved changes at the agreed address. Link directly to the application only after confirming access and identity. Call it ready only after every required check passes. State the actual destination and any customer impact you verified. If checks remain, explain what remains in plain language.
 

@@ -71,6 +71,7 @@ This accepts the local result only. A clarification, prompt file or passing test
 When prior owner acceptance already covers the exact source and scope, preserve it.
 
 **Immediately** run `python scripts/guided.py owner STATE` and relay the Phase 4 explanation and filled prompt in the same response.
+Include the verified private dashboard link from the handoff. Follow [Phase 4 startup](phase4-protection.md) for instruction decisions.
 Never stop at an acknowledgment. Phase 4 checks the accepted version and scope, delivers only with separate permission and verifies the result.
 Use a preparation-only prompt if the destination, access or release rules limit delivery.
 Bind the agreed review address and required checks as described in [release.md](release.md) before seeking acceptance.

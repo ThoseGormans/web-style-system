@@ -4,6 +4,10 @@ Apply [Button Alignment and Padding](button-alignment.md) to every action. Verif
 
 Use this mode during page development after the owner approves Phase 1. It answers: **Does this updated page use the approved styles correctly?** It does not repeat style discovery or require the full Phase 2 audit. Read the [assistant capability guidance](assistant-compatibility.md) and project instructions first. Use [VERIFY-PAGE.md](../templates/VERIFY-PAGE.md) for a portable request.
 
+For a difference, follow [the side-by-side review](visual-mismatch.md). Show the affected element and both views to the owner.
+Explain what differs, why it matters and which shared style should change. Update the [private dashboard](phase4-protection.md#read-the-dashboard).
+Use the same review for authorized report, PDF and email renders. Follow the owner's verification settings.
+
 ## Invocation and scope
 
 `$web-style-system verify the page I just updated` selects this mode in Codex. In Claude Code use `/web-style-system verify ...`; other assistants load the complete skill and this reference. These are natural-language skill requests, not a new command-line executable.

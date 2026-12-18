@@ -118,7 +118,11 @@ A stop overrides the card. Restore stale evidence before relying on a decision. 
 
 Before Phase 3 acceptance, bind the [destination and required checks](release.md#private-verification-record) when known.
 After Phase 3 acceptance, follow the separate [release procedure](release.md). Record the actual Phase 4 outcome with a project-relative PDF.
-For a delivered release, include the exact later authorization `reply` and a unique `messageRef` for the displayed version, scope and test destination.
+Use [Phase 4 startup and instruction decisions](phase4-protection.md) before delivery.
+Record the matching `reply` and a unique `messageRef` in `start-phase4`. Use `protect` for separate instruction decisions.
+When that start already recorded release permission, omit both reply fields from `release-report`.
+Otherwise a delivered result requires its own exact reply and unique message reference for the displayed version, scope and destination.
+A preparation-only decision never permits delivery.
 An accepted review, generated draft, simulated outcome or preparation prompt cannot prove delivery.
 
 ```json
