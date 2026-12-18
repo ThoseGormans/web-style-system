@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The worksheet and button audit now flag conflicting width or height readings. [Verification results](docs/V11-4-VALIDATION.md)
+
 - V11.4 uses the [Phase 1 worksheet](docs/OBJECT-WORKSHEET.md) in all 4 phases. Filter open rows by selecting **Show only open rows**.
 - Audits now catch missing repairs, conflicting measurements and overlapping decisions. Approved exceptions stay in place.
 - Checks include button fit and objects beyond the preview. Dashboard rechecks refresh counts without adding edits. [Tests and limits](docs/V11-4-VALIDATION.md)

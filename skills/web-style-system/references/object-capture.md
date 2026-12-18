@@ -42,4 +42,10 @@ Recapture legacy samples. Missing rows, duplicate selectors, unsupported control
 Inspect frames and shadow content separately through supported tools. Closed roots can be undetectable from the surrounding document.
 Record any uninspected content as a coverage gap. Confirm dynamic lists and other page states separately.
 
-These rows describe computed styles. Keep the independent [geometry and fit checks](button-alignment.md) and screenshot comparisons.
+These rows describe computed styles.
+Compare the rendered width and height in the preview, the button inventory and the geometry measurement.
+Compare border boxes only. A CSS content width can exclude padding and borders.
+Allow a maximum spread of 0.5 CSS pixels on each axis across available readings.
+Keep the button unverified if the readings conflict. Recapture the same state before recommending a change.
+Preserve the original measurements, approved dimensions and exceptions.
+Keep the independent [geometry and fit checks](button-alignment.md) and screenshot comparisons.

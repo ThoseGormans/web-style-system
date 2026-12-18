@@ -32,6 +32,9 @@ It shows the file, line and local override when the source is known. Unknown loc
 The approved worksheet stays unchanged. The assistant stores each review separately.
 The worksheet cannot approve an edit. A conflict with a kept value or exception stays open.
 
+If 1 capture reports a width of 120px and another reading reports 60px, the button stays open.
+The assistant measures the same view again. It keeps the approved size and the results for other buttons.
+
 ## How to read the dashboard
 
 Open **Buttons and other objects**. Expand **Object and style IDs** for the open rows.

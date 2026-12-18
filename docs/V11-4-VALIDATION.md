@@ -35,7 +35,31 @@ Additional tests held conflicting changes to the same property while allowing a 
 [Worksheet tests](../tests/v114_sheet_test.py) checked read-only access, source details, missing objects, escaped text and preserved approval files.
 Only the user's selected fixes authorize edits. The worksheet and dashboard do not grant permission.
 
-## Regression tests
+## Button dimensions and platform verification
+
+We continued from [fff9094](https://github.com/ThoseGormans/web-style-system/commit/fff9094db86b4d64016d66cee5fcaebe81b5d243).
+The [correction](https://github.com/ThoseGormans/web-style-system/commit/f3f06074dca69427924a47691ea5b62aace2c953) compares rendered widths and heights across all available measurements.
+The preview showed 60px while the inventory and geometry showed 120px. Both checks previously accepted the button.
+The worksheet now reports **3 of 4**. The button audit marks that control **Unverified**.
+A new capture must resolve the conflict. No correction or exception receives automatic approval.
+
+- [Dimension tests](../tests/v114_objects_test.py) reproduced 15 failing cases before correction. All 47 focused tests then passed.
+- 112 additional comparisons covered 4 buttons, 2 axes, 2 measurement sources and 7 offsets.
+- A difference of 0.5 CSS pixels passed. A difference of 0.51 failed. The original measurements and decisions stayed unchanged.
+- Separate checks caught 32 geometry defects and 4 incorrect colors. Missing, hidden, swapped and newly added controls stayed open.
+
+| Platform | Verified evidence | Passed | Skipped |
+| --- | --- | ---: | ---: |
+| [Windows Server 2025](https://github.com/ThoseGormans/web-style-system/actions/runs/50331785936/job/155261063867) | Open readers during 3 individual replacements and 1 batch publication | 4 | 0 |
+| [Chrome 151 on Windows](https://github.com/ThoseGormans/web-style-system/actions/runs/50331989211/job/155261773334) | Required fields and pagination across 5 preference states | 1 | 0 |
+
+The first [Linux browser job](https://github.com/ThoseGormans/web-style-system/actions/runs/50331785936/job/155261063175) stopped during session creation.
+The unchanged test passed on Windows with Chrome for Testing and ChromeDriver 151.0.7922.138.
+The [supplemental Linux job](https://github.com/ThoseGormans/web-style-system/actions/runs/50331989211/job/155261772860) checked 20 button cases at each of 320px, 393px and 768px.
+Chrome 158.0.8127.88 returned all 60 expected results. The job also passed 14 worksheet tests.
+The temporary workflow used read-only repository access. We removed it after verification.
+
+## Original regression tests
 
 The suites ran on Linux in a separate checkout with Python 3.12.16 and Node.js 24.24.0.
 The second run included the overlap correction and the updated installed instructions.
@@ -72,7 +96,6 @@ The new view included the existing button dimensions for verification. It grante
 
 ## Remaining checks
 
-- 4 tests need Windows file replacement behavior. 1 needs a dedicated Chromium 151 driver. All 5 tests remain in the suite.
 - The worksheet example had 4 rows and 1 open difference. Print approximations fit 320px, 390px and 1180px.
-- Live browser layout, native assistant execution and owner acceptance remain unverified.
+- Live worksheet layout, native assistant execution and owner acceptance remain unverified.
 - The test data cannot establish coverage for a customer application. A fresh check needs its authorized views and measurements.

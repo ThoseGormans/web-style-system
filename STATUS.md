@@ -1,5 +1,12 @@
 # Web Style System development status
 
+## V11.4 · Verify all 5 platform tests and remove the temporary workflow | Tested
+
+
+- Removed `.github/workflows/wss-v114-acceptance.yml`. All 4 Windows tests passed. Chrome 151 on Windows passed the unchanged inherited controls test. No platform tests remain pending.
+- `docs/V11-4-VALIDATION.md` links the jobs, including the Linux session error and the successful retry. Chrome 158 passed 60 rendered cases across 3 widths. All 14 worksheet tests passed.
+- `CHANGELOG.md`, `docs/OBJECT-WORKSHEET.md` and `references/object-capture.md` explain measurement conflicts. All 112 additional checks preserved the original evidence and decisions.
+
 ## V11.4 · Retry the browser test on Windows
 
 
