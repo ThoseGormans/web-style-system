@@ -1,5 +1,12 @@
 # Web Style System development status
 
+## V11.4 · Reject inconsistent button dimensions | Built and tested
+
+
+- `verify_buttons.py` compares rendered width and height across the preview, inventory and geometry. The check allows 0.5 CSS pixels for rounding.
+- `object_capture.py` withholds conflicting geometry from the worksheet. Other controls retain their own results.
+- `tests/v114_objects_test.py` reproduced 15 failures. All 47 focused tests passed after correction. The 60px and 120px conflict now leaves 1 of 4 buttons open.
+
 ## V11.4 · Document the 6 corrections and verify the package | Built and tested
 
 - `README.md`, `docs/README.md`, `docs/OBJECT-WORKSHEET.md` and `docs/process/01-define.md` through `04-release.md` explain how to find a missed button and keep prior choices.

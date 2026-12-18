@@ -196,3 +196,50 @@ class Collector(TestCase):
         report=verify_buttons.audit(doc)
         self.assertFalse(report["ready"])
         self.assertEqual(report["results"][0]["problems"],["clipping"])
+
+
+class DimensionAgreement(TestCase):
+    def test_conflict_on_one_button_keeps_only_that_button_open(self):
+        for origin in ('preview','inventory','preview-only'):
+            for key in ('width','height'):
+                with self.subTest(origin=origin, key=key):
+                    fixture=Review()
+                    fixture.setUp()
+                    self.addCleanup(fixture.doCleanups)
+                    f=fixture.fixture
+                    preview,record=fixture.components[1],f.controls[1]
+                    box=dict(x=0,y=0,width=120,height=44)
+                    preview['bounds']=box.copy()
+                    if origin!='preview-only':
+                        record['bounds']=box.copy()
+                    (record if origin=='inventory' else preview)['bounds'][key] -= 5
+                    before=deepcopy(f.sample)
+                    summary,rows=f.result()
+                    self.assertEqual(summary['buttonsVerified'],3)
+                    self.assertFalse(summary['scopeKnown'])
+                    self.assertEqual(rows[1]['status'],'unverified')
+                    report=verify_buttons.audit(f.sample)
+                    self.assertFalse(report['ready'])
+                    self.assertEqual(report['results'][1]['status'],'Unverified')
+                    self.assertIsNone(object_capture.objects(f.sample,{})[1]['buttonFacts'])
+                    self.assertEqual(f.sample,before)
+
+    def test_rounding_invalid_bounds_and_legacy_observations(self):
+        for width,expected in [(120.5,True),(120.51,False),(None,False),(True,False),(float('nan'),False)]:
+            for legacy in (True,False):
+                with self.subTest(width=width,legacy=legacy):
+                    doc=sample(control(1,buttonFacts=geometry()))
+                    doc.update(truncated=False,components=[dict(id='save',tag='button',
+                        selector=control(1)['selector'],bounds=dict(width=width,height=44),buttonFacts=geometry())])
+                    if legacy:
+                        del doc['buttonInventory']
+                    self.assertEqual(verify_buttons.audit(doc)['ready'],expected)
+
+    def test_inventory_beyond_preview_and_opposite_rounding(self):
+        row=control(1,buttonFacts=geometry(),bounds=dict(x=0,y=0,width=119.5,height=44))
+        doc=dict(sample(row),truncated=False)
+        doc['components']=[dict(tag='button',selector=row['selector'],bounds=dict(width=120.5,height=44))]
+        self.assertFalse(verify_buttons.audit(doc)['ready'])
+        doc.update(components=[],truncated=True)
+        row['bounds']['width']=60
+        self.assertEqual(verify_buttons.audit(doc)['results'][0]['status'],'Unverified')

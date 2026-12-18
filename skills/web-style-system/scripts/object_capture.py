@@ -164,6 +164,11 @@ def inventory(sample):
         if 'buttonFacts' in item:
             require('buttonFacts' not in row or row['buttonFacts']==item['buttonFacts'])
             row['buttonFacts']=deepcopy(item['buttonFacts'])
+    previews={item['selector']:item for item in sample['components']}
+    for row in controls:
+        if 'buttonFacts' in row:
+            row['buttonFacts']=verify_buttons.consistent_facts(
+                row['buttonFacts'],row,previews.get(row['selector'],{}))
     return controls,other
 
 

@@ -146,6 +146,20 @@ def summarize(data):
                 attempts=len(events), verified=sum(bool(e['credited']) for e in events))
 
 
+def consistent_facts(facts, *records):
+    """Compare rendered border boxes, never the CSS content width. Reject conflicting measurements."""
+    if not isinstance(facts,dict):
+        return None
+    boxes=[facts]+[r['bounds'] for r in records if 'bounds' in r]
+    for axis in ('width','height'):
+        if not all(isinstance(box,dict) and number(box.get(axis)) and box[axis]>0 for box in boxes):
+            return None
+        sizes=[box[axis] for box in boxes]
+        if max(sizes)-min(sizes)>EPS:
+            return None
+    return facts
+
+
 def audit(sample, policies=None):
     """Inspect a saved DOM sample. Never copy page text or selectors to the output."""
     if sample.get('schemaVersion') != 'dom-sample-1.0':
@@ -161,13 +175,15 @@ def audit(sample, policies=None):
             facts = row.get('buttonFacts', example.get('buttonFacts'))
             if not row['visible'] or example.get('buttonFacts',facts) != facts:
                 facts = None
+            facts = consistent_facts(facts,row,example)
             results.append(dict(id=key, **grade(facts,(policies or {}).get(key,{}))))
     else:
         for c in sample['components']:
             if (c.get('tag')=='button' or c.get('role')=='button' or 'buttonFacts' in c
                     or c.get('inputType') in ('submit','button','reset','image')):
                 limits = (policies or {}).get(c['id'],{})
-                results.append(dict(id=c['id'],**grade(c.get('buttonFacts'),limits)))
+                facts = consistent_facts(c.get('buttonFacts'),c)
+                results.append(dict(id=c['id'],**grade(facts,limits)))
     ready = bool(results and sample.get('truncated') is False
                  and all(row['status']=='Match' for row in results))
     return dict(ready=ready,results=results)
