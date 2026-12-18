@@ -6,6 +6,9 @@ Phase 4 creates a **private dashboard** as soon as you accept the local changes.
 It shows new edits, affected pages, checks, fixes and repeat problems.
 It leaves your application home page unchanged.
 
+Open **Buttons and other objects** to see the [verification counts](../OBJECT-WORKSHEET.md).
+Expand **Object and style IDs** for examples of items that need attention.
+
 ## See the exact difference
 
 ![The approved Order summary heading uses 26px. The current page uses 14px. Smaller text can be harder to read.](../assets/phase4-orders.png)

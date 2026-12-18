@@ -2,6 +2,9 @@
 
 # 01 - Define the visual standard
 
+Choose **Approve** or **Keep current** for a displayed style.
+Your assistant records each occurrence in a [private worksheet](../OBJECT-WORKSHEET.md).
+
 In Phase 1, you decide how your site should look and where each style belongs. You work from examples on your own pages. An annotation might point to a table header, show its font and alignment, and name the CSS rule that controls its appearance.
 
 ![Preview of the human style standard](../assets/sample01-preview.png)

@@ -3,7 +3,7 @@
 [Install or update](INSTALLATION.md) · [Owner guide](BEGINNERS-GUIDE.md) · [Troubleshooting](TROUBLESHOOTING.md) · [Developer guide](PROJECT.md)
 
 **Start Web Style System.** Your assistant finds shared styles and continues your review.
-[See examples](EXAMPLES.md) · [V11.3 validation](V11-3-VALIDATION.md)
+[See examples](EXAMPLES.md) · [Check every button](OBJECT-WORKSHEET.md) · [V11.3 validation](V11-3-VALIDATION.md)
 
 [Check later edits](PAGE-VERIFICATION.md) · [Security](../SECURITY.md) · [Discussions](PROJECT.md#join-the-discussion) · [Support the project](PROJECT.md#buy-me-a-tea)
 

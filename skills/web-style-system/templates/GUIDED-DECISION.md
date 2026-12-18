@@ -20,7 +20,8 @@ Use one [form record](../references/required-fields.md#rule-sources) per conditi
 >
 > **<actual range> · <approved> approved · <remaining> remaining · <open exceptions> open exceptions**
 >
-> I recommend these changes. Reply **Approved** or **Next** to accept only this displayed group. You can also say “Reject <ID>”, “Change <ID> to <value>” or “Show 10 at a time”.
+> I recommend these changes. Reply **Approved** or **Next** to accept only this displayed group.
+> You can also say “Keep current R1”, “Reject R2”, “Change R3 to 16px” or “Show 10 at a time”.
 
 **<ID> · <plain name>** — <problem and exact change in one sentence>
 

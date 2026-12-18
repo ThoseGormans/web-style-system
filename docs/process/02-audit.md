@@ -2,6 +2,9 @@
 
 # 02 - Audit every in-scope page
 
+The audit uses the [same object worksheet](../OBJECT-WORKSHEET.md) for each page and state.
+The assistant keeps your existing decisions and shows unresolved items together.
+
 The audit shows you where the site differs from the approved design and how each difference affects the page. It also lists the pages and states the assistant couldn't check.
 
 **[Review F-06 in Cedar Studio](../examples/cedar-studio/owner-review/README.md)**

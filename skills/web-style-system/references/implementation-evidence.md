@@ -4,6 +4,10 @@ Use these records when preparing a guided Phase 3 package. The owner sees the il
 
 ## Identify the tested source
 
+Use the Phase 3 seed and [object worksheet](object-inventory.md) together.
+The worksheet defines checks. Only the approved correction IDs authorize changes.
+Reconcile every observed object before requesting local acceptance.
+
 After the last authorized edit, take a checkpoint of the local files that determine the selected result. Include the component, stylesheet, consuming views, runtime styles, assets, configuration and relevant build inputs. Include uncommitted files. A scoped file manifest proves the bytes of the files it lists. Document dependencies that could not be bound and keep affected checks unverified.
 
 ```text

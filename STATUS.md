@@ -1,5 +1,11 @@
 # Web Style System development status
 
+## V11.3 · Document the worksheet and record regression results | Built and tested
+
+- `docs/OBJECT-WORKSHEET.md`, `docs/README.md` and `docs/process/01-define.md` through `04-release.md` show the owner how 1 missed button remains open.
+- `SKILL.md`, `templates/GUIDED-DECISION.md` and the references `phase1-bulk.md`, `object-inventory.md`, `implementation-evidence.md` and `phase4-protection.md` describe private checks, preserved decisions and later edits.
+- `docs/V11-3-VALIDATION.md` records 210 Node and 1,111 Python passes, 0 failures and 5 platform skips. The final package passed all 210 Node tests and 26 affected Python checks. All 584 local links resolved. Printed example panels fit 320, 390 and 860 pixels. Live browser, native assistant and owner acceptance remain unverified. No application edits, merge or deployment.
+
 ## V11.3 · Upgrade an original V11.3 checkout without losing prior choices | Built and tested
 
 - `install-package.mjs` now recognizes the exact 175 files from `828bafe`. `installation.md` lists the known versions. A missing installer receipt on an original copy first reproduced a refusal.

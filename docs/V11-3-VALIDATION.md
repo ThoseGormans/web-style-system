@@ -112,3 +112,45 @@ The dashboard uses independently timed automatic single-page comparisons for its
 | False passes | 0 | 0 across the 12 missing-browser comparisons. |
 
 A dashboard entry cannot grant permission to correct code, send an email or release an application.
+
+## Follow-up review for missed buttons
+
+[Read the owner example](OBJECT-WORKSHEET.md) · [Inspect the private worksheet](../skills/web-style-system/references/object-inventory.md) · [Review the tests](../tests/object_review_test.py)
+
+This change follows [828bafe](https://github.com/ThoseGormans/web-style-system/commit/828bafe65ad902b74b1e0b1e5b6e158d6ce5d1d7) on `develop`.
+The regression table above describes the original 10 improvements. The following checks cover the additional worksheet and review.
+
+| Test | Observed result |
+| --- | --- |
+| Capture past 500 sampled components | The separate inventory retained repeated, disabled, off-screen and hidden controls. Hidden controls received no style credit. |
+| Compare 2 buttons using the same approved style | The selected button matched. Its neighbor still differed. The review stayed open. |
+| Assign 2 styles to 1 control | The review counted 1 button and tested both styles. |
+| Record the same page under 2 components | The review kept separate checks and counted each occurrence once. |
+| Change the original kept value or approved exception | The review flagged the difference without authorizing an edit. |
+| Remove a control and add another | Both remained visible. The unchanged count could not hide the substitution. |
+| Change the saved choice, build, page, role, state, theme, fixture or viewport | The review refused mismatched evidence. |
+| Edit a verified page again | Only a current receipt for the accepted worksheet can show the latest edit's counts. |
+| Upgrade from `c626795` or `828bafe` | Both trials preserved settings and approvals. Rollback restored all 166 or 175 original files respectively. |
+
+A fictional Orders example verified 3 of 4 buttons. The second button used 14px text instead of 16px.
+After the simulated correction, all 4 matched. The kept style and exception stayed unchanged.
+The dashboard used the measured example counts. Its offline print layout fit widths of 320, 390 and 860 pixels.
+The browser protocol test also rejected an inventory change during the screenshot.
+
+The local watcher produced 4 distinct receipts in each upgrade trial. All 12 comparisons per trial stayed unverified without Chromium.
+These checks used disposable fixtures. They cannot confirm which buttons differ in a customer application.
+Earlier approvals remain valid. Earlier packages without the worksheet cannot claim full object coverage.
+
+### Regression after the corrections
+
+| Suite | Passed | Failed | Could not run |
+| --- | ---: | ---: | ---: |
+| Node | 210 | 0 | 0 |
+| Python | 1,111 | 0 | 5 |
+| **Total** | **1,321** | **0** | **5** |
+
+The 4 Windows cases and 1 dedicated Chromium case remain open.
+After adding recognition for the unchanged 175-file checkout, the full Node suite and affected Python checks ran again.
+The original checkout and its CRLF copy passed. Adding 1 byte stopped recognition.
+The documentation check resolved 584 local links across 34 pages, including 145 section links.
+The short README retained all 22 original destinations through the supporting guides.

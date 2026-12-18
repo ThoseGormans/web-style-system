@@ -2,6 +2,9 @@
 
 # 03 - Implement and compare locally
 
+The assistant checks every [recorded object](../OBJECT-WORKSHEET.md), including repeated buttons.
+Missing buttons, changed exceptions and incomplete measurements stay open.
+
 Your assistant makes the fixes you selected. You see each updated page beside the approved reference, with an explanation of what changed and what still needs attention.
 
 ![Preview of the human implementation review](../assets/sample03-preview.png)

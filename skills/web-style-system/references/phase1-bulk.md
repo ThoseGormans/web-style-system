@@ -4,6 +4,11 @@ Start with the [discovery ledger](discovery-ledger.md). Scan all routes, nested 
 
 ## Prepare the proposal privately
 
+Build the [object worksheet](object-inventory.md) during discovery.
+Collect the complete [button inventory](object-capture.md) for each authorized view.
+Use stable IDs for each occurrence. Include disabled controls, menus, dialogs and repeated rows.
+Keep measurements and technical details private. The owner chooses once per displayed design decision.
+
 Use [control quality](control-quality.md) and the existing measured Current and Proposed workflow. Classify each action by its result before proposing style. Identify primary, secondary, destructive, safety, confirmation, completion, navigation and approved brand or page exceptions. A warning is not necessarily a delete button. Read the actual behavior, prior decisions and design tokens. Never infer intent from color. Do not invent a palette or overwrite a scoped exception.
 
 New application worksheets use worksheet.proposalReview. Keep observations and already settled patterns in the ledger and priorRules, outside the proposal register. Mark genuinely new rules Proposed. For each proposed rule ID supply:

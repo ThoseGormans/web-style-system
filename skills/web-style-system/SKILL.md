@@ -64,7 +64,8 @@ Read [workflow.md](references/workflow.md). Use [guided review](references/guide
 
 1. For Phase 1, give the owner the whole package before asking for a choice.
 2. For Phase 1, finish discovery and [validate every occurrence](references/phase1-bulk.md) before asking. Group equivalent choices once. Present [the first recommendations](templates/GUIDED-DECISION.md#phase-1-opening) immediately. Default to 100 unique decisions and 25 page comparisons per group. Remember changes to either size. Follow every answer with progress and the next available group. Keep the decision ID, recommendation and scope consistent across chat, reports and saved records.
-3. Rebuild the Phase 1 package with the recorded decisions for final approval.
+3. Carry the [private object worksheet](references/object-inventory.md) into the revised Phase 1 pack. Record each approved or kept style. Preserve earlier decisions, exceptions and exclusions.
+   Use the same IDs through the audit, implementation and future checks. Check every mapped occurrence, including repeated buttons.
 4. Use the [owner handoff](references/workflow.md#owner-handoff) in all four phases. Use everyday words. Tell the owner what changed, where to look, what to check and whether they need to do anything. Give one copyable reply only for a needed action. When done, stop without another prompt.
 5. Start already authorized work immediately. Never ask the owner to paste the prompt to unlock work they authorized. Otherwise explain the specific missing permission and offer the scoped request now. Respect stop or quit first. Deployment requires its own explicit grant.
 
@@ -91,7 +92,7 @@ For page edits, read the [V2 runtime guide](references/verify-runtime.md). Check
 
 Where project instruction writes are authorized, starting Phase 1 in a project saves the preference for [Verify after edits](references/verify.md#turn-on-verify-after-edits), including “Phase 1 only” and restarts. Read the project instructions, then use the [repository worksheet startup command](references/phase-one-source-and-visual.md#build-and-check-the-worksheet) with the target root and the instruction file this assistant reads. Tell the owner which file holds the setting, whether it is on or off, and how to turn it off. A saved opt-out survives a restart. Explicit project activation also supports setup. URL-only reviews, one-time Verify and requests forbidding instruction edits leave the setting alone.
 
-Once applicable Phase 1 styles are approved and the setting is on, run Verify at the end of each page-changing iteration. Include affected consumers of shared UI. Show the labeled approved reference and updated page together, with the pre-edit view when available.
+Once applicable Phase 1 styles are approved and the setting is on, run Verify at the end of each page-changing iteration. Include affected consumers of shared UI. Reconcile the [button inventory](references/object-capture.md) with the worksheet. Show the labeled approved reference and updated page together, with the pre-edit view when available.
 
 After Phase 1 approval, invoke `$web-style-system verify` in Codex or `/web-style-system verify` in Claude Code. Infer the page, local runtime and approved style paths from the current task. Ask for missing inputs when needed. Read the [verification guide](references/verify.md) and use the [page verification template](templates/VERIFY-PAGE.md).
 

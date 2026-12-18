@@ -4,6 +4,12 @@ Give the owner a private dashboard at the Phase 4 handoff. Keep application navi
 Apply this process to new and updated pages, components, forms, dialogs, reports, PDFs, emails and templates.
 Keep [delivery](release.md), project instructions and permission to change source files separate.
 
+Use the [same worksheet](object-inventory.md) on each authorized page check.
+Include the Phase 1 system, role, theme, fixture, viewport, state and scroll position in the verification context.
+Check repeated controls even when the selected rule matches. Show the approved and current renders together when available.
+Explain changed values. Keep missing images and new objects open. Preserve every kept value and approved exception.
+For reports, PDFs and emails, use the existing output review with the matching approved reference.
+
 ## Start from the accepted version
 
 1. Read current instructions and the approved rules, exceptions, stylesheet and actual application style entry point.
