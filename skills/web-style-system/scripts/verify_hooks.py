@@ -97,7 +97,7 @@ def rollback(change):
 
 def fingerprint():
     from fnmatch import fnmatch
-    patterns=("collect-dom.js","styles.py","style_*.py","style_*.js","verify*","preference*","list_*.py","governance*.py","correction*.py","correct.py",
+    patterns=("project-protection.mjs","project-verify.mjs","collect-dom.js","styles.py","style_*.py","style_*.js","verify*","preference*","list_*.py","governance*.py","correction*.py","correct.py",
               "usability*.py","worksheet_io.py","local-result.py","required_*.py","platform_*.py",
               "shared_standards.py","portfolio_registry.py","portfolio_dashboard.css")
     files = [p for p in HERE.iterdir() if p.suffix in {".py", ".mjs", ".css", ".js"}
@@ -248,6 +248,11 @@ def stop_guidance(result):
                  f"mandatory Adjust {totals['mandatory']}, advisory Adjust {totals['advisory']}, "
                  f"Unverified {totals['Unverified']}. Unmapped scope {totals['unknowns']}. "
                  f"Preference report {PRIVATE}/{view}")
+    report = result.get("comparison")
+    if counts["Adjust"] and report in (f"runs/{run}/PAGE-VERIFICATION.md", f"exports/{run}/PAGE-VERIFICATION.md"):
+        summary += (f". Web Style System found a design difference. Open {PRIVATE}/{report}. "
+                    "Show the approved and current views side by side. Explain the affected item, visible effect and fix. "
+                    "Identify any missing evidence")
     return (f"{summary}. Report this scope and any gaps. "
             f"The ledger is {PRIVATE}/runs/{run}/page-verification.json. {dashboard}")
 

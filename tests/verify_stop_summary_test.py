@@ -28,6 +28,18 @@ class StopGuidanceTests(unittest.TestCase):
         self.assertEqual(first["reason"], again["stopReason"])
         self.assertEqual(hooks.stop_response({}, "Verified for the recorded scope", reason), {})
 
+    def test_difference_shows_the_pair_and_rejects_untrusted_report_paths(self):
+        run=self.result["runId"]
+        for folder in ("runs","exports"):
+            path=f"{folder}/{run}/PAGE-VERIFICATION.md"
+            body=hooks.stop_guidance(dict(self.result, comparison=path))
+            self.assertIn(path,body)
+            self.assertIn("side by side",body)
+            self.assertIn("visible effect",body)
+        invalid=hooks.stop_guidance(dict(self.result, comparison="../outside"))
+        self.assertNotIn("outside",invalid)
+        self.assertNotIn("PAGE-VERIFICATION.md",invalid)
+
     def test_invalid_data_cannot_create_a_run_link_or_partial_counts(self):
         invalid = [{}, None, {"runId": self.result["runId"]}]
         for run in ("../outside", "a" * 32 + "\n", "f" * 33, "Ｆ" * 32, 11):

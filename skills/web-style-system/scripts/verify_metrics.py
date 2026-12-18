@@ -149,6 +149,9 @@ def check_rows(run, prefix):
                                differences=c.get('differences',[]),reference=picture(pair.get('reference'),prefix),
                                current=picture(pair.get('current'),prefix),before=picture(page.get('before'),prefix),
                                images=[picture(img,prefix) for img in page['images']]))
+            if status == 'Adjust':
+                from verify_review import explain
+                checks[-1]['description'] = explain(run, page, c)[1]
             if 'button' in c:
                 import verify_buttons
                 geometry=c['button']

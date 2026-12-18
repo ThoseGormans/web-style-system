@@ -1,5 +1,14 @@
 # Web Style System development status
 
+## Show the owner what differs | Built and tested
+
+- Under skills/web-style-system/scripts, verify_reports.py and verify_review.py compare approved and current views. They describe measured differences in plain language.
+- verify_metrics.py, verify_hooks.py and verify.py add the findings and validated review links to existing feedback.
+- skills/web-style-system/references/visual-mismatch.md covers pages, emails, print and generated PDFs.
+- tests/verify_review_test.py and tests/verify_stop_summary_test.py exercise supported, missing, stale and altered inputs. They also cover a PDF issue with button measurements.
+- First regression exposed 3 problems. Corrected scaled PDF handling, origin checks and unnecessary imports during a local lookup.
+- All 23 focused Python checks passed after recovery for an unreadable receipt. Inspected 3 fictional sample comparisons. No live client or browser check.
+
 ## Project instructions | Built and tested
 
 - scripts/project-protection.mjs and scripts/project-verify.mjs check existing rules and update only the approved text. Both live under skills/web-style-system.

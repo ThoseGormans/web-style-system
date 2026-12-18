@@ -5,6 +5,7 @@ from verify_state import atomic, local, read_json, file_hash, require
 
 
 import verify_lists
+from verify_review import explain, owner_review
 
 
 def values(obj):
@@ -42,18 +43,23 @@ def excluded(data):
     return (names+" | No dependency path to this change.") if names else "None"
 
 
+def plain(text):
+    """External measurements and selectors are text, even inside a proposed fix."""
+    return escape(" ".join(text.splitlines()),quote=False).replace("[","&#91;").replace("]","&#93;")
+
+
 def markdown(folder,data):
     summary=data["summary"]
-    lines=["# "+summary["outcome"],summary["nextAction"],
+    lines=["# "+summary["outcome"],*owner_review(data),summary["nextAction"],
            "Trigger: "+data["trigger"],"Source: "+data["candidate"]["revision"],"UTC: "+data["time"],
-           "Excluded: "+excluded(data),*summary["coverageGaps"]]
+           "Excluded: "+plain(excluded(data)),*map(plain,summary["coverageGaps"])]
     fixes=[]
     if data.get('governance'):
-        lines.extend(['## Governance at review time',*governance_notes(data)])
+        lines.extend(['## Governance at review time',*map(plain,governance_notes(data))])
     for page in data["pages"]:
-        lines.extend(["## "+page["page"],context_line(page),explanation(data,page)])
+        lines.extend(["## "+page["page"],plain(context_line(page)),plain(explanation(data,page))])
         for check in page["checks"]:
-            lines.extend([*detail(page,check),declared(check)])
+            lines.extend([*map(plain,detail(page,check)),plain(declared(check))])
             for a in check.get('access',[]):
                 lines.append(f"{a['criterion']} {a['severity']} · {a['check']} · {a['status']} · {a['observed']} · {a['action']}")
             for t in check.get('visual',{}).get('tiles',[]):
@@ -62,7 +68,7 @@ def markdown(folder,data):
             if check["outcome"]=="Adjust":
                 fixes.extend([context_line(page),check["selector"],explanation(data,page),*detail(page,check)])
         for pair in page["comparisons"]:
-            if pair["reference"]:
+            if pair["reference"] and pair.get("outcome") != "Adjust":
                 lines.extend(["Approved reference | After this edit\n--- | ---\n"
                               f'![Approved reference]({pair["reference"]["path"]}) | '
                               f'![After this edit]({pair["current"]["path"]})'])
@@ -71,15 +77,15 @@ def markdown(folder,data):
         else:
             lines.append(f'![Before this edit]({page["before"]["path"]})')
         lines.extend(f'[Scroll capture {i+1}]({img["path"]})' for i,img in enumerate(page["images"]))
-        lines.extend(page["concerns"])
-        lines.extend(verify_lists.notes(page))
+        lines.extend(map(plain,page["concerns"]))
+        lines.extend(map(plain,verify_lists.notes(page)))
     lines.extend(["## Review", "PDF: "+summary["pdf"],"Accessibility: "+summary["accessibility"],
                   "Owner acceptance pending. No release permission."])
     if fixes:
         atomic(folder/"AI-FIX-PROMPT.md",("\n\n".join([
             "# Proposed corrections", "Check the current source digest against "+data["candidate"]["revision"]+".",
-            "Approved version "+data["standard"]["version"]+".",
-            "Request separate approval before changing only these rules.",*fixes,
+            "Approved version "+plain(data["standard"]["version"])+".",
+            "Request separate approval before changing only these rules.",*map(plain,fixes),
             "Preserve other decisions. Recheck all affected pages with new evidence. Stop if differences persist."])).encode())
     atomic(folder/"PAGE-VERIFICATION.md",("\n\n".join(lines)+"\n").encode())
 
@@ -149,8 +155,11 @@ def pdf(folder,data):
         parts.append(KeepTogether([Spacer(1,7),p(page["page"],14,teal,True),p(context_line(page),9),
             p(explanation(data,page).replace("→",">"),10)]))
         for c in page["checks"]:
-            title,expected,measured,reason=detail(page,c)
-            parts.append(KeepTogether([p(title,11,dark,True),p(expected+"    /    "+measured,10),p(declared(c),10,teal),p(reason,10)]))
+            title,expected,measured,reason,*geometry=detail(page,c)
+            if c['outcome']=='Adjust':
+                heading,note=explain(data,page,c)
+                parts.append(KeepTogether([p(heading,11,amber,True),p(note,10)]))
+            parts.append(KeepTogether([p(title,11,dark,True),p(expected+"    /    "+measured,10),p(declared(c),10,teal),p(reason,10),*[p(g,10) for g in geometry]]))
             for a in c.get('access',[]):
                 parts.append(p(f"{a['criterion']} {a['severity']} / {a['check']} / {a['status']} / {a['observed']} / {a['action']}",9))
             for t in c.get('visual',{}).get('tiles',[]):
@@ -180,9 +189,14 @@ def pdf(folder,data):
         return ReportImage(str(source),width=247,height=485,kind="proportional")
 
     for page in data["pages"]:
+        adjusted={c['id']:c for c in page['checks'] if c['outcome']=='Adjust'}
         for pair in page["comparisons"]:
-            parts.extend([PageBreak(),p(pair["check"],18,dark,True),p(context_line(page),10),
-                          row([p("Approved reference",12,teal,True),p("After this edit",12,teal,True)],shaded=True),
+            parts.extend([PageBreak(),p(pair["check"],18,dark,True),p(context_line(page),10)])
+            if pair['check'] in adjusted:
+                heading,note=explain(data,page,adjusted[pair['check']])
+                parts.append(p(heading,11,amber,True))
+                parts.append(p(note if len(note)<=300 else 'See the full findings for this comparison.',10))
+            parts.extend([row([p("Approved reference",12,teal,True),p("After this edit",12,teal,True)],shaded=True),
                           row([raster(pair["reference"]) if pair["reference"] else p("Approved image unavailable."),
                                raster(pair["current"])])])
             if page["beforeReason"]:
