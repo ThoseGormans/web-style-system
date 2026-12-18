@@ -478,7 +478,7 @@ def build(manifest, parent):
     data, css, stats = checked(manifest)
     import verify_buttons
     verify_buttons.proposals(data)
-    objects = object_inventory.build(data)
+    objects = object_inventory.build(data, root=manifest.parent)
     stats["decisionSummary"] = decision_summary(data["worksheet"])
     stats["ownerChoice"] = next_choice(data, stats)
     stats["reviewSummary"] = review_summary(data["worksheet"], stats)
@@ -491,6 +491,7 @@ def build(manifest, parent):
         write_companions(stage, data, stats)
         write_json(stage / "build.json", {
             "schemaVersion": "stage1-build/4", "version": data["version"], "manifestSha256": file_hash(manifest),
+            "baselineVersion": objects["baselineVersion"],
             "objectWorksheetSha256": file_hash(stage / OBJECT_WORKSHEET),
             "pageCount": count, "artifacts": {name: file_hash(stage / name) for name in FILES},
         })
@@ -517,12 +518,16 @@ def verify_pack(manifest, parent):
         raise ValueError("Delivered CSS differs from the canonical worksheet rules.")
     # Keep older packages untouched. The private inventory is separate from the owner-facing file list.
     worksheet = folder / OBJECT_WORKSHEET
-    if (receipt.get("schemaVersion") == "stage1-build/4" or "objectWorksheetSha256" in receipt
+    if (receipt.get("schemaVersion") == "stage1-build/4" or "objectWorksheetSha256" in receipt or "baselineVersion" in receipt
             or worksheet.exists() or worksheet.is_symlink()):
         if (worksheet.is_symlink() or not worksheet.is_file() or worksheet.stat().st_nlink != 1
                 or file_hash(worksheet) != receipt.get("objectWorksheetSha256")):
             raise ValueError("Missing, linked or changed object worksheet.")
-        if json.dumps(read_json(worksheet), sort_keys=True) != json.dumps(object_inventory.build(data), sort_keys=True):
+        if "baselineVersion" in receipt and (type(receipt["baselineVersion"]) is not int
+                                             or receipt["baselineVersion"] != object_inventory.BASELINE_VERSION):
+            raise ValueError("Unsupported Phase 1 baseline version.")
+        expected = object_inventory.build(data, root=manifest.parent, legacy="baselineVersion" not in receipt)
+        if json.dumps(read_json(worksheet), sort_keys=True) != json.dumps(expected, sort_keys=True):
             raise ValueError("Object worksheet differs from the original condition inventory.")
     return folder, receipt, data, stats
 

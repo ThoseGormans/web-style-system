@@ -1,5 +1,11 @@
 # Web Style System development status
 
+## V11.4 · Protect the measured Phase 1 baseline | Built and tested
+
+- `object_inventory.py` checks current values, IDs and geometry against the original evidence. It records verified source locations and override flags when supplied.
+- `stage1.py` marks new worksheet builds and checks earlier receipts using their original format.
+- `tests/v114_baseline_test.py` reproduced a retained 11px label with a 16px reference. The corrected build rejected the conflict. All 76 isolated tests passed.
+
 ## V11.4 · Refresh worksheet counts after a recheck | Built and tested
 
 - `verify_phase4.py` uses the latest measurement for the current worksheet and revision. A recheck does not count as another edit.
