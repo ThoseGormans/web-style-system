@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The optional video tools now resolve vulnerable semver 7 copies to 7.8.6, addressing [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6). The existing ws fix and semver 6 consumers stay in place.
+- Installation and capability guides now identify the V11.4 development preview and explain explicitly authorized CSS corrections.
+
 - The worksheet and button audit now flag conflicting width or height readings. [Verification results](docs/V11-4-VALIDATION.md)
 
 - V11.4 uses the [Phase 1 worksheet](docs/OBJECT-WORKSHEET.md) in all 4 phases. Filter open rows by selecting **Show only open rows**.

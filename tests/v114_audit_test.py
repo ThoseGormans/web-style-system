@@ -227,7 +227,7 @@ class WorksheetAudit(unittest.TestCase):
         self.assertEqual(worksheet['review']['verified'], 2)
         self.assertFalse(worksheet['editAuthorized'])
         message = subprocess.check_output([sys.executable, '-B', str(SCRIPTS/'guided.py'), 'owner',
-                                           str(self.checkpoint)],text=True)
+                                           str(self.checkpoint)],text=True,encoding='utf-8')
         self.assertEqual(message.count('?'), 1)
         self.assertIn('2 of 4', message)
         self.assertIn('1 shared style', message)

@@ -2,9 +2,10 @@
 
 [Owner guide](BEGINNERS-GUIDE.md) · [Troubleshooting](TROUBLESHOOTING.md) · [Developer guide](PROJECT.md)
 
-**V11.3 is on [develop](https://github.com/ThoseGormans/web-style-system/tree/develop).**
-Use a separate test project for this preview.
-For the published version, follow [the instructions on main](https://github.com/ThoseGormans/web-style-system/tree/main).
+**V11.4 is the current [development preview](https://github.com/ThoseGormans/web-style-system/tree/develop).**
+Use a separate test project for preview changes.
+Use [main](https://github.com/ThoseGormans/web-style-system/tree/main) for the published source.
+Follow the steps below with the reviewed checkout you selected.
 
 ## Before you start
 

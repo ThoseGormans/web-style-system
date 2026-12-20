@@ -16,9 +16,9 @@ Check the [validation record](../VALIDATION.md) for the scope of each result.
 [Phase 4 design protection](../skills/web-style-system/references/phase4-protection.md) starts a private dashboard, reviews existing project rules and records authorized choices.
 [See an example](process/04-release.md#see-the-exact-difference) of a visible heading difference.
 
-**V11.3 on develop** · Say “Start Web Style System” to resume the selected project.
+**V11.4 development preview on [develop](https://github.com/ThoseGormans/web-style-system/tree/develop)** · Say “Start Web Style System” to resume the selected project.
 
-[Check installation](../skills/web-style-system/references/installation.md) · [Find sources and routes](../skills/web-style-system/references/project-discovery.md) · [Resume the workflow](../skills/web-style-system/references/owner-flow.md) · [Test results and limits](V11-3-VALIDATION.md)
+[Check installation](../skills/web-style-system/references/installation.md) · [Find sources and routes](../skills/web-style-system/references/project-discovery.md) · [Resume the workflow](../skills/web-style-system/references/owner-flow.md) · [Test results and limits](V11-4-VALIDATION.md)
 
 For each authorized update, review the approved component, shared stylesheet and active exceptions.
 Check affected consumers and keep incomplete measurements visible. [Shared style guidance](../skills/web-style-system/references/central-styles.md)
@@ -47,7 +47,7 @@ Use the [page verification guide](PAGE-VERIFICATION.md) for setup and the [techn
 
 To say a page matches, the assistant needs both the approved reference and the rendered page. A font size in the source can be overridden in the browser. And a shared header can look right on one page and wrap on another. The report lists pages, roles and states the assistant couldn't inspect. [Tested environments and access requirements](AI-COMPATIBILITY.md)
 
-The assistant needs permission and tools to inspect the repository and navigate the site. Bundled scripts organize the inventory, validate records and generate HTML, Markdown and optional PDF reports. The scripts don't sign in, store credentials, crawl private pages, rewrite your application or deploy it.
+The assistant needs permission and tools to inspect the repository and navigate the site. Bundled scripts organize the inventory, validate records and generate HTML, Markdown and optional PDF reports. Audits and Verify are read-only. With explicit permission for the selected scope, [correction helpers](V6-CORRECTIONS.md) can update approved CSS properties and recheck affected views. The helpers don't sign in, store credentials, crawl private pages or deploy applications.
 
 The assistant records any advice from specialists or plugins. Your project's permissions still govern tool installation, uploads, workflow changes, branches, commits and releases. You decide whether to accept the result.
 
