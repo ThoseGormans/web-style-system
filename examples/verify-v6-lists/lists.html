@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en" data-wss-role="guest" data-wss-theme="light" data-wss-state="first" data-wss-fixture="training">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="wss-revision" content="REVISION">
+<title>PAGE · Folio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f5;color:#112e40;font:15px/1.42 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+header{position:fixed;inset:0 0 auto;background:#112e40;color:white;padding:10px 4%;height:44px;z-index:1}
+header a{color:#a1eddb;margin-left:12px;text-underline-offset:3px}
+#rows,#range{scroll-margin-top:56px}
+main{width:min(740px,92%);margin:auto;padding:60px 0 20px}
+h1{margin:0 0 12px;font-size:26px;letter-spacing:-.5px}
+section{padding:13px;background:white;border:1px solid #ccdbdd;border-left:5px solid #007363;border-radius:12px}
+.tools,.bar,nav,label,#current{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.tools{margin-bottom:12px}
+.bar{justify-content:space-between;border-top:1px solid #ccdbdd;margin-top:12px;padding-top:14px}
+nav{gap:6px}
+button,select,input{font-family:inherit;font-weight:600;line-height:1.42;color:#005e54;background:white;border:1px solid #7a989d;border-radius:8px;min-height:44px;padding:5px 8px;scroll-margin-top:56px}
+select,input,#sort,#clear{font-size:15px}
+input{width:132px}
+button:disabled{color:#526776;background:#f2f5f5;border-color:#ccdbdd}
+button:enabled:hover{background:#e9f6f2}
+:focus-visible{outline:3px solid #1363c4;outline-offset:2px}
+header a:focus-visible{outline-color:white}
+#range{font-size:15px}
+#results{color:#4b6671;margin:0 0 8px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid #dbe5e6}
+.cards{display:grid;gap:6px}
+article{border-radius:8px;background:#e9f6f2;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;padding:8px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
+.grid article{display:grid;background:#f0ecf8}
+.grid+div{display:grid;justify-content:center;text-align:center}
+.gallery-action{border-radius:24px;font-size:16px;color:#493560;border-color:#735c92}
+nav button{line-height:22px;padding-inline:6px}
+#previous{width:87px}
+#next{width:60px}
+.compact nav #previous,.compact nav #next{width:auto}
+.compact nav button{min-height:28px;border:none;padding:3px 5px;font-size:13px}
+</style>
+STYLESHEET
+<header>Folio <a href="#search">Search</a><a href="#rows">Records</a><a href="#range">Pages</a></header>
+<main>
+<h1>PAGE</h1>
+<section aria-label="PAGE">
+<div class="tools">
+<input type="search" id="search" aria-label="Search" placeholder="Search" autocomplete="off">
+<select id="filter" aria-label="Filter by group"><option value="all">All groups</option><option>Blue</option><option>Gold</option></select>
+<button id="clear">Clear</button>
+SORT
+</div>
+<p id="results" role="status"></p>
+RECORDS
+<div class="bar">
+<span id="range" role="status"></span>
+SIZE
+<nav aria-label="Pagination">
+<button id="previous" class="ACTION">‹ Previous</button>
+<span id="current">SELECT<span id="total"></span></span>
+<button id="next" class="ACTION">Next ›</button>
+</nav>
+</div>
+</section>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const search = byId('search'), filter = byId('filter'), sort = byId('sort');
+const size = byId('size'), page = byId('page'), rows = byId('rows');
+const previous = byId('previous'), next = byId('next');
+const items = ['Amber','Atlas','Atlas','Atlas','Atlas','Atlas','Birch','Canvas','Dune']
+  .map((name,i) => ({id:'r'+(i+1),name,group:i<6?'Blue':'Gold'}));
+const original = location.hash === '#original';
+if(original && size){
+  previous.textContent='Previous';
+  next.textContent='Next';
+}else if(original && sort){
+  document.querySelector('.bar').classList.add('compact');
+}
+const preference = 'folio-documents-size';
+const savedSize = sessionStorage.getItem(preference)==='5' ? 5 : 15;
+const initial = {query:'',group:'all',descending:false,page:1,size:size && location.hash ? savedSize : 5};
+let state;
+function render(value){
+  state = {...value};
+  search.value = state.query;
+  filter.value = state.group;
+  if(size) size.value = state.size;
+  const matches = items.filter(item =>
+    (state.group==='all' || item.group===state.group) &&
+    item.name.toLowerCase().includes(state.query.trim().toLowerCase()));
+  if(sort){
+    const direction = state.descending ? 'descending' : 'ascending';
+    matches.sort((a,b)=>(state.descending?-1:1)*a.name.localeCompare(b.name,'en'));
+    sort.textContent=state.descending?'Name ↓':'Name ↑';
+    sort.setAttribute('aria-label','Name '+direction);
+    if(sort.closest('th')) sort.closest('th').setAttribute('aria-sort',direction);
+  }
+  const pages = Math.max(1, Math.ceil(matches.length/state.size));
+  state.page = Math.max(1,Math.min(pages,state.page));
+  const start = (state.page-1)*state.size;
+  const shown = matches.slice(start,start+state.size);
+  rows.replaceChildren();
+  for(const item of shown){
+    const table = rows.tagName==='TBODY';
+    const row = document.createElement(table?'tr':'article');
+    row.dataset.record=item.id;
+    for(const value of [item.id,item.name,item.group]){
+      const field=document.createElement(table?'td':'span');
+      field.textContent=value;
+      row.append(field);
+    }
+    rows.append(row);
+  }
+  byId('results').textContent = matches.length ? matches.length+(matches.length===1?' result':' results') : 'No results';
+  byId('range').textContent = (shown.length?start+1:0)+'–'+(start+shown.length)+' of '+matches.length;
+  previous.disabled=state.page===1;
+  next.disabled=state.page===pages;
+  if(page){
+    page.replaceChildren(...Array.from({length:pages},(_,i)=>new Option(i+1,i+1)));
+    page.value=state.page;
+    page.disabled=pages===1;
+  }
+  byId('total').textContent = original && page ? '' : (page?'':state.page+' ')+'of '+pages;
+}
+function change(patch){
+  render({...state,page:1,...patch});
+  history.pushState(state,'');
+}
+search.oninput=()=>change({query:search.value});
+filter.onchange=()=>change({group:filter.value});
+byId('clear').onclick=()=>change({query:'',group:'all'});
+if(sort) sort.onclick=()=>change({descending:!state.descending});
+if(size) size.onchange=()=>{
+  sessionStorage.setItem(preference,size.value);
+  change({size:Number(size.value)});
+};
+if(page) page.onchange=()=>change({page:Number(page.value)});
+previous.onclick=()=>{
+  change({page:state.page-1});
+  if(previous.disabled) next.focus();
+};
+next.onclick=()=>{
+  change({page:state.page+1});
+  if(next.disabled) previous.focus();
+};
+for(const link of document.querySelectorAll('header a')){
+  link.onclick=event=>{
+    event.preventDefault();
+    const target=document.querySelector(link.hash);
+    if(target!==search) target.tabIndex=-1;
+    target.focus();
+    target.scrollIntoView();
+  };
+}
+window.onpopstate=event=>render(event.state||initial);
+render(history.state||initial);
+history.replaceState(state,'');
+</script>
+</html>

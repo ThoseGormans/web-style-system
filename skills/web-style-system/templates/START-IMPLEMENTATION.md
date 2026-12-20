@@ -1,6 +1,10 @@
-Use the web-style-system skill for Part 3: implement and verify the explicitly accepted presentation findings below.
+Use the web-style-system skill for Phase 3: implement and verify the explicitly accepted presentation findings below.
 
 Load the complete skill using the current assistant's supported invocation or explicit file access. Follow its [assistant compatibility guidance](../references/assistant-compatibility.md), including the capability check and portable handoff rules.
+
+Follow the [single Phase 3 review](../references/phase3-summary.md). Finish the approved local work without unnecessary pauses.
+Preserve all earlier approvals, exceptions and exclusions. Never commit, push, merge, start a release workflow or deploy during Phase 3.
+Group necessary factual questions in one review after independent work. Never repeat settled decisions.
 
 ## Bound inputs
 
@@ -22,12 +26,25 @@ Compare actual reference/baseline and implemented pages under matching authorize
 
 Exercise the approved [control states and acceptance cases](../references/control-quality.md) through the application on disposable local data. Use the [implementation evidence contract](../references/implementation-evidence.md) to bind measured captures, current selectors, test results and artifacts to the final source checkpoint. Identify earlier audit selectors as historical. Refresh affected evidence after a change. When required by the project, run implementation, visual and QA specialist reviews in order and retest each confirmed in-scope correction.
 
-## Outputs
+Run permitted local security checks, repeat failed checks after corrections and run the regression suite.
+Bind each result to the source under test. Resolve discrepancies and refresh affected comparisons before owner review.
 
-Follow the [Phase 3 handoff](../references/apply.md#report-and-handoff) to confirm the project's Verify setting for future page edits before sealing the tested checkpoint. Include the saved setting or setup limitation when presenting the implementation results.
+## Private outputs
+
+Follow the [Phase 3 handoff](../references/apply.md#report-and-handoff) to confirm the project's Verify setting for future page edits before sealing the tested checkpoint. Record the setting privately. Disclose material setup limits in plain language.
 
 - `IMPLEMENTATION-REVIEW.pdf`: human-readable before/after pages and object callouts, applied rules, exact differences, checks, preserved behavior, fit/coverage gaps and owner decisions.
 - Updated ledger and plan with separate counts for approved groups implemented, verified pages/consumers/states, automated test results, PDF pages inspected and owner visual acceptance. List blocked, deferred, excluded and uninspected checks.
 - `AI-RELEASE-PROMPT.md` from the release template, identifying the proposed testing environment, tested version, complete release scope, exclusions and target project's delivery rules. The prompt itself grants no delivery authority.
 
-Embed PDF media/fonts and render/inspect every page. Show clearly labeled reference and actual implementation together. Provide clickable links to the inspected PDF, ledger, test evidence and release handoff. For the [guided process](../references/guided.md), ask whether to deploy the tested version and identified scope to the named testing environment. Stop at that question. For a standalone implementation, finish within its authorized scope. Do not infer commit, push, Actions, merge, deployment or environment changes from passing checks.
+Embed PDF media and fonts. Render and inspect every page. Retain all proof privately unless requested.
+
+## Owner review
+
+Give one short summary with actual changes, passed checks, a completion table and meaningful concerns.
+Explain that the changes are in the working copy. Show up to 2 verified pairs labeled Approved and Implemented. Include the next step and exact prompt for local acceptance.
+On correction, make the authorized changes, verify the full scope and show only the corrected items.
+
+Before acceptance, record the agreed address and required checks under [release.md](../references/release.md).
+After acceptance, immediately explain Phase 4 in plain language. Provide one ready-to-copy prompt for the exact permitted next step.
+Keep release authority separate. Never publish changes during Phase 3.

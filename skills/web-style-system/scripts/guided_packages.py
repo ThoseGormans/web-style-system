@@ -9,9 +9,12 @@ import subprocess
 import tempfile
 
 import implementation_evidence as implementation
+import object_audit
+import object_review
 from specialist_reviews import ordered_roles, review_specialists
 import stage1
 from worksheet_evidence import _image_receipt, audit_capture_check
+import phase1_inventory as discovery
 from worksheet_io import file_hash, read_json, safe_local_path, scan_private, write_json
 from worksheet_rules import _resolve
 
@@ -79,6 +82,10 @@ def inspect_style(root, descriptor, folder, files):
     require(checked_folder == folder, "Descriptor must name the exact versioned pack.")
     files["manifest"] = artifact(root, manifest)
     files["build"] = artifact(root, path_in(root, folder, "build.json"))
+    if "objectWorksheetSha256" in build:
+        files["objectWorksheet"] = artifact(root, path_in(root, folder, stage1.OBJECT_WORKSHEET))
+        require(files["objectWorksheet"]["sha256"] == build["objectWorksheetSha256"],
+                "Phase 1 object worksheet changed.")
     logical = {"STYLE-STANDARD.pdf": "pdf", "proposed.css": "css", "AI-AUDIT-PROMPT.md": "handoff",
                "DECISION-REGISTER.json": "register"}
     for name, digest in build["artifacts"].items():
@@ -97,6 +104,15 @@ def inspect_style(root, descriptor, folder, files):
         for side in (sheet, sheet.get("reference") or {}):
             if side.get("image"):
                 specimens.append(path_in(root, manifest.parent, side["image"]))
+    coverage = worksheet["coverage"]
+    if stats.get("inventory"):
+        files["discovery"] = artifact(root, path_in(root, manifest.parent, coverage["discovery"]["path"]))
+        specimens.extend(path_in(root, manifest.parent, c["image"]) for c in coverage.get("captures", []))
+        ledger = read_json(root / files["discovery"]["path"])
+        for entry in [*ledger["inputs"].values(), *ledger["history"]]:
+            if entry.get("evidence"):
+                specimens.append(path_in(root, manifest.parent, entry["evidence"]["path"]))
+        specimens.extend(path_in(root, manifest.parent, item["path"]) for item in ledger["priorRules"])
     for row in worksheet["coverage"]["rows"]:
         if row.get("sourceEvidence"):
             specimens.append(path_in(root, manifest.parent, row["sourceEvidence"]["path"]))
@@ -118,6 +134,28 @@ def bind_selection(bundle, ids, scope):
     return {key: {"finding": bundle["items"][key], "fix": bundle["fixes"][key]} for key in ids}
 
 
+def verify_evidence(root, bundle):
+    """Check saved receipts and live source files without rendering or amending the report."""
+    for receipt in bundle["artifacts"].values():
+        implementation.checked_file(root, receipt)
+    if "sourceSha256" in bundle:
+        source = read_json(safe_local_path(root, bundle["descriptor"]["sourceCheckpoint"], {".json"}))
+        require(source["sha256"] == bundle["sourceSha256"] and
+                source == implementation.source_checkpoint(root, list(source["files"])),
+                "Source checkpoint changed. Refresh affected tests and captures.")
+
+
+def recover_test_counts(root, report):
+    """Read a verified pre-summary report in memory, leaving its signed inputs unchanged."""
+    counts = report.get("coverage", {})
+    descriptor = report["descriptor"]
+    if ("tests" in counts and "requiredChecks" in counts) or not report.get("sourceSha256") or not descriptor.get("testResults"):
+        return
+    cases = implementation.inspect_tests(root, descriptor, {"sha256": report["sourceSha256"]}, set())
+    counts["tests"] = implementation.test_counts(cases)
+    counts["requiredChecks"] = implementation.required_checks(cases)
+
+
 def verify_frozen(root, approval):
     root = Path(root).resolve()
     require(isinstance(approval, dict), "Missing frozen approval; dependent work is blocked.")
@@ -130,13 +168,29 @@ def verify_frozen(root, approval):
         require(file_hash(path) == saved["sha256"], f"Frozen {key} changed. Stop dependent work.")
     if bundle["phase"] == 1:
         files = bundle["artifacts"]
+        if "discovery" in files:
+            manifest = path_in(root, root, files["manifest"]["path"])
+            data = read_json(manifest)
+            coverage = data["worksheet"]["coverage"]
+            require(coverage["rows"] == bundle["inventory"] and
+                    coverage["discovery"]["sha256"] == files["discovery"]["sha256"] and
+                    discovery.reconcile(data, manifest.parent, coverage) == bundle["coverage"]["inventory"],
+                    "Frozen discovery, consumer inventory or approvals changed.")
         build = read_json(path_in(root, root, files["build"]["path"]))
+        require(build.get("objectWorksheetSha256") == files.get("objectWorksheet", {}).get("sha256"),
+                "Frozen object worksheet differs from its Phase 1 build.")
         require(build.get("version") == bundle["version"] and build.get("manifestSha256") == files["manifest"]["sha256"],
                 "The frozen version or source worksheet differs from its build record.")
         require(build["artifacts"]["proposed.css"] == files["css"]["sha256"]
                 and build["artifacts"]["STYLE-STANDARD.pdf"] == files["pdf"]["sha256"],
                 "Approval and build record disagree on the final PDF or stylesheet hash.")
         register = read_json(path_in(root, root, files["register"]["path"]))
+        if "objectWorksheet" in files:
+            history = register.get("decisionHistory")
+            choices = history["items"] if isinstance(history, dict) else []
+            kept = [key for choice in choices if choice.get("keepCurrent") for key in choice["members"]]
+            require(approval.get("keepCurrentIds", []) == kept and set(kept).isdisjoint(approval["ids"]),
+                    "Keep current must match the frozen owner's decisions and cannot authorize a change.")
         require(register["owner"] == approval["by"] and register["version"] == bundle["version"]
                 and register["tokens"] == bundle["tokens"] and register["coverage"]["rows"] == bundle["inventory"]
                 and {d["id"]: d["rule"] for d in register["decisions"]} == bundle["items"],
@@ -189,15 +243,57 @@ def approved_style(root, approval):
     return style, references
 
 
+def object_sheet(root, bundle):
+    record = bundle["artifacts"].get("objectWorksheet")
+    require(record, "This earlier package has no object worksheet. Preserve its original approvals.")
+    worksheet = read_json(safe_local_path(root, record["path"], {".json"}))
+    conditions = []
+    for row in bundle["inventory"]:
+        context = {key:row[key] for key in object_review.CONTEXT if key in row}
+        conditions.append(dict(context, id=row["id"], pageId=row.get("pageId", "Page"),
+                               disposition=row["disposition"], enumerated="objects" in row))
+    return dict(worksheet, sha256=record["sha256"], conditions=conditions,
+                application=bundle["coverage"].get("mode") == "application", editAuthorized=False)
+
+
 def audit_seed(root, approval):
     style, references = approved_style(root, approval)
     bundle = approval["bundle"]
+    info = bundle["coverage"].get("inventory")
     conditions = ("id", "system", "page", "component", "state", "role", "fixture", "viewport")
-    inventory = [{**{k: row[k] for k in conditions if k in row}, "disposition": "not-inspected"}
-                 for row in bundle["inventory"]]
-    return dict(style=style, inventory=inventory, references=references, handoff=bundle["artifacts"]["handoff"],
+    inventory = []
+    for row in bundle["inventory"]:
+        item = {k:row[k] for k in conditions if k in row}
+        if info:
+            item.update({k:row[k] for k in ("consumer", "surface", "theme", "scroll")})
+            item["phase1"] = {k:row[k] for k in ("disposition", "source", "sourceEvidence", "sheet",
+                              "reason", "approvalImpact", "resume", "ownerDecision", "assessment") if k in row}
+        inventory.append(dict(item, disposition="not-inspected"))
+    if info:
+        eligible = {r["id"] for r in bundle["inventory"] if r["disposition"] == "reviewed"}
+        for rule in style["rules"]:
+            allowed = approval.get("conditions", {}).get(rule["id"], [])
+            require(allowed and set(allowed) <= eligible, "Missing or unreviewed approved condition bindings.")
+            rule["conditions"] = allowed
+        for prior in info["priorRules"]:
+            key = prior["id"]
+            require(key not in references, "Resolve conflicting approved IDs explicitly. Preserve both versions.")
+            style["rules"].append(dict(id=key, description=prior["decision"], expected=prior["expected"],
+                conditions=prior["conditions"], scope=prior["scope"], exceptions=prior["exceptions"],
+                version=prior["version"], rule={"useWhen":prior["scope"]}, priorApproval=prior))
+            references[key] = []
+    coverage = dict(discovery=info, status="reconciled" if info else "legacy, independent inventory unverified",
+                    siteWide=bool(info and bundle["coverage"].get("siteWide")), editAuthorized=False)
+    result = dict(style=style, inventory=inventory, phase1=coverage, references=references, handoff=bundle["artifacts"]["handoff"],
                 instructions="Apply each rule only where its individual AND final scope both apply. Reconcile every "
-                             "seed with current navigation and source. Begin every check uninspected.")
+                             "seed with current navigation and source. Begin every check uninspected. Respect condition IDs, "
+                             "owner exclusions and exceptions. Empty applicability grants nothing. Audit only.")
+    if "objectWorksheet" in bundle["artifacts"]:
+        result["objectWorksheet"] = object_review.plan(object_sheet(root, bundle), approval, style)
+        result["instructions"] += (" Include the complete DOM sample, current image receipt and approved images in "
+                                   "each check's evidence. Run guided_packages.py reconcile before rendering. "
+                                   "Keep unverified rows open. Never edit from the worksheet alone.")
+    return result
 
 
 def implementation_seed(root, approval):
@@ -209,7 +305,9 @@ def implementation_seed(root, approval):
                 decisionScopes=approval.get("decisionScopes", {}), handoff=bundle["artifacts"]["handoff"],
                 plan=bundle["artifacts"]["plan"], instructions="Implement only the listed IDs, within the intersection "
                 "of each plan row's scope, its individual decision scope and the final scope. The attached reports "
-                "can describe a broader plan. Stop dependent work if the intersection is unclear.")
+                "can describe a broader plan. Stop dependent work if the intersection is unclear. "
+                "Follow references/phase3-summary.md. Apply approved styles locally and verify actual renders. "
+                "Correct differences, rerun regression and security checks. Never commit, push, merge or deploy.")
 
 
 def compare_rasters(base, reference, current, context, references, differences):
@@ -221,16 +319,25 @@ def compare_rasters(base, reference, current, context, references, differences):
             "Comparison reference or capture conditions differ from the frozen approved specimen.")
 
 
-def validate_audit(root, path, seed):
+def validate_audit(root, path, seed, *, with_counts=False, archived=False):
     node = shutil.which("node")
     require(node, "Node.js is required for the existing offline page audit validator.")
-    result = subprocess.run([node, str(Path(__file__).with_name("page-audit.mjs")), "validate", str(path)],
+    result = subprocess.run([node, str(Path(__file__).with_name("page-audit.mjs")), "summary", str(path)],
                             capture_output=True, text=True, encoding="utf-8")
     require(not result.returncode, result.stderr.strip() or "Invalid audit or missing evidence.")
     audit = read_json(path)
     require(audit["run"]["kind"] == "audit-results", "A prepared brief cannot serve as the audit results.")
     require(audit["style"] == seed["style"], "Audit rules, values, hashes or approval scope differ from the frozen style.")
     reconcile_inventory(audit, seed["inventory"])
+    if seed.get("phase1", {}).get("discovery"):
+        by_id = {r["id"]:set(r["conditions"]) for r in seed["style"]["rules"]}
+        linked = {}
+        for entry in audit["inventoryReconciliation"]:
+            for check in entry["checkIds"]:
+                linked.setdefault(check, set()).add(entry["id"])
+        for finding in audit["findings"]:
+            require(all(linked.get(cid) and linked[cid] <= by_id[finding["ruleId"]]
+                        for cid in finding["checkIds"]), "Finding outside approved condition scope.")
     expected = {rule["id"]: rule["expected"] for rule in seed["style"]["rules"]}
     for finding in audit["findings"]:
         values = finding["expected"].get("styles", {})
@@ -254,7 +361,40 @@ def validate_audit(root, path, seed):
         compare_rasters(path.parent, ref, current, pair.get("context"), seed["references"][finding["ruleId"]],
                         pair.get("differences"))
         audit_capture_check(audit, finding, pair, path.parent)
-    return audit
+    counts = json.loads(result.stdout)
+    if not archived:
+        counts.update(object_audit.inspect(path.parent, audit, seed))
+    return (audit, counts) if with_counts else audit
+
+
+def reconcile_draft(checkpoint, draft):
+    """Prepare a fresh private audit with measured differences. Do not amend submitted records."""
+    from guided import active_approval, load, lock
+    revision = load(checkpoint)["revision"]
+    root, approval = active_approval(checkpoint, 1)
+    seed = audit_seed(root, approval)
+    draft = draft.resolve(strict=True)
+    require(draft.is_relative_to(root) and draft.suffix == ".json",
+            "Use a private audit draft inside the review project.")
+    audit, counts = validate_audit(root, draft, seed, with_counts=True)
+    path = draft.with_name("page-audit.json")
+    require(not path.exists(), "Use a new audit folder. Preserve the earlier report.")
+    prepared = object_audit.complete(audit, counts)
+    # Validate generated pairs and all cross-references before publishing a new audit.
+    with tempfile.NamedTemporaryFile(dir=draft.parent, suffix=".json", delete=False) as tmp:
+        transient = Path(tmp.name)
+    try:
+        transient.write_text(json.dumps(prepared, ensure_ascii=False, allow_nan=False), encoding="utf-8")
+        _, checked = validate_audit(root, transient, seed, with_counts=True)
+        require(not checked.get("objectPending"), "Reconcile every measured occurrence before review.")
+        with lock(checkpoint):
+            require(load(checkpoint)["revision"] == revision, "Checkpoint changed during preparation. Check stop status.")
+            active_approval(checkpoint, 1)
+            write_json(path, prepared)
+    finally:
+        transient.unlink(missing_ok=True)
+    return dict(added=len(counts.get("objectPending", [])), held=len(checked.get("objectHolds", [])),
+                objectReview=checked.get("objectReview"), editAuthorized=False)
 
 
 def reconcile_inventory(audit, inventory):
@@ -273,32 +413,63 @@ def reconcile_inventory(audit, inventory):
             page, check = checks[key]
             same = (row["page"] == page["route"] and row["state"] == check["state"] and row["role"] == check["role"]
                     and (not row.get("viewport") or row["viewport"] == check["viewport"]))
+            if "consumer" in row:
+                same = same and all(check.get(k) == row[k] for k in
+                                    ("system", "component", "consumer", "theme", "scroll", "fixture"))
+                if row["phase1"]["disposition"] == "excluded":
+                    require(check["disposition"] == "excluded", "Preserve inherited owner exclusions.")
             require(same or nonempty(entry.get("reason")), "Explain the changed route or context of a mapped condition.")
             require(same or audit["run"]["status"] != "complete",
                     "A changed context cannot establish complete coverage of its inherited condition.")
 
 
-def inspect_audit(root, descriptor, folder, files, approval):
+def archived_audit(bundle):
+    """Only checkpoints from before the shared counter have exactly these seven fields."""
+    return bool(bundle and bundle.get("phase") == 2 and set(bundle.get("coverage", {})) == {
+        "pages", "reviewedPages", "expectedChecks", "reviewedChecks",
+        "inheritedConditions", "unmappedConditions", "discoveryComplete"})
+
+
+def audit_coverage(counts, seed, audit):
+    coverage = {key: counts[key] for key in ("reviewedPages", "expectedChecks", "reviewedChecks", "partialChecks",
+                "blockedChecks", "uninspectedChecks", "excludedChecks", "openDecisions", "discoveryComplete")}
+    coverage.update(pages=counts["discoveredPages"], inheritedConditions=len(seed["inventory"]),
+                    unmappedConditions=sum(not row["checkIds"] for row in audit["inventoryReconciliation"]))
+    if "objectReview" in counts:
+        for key in ("objectReview", "objectResults", "objectWorksheetSha256", "objectHolds"):
+            coverage[key] = counts[key]
+    return coverage
+
+
+def archived_progress(root, saved, approval):
+    """Check a previously sealed audit without rerendering its PDF on every status request."""
+    descriptor = saved["descriptor"]
+    folder = (root / descriptor["folder"]).resolve()
+    require(folder.is_relative_to(root), "Archived package outside the project.")
+    return inspect_audit(root, descriptor, folder, {}, approval, saved)["coverage"]
+
+
+def inspect_audit(root, descriptor, folder, files, approval, recorded=None):
     seed = audit_seed(root, approval)
     auth_files = {"pdf": "PAGE-AUDIT.pdf", "audit": "page-audit.json", "markdown": "AFFECTED-PAGES.md",
                   "html": "AFFECTED-PAGES.html"}
     for key, name in auth_files.items():
         files[key] = artifact(root, path_in(root, folder, name))
     files["handoff"] = artifact(root, alias(root, folder, "AI-HANDOFF.md"))
-    audit = validate_audit(root, path_in(root, folder, "page-audit.json"), seed)
+    previous = recorded is not None and "objectReview" not in recorded["coverage"]
+    audit, counts = validate_audit(root, path_in(root, folder, "page-audit.json"), seed,
+                                   with_counts=True, archived=previous)
+    if recorded is None:
+        require(not counts.get("objectPending"),
+                "The worksheet found missing repairs. Reconcile the draft before rendering the audit.")
     findings = indexed(audit["findings"], "findings")
     pages = audit["pages"]
     checks = [check for page in pages for check in page["checks"]]
     capture_paths(root, (path_in(root, folder, evidence["path"]) for row in checks + list(findings.values())
                          for evidence in row["evidence"] if evidence.get("path")), files)
+    coverage = audit_coverage(counts, seed, audit)
     result = dict(items=findings, version=descriptor["version"], decisionHistory=audit.get("decisionHistory", []),
-                  coverage=dict(pages=len(pages), reviewedPages=sum(p["disposition"].startswith("reviewed-") for p in pages),
-                                expectedChecks=sum(len(p["roles"]) * len(p["expectedStates"]) *
-                                                   len(audit["scope"]["viewports"]) for p in pages),
-                                reviewedChecks=sum(c["disposition"] == "reviewed" for c in checks),
-                                inheritedConditions=len(seed["inventory"]),
-                                unmappedConditions=sum(not row["checkIds"] for row in audit["inventoryReconciliation"]),
-                                discoveryComplete=audit["scope"]["discoveryComplete"]))
+                  coverage=coverage)
     if descriptor.get("plan"):
         path = path_in(root, root, descriptor["plan"])
         files["plan"] = artifact(root, path)
@@ -316,6 +487,10 @@ def inspect_audit(root, descriptor, folder, files, approval):
                 ids = fix["checkIds"]
                 require(isinstance(ids, list) and ids and len(set(ids)) == len(ids) and set(ids) <= set(finding["checkIds"]),
                         f"Plan for {key} must identify distinct checks within the finding's observed scope.")
+        if recorded is None and (seed.get("phase1", {}).get("discovery") or
+                                 seed.get("objectWorksheet", {}).get("application")):
+            require(not set(fixes).intersection(coverage.get("objectHolds", [])),
+                    "Plan includes a protected or unverified worksheet occurrence.")
         result["fixes"] = fixes
     receipt = path_in(root, folder, "audit-build.json")
     files["build"] = artifact(root, receipt)
@@ -324,6 +499,17 @@ def inspect_audit(root, descriptor, folder, files, approval):
             "Audit PDF is stale. Rebuild and inspect the PDF from the reconciled record.")
     for name, digest in built["evidence"].items():
         require(file_hash(path_in(root, folder, name)) == digest, "Audit PDF contains stale evidence: " + name)
+    if recorded is not None:
+        # Older companions were reproduced and sealed when presented. A new renderer has different bytes.
+        # Only the exact stored package can use those receipts. All current data and PDF checks still run.
+        require((archived_audit(recorded) or recorded["coverage"] == coverage)
+                and all(coverage[k] == v for k, v in recorded["coverage"].items()),
+                "The archived audit counts differ from current validation. Rebuild and present a fresh package.")
+        require(recorded["descriptor"] == descriptor and recorded["itemIds"] == list(findings)
+                and all(recorded.get(k) == v for k, v in result.items() if k != "coverage")
+                and all(recorded["artifacts"].get(k) == v for k, v in files.items()),
+                "Archived audit files or decisions changed. Restore the inspected version or present a new package.")
+        return result
     with tempfile.TemporaryDirectory() as tmp:
         reports = subprocess.run(["node", str(Path(__file__).with_name("page-audit.mjs")), "render",
                                   str(folder / "page-audit.json"), "--out", tmp], capture_output=True)
@@ -345,11 +531,15 @@ def comparison_rows(item, check_ids):
     return pairs
 
 
-def implementation_inputs(root, descriptor, style_approval, approval, files):
+def implementation_inputs(root, descriptor, style_approval, approval, files, *, progress=None, archived=False):
     """Collect the same verified inputs before report authoring and again at final inspection."""
     scan_private(descriptor)
     seed = implementation_seed(root, approval)
     style_seed = audit_seed(root, style_approval)
+    observed_hash = approval["bundle"]["coverage"].get("objectWorksheetSha256")
+    if observed_hash:
+        require(observed_hash == style_seed.get("objectWorksheet", {}).get("sha256"),
+                "The Phase 2 observations belong to a different worksheet.")
     references = style_seed["references"]
     approved_rules = {r["id"]:r for r in style_seed["style"]["rules"]}
     audit = read_json(path_in(root, root, approval["bundle"]["artifacts"]["audit"]["path"]))
@@ -371,7 +561,14 @@ def implementation_inputs(root, descriptor, style_approval, approval, files):
     inputs = {source_path, *(safe_local_path(root, p) for p in reviewer_paths)}
     cases = implementation.inspect_tests(root, descriptor, source, inputs)
     owner = implementation.owner_status(data.get("ownerAcceptance"), source["sha256"])
-    captions, conditions = [], []
+    blockers = data.get("qaBlockers", [])
+    require(isinstance(blockers, list) and all(nonempty(b) for b in blockers),
+            "List the outstanding project QA requirements as nonempty reasons.")
+    if progress is not None:
+        # The ledger and tests are already hashed. Keep the existing report identity format.
+        progress.update(tests=implementation.test_counts(cases), qaBlockers=blockers,
+                        requiredChecks=implementation.required_checks(cases))
+    captions, conditions, measurements = [], [], []
     for key in ("testEvidence", "visualEvidence"):
         require(isinstance(descriptor.get(key), list) and descriptor[key], f"Supply results or documented gaps for {key}.")
         capture_paths(root, (path_in(root, root, path) for path in descriptor[key]), files)
@@ -416,6 +613,10 @@ def implementation_inputs(root, descriptor, style_approval, approval, files):
                 _, size = _image_receipt(root, pair["actual"], {})
                 caption = implementation.measure_pair(root, pair, finding["expected"].get("styles", {}), source,
                                                       inputs, size, finding["selector"])
+                if "objectWorksheet" in style_seed:
+                    measurements.append(dict(checkId=pair["checkId"], selector=pair["selector"],
+                                             historical=finding["selector"],
+                                             capture=read_json(safe_local_path(root, pair["measurement"]))))
                 if caption["changedControl"] and not control:
                     implementation.control_results(item, pair["checkId"], cases, True, True, approved_rules)
                 captions.append(dict(**caption, findingId=item["id"], checkId=pair["checkId"]))
@@ -426,6 +627,25 @@ def implementation_inputs(root, descriptor, style_approval, approval, files):
             require(any(case["status"] == "passed" and case.get("findingId") == item["id"]
                         and case["evidence"]["path"] in item["testEvidence"] for case in cases.values()),
                     "No matching passed test from this checkpoint for the claimed fix.")
+    sheet = style_seed.get("objectWorksheet")
+    if "objectChecks" in data:
+        require(sheet and isinstance(data["objectChecks"], list), "Supply the Phase 1 worksheet and object checks.")
+        for check in data["objectChecks"]:
+            require(isinstance(check, dict) and set(check) == {"checkId", "measurement"}
+                    and check["checkId"] in checks, "Use an existing audit check for each additional observation.")
+            measurement = safe_local_path(root, check["measurement"], {".json"})
+            capture = read_json(measurement)
+            scan_private(capture)
+            image = capture["image"]
+            require(image["path"] in descriptor["visualEvidence"], "Attach the additional object evidence.")
+            _, size = _image_receipt(root, image["path"], {})
+            implementation.check_measurement(root, capture, source, size)
+            route, condition = checks[check["checkId"]]
+            context = capture["context"]
+            require(context["page"] == route and all(context[k] == condition[k] for k in ("viewport","role","state")),
+                    "Additional object evidence belongs to another page or state.")
+            inputs.add(measurement)
+            measurements.append(dict(checkId=check["checkId"], capture=capture))
     capture_paths(root, inputs, files)
     history = approval["bundle"].get("decisionHistory") or {}
     groups = [set(g["members"]).intersection(findings) for g in history.get("items", [])]
@@ -433,6 +653,9 @@ def implementation_inputs(root, descriptor, style_approval, approval, files):
     coverage = implementation.coverage(conditions, groups, findings, cases, owner)
     worksheet = read_json(safe_local_path(root, style_approval["bundle"]["descriptor"]["manifest"]))["worksheet"]
     coverage["evidenceMode"] = worksheet["evidenceMode"]
+    results = None
+    if sheet and (coverage["evidenceMode"] == "application" or any(c["enumerated"] for c in sheet["conditions"])):
+        coverage["objectReview"], results = object_review.reconcile(sheet, audit, measurements, archived=archived)
     model = dict(schema="implementation-report/1", version=descriptor["version"], sourceSha256=source["sha256"],
                  environment=descriptor["environment"], releaseScope=descriptor["releaseScope"],
                  styleVersion=style_seed["style"]["version"], approvedCssSha256=style_seed["style"]["cssSha256"],
@@ -443,14 +666,20 @@ def implementation_inputs(root, descriptor, style_approval, approval, files):
                  checks=[{k:v for k,v in c.items() if k != "condition"} for c in conditions],
                  auditCoverage=approval["bundle"]["coverage"], artifacts={r["path"]:r["sha256"] for r in files.values()
                                                                         if r["path"] != descriptor.get("inspection")})
+    if results is not None:
+        model.update(objectWorksheetSha256=sheet["sha256"], objectResults=results)
     # Tuples used as count keys above serialize as lists; match the on-disk representation exactly.
     for row in model["checks"]:
         row["consumer"] = list(row["consumer"])
     return model, findings
 
 
-def inspect_implementation(root, descriptor, folder, files, style_approval, approval):
-    model, findings = implementation_inputs(root, descriptor, style_approval, approval, files)
+def inspect_implementation(root, descriptor, folder, files, style_approval, approval, recorded=None):
+    progress = {}
+    if recorded is not None:
+        verify_evidence(root, recorded)
+    model, findings = implementation_inputs(root, descriptor, style_approval, approval, files,
+                                             progress=progress, archived=recorded is not None)
     build = path_in(root, folder, "implementation-inputs.json")
     require(model == read_json(build), "Final report inputs changed; regenerate the report and inspection.")
     pdf = path_in(root, folder, "IMPLEMENTATION-REVIEW.pdf")
@@ -459,11 +688,13 @@ def inspect_implementation(root, descriptor, folder, files, style_approval, appr
     for key, path in (("build", build), ("pdf", pdf), ("handoff", handoff)):
         files[key] = artifact(root, path)
     return dict(items=findings, version=descriptor["version"], decisionHistory=[], sourceSha256=model["sourceSha256"],
-                coverage=model["coverage"], pdfComparisons=pdf_checks,
+                coverage=dict(model["coverage"], tests=progress["tests"], requiredChecks=progress["requiredChecks"]),
+                qaBlockers=progress["qaBlockers"],
+                pdfComparisons=pdf_checks,
                 environment=descriptor["environment"], releaseScope=descriptor["releaseScope"])
 
 
-def inspect_bundle(root, phase, descriptor, style_approval=None, implementation_approval=None):
+def inspect_bundle(root, phase, descriptor, style_approval=None, implementation_approval=None, recorded=None):
     root = Path(root).resolve()
     scan_private(descriptor)
     require(phase in (1, 2, 3) and nonempty(descriptor.get("folder")), "Supply phase and package folder.")
@@ -475,16 +706,23 @@ def inspect_bundle(root, phase, descriptor, style_approval=None, implementation_
     if phase == 1:
         bundle = inspect_style(root, descriptor, folder, files)
     elif phase == 2:
-        bundle = inspect_audit(root, descriptor, folder, files, style_approval)
+        if recorded is not None:
+            verify_evidence(root, recorded)
+        bundle = inspect_audit(root, descriptor, folder, files, style_approval, recorded)
+        if recorded is not None:
+            # Preserve the original receipt. The added counters are for display only.
+            bundle["coverage"] = recorded["coverage"]
     else:
-        bundle = inspect_implementation(root, descriptor, folder, files, style_approval, implementation_approval)
+        bundle = inspect_implementation(root, descriptor, folder, files, style_approval, implementation_approval, recorded)
     require(nonempty(bundle["version"]), "Name the version presented to the owner.")
     pdf = path_in(root, root, files["pdf"]["path"])
     count = check_inspection(root, pdf, inspection, files, bundle.get("pageCount"))
     if phase == 3:
         bundle["coverage"]["reportPdfPages"] = dict(inspected=count, total=count)
-    return dict(**{**bundle, "pageCount": count}, phase=phase, descriptor=descriptor, artifacts=files,
-                itemIds=list(bundle["items"]))
+    result = dict(**{**bundle, "pageCount": count}, phase=phase, descriptor=descriptor, artifacts=files,
+                  itemIds=list(bundle["items"]))
+    require(recorded is None or result == recorded, "Archived package changed. Present a new version before approval.")
+    return result
 
 
 def render_inspection(pdf, out, previous_pdf=None, previous_inspection=None):
@@ -515,6 +753,9 @@ def main():
     seed.add_argument("checkpoint", type=Path)
     seed.add_argument("--phase", type=int, choices=(2, 3), required=True)
     seed.add_argument("--out", type=Path, required=True)
+    reconcile = commands.add_parser("reconcile", help="Prepare page-audit.json from a private Phase 2 draft.")
+    reconcile.add_argument("checkpoint", type=Path)
+    reconcile.add_argument("draft", type=Path)
     verify = commands.add_parser("verify-standard", help="Read the approved style for a page check; leave phase authorization unchanged.")
     verify.add_argument("project", type=Path)
     source = verify.add_mutually_exclusive_group(required=True)
@@ -523,6 +764,8 @@ def main():
     args = parser.parse_args()
     if args.command == "render-inspection":
         render_inspection(args.pdf, args.out, args.previous_pdf, args.previous_inspection)
+    elif args.command == "reconcile":
+        print(json.dumps(reconcile_draft(args.checkpoint, args.draft), indent=2))
     elif args.command == "verify-standard":
         root = args.project.resolve(strict=True)
         if args.checkpoint:
@@ -542,6 +785,13 @@ def main():
         revision = load(args.checkpoint)["revision"]
         root, approval = active_approval(args.checkpoint, args.phase - 1)
         payload = audit_seed(root, approval) if args.phase == 2 else implementation_seed(root, approval)
+        if args.phase == 3:
+            original = load(args.checkpoint)["approvals"]["1"]
+            if "objectWorksheet" in original["bundle"]["artifacts"]:
+                payload["objectWorksheet"] = audit_seed(root, original)["objectWorksheet"]
+                payload["instructions"] += " Check all object rows. Preserve kept styles and exceptions."
+            payload["editIds"] = load(args.checkpoint).get("correctionIds", approval["ids"])
+            payload["instructions"] += " Only edit editIds. Recheck all selected fixes and shared consumers."
         with lock(args.checkpoint):
             require(load(args.checkpoint)["revision"] == revision, "Checkpoint changed during preparation; check stop status.")
             write_json(args.out, payload)

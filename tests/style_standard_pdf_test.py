@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from directory_link import directory_link
 
 sys.dont_write_bytecode = True
 try:
@@ -121,6 +122,16 @@ class StandardPDFTests(unittest.TestCase):
             with self.subTest(data=data):
                 self.generate(data, success=False)
                 self.assertFalse(self.output.exists())
+
+    def test_directory_link_image_escape_is_rejected(self):
+        link = self.root/'images'
+        with tempfile.TemporaryDirectory() as outside, directory_link(link, Path(outside)):
+            Image.new('RGB', (10, 10), 'white').save(Path(outside)/'example.png')
+            self.assertTrue((link/'example.png').samefile(Path(outside)/'example.png'))
+            self.data['visuals']['examples'] = [{'title': 'Escape', 'path': 'images/example.png'}]
+            result = self.generate(success=False)
+            self.assertIn('contained local artifact', result.stderr)
+            self.assertFalse(self.output.exists())
 
     def test_symlink_image_escape_is_rejected_if_supported(self):
         outside = self.root.parent/(self.root.name+'-outside.png')

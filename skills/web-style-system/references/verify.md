@@ -1,16 +1,28 @@
 # Verify one edited page
 
-Use this mode during page development after the owner approves Step 1. It answers: **Does this updated page use the approved styles correctly?** It does not repeat style discovery or require the full Step 2 audit. Read the [assistant capability guidance](assistant-compatibility.md) and project instructions first. Use [VERIFY-PAGE.md](../templates/VERIFY-PAGE.md) for a portable request.
+Apply [Button Alignment and Padding](button-alignment.md) to every action. Verify the rendered content before owner review.
+
+Use this mode during page development after the owner approves Phase 1. It answers: **Does this updated page use the approved styles correctly?** It does not repeat style discovery or require the full Phase 2 audit. Read the [assistant capability guidance](assistant-compatibility.md) and project instructions first. Use [VERIFY-PAGE.md](../templates/VERIFY-PAGE.md) for a portable request.
+
+For a difference, follow [the side-by-side review](visual-mismatch.md). Show the affected element and both views to the owner.
+Explain what differs, why it matters and which shared style should change. Update the [private dashboard](phase4-protection.md#read-the-dashboard).
+Use the same review for authorized report, PDF and email renders. Follow the owner's verification settings.
 
 ## Invocation and scope
 
 `$web-style-system verify the page I just updated` selects this mode in Codex. In Claude Code use `/web-style-system verify ...`; other assistants load the complete skill and this reference. These are natural-language skill requests, not a new command-line executable.
 
-Infer the current page, local runtime, candidate and style paths from the task and repository when unambiguous. Do not ask the user to repeat available information. If the page or approved style version is ambiguous, ask for that input while continuing independent source/context review. Limit the run to the selected page, its relevant states and explicitly included shared consumers. Keep the four-stage workflow unchanged.
+Infer the current page, local runtime, candidate and style paths from the task and repository when unambiguous. Do not ask the user to repeat available information. If the page or approved style version is ambiguous, ask for that input while continuing independent source/context review. Limit the run to the selected page, its relevant states and explicitly included shared consumers. Keep the four-phase workflow unchanged.
 
-Default to **read-only**: inspect and report without editing application code, styles or data. A `verify and fix` request must identify or inherit a concrete authorized presentation scope. Reuse that authorization without asking again, follow the implementation and check requirements in [apply.md](apply.md), and leave new rules or broader changes pending. Retain this mode's verification reports rather than automatically generating the full Stage 3 package or a release handoff. A style approval, failed check or fix prompt alone is not permission to implement. No mode implicitly creates branches, commits, pushes, runs Actions, merges or deploys.
+Default to **read-only**: inspect and report without editing application code, styles or data. A `verify and fix` request must identify or inherit a concrete authorized presentation scope. Reuse that authorization without asking again, follow the implementation and check requirements in [apply.md](apply.md), and leave new rules or broader changes pending. Retain this mode's verification reports rather than automatically generating the full Phase 3 package or a release handoff. A style approval, failed check or fix prompt alone is not permission to implement. No mode implicitly creates branches, commits, pushes, runs Actions, merges or deploys.
 
 ## Turn on Verify after edits
+
+Use the [V2 runtime guide](verify-runtime.md) to set up, diagnose or remove a project adapter.
+Check the effective instruction file, active trigger and latest receipt independently.
+A missing hook or inactive watcher requires manual verification before a success claim.
+Use the same ledger below. Versioned V2 fields add trigger, edit identity, scoped pages and artifact digests.
+
 
 When the owner starts or restarts Phase 1 in a project, default Verify after page edits to on. The [Phase 1 project startup command](phase-one-source-and-visual.md#build-and-check-the-worksheet) calls `activate` once for both guided and standalone worksheet setup. Use `activate` directly for project activation outside Phase 1. A saved opt-out stays off. An explicit request to turn this off uses `disable` when instruction writes are allowed. Installation, help, a status question, a one-time Verify and work on the skill itself leave project instructions alone. Honor requests that limit writable files or prohibit setup.
 
@@ -25,7 +37,7 @@ node scripts/project-verify.mjs disable --project PROJECT --file AGENTS.md
 node scripts/project-verify.mjs enable --project PROJECT --file AGENTS.md
 ```
 
-On first activation the helper saves the [Verify instruction](../templates/VERIFY-AFTER-EDITS.md). Confirm successful setup to the owner, for example, “Verify after page edits is on. Once your Phase 1 styles are approved, I’ll check each page change and show it beside the approved design. Say ‘Turn off Verify after page edits’ anytime.” If Phase 1 is already approved, describe what they will see on their next edit. An existing enabled setting can be described as already on. A dry run or failed write cannot establish that the setting took effect.
+On first activation the helper saves the [Verify instruction](../templates/VERIFY-AFTER-EDITS.md). Confirm the preference and report whether a hook or watcher ran. Never infer a live trigger from this preference. A dry run or failed write cannot establish that the setting took effect.
 
 “Turn off Verify after page edits” uses `disable`. It replaces the active instruction with an off marker that survives later activations. Honor it immediately in the current chat. Other project review requirements still apply. “Turn on Verify after page edits” uses `enable` to restore it. A status question uses `status` and distinguishes on, explicitly off and no saved setting. Older versions removed the instruction on disable, so an absent marker cannot establish the owner's previous choice. When off, the owner can still request a one-time Verify. Report the affected file on changes and preserve earlier reports and approvals. If setup is blocked or the managed instruction has local edits, explain what was saved and leave the owner's text intact. A host that caches instructions may need to reload the project.
 
@@ -37,7 +49,7 @@ On first activation the helper saves the [Verify instruction](../templates/VERIF
 
 Record these inputs before judging conformance:
 
-- Exact approved Step 1 version, specification/stylesheet paths and stylesheet digest or immutable revision, approved rule IDs, named exceptions and approval provenance. Validate a supported inventory with `validate-pack.mjs` when applicable; a valid record does not establish approval. A proposed or missing rule cannot become an approved requirement.
+- Exact approved Phase 1 version, specification/stylesheet paths and stylesheet digest or immutable revision, approved rule IDs, named exceptions and approval provenance. Validate a supported inventory with `validate-pack.mjs` when applicable; a valid record does not establish approval. A proposed or missing rule cannot become an approved requirement.
 - Page or safe route, source checkpoint including relevant uncommitted file hashes, local origin, fixture/role and capture time. Record current source and measured selectors. Mark a locator from an earlier audit as historical until it is resolved in this render. Bind the report and evidence hashes to that candidate. Apply the [changed-control checks](control-quality.md) within the current authorization.
 - Latest approved page or component references with their provenance and supported states/viewports. The page before this edit is useful regression evidence, but is not automatically an approved reference.
 - Intended viewports, actual browser engine, zoom/device scale, theme, role, state and scroll conditions. Resizing Chromium is not testing Safari. Use the project's chosen sizes rather than inventing a universal phone viewport.
@@ -72,6 +84,10 @@ Treat style conformance, semantic usage, readable fit, accessibility observation
 If shared CSS/components changed, identify their known consumers. Include relevant authorized local representative regression checks and record remaining consumers as unverified. Do not silently expand to a full-site crawl, modify other pages or claim whole-site conformance from this run. A shared-style correction with unresolved impact stays open.
 
 ## Evidence and outcomes
+
+For forms attach [one RF evidence row per assertion](required-fields.md#verify-evidence) to the scoped report. Include RF and AC IDs, revision, condition, viewport, fixture, evidence type, expected and observed results, Match / Adjust / Unverified, artifact, reason and next action. Preserve the original ledger schema and evidence. Include initial, incomplete Save, partial and full correction, deliberate resubmission and applicable service and server failures.
+
+Report computed tokens, active element and visible position, description IDs, retained synthetic values and attachments. Count drafts, final requests, queue admissions and navigations separately. Distinguish presentation, exercised behavior, accessibility inspection and actual speech. In the RF-32 summary and dashboard show tested versus applicable cases and Adjust and Unverified counts by evidence type. Keep untested cases in scope and explain exclusions. Track invalid submissions, invalid queue admissions and duplicates against zero. Show Unknown when unmeasured. The [synthetic runtime](verify-runtime.md#required-fields) cannot establish application conformance.
 
 For an enabled project, present the change to the owner on every applicable iteration. Show **Approved reference** and **Updated page** together, then **Before this edit** alongside the update when available. A three-panel view or two labeled pairs both work. Use one scale and match the actual viewport, engine, data, state and scroll. Describe the visible difference in a sentence. For a new page or a change already made, record why the pre-edit view is unavailable. A missing pre-edit view limits the change comparison; a missing approved reference limits conformance. Show each view that was actually captured and label its provenance. Supply an inline visual where supported plus clickable, sanitized image and report links. See [how to make the comparison image](verify-visual.md).
 
@@ -112,4 +128,4 @@ Keep the ledger portable and explicit:
 | `summary` | Scoped overall result, outcome counts, fit/accessibility concerns, coverage gaps, PDF status and owner acceptance separately |
 | `fixes` | For authorized repairs only: exact properties/files, authorization source, check IDs and post-fix re-verification evidence |
 
-Update the project's verification index/checkpoint without changing the approved standard or falsely closing broader audit findings. If a Step 2 finding is referenced, attach this scoped evidence and retain its remaining consumers/states. End with the scoped outcome, actionable differences, limitations, paired views, report links and whether authorized corrections remain local. A completed verification never authorizes publication.
+Update the project's verification index/checkpoint without changing the approved standard or falsely closing broader audit findings. If a Phase 2 finding is referenced, attach this scoped evidence and retain its remaining consumers/states. End with the scoped outcome, actionable differences, limitations, paired views, report links and whether authorized corrections remain local. A completed verification never authorizes publication.

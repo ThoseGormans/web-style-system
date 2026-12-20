@@ -1,0 +1,88 @@
+{
+  "commit": "dcee2991e4328b65e8b5ef9cbda24d36c6bbafd2",
+  "job": "https://github.com/ThoseGormans/web-style-system/actions/runs/50088719900/job/154428815541",
+  "script": "https://github.com/ThoseGormans/web-style-system/blob/dcee2991e4328b65e8b5ef9cbda24d36c6bbafd2/.github/workflows/wss-v112-acceptance.yml",
+  "dashboard": {
+    "rendered": [
+      {
+        "client": 305,
+        "compliance": "Unknown",
+        "duplicates": "1",
+        "height": 710,
+        "metrics": 56,
+        "partial": true,
+        "scroll": 305,
+        "sections": 4,
+        "timing": "44.76 ms",
+        "width": 320,
+        "detailRecordFound": true,
+        "detailOverflowPx": 0,
+        "screenshot": {
+          "file": "dashboard-320.png",
+          "sha256": "f680f2a86cbb87c2d30edffc72ae61484e9c77b7aec6de03934e249eb961c25f"
+        }
+      },
+      {
+        "client": 753,
+        "compliance": "Unknown",
+        "duplicates": "1",
+        "height": 1024,
+        "metrics": 56,
+        "partial": true,
+        "scroll": 753,
+        "sections": 4,
+        "timing": "44.76 ms",
+        "width": 768,
+        "detailRecordFound": true,
+        "detailOverflowPx": 0
+      },
+      {
+        "client": 1485,
+        "compliance": "Unknown",
+        "duplicates": "1",
+        "height": 960,
+        "metrics": 56,
+        "partial": true,
+        "scroll": 1485,
+        "sections": 4,
+        "timing": "44.76 ms",
+        "width": 1500,
+        "detailRecordFound": true,
+        "detailOverflowPx": 0,
+        "screenshot": {
+          "file": "dashboard-1500.png",
+          "sha256": "0efc25a34f193cc189b2fdaa4ac9a840217c9db6b228d0c82842c21c78fe435c"
+        }
+      }
+    ],
+    "refreshObservations": 2,
+    "staleTotalsWithheld": true
+  },
+  "rollback": {
+    "injected": "Cancel color served only during the final Returns check at 1280 CSS pixels",
+    "status": "rolledBack",
+    "restorationVerified": true,
+    "metrics": {
+      "affectedPages": 6,
+      "pagesCaptured": 6,
+      "pagesVerified": 6,
+      "equivalentPages": 0,
+      "unexpectedPixels": 5852,
+      "layoutShifts": 0,
+      "functionalRegressions": 0,
+      "accessibilityRegressions": 0,
+      "approvedDifferences": 5,
+      "approvedPixels": 26788,
+      "unverifiedPages": 0,
+      "visualEquivalence": 0
+    },
+    "engine": "chrome 158.0.8127.88",
+    "findings": [
+      "approved-image-mismatch",
+      "computed-style",
+      "pixels"
+    ],
+    "cssRestored": true,
+    "protected": true
+  }
+}

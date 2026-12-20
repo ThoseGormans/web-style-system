@@ -1,6 +1,11 @@
-Use the web-style-system skill for Part 4, following this project's current release rules.
+Use the web-style-system skill for Phase 4, following this project's current release rules.
 
 Load the complete skill using the current assistant's supported invocation or explicit file access. Follow its [assistant compatibility guidance](../references/assistant-compatibility.md), including the capability check and portable handoff rules.
+
+Start [design protection](../references/phase4-protection.md) using the accepted checkpoint. Share the verified private dashboard link.
+Ask before replacing existing style instructions. Install the approved section only in the reviewed project files.
+Keep checking new and changed pages, reports, PDFs and emails under the owner's verification settings.
+Show [side-by-side evidence](../references/visual-mismatch.md) with the visible impact and next correction.
 
 ## Required release inputs
 
@@ -20,10 +25,18 @@ Verify the remote source version and intended deployment identity agree. Check t
 
 Carry the exact [component and formatting decisions](../references/component-standard.md), tested candidate, evidence layer, shared consumers, open cases and owner decisions into the release handoff.
 
-## Outputs
+## Private evidence
 
 - `RELEASE-HANDOFF.pdf`: illustrated human summary of stage/status, approved style/version, actual destination/source/deployment identity, checks, exclusions, known gaps, acceptance and next action.
 - Release identity/check record and updated documentation index/checkpoint under the project's artifact rules.
-- `AI-CONTINUATION-PROMPT.md`: a ready-to-use maintenance or remaining-work AI-assistant prompt bound to the delivered version and unresolved findings.
 
-Reuse local comparison captures only with clear local provenance; do not call them deployed captures. Embed images/fonts, render and inspect the completed PDF, and provide its actual download link. A fictional demonstration must say **Fictional demonstration - Simulated - not deployed**, with no invented deployment ID, source commit or passing production check. Report the actual delivery stage and stop; do not turn completion into standing permission for another release.
+Preserve release checks, approval records and any remaining work. Identify local captures clearly.
+Embed images and fonts. Inspect every rendered PDF page. Share the report only on request.
+Label public examples **Fictional demonstration - Simulated - not deployed**. Never invent delivery evidence.
+
+## What to tell the owner
+
+Use the [completion message](PHASE-COMPLETION.md) and [destination checks](../references/release.md).
+Say what changed and where. Give a clickable link to the confirmed application. Say what to check and what happens next.
+Explain whether the owner needs to act. Never claim success with outstanding checks. Never repeat the release.
+If no action is required, end without a continuation prompt.

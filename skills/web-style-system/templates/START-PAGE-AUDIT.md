@@ -1,8 +1,10 @@
-Use the web-style-system skill for Part 2: a complete presentation audit against this project's selected Part 1 style standard.
+Use the web-style-system skill for Phase 2: a complete presentation audit against this project's selected Phase 1 style standard.
 
 Load the complete skill using the current assistant's supported invocation or explicit file access. Follow its [assistant compatibility guidance](../references/assistant-compatibility.md), including the capability check and portable handoff rules.
 
 Load the selected [component and formatting decisions](../references/component-standard.md) from the site pack. Compare each in-scope consumer with its approved variant, including the complete table/pager, value formatting and states. Identify the observations or test evidence behind each result.
+
+Read the complete discovery ledger, inherited condition IDs and current scoped approvals including exceptions. Reconcile each role, consumer, scroll region, fixture, theme and breakpoint with current navigation. For a new audit, account for every check. On resume, reuse current verified results. A narrow decision or an illustration never shrinks the inventory or authorizes changes.
 
 ## Run inputs
 
@@ -13,12 +15,12 @@ Load the selected [component and formatting decisions](../references/component-s
 - Existing working branch: <EXISTING_BRANCH>
 - Required roles and permitted access process: <ROLE_AND_AUTH_SCOPE>
 - Required viewport(s): <CSS_WIDTH_X_HEIGHT_AND_THEME>
-- Reviewed output folder: <DOCS_AUDIT_RUN_FOLDER>
+- Private review folder: <DOCS_AUDIT_RUN_FOLDER>
 - Ignored working evidence folder: <LOCAL_AUDIT_RUN_FOLDER>
 
 Read the repository's current instructions, the installed skill, its page-audit guidance, the selected stylesheet/tokens, real component implementations and approval record. Confirm the branch and baseline version without switching or creating branches. Preserve existing work.
 
-In a guided run, verify the actual stylesheet SHA-256 against the build and final approval record. Resolve a missing approval or mismatched digest before auditing. Start every check as uninspected. Freeze the selected style version for this run. Do not redefine its rules while auditing. Pending fit/layout decisions remain pending; a selected typography scale does not approve its unrelated recommendations. If a required button/link rule is missing, record a rule-gap recommendation rather than inventing an approved appearance.
+In a guided run, verify the actual stylesheet SHA-256 against the build and final approval record. Hold dependent checks if the approval or digest is missing or inconsistent. Continue all independent checks. Start new checks as uninspected. Freeze the selected style version for this run. Do not redefine its rules while auditing. Pending fit/layout decisions remain pending; a selected typography scale does not approve its unrelated recommendations. If a required button/link rule is missing, record a rule-gap recommendation rather than inventing an approved appearance.
 
 ## Discover and account for every page
 
@@ -44,23 +46,39 @@ Wait for settled data and late content before measuring. Distinguish unresolved 
 
 ## Read-only access and evidence
 
+Use the [required-field checklist](../references/required-fields.md#audit-checklist) without changing the audit denominator. Include conditional, optional, locked and grouped controls, custom pickers and unresolved states. Keep unverified rows with reasons. Use synthetic data and isolated substitutes for Save. Do not submit a live form.
+
+| Route, role, action, field | Condition and state | RF / AC IDs and source | Synthetic inputs | Matched reference and actual views | Viewport, zoom, theme and scroll | Computed tokens and help | Reading order, visible focus and phone wrapping | Finding, evidence or gap |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| … | … | … | … | … | … | … | … | … |
+
 Use the project's approved authentication process. If user sign-in is required, use the supported browser handoff and follow the project's stop/resume instructions. Do not include credentials, tokens, cookies, raw user identifiers, private text, storage exports or session material in prompts or artifacts.
 
 Use permitted navigation and nonmutating presentation inspection. Do not submit application forms, save/edit/create/delete records, send messages, invite people, generate paid/provider work, restore data, change access or settings, or manufacture failure/empty states through data changes. Avoid controls that save preferences or initiate work merely to reveal a state. Use an authorized local fixture when appropriate and label it; otherwise mark the state unverified or blocked. Inspect business-action controls without executing them.
 
 Capture sanitized evidence with actual viewport, role, state, scroll/crop conditions and source/deployment identity where verifiable. Do not infer Safari or touch testing from viewport resizing. When useful, show the selected reference and current rendered object under comparable conditions, clearly labeled; do not claim a match when either side is unavailable.
 
-## Required run outputs
+## Required private run outputs
 
 Produce the skill's validated `page-audit.json` and, from the same record:
 
-- `PAGE-AUDIT.pdf`: the user's offline report, with embedded evidence, style-version basis, coverage, page-by-page dispositions, prioritized adjustments, no-change pages and explicit gaps.
+- `PAGE-AUDIT.pdf`: the internal offline report, with embedded evidence, style-version basis, coverage, page-by-page dispositions, prioritized adjustments, no-change pages and explicit gaps.
 - `AFFECTED-PAGES.md` and `AFFECTED-PAGES.html`: consolidated page/role/state findings tied to rule IDs and actual evidence.
 - `AI-HANDOFF.md`: the next AI-assistant prompt, containing the baseline/style version, finding IDs, shared-component consumers, concrete recommended changes, open decisions and verification criteria. It must not authorize implementation automatically.
-- A checkpoint and documentation-index update identifying the actual run status, remaining scope and decisions.
+- A private checkpoint and review index identifying the actual run status, remaining scope and decisions.
 
 Each finding needs a stable ID, page/state/viewport, safe object/selector, evidence, actual versus expected value or treatment, rule ID, classification, priority/rationale, recommendation, shared consumers/dependencies and approval/verification status. Keep confirmed mismatches, candidates, accepted exceptions and unverified observations distinct. Consolidate repeated shared-component findings while retaining every affected page mapping.
 
 Render and inspect every PDF page. Check HTML and handoff links, evidence completeness, readability, missing/clipped images, privacy and consistency with the structured record. Mark complete only when the defined coverage gate is satisfied. Otherwise use an in-progress or complete-with-gaps status with counts and reasons. A prepared ledger is not an executed audit and must not contain fabricated pass/no-change findings.
 
-Present direct links to the PDF, affected pages, ledger and handoff, along with application coverage and open decisions. For a Phase 2-only request, finish there. In the [guided process](../references/guided.md), review one finding or coherent group at a time by default. Use batches if requested, with a visual, tradeoff and scoped choice for each. Rebuild the audit PDF, reports and plan from the exact decision export in `page-audit.json`. After approval of the selected fixes and proceeding to Phase 3, consume the handoff and implement just those fixes. Follow project authorization for branch and release operations.
+## Owner review
+
+Follow the [single-summary procedure](../references/phase2-summary.md). Finish every available check automatically.
+Do not send individual findings, technical reports, progress updates or requests to continue.
+Keep prior approvals, decisions and exceptions. Resolve routine matters from the existing standard.
+Ask any remaining factual questions together in one review. Use simple examples where helpful.
+
+Give one plain-language summary. Include the audit result, an approved standards table and meaningful concerns.
+Explain any missing checks, the shared stylesheet plan and the local changes and tests in Phase 3.
+Ask once about Phase 3 only if there are confirmed changes and the request permits it. Omit the prompt otherwise.
+Honor any explicit audit-only restriction. Never change the application during Phase 2.

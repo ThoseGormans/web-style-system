@@ -1,0 +1,5 @@
+[
+  {"id":"B01","page":"Repair desk","task":"Choose action","role":"Clerk","state":"Review","viewport":"320x710","component":"Dialog","kind":"stack"},
+  {"id":"B02","page":"Repair desk","task":"Choose action","role":"Clerk","state":"Review","viewport":"320x710","component":"Dialog","kind":"stack"},
+  {"id":"B03","page":"Repair desk","task":"Choose action","role":"Clerk","state":"Review","viewport":"320x710","component":"Dialog","kind":"stack"}
+]

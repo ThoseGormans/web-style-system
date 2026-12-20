@@ -1,0 +1,2 @@
+footer { flex-direction: row; align-items: stretch; }
+footer button { flex: 1 1 var(--basis, max-content); }

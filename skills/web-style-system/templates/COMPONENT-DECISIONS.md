@@ -1,6 +1,22 @@
 # Component and formatting decisions
 
-Copy the relevant sections into the target application's Step 1 standard. Record the selected version and the project-relative paths to its CSS, references and decisions in the documentation index. Use sanitized fixtures.
+## Required field record
+
+Use one [form record](../references/required-fields.md#rule-sources) per condition. Option 2 is selected. Ask only about unresolved permissions. Keep each category tied to its own scope, approval ID and decision history.
+
+| Record section | Values to enter |
+| --- | --- |
+| Identity | Decision ID and version … · component … · route … · role … · form state … · rule source … |
+| Applicability | Required condition … · optional behavior … · group minimum … · picker focus target … |
+| Pattern | Inline “(required)” beside label or legend, selected · approved token sources … · computed values by breakpoint … |
+| Associations | Label … · marker … · control … · help IDs … · error ID … · border … · focus indicator … |
+| Feedback | Missing instruction … · format instruction … · server rejection … · service failure … |
+| Permissions | Presentation … · copy … · markup and accessibility … · behavior, including focus, validation, server and queue … |
+| Limits and acceptance | Authorized files and properties … · exclusions … · prior approval ID … · owner acceptance status … |
+
+## Component register
+
+Copy the relevant sections into the target application's Phase 1 standard. Record the selected version and the project-relative paths to its CSS, references and decisions in the documentation index. Use sanitized fixtures.
 
 | Rule ID and version | Component, field or behavior | Pages / variant | Owner decision, date and evidence | Named exception and reason |
 | --- | --- | --- | --- | --- |
@@ -36,4 +52,4 @@ Show each applicable table from the top border through the paginator. Annotate t
 | --- | --- | --- | --- | --- |
 | … | … | … | … | … |
 
-Keep Step 1 expectations separate from actual runs. During the audit, build or Verify run, add the inspected candidate, observed value, evidence layer (render, mock, API or persistence), outcome and reason to the existing report. Carry the rule IDs, version and remaining gaps to the next handoff.
+Keep Phase 1 expectations separate from actual runs. During the audit, build or Verify run, add the inspected candidate, observed value, evidence layer (render, mock, API or persistence), outcome and reason to the existing report. Carry the rule IDs, version and remaining gaps to the next handoff.

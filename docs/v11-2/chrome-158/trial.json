@@ -1,0 +1,59 @@
+{
+  "approvalUnchanged": true,
+  "beforeBytes": 423,
+  "cancelUnchanged": true,
+  "conditions": 6,
+  "consolidate": {
+    "comparisonHashes": {
+      "orders-1280": "d6998c26aec65e38a5513380c9d5e777fb93304495ee157900f0cc2813f5540a",
+      "orders-320": "7422dd20446e959071737b531dd17dd4df93310cbfbbb27aa190d9ab87c43145",
+      "orders-768": "5cc1d55093592c7d73cefb0a39c7931a4b16e819e620c38772945cf402853827",
+      "returns-1280": "3268df3e7c4c161159ec2db4de15a1c82f778986f66c6789fd7c60d151bff95c",
+      "returns-320": "d21f3a9c7d1d9cae1845d60f6b9c62f4f2b00bd13a737131254d8b93880aa557",
+      "returns-768": "308fb1be7f1f0af011089de10f2e14f3056c530c58d2e568bbce310df442ff94"
+    },
+    "cssBytes": 411,
+    "engine": "chrome 158.0.8127.88",
+    "metrics": {
+      "accessibilityRegressions": 0,
+      "affectedPages": 6,
+      "approvedDifferences": 0,
+      "approvedPixels": 0,
+      "equivalentPages": 6,
+      "functionalRegressions": 0,
+      "layoutShifts": 0,
+      "pagesCaptured": 6,
+      "pagesVerified": 6,
+      "unexpectedPixels": 0,
+      "unverifiedPages": 0,
+      "visualEquivalence": 100
+    }
+  },
+  "fictional": true,
+  "shared": {
+    "comparisonHashes": {
+      "orders-1280": "bcd197d6d790da07e72a05c2516bedc07029f7cb805df504738fc3b0b471c33c",
+      "orders-320": "8ab4bd4287ab5fe217f18b1bb494024334a725a0aa94ee26ff8a400e86d47816",
+      "orders-768": "f37b33d4aaf30da5e4611f79c7a9f4319b69682acbd3b6719765c37f7f46546a",
+      "returns-1280": "b435f308778910fe0f8379c360e1adb2dbf11f3dc6855968aed362cd25aeffee",
+      "returns-320": "1c0cbfa9e5730bf6afa08c81ca95a3ece88412f2968a59157a965de540810984",
+      "returns-768": "727e2b3a9a4c3492c9497c74cfbdc01b08d21a15d204c9333ff29dc036543ca4"
+    },
+    "cssBytes": 411,
+    "engine": "chrome 158.0.8127.88",
+    "metrics": {
+      "accessibilityRegressions": 0,
+      "affectedPages": 6,
+      "approvedDifferences": 6,
+      "approvedPixels": 32253,
+      "equivalentPages": 0,
+      "functionalRegressions": 0,
+      "layoutShifts": 0,
+      "pagesCaptured": 6,
+      "pagesVerified": 6,
+      "unexpectedPixels": 0,
+      "unverifiedPages": 0,
+      "visualEquivalence": 0
+    }
+  }
+}

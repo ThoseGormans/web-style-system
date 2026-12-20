@@ -1,12 +1,62 @@
 [Previous: implement](03-implement.md) / **04 Release** / [Process home](../README.md)
 
-# 04 - Release, verify and maintain
+# 04 - Release and protect your design
+
+Phase 4 creates a **private dashboard** as soon as you accept the local changes.
+It shows new edits, affected pages, checks, fixes and repeat problems.
+It leaves your application home page unchanged.
+
+Open **Buttons and other objects** to see the [verification counts](../OBJECT-WORKSHEET.md).
+Expand **Object and style IDs** for all open rows from the current check.
+Select **Review measurements and images** when the comparison is available.
+A new measurement can change the match count without adding an edit.
+The dashboard identifies a full recheck or a check of selected views.
+
+## See the exact difference
+
+![The approved Order summary heading uses 26px. The current page uses 14px. Smaller text can be harder to read.](../assets/phase4-orders.png)
+
+This fictional example shows what the owner sees. You can compare both headings before deciding how to fix the problem.
+The assistant recommends the shared heading style and checks the other pages that use it after an approved correction.
+
+## Keep future work consistent
+
+With your approval, the assistant adds one section near the top of your project instructions.
+It tells future assistants to reuse the shared stylesheet for new and updated pages, components, reports, PDFs and emails.
+Where necessary, email and print templates use the approved values in their own format.
+
+If an existing rule can override the shared style, you see the proposed change first.
+
+| Current rule | Proposed rule | Effect |
+| --- | --- | --- |
+| Use 14px for headings. | Use the approved shared font size for headings. | Headings use the approved size when the shared style changes. |
+
+Choose **Yes**, **No** or **Decide later**. You can also decide separately for each rule.
+If the file changes, the assistant checks it again before making an edit.
+Your release settings, existing exceptions and choices about automatic checks remain in force.
+
+## Open the dashboard
+
+Use **Open design dashboard** in the Phase 4 handoff. Refresh the page after the next check.
+You can also open `.local/web-style-system/v2/dashboard.html` in your working copy.
+It starts empty if you have no previous checks.
+Read the [automatic check status](../TROUBLESHOOTING.md) first.
+Open **How we counted** for timing and correction evidence.
+Expand **Edit history and technical details** for individual results.
+
+- **Pages** show measured styles, differences and the approved and current views.
+- **Reports and emails** show comparisons of approved and current previews. The assistant needs both rendered outputs.
+- **Unverified** means the evidence is missing, outdated or incompatible. No comparison counts as a pass without valid evidence.
+
+[Page checks and automatic setup](../PAGE-VERIFICATION.md) · [Report and email checks](../../skills/web-style-system/references/visual-mismatch.md) · [Instruction decisions and metrics](../../skills/web-style-system/references/phase4-protection.md)
+
+## Decide when to release
 
 You decide whether to deploy the reviewed changes. After an authorized release, you can see which version reached the destination, which checks passed there and what still needs your review.
 
 ![Preview of the human release handoff](../assets/sample04-preview.png)
 
-Deployment requires a separate instruction naming the destination and scope. That applies even if you approved the design, local tests passed and the assistant prepared a release prompt. Your project's rules govern branches, commits, pushes, automation and production releases.
+Deployment requires separate approval for the exact version, scope and destination. That applies even if you approved the design, local tests passed and the assistant prepared a release prompt. Your project's rules govern branches, commits, pushes, automation and production releases.
 
 ## Make the release traceable
 

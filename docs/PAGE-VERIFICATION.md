@@ -1,18 +1,143 @@
 # Verify a page after editing
 
+See [V4 verification](V4-VERIFICATION.md) for optional action pairs,
+scroll comparisons, accessibility evidence, migration and rollback.
+
 Once you approve a style standard in Phase 1, you can check a new or revised page against that version. Verify shows the updated page beside the approved design and flags differences. You can use it before the broader Phase 2 audit.
+
+## Phase 4 dashboard
+
+[Phase 4](process/04-release.md) creates the private dashboard at the handoff, even before you configure page checks.
+First check the [protection status](TROUBLESHOOTING.md) and the suggested action.
+The overview counts complete page comparisons separately from attempted checks.
+Open **How we counted** to see timing and rollback evidence.
+Expand **Edit history and technical details** to inspect earlier checks.
+A recorded check can still find a problem. Open the comparison to see what needs attention.
+[Report and email comparisons](../skills/web-style-system/references/visual-mismatch.md) use approved local renders and have separate counts.
+Automatic checks require a working project trigger. The dashboard preserves any existing opt-out.
+
+## Open the V3 dashboard
+
+After [project setup](../skills/web-style-system/references/verify-runtime.md), open
+`.local/web-style-system/v2/dashboard.html`. The latest automatic check writes the dashboard
+and `dashboard-summary.v3.json` together. The folder name and command remain compatible with V2.
+Reload an open tab to see the next snapshot. To reconcile observations or rebuild the files, run this in the project root.
+
+```sh
+python -B .agents/skills/web-style-system/scripts/verify.py dashboard
+```
+
+1. Start with the revision, time and trigger. An automatic report can say Incomplete.
+   The last verified edit may have a different source. Open the edit to inspect its evidence.
+2. Check **Pages** for the known plan. A shared change follows each mapped import path.
+   Excluded pages have no pass from that edit. **Issues** separates properties and lists confirmed returns.
+   An import path establishes a dependency. Confirm causation separately.
+3. Select **Trends** for totals, denominators and individual edits. Dates use inclusive UTC days.
+   Use both dates for the preceding equal period. With no dates, the last ten compare with the previous ten when available.
+   Use **Filters** to select a report producer or **Filter findings** for page, component or rule, status and run.
+   Choose **All history** with no other time or producer filters to include baseline reviews and repeats.
+4. Check **Performance** for comparable samples. Keep the edit, receipt, verifier and dashboard clocks separate.
+   [Metric definitions and limits](../skills/web-style-system/references/verify-runtime.md#v3-counting-rules) explain missing values.
+
+If an edit has no result, check the saved preference, `doctor`, the correct client, current installation
+and matching native events. Restore the intended local build and dedicated driver if a capture failed.
+Check disk space and permissions if publication failed. Keep the journal, receipts and frozen approvals.
+Rebuild using the command above. A rebuild never captures a browser page. Review the current revision
+after recovery and retain the earlier miss. Opening a saved file alone cannot detect later changes.
+
+If a journal warning appears, treat the counts as a partial history. Keep the original files.
+Check that the project, branch and local evidence folder belong together. Restore missing
+records only from the same working copy and matching backup, then rebuild. A new full review
+can document the current source. It cannot replace an earlier lost observation or prove its result.
+If a folder is linked, use its real, authorized project path. Keep external directories out of scope.
+
+[Fictional dashboard walkthrough](../examples/verify-v3/README.md)
+
+## Check what actually runs
+
+[Set up the project adapter and run diagnostics](../skills/web-style-system/references/verify-runtime.md).
+[Try the shared table example](../examples/verify-v2/README.md) before changing any real application.
+
+| Evidence | Meaning |
+| --- | --- |
+| Saved instruction | The assistant has a preference to follow. |
+| Registered hooks | The project has an adapter. Trust and event delivery still need confirmation. |
+| Active watcher | A local process is monitoring the selected source folders. |
+| Current receipt | The run has a recorded outcome for that revision. Check each gap. |
+
+If the host cannot run a hook, start the foreground watcher before editing.
+If neither is available, use the exact manual command printed by the diagnostic.
+Check the dashboard for missing receipts before reporting success.
+
+## Check a result without another model turn
+
+For the latest recorded result against the files on disk, run this from
+the configured project root with the same Python and browser environment
+as the verifier.
+
+```sh
+python -B .agents/skills/web-style-system/scripts/local-result.py
+```
+
+The command reads local evidence and checks the current source. It prints
+JSON with the recorded outcome, Match, Adjust and Unverified counts,
+affected and excluded pages, revision, run ID, observer and producer.
+It leaves the journal and dashboard unchanged. It starts no model session,
+opens no browser and creates no repeat, edit or receipt.
+
+| Exit | Meaning | What to do |
+| --- | --- | --- |
+| 0 | Verified for the recorded scope | Check the named pages and comparison images. Owner acceptance remains separate. |
+| 1 | Needs adjustment | Inspect the differences before authorizing fixes. |
+| 2 | Incomplete | Resolve the missing evidence or scope before relying on the result. |
+| 3 | Unavailable | No trustworthy current result was found. Wait for any active writer, check setup and the journal, then recheck if needed. |
+
+Use this for a quick status question. It cannot verify an external build,
+detect a changed live browser state or certify the whole project. A lookup
+after reuse shows the original producer. Review the dashboard for repeat
+history, gaps and prior problems. Keep the normal review for new edits.
+
+Lookup checks the entire edit journal for ordering and missing observations.
+For earlier V3-format edits with explicit branch and working copy ownership
+and a result entry, it can skip reopening historical report files. An
+unmatched result requires a full ownership check. The current receipt and
+its evidence are validated again before returning. Use the dashboard
+command to revalidate historical artifacts. A current scoped result
+cannot establish the integrity of an earlier report.
+
+The script ships with the skill. For an existing project, follow the
+[upgrade procedure](../skills/web-style-system/references/verify-runtime.md#upgrade-or-remove)
+and keep the journal, plan and approval files. Run the script from the
+reviewed installation, adjusting the example path for a versioned directory.
+To stop using it, return to the dashboard and diagnostic commands below.
+The lookup itself needs no schema migration, new dependency or change of
+preference.
+
+Choose the local action that answers your question. Keep the normal automatic
+checks on for edits. None of these actions changes owner acceptance.
+
+| Question | Local action |
+| --- | --- |
+| What did the last edit report? | Open the dashboard and check the revision, trigger, affected pages and evidence. A saved snapshot only describes the recorded files. |
+| Is a recheck pending? | Run `python -B .agents/skills/web-style-system/scripts/verify.py doctor` in the project root. Follow the recovery advice if setup, approval or evidence is missing. A diagnostic does not verify a page. |
+| Can I recheck an already configured manual project? | Run `python -B .agents/skills/web-style-system/scripts/verify.py run`. Read the outcome, counts, affected pages and next action. Open the report for the visual comparisons. |
+
+An unchanged passing review can return the same run ID with `reused` true.
+Read `freshChecks` and `reusedChecks` before describing the result. Keep
+unresolved checks visible and follow the prescribed recovery or full review
+when required. Never use a manual result to count a missed automatic check.
 
 ## Manage Verify after page edits
 
-Open your project in Codex and say “Use $web-style-system to start Phase 1.” Both the guided review and Phase 1 on its own set up automatic Verify. You can also activate the skill before Phase 1. When Verify is on, the project instructions include this line.
+Open your project in Codex and say “Use $web-style-system to start Phase 1.” Both guided and standalone Phase 1 save a preference. You can also activate the skill before Phase 1. When Verify is on, the project instructions include this line.
 
 > Use $web-style-system to turn on Verify after every page edit for this project.
 
 The assistant adds the rule once, preserves your other instructions and confirms the setting in chat.
 
-> Verify after page edits is on for this project. Once you approve the Phase 1 styles, I’ll check each page I edit against its approved reference and show you the comparison. Say “Turn off Verify after page edits” at any time.
+> The Verify preference is on. Check the active trigger before relying on automatic checks.
 
-If you’ve already approved the styles for a page, checks begin with your next edit. At the end of Phase 3, the assistant checks the setting again and adds a missing rule if the project allows it. If you’ve turned it off, it stays off.
+Check the active trigger before the next edit. At the end of Phase 3, the assistant checks the setting again and adds a missing rule if the project allows it. If you’ve turned it off, it stays off.
 
 The assistant tells you if it can’t save the setting because it has only a URL, the instructions are read-only or you’ve asked it to leave them alone. Installing the skill, asking for help or status, and running a one-time check all preserve your preference.
 
@@ -20,7 +145,7 @@ The assistant tells you if it can’t save the setting because it has only a URL
 | --- | --- |
 | “Is Verify after page edits on?” | The assistant checks the saved preference. You can ask this before activating the skill. |
 | “Turn off Verify after page edits.” | Automatic checks stop. You can still ask for a one-time check. Your choice carries over to later sessions and Phase 1 restarts. |
-| “Turn on Verify after page edits.” | Automatic checks resume for pages and rules covered by your Phase 1 approval. |
+| “Turn on Verify after page edits.” | The saved preference returns. Check that the trigger is active. |
 
 Codex usually reads `AGENTS.md` and Claude Code reads `CLAUDE.md`. If both assistants already read a shared file, save the rule there. Otherwise, each file has its own setting.
 

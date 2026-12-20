@@ -1,0 +1,27 @@
+{
+  "kind": "standalone",
+  "fixture": true,
+  "style": {
+    "status": "approved",
+    "version": "training-1",
+    "path": "style/standard.css",
+    "cssSha256": "6691fbde551f16dfd8b60de387d528c5ca04910a8d62aabfa1657a1067d4460b",
+    "approval": {
+      "by": "Fictional owner",
+      "at": "2026-12-11T12:00:00Z",
+      "scope": "First table heading on Orders, Returns and Shipments only"
+    },
+    "rules": [
+      {
+        "id": "TABLE-01",
+        "expected": {
+          "font-size": "16px"
+        },
+        "rule": {
+          "selector": "th:first-child"
+        }
+      }
+    ]
+  },
+  "references": {}
+}

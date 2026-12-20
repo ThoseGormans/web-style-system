@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Task editor · Required fields exercise</title>
+<style>
+  :root {
+    --body-size: 18px;
+    --body-family: Arial, sans-serif;
+    --label: #192d45;
+    --text: #192d45;
+    --help: #455970;
+    --border: #65758a;
+    --focus: #055ca8;
+    --error-label: #ac2020;
+    --error-border: #ac2020;
+    --error-text: #ac2020;
+    --page: #eef3f5;
+    --paper: #fff;
+    --edge: #bfd0d7;
+    --action: #185799;
+    --inactive: #47596b;
+    --accent: #12655c;
+  }
+  * { box-sizing: border-box }
+  body {
+    margin: 0;
+    font: var(--body-size)/1.35 var(--body-family);
+    color: var(--text);
+    background: var(--page);
+    overflow-wrap: anywhere;
+  }
+  body.enlarged { --body-size: 36px }
+  main {
+    max-width: 38rem;
+    margin: 1rem auto;
+    padding: clamp(16px, 4vw, 32px);
+    background: var(--paper);
+    border: 1px solid var(--edge);
+    border-radius: 12px;
+  }
+  header { color: var(--accent); font-weight: bold }
+  h1 { margin: .25em 0; font-size: 1.65em; line-height: 1.15 }
+  .field, fieldset { margin: 1em 0; scroll-margin: 8px }
+  fieldset, legend { padding: 0; border: 0; min-inline-size: 0 }
+  .label { display: block; font-weight: bold; color: var(--label) }
+  .control, #save {
+    display: block;
+    width: 100%;
+    border-radius: 6px;
+    font: inherit;
+    color: inherit;
+    background: var(--paper);
+    text-align: left;
+    margin: 6px 0;
+    padding: 9px;
+    border: 1px solid var(--border);
+    min-height: 44px;
+  }
+  textarea { resize: vertical }
+  .help, .control::placeholder { color: var(--help); opacity: 1 }
+  .option { display: flex; gap: .5em; align-items: center; min-height: 44px }
+  input:is([type=radio], [type=checkbox]) { flex: none; width: 1em; height: 1em; font: inherit; margin: 0 }
+  :focus { outline: 2px solid var(--focus); outline-offset: 2px }
+  .error, #failure { color: var(--error-text) }
+  .invalid .label { color: var(--error-label) }
+  .invalid .control { border: 2px solid var(--error-border) }
+  .control.options { padding-block: .25em }
+  #teams { padding: 0; margin: .5em 0; list-style: none; border: 1px solid var(--edge) }
+  #teams li { padding: .6em; cursor: pointer }
+  #teams li.active, #save { color: var(--paper); background: var(--action) }
+  #save { text-align: center; border: 0; margin-top: 1em }
+  #save:disabled { background: var(--inactive) }
+  button:enabled, .option { cursor: pointer }
+  #result { font-weight: bold; color: var(--accent) }
+</style>
+</head>
+<body>
+<main>
+  <header>Required fields · Local exercise</header>
+  <h1>New task</h1>
+  <div class="help">Use fictional details. Drafts and saves exist only in this tab.</div>
+  <form id="form" novalidate autocomplete="off">
+    <div class="field">
+      <label class="label" id="name-label" for="name"><span id="title">Task name</span> <span class="marker" aria-hidden="true">(required)</span></label>
+      <input id="name" class="control" required aria-describedby="name-help">
+      <div id="name-error" class="error" hidden></div>
+      <div id="name-help" class="help">Use a short description.</div>
+    </div>
+    <div class="field">
+      <label class="label" id="date-label" for="date">Due date <span class="marker" aria-hidden="true">(required)</span></label>
+      <input id="date" class="control" required placeholder="Choose a date" aria-describedby="date-help">
+      <div id="date-error" class="error" hidden></div>
+      <div id="date-help" class="help">Use DD/MM/YYYY.</div>
+    </div>
+    <div id="location" hidden>
+      <label class="option"><input id="condition" type="checkbox" disabled> In-person visit</label>
+      <div class="field">
+        <label class="label" id="detail-label" for="detail">Location <span class="marker" aria-hidden="true" hidden>(required)</span></label>
+        <input class="control" id="detail" disabled>
+        <div id="detail-error" class="error" hidden></div>
+      </div>
+    </div>
+    <div id="assign" hidden>
+      <fieldset>
+        <legend class="label" id="choice-label">Priority <span class="marker" aria-hidden="true">(required)</span></legend>
+        <div class="control options">
+          <label class="option"><input type="radio" name="priority" id="choice" value="normal" required disabled> Normal</label>
+          <label class="option"><input type="radio" name="priority" id="other" value="high" disabled> High</label>
+        </div>
+        <div id="choice-error" class="error" hidden></div>
+      </fieldset>
+      <div class="field">
+        <label class="label" for="picker" id="picker-label">Team <span class="marker" aria-hidden="true">(required)</span></label>
+        <button id="picker" type="button" class="control" role="combobox" aria-required="true"
+                aria-expanded="false" aria-controls="teams" aria-labelledby="picker-label" disabled>Choose a team</button>
+        <ul id="teams" role="listbox" aria-labelledby="picker-label" hidden>
+          <li id="studio" role="option" aria-selected="false">Studio</li>
+          <li id="outreach" role="option" aria-selected="false">Outreach</li>
+        </ul>
+        <div id="picker-error" class="error" hidden></div>
+      </div>
+    </div>
+    <div class="field">
+      <label class="label" id="email-label" for="email">Email</label>
+      <input class="control" id="email" type="email">
+      <div id="email-error" class="error" hidden></div>
+    </div>
+    <div class="field">
+      <label class="label" for="notes">Notes</label>
+      <textarea id="notes" class="control" rows="2"></textarea>
+    </div>
+    <label class="option"><input id="attachment" type="checkbox"> Stage sample attachment</label>
+    <div id="failure" tabindex="-1"></div>
+    <button id="save" type="submit">Save</button>
+    <div id="result" role="status"></div>
+  </form>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const form = byId('form');
+const save = byId('save');
+const scenario = new URLSearchParams(location.search || location.hash.slice(1)).get('scenario') || 'basic';
+const locked = scenario === 'denied' || scenario === 'locked';
+const counts = window.counts = {
+  draft: 0, requests: 0, queue: 0, navigate: 0,
+  invalidSubmissions: 0, invalidQueue: 0, duplicates: 0
+};
+
+if (scenario === 'condition' || scenario === 'group') {
+  const panel = byId(scenario === 'condition' ? 'location' : 'assign');
+  panel.hidden = false;
+  for (const control of panel.querySelectorAll('input, button')) control.disabled = false;
+}
+if (scenario === 'long') {
+  document.body.classList.add('enlarged');
+  byId('title').textContent = 'Task name for the annual neighbourhood volunteer programme';
+  byId('name-help').textContent = 'Use a short description that makes the task easy for another volunteer to identify.';
+}
+if (locked) {
+  save.disabled = true;
+  byId('failure').textContent = scenario === 'denied' ? 'You cannot save this task.' : 'A save is already in progress.';
+}
+
+// A select-only combobox keeps DOM focus on its trigger while browsing the options.
+const picker = byId('picker');
+const list = byId('teams');
+const options = [...list.children];
+let selected = -1;
+let active = -1;
+function highlight(index) {
+  active = Math.max(0, Math.min(index, options.length - 1));
+  list.hidden = false;
+  picker.setAttribute('aria-expanded', 'true');
+  picker.setAttribute('aria-activedescendant', options[active].id);
+  options.forEach((option, i) => option.classList.toggle('active', i === active));
+  options[active].scrollIntoView({block: 'nearest'});
+}
+function closePicker() {
+  list.hidden = true;
+  picker.setAttribute('aria-expanded', 'false');
+  picker.removeAttribute('aria-activedescendant');
+}
+function choose(index) {
+  selected = index;
+  options.forEach((option, i) => option.setAttribute('aria-selected', String(i === selected)));
+  picker.textContent = options[selected].textContent;
+  closePicker();
+  picker.dispatchEvent(new Event('input', {bubbles: true}));
+}
+picker.addEventListener('click', () => list.hidden ? highlight(selected) : closePicker());
+picker.addEventListener('blur', closePicker);
+list.addEventListener('mousedown', event => event.preventDefault());
+options.forEach((option, i) => option.addEventListener('click', () => choose(i)));
+picker.addEventListener('keydown', event => {
+  switch (event.key) {
+    case 'ArrowDown': highlight(list.hidden ? selected : active + 1); break;
+    case 'ArrowUp': highlight(list.hidden ? selected : active - 1); break;
+    case 'Home': highlight(0); break;
+    case 'End': highlight(options.length - 1); break;
+    case 'Escape': closePicker(); break;
+    case 'Enter':
+    case ' ': list.hidden ? highlight(selected) : choose(active); break;
+    default: return;
+  }
+  event.preventDefault();
+});
+
+function validDate(value) {
+  if (!/^\d{2}\/\d{2}\/\d{4}$/.test(value)) return false;
+  const [day, month, year] = value.split('/').map(Number);
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
+  return year > 0 && date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
+let rejectedName;
+const rules = {
+  name: value => !value ? 'Enter a task name.' : value === rejectedName ? 'Choose a different task name.' : '',
+  date: value => !value ? 'Choose a due date.' : validDate(value) ? '' : 'Enter a date as DD/MM/YYYY.',
+  detail: value => byId('detail').required && !value ? 'Enter a location.' : '',
+  choice: () => form.elements.priority.value ? '' : 'Choose a priority.',
+  picker: () => selected < 0 ? 'Choose a team.' : '',
+  email: () => byId('email').validity.typeMismatch ? 'Enter a valid email address.' : ''
+};
+function problem(id) {
+  const control = byId(id);
+  return control.disabled ? '' : rules[id](control.value.trim());
+}
+
+function feedback(id, message) {
+  const control = byId(id);
+  const error = byId(id + '-error');
+  const descriptions = new Set((control.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean));
+  error.textContent = message;
+  error.hidden = !message;
+  error.parentElement.classList.toggle('invalid', Boolean(message));
+  if (message) {
+    descriptions.add(error.id);
+    control.setAttribute('aria-invalid', 'true');
+  } else {
+    descriptions.delete(error.id);
+    control.removeAttribute('aria-invalid');
+  }
+  if (descriptions.size) control.setAttribute('aria-describedby', [...descriptions].join(' '));
+  else control.removeAttribute('aria-describedby');
+}
+function expose(id) {
+  const control = byId(id);
+  control.focus({preventScroll: true});
+  control.closest('.field, fieldset').scrollIntoView({block: 'nearest'});
+  // Enlarged text can make the whole field taller than the viewport.
+  if (control.getBoundingClientRect().top < 0 || byId(id + '-error').getBoundingClientRect().bottom > innerHeight) {
+    control.scrollIntoView({block: 'center'});
+  }
+}
+
+// Keep only synthetic state in memory. No storage, uploads, external requests or navigation.
+function snapshot() {
+  return {
+    name: byId('name').value, date: byId('date').value, email: byId('email').value,
+    notes: byId('notes').value, attachment: byId('attachment').checked,
+    visit: byId('condition').checked, location: byId('detail').value,
+    priority: form.elements.priority.value, team: selected
+  };
+}
+let draft;
+form.addEventListener('input', event => {
+  let id = event.target.id;
+  if (id === 'condition') {
+    byId('detail').required = byId('condition').checked;
+    byId('detail-label').querySelector('.marker').hidden = !byId('detail').required;
+    id = 'detail';
+  }
+  if (id === 'other') id = 'choice';
+  if (Object.hasOwn(rules, id) && !byId(id + '-error').hidden) feedback(id, problem(id));
+  draft = snapshot();
+  counts.draft++;
+});
+
+// Count at the local service boundaries, independently of the button's disabled state.
+let reserved = false;
+function submitTask(task) {
+  const queued = scenario === 'queue';
+  if (reserved) counts.duplicates++;
+  reserved = true;
+  if (Object.keys(rules).some(problem)) counts[queued ? 'invalidQueue' : 'invalidSubmissions']++;
+  counts[queued ? 'queue' : 'requests']++;
+  if (scenario === 'server' && rejectedName === undefined) {
+    // A definite rejection allows a corrected request. An uncertain outcome keeps the lock.
+    reserved = false;
+    save.disabled = false;
+    rejectedName = task.name.trim();
+    feedback('name', problem('name'));
+    expose('name');
+  } else if (scenario === 'service') {
+    byId('failure').textContent = 'Save could not be confirmed. Check the task list before trying again.';
+    byId('failure').focus();
+  } else {
+    counts.navigate++;
+    byId('result').textContent = queued ? 'Task queued.' : 'Task saved.';
+  }
+}
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  if (locked || save.disabled) return;
+  let first;
+  for (const id of Object.keys(rules)) {
+    const message = problem(id);
+    feedback(id, message);
+    if (message && !first) first = id;
+  }
+  if (first) {
+    expose(first);
+    return;
+  }
+  save.disabled = true;
+  submitTask(snapshot());
+});
+</script>
+</body>
+</html>

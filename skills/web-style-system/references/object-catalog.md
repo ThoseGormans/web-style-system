@@ -1,6 +1,6 @@
 # Object catalog and page consistency
 
-Read this when gathering or reconciling object evidence for the [four-stage workflow](workflow.md). A requested catalog records roles, measured variants and usage. Part 1 derives a positive style standard/shared stylesheet; Part 2 produces page adjustments; Part 3 records implementation; Part 4 records authorized delivery. Do not force all documents into every stage. Use [consistency.md](consistency.md) for explicit brand, table, header/footer and symmetry rules.
+Read this when gathering or reconciling object evidence for the [four-phase workflow](workflow.md). A requested catalog records roles, measured variants and usage. Phase 1 derives a positive style standard/shared stylesheet; Phase 2 produces page adjustments; Phase 3 records implementation; Phase 4 records authorized delivery. Do not force all documents into every stage. Use [consistency.md](consistency.md) for explicit brand, table, header/footer and symmetry rules.
 
 ## Record every family, including unknowns
 
@@ -31,7 +31,7 @@ Include real application page examples when available: current page screenshot p
 
 ## Outputs and review
 
-When a full catalog/audit is requested, include the complete recorded object list, exact variants, consistency findings, usage, table/graph types, examples, unknowns and pending exceptions in its Markdown/HTML and requested PDF. Do not substitute only selected examples. A Part 1 `STYLE-STANDARD` is a different document: define the selected rules, link the detailed catalog as provenance and demonstrate them through one shared stylesheet. A Part 2 `AFFECTED-PAGES` groups the audit result by page and links rule IDs/style version.
+When a full catalog/audit is requested, include the complete recorded object list, exact variants, consistency findings, usage, table/graph types, examples, unknowns and pending exceptions in its Markdown/HTML and requested PDF. Do not substitute only selected examples. A Phase 1 `STYLE-STANDARD` is a different document: define the selected rules, link the detailed catalog as provenance and demonstrate them through one shared stylesheet. A Phase 2 `AFFECTED-PAGES` groups the audit result by page and links rule IDs/style version.
 
 The renderer writes `OBJECT-CATALOG.md` and `OBJECT-CATALOG.html` when a catalog is present. Use `render-catalog-pdf.py` for an offline PDF if Python with reportlab and Pillow is available; otherwise use the permitted document/browser PDF capability and record the method. Browser printing is a fallback, not a reason to omit the catalog. Copy evidence to its recorded local relative paths, embed images/fonts for offline use, render every completed PDF page and inspect it for clipping, missing images, stale crops and unreadable text. Use fresh revision folders and preserve older reviewed runs.
 

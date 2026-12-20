@@ -2,6 +2,11 @@
 
 # 03 - Implement and compare locally
 
+The assistant checks every [recorded object](../OBJECT-WORKSHEET.md), including repeated buttons.
+Each button needs the approved style, enough space and correct alignment.
+A clipped icon or missing button stays open even when the text size matches.
+The assistant checks kept values and exceptions again. It leaves unapproved changes on hold.
+
 Your assistant makes the fixes you selected. You see each updated page beside the approved reference, with an explanation of what changed and what still needs attention.
 
 ![Preview of the human implementation review](../assets/sample03-preview.png)
@@ -44,7 +49,17 @@ At the end of Phase 3, the assistant checks the project's Verify setting for fut
 
 The assistant runs the build and checks relevant to the changes, distinguishing new failures from pre-existing failures and skipped checks. Raw evidence stays in an ignored working folder. Project documentation includes only reviewed, sanitized material.
 
-Once the selected work is verified locally, the assistant presents the inspected PDF, any remaining gaps and the version you could release. In a guided run, it asks whether to deploy that version and the stated scope to the named testing environment. Work stays queued until you authorize the release under your project's rules.
+## Check readiness for QA
+
+The report stays available even when work cannot move to quality assurance (QA). Check the missing evidence and corrective step first.
+
+> **QA blocked · 0 of 1 selected fixes verified**
+>
+> The updated link has no keyboard focus capture. Record the focused link locally and compare it with the approved reference.
+
+The assistant checks the project’s QA rules and reports any remaining gaps. When the work qualifies, it shows the exact version, full scope and named QA environment. In a guided review, it then asks separately for deployment approval.
+
+Work stays local until you authorize release under your project’s rules. Your visual acceptance remains a separate decision.
 
 ## Cedar Studio sample
 

@@ -1,128 +1,59 @@
-# Your first Web Style System review
+# Keep your design consistent
 
-[Repository home](../README.md) · [Assistant setup](AI-COMPATIBILITY.md) · [Fictional sample reports](examples/cedar-studio/README.md)
-
-If a heading looks right on one page and too small on another, which size should the site use? Web Style System shows you examples from your own pages so you can decide. Your assistant records your choices in the project, prepares the stylesheet and uses the approved version to find pages that need work.
-
-[Start the full review](#start-the-guided-review) · [Update an older copy](#update-an-existing-installation) · [Request Stage 1 only](#2-paste-this-basic-stage-1-prompt)
-
-## 1. Prepare your project and access
-
-1. Install or load the complete skill from Web Style System’s `main` branch. If you already have a copy, follow the update steps below. [Assistant setup](AI-COMPATIBILITY.md#choose-a-loading-method)
-2. Open the website’s repository in your assistant and provide a local or test address you’re authorized to review. If you only have the address, use the basic Stage 1 prompt below. The review will cover what the assistant can see and identify which checks require source access.
-3. Tell the assistant which pages to review, where to find approved brand materials and which pages the test account can’t access. It reads the project instructions and previous approvals. Test any action that changes data in an isolated local environment with disposable records.
-4. If the site requires sign-in, ask the assistant to hand you the browser. Enter your username, password and any verification code on the site, then return control. Keep passwords, cookies and tokens out of chat, screenshots, logs and reports.
-
-If your project uses Azure Key Vault or another secret manager, give the assistant the approved aliases for the account and secret. Use this option only if the authorized integration can pass the secret directly to the sign-in tool without displaying it. If neither the integration nor a browser handoff is available, ask the assistant to mark those pages as blocked. [Key Vault access guidance](https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide#key-vault-access-model-overview)
-
-## Update an existing installation
-
-The folder your assistant loads may be separate from the repository you downloaded. To update the right copy, check its location first.
-
-1. Open a fresh assistant session in your website project and ask, “Which `web-style-system/SKILL.md` are you loading for this project?”
-2. Download or pull Web Style System from `main` and review the files. Commands pinned to `v0.3.1` install an earlier release. Check that your copy includes both guides. [Guided review](../skills/web-style-system/references/guided.md) · [Implementation evidence](../skills/web-style-system/references/implementation-evidence.md)
-3. Move the old skill folder to a backup location outside your assistant’s skill directories. Keep your website’s approved styles, reports and saved reviews in the website project.
-4. Run the bundled installer from the copy you reviewed. Preview the destination with a dry run, then install the whole skill folder. The destination folder must be new. [Installer steps](AI-COMPATIBILITY.md#install-without-replacing-an-existing-skill)
-5. Start another session in your website project and ask, “Show me the path to the loaded skill and its `references/implementation-evidence.md` file.” Check that both open from the new installation.
+[Install or update](INSTALLATION.md) · [See an example](EXAMPLES.md) · [Get help](TROUBLESHOOTING.md)
 
 ## Start the guided review
 
-Paste the prompt into Codex chat and replace `<my authorized test URL>` with your local or test address. In Claude Code, replace `Use $web-style-system` with `/web-style-system`. Other assistants can follow the same request once you load the skill. [Manual loading instructions](AI-COMPATIBILITY.md#assistants-without-a-skill-loader)
+Open the project in your assistant. Say **Start Web Style System.**
 
-```text
-Use $web-style-system to guide me through the complete visual review of this
-project at <my authorized test URL>. Read our project instructions and existing
-brand decisions. Use our approved access process and hand the browser to me
-for sign-in if needed. Keep earlier review folders.
+The assistant finds the project’s pages and shared styles.
+It continues your saved review and keeps your approved choices and exceptions.
+If you ask how it works, the assistant only explains the process.
 
-Show me the complete style PDF and matching stylesheet first, then walk me
-through one visual decision at a time. Explain what each choice changes for
-someone using the site. Keep the wording, icons, meaningful colors and
-workflows. Once I approve a revised package and its next phase, continue in
-this chat. Ask me separately before deploying anything.
-```
+## What you will see
 
-[![Review the style PDF and approve the revised standard, approve selected fixes, then compare the local result before deciding whether to deploy to testing.](assets/guided-owner-workflow.png)](assets/guided-owner-workflow.png)
+| Phase | What you see | Your decision |
+| --- | --- | --- |
+| 1. Choose | Current and proposed designs side by side | Approve the standard and any exceptions. |
+| 2. Check | 1 summary of differences and missing evidence | Select the local fixes you want. |
+| 3. Compare | The approved example beside the local result | Accept the result or request a correction. |
+| 4. Protect | A private dashboard and proposed project instructions | Decide which instructions to install. Authorize any release separately. |
 
-### Phase 1 · Choose the style
+**For example**, your approved heading uses 26 px. A new page uses 14 px.
+The assistant shows both versions, explains the difference and identifies the shared style.
+An approved exception stays in place.
 
-In a writable project, Phase 1 turns on **Verify after page edits** by default. That includes Phase 1-only reviews. The assistant confirms the saved setting or explains why it couldn’t update the project instructions. After you approve the styles, Verify shows each page the assistant edits beside its approved reference. Say “Turn off Verify after page edits” to check pages on demand. Your choice carries over when you restart Phase 1. [Manage page verification](PAGE-VERIFICATION.md#manage-verify-after-page-edits)
-
-Open `STYLE-STANDARD.pdf` to compare the current design with the proposal. The matching stylesheet, `proposed.css`, gives the exact values. Can you tell the main action from the secondary one? Are the wording and icons familiar? Compare text sizes and look at a whole table, including its header, rows and page controls. Check which pages and screen sizes the examples cover. [Sample style PDF](examples/cedar-studio/01-STYLE-STANDARD.pdf)
-
-The assistant walks you through one illustrated choice at a time. You can approve it, ask for a revision or another example, keep an approved exception, or decide later. To review a few at once, say “Show me the next two choices together.” Name each choice and say where it applies, as the owner does in this fictional exchange.
-
-> **Assistant** “D-04. On the invoice form, Save and Cancel have the same fill. In the example, Save stays filled and Cancel has an outline. Both labels keep the reading size and Cancel still closes the form. Approve the outline, adjust it, or defer it?”
->
-> **Owner** “Approve D-04 for invoice forms. Leave dialogs for later.”
-
-Your individual choices go into a revised PDF and stylesheet. Review the version, rules, exceptions and gaps before giving final approval. In a guided review the assistant asks, “Do you approve this version and its stated scope as the visual standard, and approve proceeding directly to Phase 2?”
-
-Approve both to start the audit in the same chat. You can also limit the approval and pause. For example, “Approve this version for invoice forms only. Wait before starting Phase 2.”
-
-### Phase 2 · Choose the fixes
-
-The assistant checks the stylesheet’s digital fingerprint to confirm it’s auditing against the version you approved. Open `PAGE-AUDIT.pdf` to see each issue, where it appears and how the proposed fix would affect someone using the page. `AFFECTED-PAGES.html` and `AFFECTED-PAGES.md` list the findings by page and show what the assistant couldn’t check. A button that passed on one page still needs checking on the others. [Sample audit PDF](examples/cedar-studio/02-PAGE-AUDIT.pdf)
-
-Approve, revise or defer each fix. Check the page names and finding IDs in the revised plan. The assistant asks, “Do you approve these selected fixes and proceeding directly to Phase 3 implementation?” Once you approve both, it reads the handoff and starts work locally.
-
-### Phase 3 · Check the local result
-
-In `IMPLEMENTATION-REVIEW.pdf`, compare the approved reference with the updated page at the same size and in the same state. If Save changed, check whether you can reach it with the keyboard, what a second click does and how you recover from a failed save.
-
-Check how many groups of approved fixes were implemented and which pages and states were verified. The report gives separate counts for tests passed and PDF pages inspected. Review any gaps before deciding whether the page looks and works as intended. [Sample implementation PDF](examples/cedar-studio/03-IMPLEMENTATION-REVIEW.pdf)
-
-At handoff, the assistant confirms the Verify setting for future edits. If the rule is missing and the project allows it, the assistant adds it once. If you turned it off, it stays off.
-
-### Phase 4 · Decide whether to release
-
-The guided review ends with a separate question about deployment. Check that the version, testing environment and full list of changes agree with `AI-RELEASE-PROMPT.md`. You can keep the changes local. If you authorize a release under your project’s rules, `RELEASE-HANDOFF.pdf` records what reached that environment and which checks ran there. [Simulated Cedar Studio release](examples/cedar-studio/04-RELEASE-HANDOFF.pdf)
+If a project rule conflicts, compare both rules. Choose **Keep**, **Replace** or **Defer**.
+Only explicit permission allows replacement. You can continue without releasing your application.
 
 ### Stop, resume or check one page
 
-- Say “Stop” or “Quit” to pause and save your place. You can ask for a progress report while the review is paused. Say “Resume the guided review from the saved checkpoint” to continue.
-- For a one-time check, use `$web-style-system verify` in Codex or `/web-style-system verify` in Claude Code. This leaves your automatic Verify setting as you chose it.
+- Say **Stop** to pause the review.
+- Say **Resume** to continue from the saved decision.
+- Say **Check this page** for a single review.
+- Say **Turn off Verify after page edits** to keep checks on demand.
 
-## 2. Paste this basic Stage 1 prompt
+### When your updates are ready
 
-Use this prompt when you have only a website address and want to stop after the style proposal. Replace the fictional `https://xxx.cedarstudio.xxx` with the address you’re authorized to review. In Claude Code, use `/web-style-system Stage 1 only.` as the first line.
+Use **Open design dashboard** to see what changed and what needs attention.
+[Review a difference](process/04-release.md#see-the-exact-difference) or [check the release](REVIEW-EXAMPLES.md#when-your-updates-are-ready).
 
-```text
-Use $web-style-system for Stage 1 only.
-Review my authorized website at https://xxx.cedarstudio.xxx.
-I have URL-only access. Use the approved test account process. Hand me the
-browser to sign in, or use our approved secret-manager integration.
-Use the visible pages and provided brand material to propose our colors, text
-sizes, buttons, links and tables. Show real examples at comparable sizes.
-Tell me which pages and states you saw and which source checks are missing.
-Keep the site read-only. Give me direct links to the versioned STYLE-STANDARD.pdf
-and matching proposed.css. Stop after presenting the proposal for my review.
-```
+<a id="1-prepare-your-project-and-access"></a>
 
-### Expanded Stage 1 prompt
+## Prepare your project and access
 
-Use this version when the assistant can read the website’s source code. You can narrow the review by naming the pages and states you want it to inspect. [Detailed Phase 1 guide](../skills/web-style-system/references/phase-one-source-and-visual.md)
+Use a test copy and an authorized test account. Sign in yourself when the assistant hands you control.
+Keep passwords, access tokens and sign-in codes out of chat.
 
-```text
-Use $web-style-system for Stage 1 only in this website repository.
-Use our authorized local or test site at <my authorized test URL> and our
-approved sign-in process. Preserve existing work, branding and past reviews.
-Trace the source and inspect the in-scope rendered pages and states on mobile
-and desktop. Account separately for public pages, sign-in, signed-in pages,
-emails, print and generated PDFs. Explain any missing coverage.
-Propose the theme with actual controls, heading and body roles, colors, table
-families, pagination, forms, cards, images, headers and footers. Show the same
-component and data before and after. Keep wording, icons and workflows.
-Give me the versioned STYLE-STANDARD.pdf, matching proposed.css, decision
-register and draft AI-AUDIT-PROMPT.md. Explain the choices and stop in Phase 1.
-```
+## Update an existing installation
 
-## If you request later phases separately
+[Update your project copy](INSTALLATION.md#update-a-project-copy) from the reviewed checkout.
+Keep your saved review files in place.
 
-If you stopped at the end of a phase, you can request the next one in a new message. Point the assistant to your project’s review files and fill in the version, scope and IDs. Older handoff files may begin with `CODEX-` instead of `AI-`. [Detailed process guide](README.md)
+<a id="2-paste-this-basic-phase-1-prompt"></a>
 
-| When you are ready | Example request |
-| --- | --- |
-| Audit an approved style | “Run Phase 2 only using our recorded approval for version **[version]** and its `AI-AUDIT-PROMPT.md`. Audit **[pages and states]**. Show me the PDF, affected pages and open findings. Stop before implementation.” |
-| Implement selected fixes | “I approve implementing **[finding IDs and pages]** locally under **[reviewed plan and version]**. Use `AI-HANDOFF.md`, test the selected changes, and show me the comparison PDF. Stop before deployment.” |
-| Release a reviewed version | “Deploy **[exact reviewed version]** with **[complete authorized scope]** to **[named testing environment]** under this project's release rules. Verify the version and destination and give me the release report.” |
+## Request Phase 1 only
+
+> Define my design standards only. Show the current and proposed designs together. Preserve my approved exceptions.
+
+[More examples and limited reviews](REVIEW-EXAMPLES.md) · [Compare pages, reports and emails](process/04-release.md)

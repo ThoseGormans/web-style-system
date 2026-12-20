@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
+import fs from 'node:fs/promises';
+import { syncBuiltinESMExports } from 'node:module';
 import { chmod, mkdir, mkdtemp, readFile, readdir, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -216,6 +218,45 @@ test('read-only project instructions support status and preserve their contents 
   } finally {
     await chmod(dest,0o600);
   }
+});
+
+test('status refuses a different instruction file substituted after inspection', async t => {
+  const options = await fixture(t);
+  const target = path.join(options.project, options.file);
+  const saved = target + '.saved';
+  await writeFile(target, off);
+  const inspect = fs.lstat;
+  let replaced = false;
+  const lookup = t.mock.method(fs, 'lstat', async (name, ...args) => {
+    const info = await inspect(name, ...args);
+    if (name === target && !replaced) {
+      replaced = true;
+      await fs.rename(target, saved);
+      await writeFile(target, 'Different instructions');
+    }
+    return info;
+  });
+  syncBuiltinESMExports();
+  try {
+    await assert.rejects(configureProjectVerify('status', options), /changed/i);
+  } finally {
+    lookup.mock.restore();
+    syncBuiltinESMExports();
+  }
+  assert.equal(replaced, true);
+  assert.equal(await readFile(saved, 'utf8'), off);
+  assert.equal(await readFile(target, 'utf8'), 'Different instructions');
+});
+
+test('status and activation refuse hard-linked instructions', async t => {
+  const options = await fixture(t);
+  const target = path.join(options.project, options.file);
+  await writeFile(target, off);
+  await fs.link(target, target + '.copy');
+  for (const action of ['status', 'activate']) {
+    await assert.rejects(configureProjectVerify(action, options), /without links/);
+  }
+  assert.equal(await readFile(target, 'utf8'), off);
 });
 
 test('an active writer prevents a competing instruction update',async t => {

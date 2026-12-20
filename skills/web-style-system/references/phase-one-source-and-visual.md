@@ -6,9 +6,11 @@ Use this procedure when defining a site-wide theme with access to the applicatio
 
 Read the project's instructions, designated branch, approved brand references and prior decisions. Record the revision and any queued work relevant to the render. Preserve the working tree, index and previous runs. Give this proposal a fresh version and run ID. Use the project's document paths or `docs/web-style-system/style-packs/<version>/` for reviewed artifacts and ignored `.local/web-style-system/<run-id>/` for private evidence.
 
-At kickoff, initialize the worksheet using the [project command below](#build-and-check-the-worksheet). It saves the [Verify after edits setting](verify.md#turn-on-verify-after-edits) before review begins and honors a prior opt-out. Report the actual setting or the reason it could not be saved. The owner can start either a standalone or guided Phase 1 with a single request.
+At kickoff, initialize the worksheet using the [project command below](#build-and-check-the-worksheet). In audit-only mode pass --audit-only and keep application files untouched. Otherwise, where authorized, it saves the [Verify after edits setting](verify.md#turn-on-verify-after-edits) before review begins and honors a prior opt-out. Report the actual setting or the reason it could not be saved. The owner can start either a standalone or guided Phase 1 with a single request.
 
 Record the requested breadth separately from the permitted CSS properties. Full discovery can support a typography-only proposal. An explicitly scoped review or URL-only starter can cover representative views. For a full request with missing source, roles, fixtures or renderer access, keep the original scope and record the gaps. Never silently apply a page cap from an earlier run.
+
+Reconcile the [independent ledger](discovery-ledger.md) first. Scan-and-recommend requests default to full scope including read-only reviews. Make no inference about completeness from historic totals or illustrated choices.
 
 ### 2. Map the presentation source
 
@@ -62,7 +64,11 @@ For Phase 1 only, present the standard for explicit selection and finish at the 
 Run these commands from the installed skill folder with Python 3.11 or later. Replace `PROJECT_ROOT` with the target repository path, `WORK` with its ignored working directory and `PACKS` with its reviewed style-pack directory. Choose the actual owner, project name, version and scope. Supply the project-relative instruction file the assistant reads. The example uses Codex's `AGENTS.md`. For the complete guided process add `--guided`. Omit both project setup flags for URL-only reviews, requests prohibiting instruction writes, or an existing instruction requiring manual checks. For a disposable demonstration also pass `--mode fictional`. The helper reads local evidence supplied by the reviewer.
 
 ```text
-python scripts/stage1.py init --project "Example project" --project-root PROJECT_ROOT --instruction-file AGENTS.md --owner "Design owner" --version v1 --scope full --out WORK/worksheet.json
+python scripts/stage1.py init --project "Example project" --project-root PROJECT_ROOT --instruction-file AGENTS.md --owner "Design owner" --version v1 --scope full --out WORK/start.json
+# Complete start.discovery.json independently. For audit-only add --audit-only to init.
+python scripts/stage1.py inventory WORK/start.json --ledger start.discovery.json --out WORK/worksheet.json
+# Save measurements in fresh private snapshots. Recheck each completed batch.
+python scripts/stage1.py progress WORK/worksheet.json
 python scripts/stage1.py css WORK/worksheet.json --out WORK/preview.css
 python scripts/stage1.py check WORK/worksheet.json
 python scripts/stage1.py build WORK/worksheet.json --packs PACKS
@@ -79,6 +85,12 @@ python scripts/stage1.py verify WORK/worksheet.json --packs PACKS --inspection W
    ```
 
    Record exceptions as `exception: {name, reason}`. Existing approved rules carry `status: "Approved"` and an `approval` reference. Observed rules describe an existing appearance. Print or native bindings may use `binding: "native"` with their real property names. Date, time and money examples carry `example: {input, context, display}`. Context identifies locale and applicable zone or currency. Each matched capture supplies the observed `displayText`.
+
+   For a format-only control color, add `"controlColorScope":{"selector":".save:enabled","state":"enabled","properties":["background-color"]}` to that rule. Use 1 existing action selector with its applicable state. Match the rule selector and both capture states exactly. Include the button role or `actionable` topic and the corresponding `interaction`. Use `button-disabled` for a disabled button. List exactly the `background-color` and/or `border-color` properties present in the rule. Verify the actual selector targets only that action and state. A scope record does not grant approval.
+
+   A base selector such as `.save` can identify the captured action. Explicit state selectors must match the interaction, including simple `:not()` conditions. Use `[aria-disabled="true"]` or `[aria-disabled="false"]` because `[aria-disabled]` matches both values.
+
+   New previews and revisions emit only the variables their CSS uses. New packages use `stage1-build/4`. Each build checks the [object worksheet](object-inventory.md) against its manifest and saved hash. Verification uses the original CSS rules for older packages after checking their recorded hashes. Preserve the original package and create a new version for any change.
 
 2. **Render both sides before running `check`.** Load the exact preview CSS into the isolated application renderer. Retain its printed SHA-256. Use the [atlas sheet and callout fields](workflow.md#annotated-visual-atlas-pdf-helper). A pair contains a Proposed sheet and its Current `reference`. Record the same page, state, viewport, renderer, engine, fixture, user role, theme, scroll and crop context on both. Use each side's own measured bounds. Record legitimate visual differences in sheet/reference notes. For a missing counterpart use a single sheet and `comparisonGap` explaining why. Rejected captures belong in gap records.
 

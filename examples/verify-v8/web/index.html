@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Maintenance · Fictional exercise</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<main>
+  <header><strong>Maintenance</strong><span>Fictional exercise</span></header>
+  <section id="request" hidden>
+    <h1>New maintenance request</h1>
+    <p>Describe the work that needs attention.</p>
+    <form novalidate>
+      <label for="title">Title (required)</label>
+      <input id="title" required maxlength="100">
+      <p id="title-error" class="error" hidden>Enter a title.</p>
+      <label for="location">Location (required)</label>
+      <select id="location" required>
+        <option value="">Choose</option>
+        <option>North workshop</option>
+        <option>South workshop</option>
+      </select>
+      <p id="location-error" class="error" hidden>Choose a location.</p>
+      <label for="description">Description</label>
+      <textarea id="description" rows="3" maxlength="400"></textarea>
+      <div class="actions">
+        <a id="cancel" href="?view=list">Cancel</a>
+        <button id="save">Save</button>
+      </div>
+    </form>
+    <p id="feedback" role="status"></p>
+    <button id="recover" hidden>Check result</button>
+    <details>
+      <summary>Fictional test controls</summary>
+      <label for="attachment">Sample attachment</label>
+      <select id="attachment">
+        <option value="">None</option>
+        <option>Bracket.pdf</option>
+        <option>Broken.pdf</option>
+      </select>
+      <p id="file-error" class="error" role="alert" hidden>File unavailable. Choose another sample.</p>
+      <button id="remove">Remove attachment</button>
+    </details>
+  </section>
+  <section id="list" hidden>
+    <h1>Documents</h1>
+    <div class="filters">
+      <div><label for="query">Search documents</label><input id="query" type="search" maxlength="100"></div>
+      <div><label for="filter">Location</label><select id="filter"><option value="">All</option>
+        <option>North workshop</option><option>South workshop</option></select></div>
+      <div><label for="sort">Sort by</label><select id="sort"><option>ID</option><option>Name</option></select></div>
+    </div>
+    <p id="range" role="status"></p>
+    <ol id="records"></ol>
+    <nav class="actions" aria-label="Documents">
+      <button id="previous">Previous</button><button id="next">Next</button>
+    </nav>
+    <a href="?view=request">New request</a>
+  </section>
+  <section id="cards" hidden>
+    <a id="back" href="?view=list">Back to documents</a>
+    <h1>Document details</h1>
+    <article>
+      <h2 id="name"></h2>
+      <p class="metadata"><time datetime="2026-12-12">12 Dec 2026</time><span id="kind"></span></p>
+      <p id="workshop"></p>
+    </article>
+    <button id="delete" class="danger">Delete document</button>
+    <dialog aria-labelledby="question">
+      <h2 id="question">Delete this document?</h2>
+      <p id="subject"></p>
+      <form method="dialog" class="actions">
+        <button id="keep" autofocus value="keep">Cancel</button>
+        <button class="danger" value="delete">Delete</button>
+      </form>
+    </dialog>
+  </section>
+</main>
+</body>
+</html>

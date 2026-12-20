@@ -124,3 +124,201 @@ test('a retained finding preserves its existing exception and owner scope in bot
   assert.match(renderPageAudit(audit).handoff, /Keep the approved exception within Compact print table captions/);
 });
 test('evidence file verification detects missing paths and keeps resources inside the record folder',async()=>{const root=await mkdtemp(path.join(os.tmpdir(),'page-audit-'));try{const d=completed();assert.ok((await validateEvidenceFiles(d,root)).some(e=>e.includes('Missing/outside')));d.findings[0].evidence[0].path='source.txt';d.pages[0].checks[0].evidence[0].path='source.txt';await writeFile(path.join(root,'source.txt'),'Sanitized fixture evidence');assert.deepEqual(await validateEvidenceFiles(d,root),[]);}finally{await rm(root,{recursive:true,force:true});}});
+
+test('a duplicated viewport cannot double the check target', () => {
+  const data = completed();
+  data.scope.viewports.push({height:844, width:390});
+  assert.match(validatePageAudit(data).join('\n'), /duplicate viewport/i);
+  assert.throws(() => renderPageAudit(data), /duplicate viewport/i);
+});
+
+test('every cited check links back even when another state of that page links correctly', () => {
+  const data = completed();
+  const page = data.pages[0];
+  page.expectedStates.push('open');
+  const second = {...structuredClone(page.checks[0]), state:'open', id:'C-OPEN', findingIds:[]};
+  page.checks.push(second);
+  data.findings[0].checkIds.push(second.id);
+  assert.match(validatePageAudit(data).join('\n'), /F-001.*C-OPEN/);
+  second.findingIds.push('F-001');
+  assert.deepEqual(validatePageAudit(data), []);
+  data.scope.roles.push('manager');
+  page.roles.push('manager');
+  page.checks.push(...page.checks.map(c => ({...c, role:'manager', id:c.id+'-M', findingIds:[]})));
+  assert.deepEqual(validatePageAudit(data), []);
+  assert.equal(summarizePageAudit(data).reviewedChecks, 4);
+});
+
+test('scoped counts distinguish excluded, partial, blocked and missing checks in every report', () => {
+  const d = completed(), page = d.pages[0];
+  d.run.status = 'complete-with-gaps';
+  page.disposition = 'partially-reviewed';
+  page.reason = 'Other states remain open.';
+  page.expectedStates.push('dialog','blocked','pending','out');
+  const partial = structuredClone(page.checks[0]);
+  partial.coverage.text = {status:'partial',discovered:5,inspected:1,reason:'More text.'};
+  page.checks.push({...partial,id:'dialog',state:'dialog',findingIds:[]});
+  for (const [state,disposition] of [['blocked','blocked'],['out','excluded']]) {
+    page.checks.push({...partial, state, disposition, id:state, reason:'Fixture scope.', findingIds:[]});
+  }
+  d.pages.push({...page,id:'other',route:'/other',checks:[],disposition:'excluded',reason:'Owner excluded this page.'});
+  const {summary:s,markdown,html,handoff} = renderPageAudit(d);
+  assert.deepEqual([s.reviewedChecks,s.expectedChecks,s.partialChecks,s.blockedChecks,
+    s.uninspectedChecks,s.excludedChecks,s.openDecisions], [1,4,1,1,1,6,1]);
+  for (const output of [markdown,html,handoff,renderPageAudit({...d,inventoryReconciliation:[]}).handoff]) {
+    assert.match(output,/Checks reviewed: 1\/4/);
+    assert.match(output,/Partial checks: 1/);
+    assert.match(output,/Excluded checks: 6/);
+  }
+});
+
+const cedar = async () => JSON.parse(await readFile(
+  new URL('../docs/examples/cedar-studio/owner-review/page-audit.json', import.meta.url), 'utf8'));
+
+test('F-06 leads the report with the same choice and linked comparison in both owner views', async () => {
+  const d = await cedar();
+  const f = d.findings[0];
+  const {html,markdown,handoff,summary} = renderPageAudit(d);
+  assert.equal(summary.firstFindingId,'F-06');
+  for (const output of [html,markdown]) {
+    const intro = output.slice(0,output.indexOf('Governing rules')).replaceAll('\\','');
+    for (const text of ['F-06','LINK-01',f.impact,f.scope,f.recommendation,summary.nextAction,
+                        f.comparison.current, f.comparison.reference]) assert.ok(intro.includes(text),text);
+    assert.ok(intro.indexOf(f.comparison.current)<intro.indexOf(f.comparison.reference));
+    assert.doesNotMatch(output.replaceAll('\\',''),/\{"font-size"/);
+  }
+  assert.match(html, /alt="Current/);
+  assert.equal(JSON.parse(handoff.match(/```json\n([\s\S]*?)\n```/)[1]).findings[0].scope,f.scope);
+});
+
+test('missing comparisons stay open and unsafe or mismatched comparison paths are rejected',async () => {
+  const d=await cedar();
+  const f=d.findings[0];
+  for(const update of [{reference:'../unsafe.png'},{current:'other.png'},
+    {current:f.comparison.reference},{context:{...f.comparison.context,state:'empty'}},
+    {focusBounds:{x:300,y:0,width:120,height:22}}]) {
+    const changed=structuredClone(d);
+    Object.assign(changed.findings[0].comparison,update);
+    assert.throws(()=>renderPageAudit(changed), /comparison/i);
+  }
+  f.comparison={gap:'Reference is missing.'};
+  const out=renderPageAudit(d);
+  assert.equal(out.summary.firstFindingId,null);
+  assert.match(out.html,/Reference is missing/);
+  assert.doesNotMatch(out.html,/<img\b/);
+  delete f.comparison;
+  assert.match(renderPageAudit(d).summary.nextAction,/missing evidence/);
+});
+
+test('the next action respects scope and existing decisions',async()=>{
+  assert.match(summarizePageAudit(prepared()).nextAction,/inspection/);
+  const d=completed();
+  d.findings=[];d.pages[0].checks[0].findingIds=[];d.pages[0].disposition='reviewed-no-change';
+  assert.match(renderPageAudit(d).summary.nextAction,/No fixes/);
+  d.run.status='in-progress';
+  assert.match(renderPageAudit(d).summary.nextAction,/remaining checks/);
+  const final=await cedar();
+  final.run.status='complete-with-gaps';
+  final.findings[0].recommendationStatus='deferred';
+  final.findings[0].recommendationDecision={by:'Fictional owner',at:final.run.createdAt,scope:'Project names'};
+  const result=renderPageAudit(final);
+  assert.equal(result.summary.openDecisions,0);
+  assert.doesNotMatch(result.html,/Select this fix/);
+});
+
+test('the per-page handoff uses the same reviewed count as the total for a partial page',async()=>{
+  const {handoff,summary}=renderPageAudit(await cedar());
+  const payload=JSON.parse(handoff.match(/```json\n([\s\S]*?)\n```/)[1]);
+  assert.equal(payload.pages[0].reviewedChecks,summary.reviewedChecks);
+});
+
+test('guided decisions keep their saved ID, terms, members and exact owner scope',async()=>{
+  const d=await cedar(), f=d.findings[0];
+  d.findings.push({...structuredClone(f),id:'F-07',priority:'high'});
+  d.pages[0].checks[0].findingIds.push('F-07');
+  d.inventoryReconciliation=[];
+  const group={id:'D-4',terms:'Use green links for both names.',members:['F-06','F-07'],scope:'Mobile only'};
+  d.decisionHistory={schemaVersion:'guided-decisions/2',phase:2,items:[{...group,choice:'pending'}],history:[]};
+  const {markdown,html,handoff,summary}=renderPageAudit(d);
+  assert.equal(summary.openDecisions,1);
+  assert.deepEqual(summary.firstDecision,group);
+  for (const body of [markdown,html,handoff]) {
+    for (const value of [group.id,group.terms,group.scope]) assert.ok(body.replaceAll('\\','').includes(value),value);
+  }
+  assert.match(handoff,/project QA rules/);
+  for(const each of d.findings){
+    each.recommendationStatus='deferred';
+    each.recommendationDecision={by:'Owner',at:d.run.createdAt,scope:'Phones below 400 px'};
+  }
+  d.decisionHistory.items[0].choice='deferred';
+  const later=renderPageAudit(d);
+  assert.equal(later.summary.openDecisions,0);
+  assert.match(later.handoff,/Phones below 400 px/);
+  assert.match(later.html,/Phones below 400 px/);
+});
+
+test('an owner may select a candidate for review or keep an approved exception',async()=>{
+  const d=await cedar(), f=d.findings[0];
+  assert.match(renderPageAudit(d).summary.nextAction,/confirm.*before implementation/i);
+  f.classification='exception';
+  f.exceptionApproval={by:'Owner',at:d.run.createdAt,scope:'Project pages'};
+  assert.match(renderPageAudit(d).summary.nextAction,/keep.*exception/i);
+});
+
+test('a gap in a group holds that decision and identifies its missing member', async()=>{
+  const d=await cedar(), f=d.findings[0];
+  d.findings.push({...structuredClone(f),id:'F-07',comparison:{gap:'Missing second image.'}});
+  d.pages[0].checks[0].findingIds.push('F-07');
+  const item={id:'D-4',terms:'Use green links.',members:['F-06','F-07'],scope:'Mobile',choice:'pending'};
+  d.decisionHistory={schemaVersion:'guided-decisions/2',phase:2,items:[item],history:[]};
+  const result=renderPageAudit(d);
+  assert.equal(result.summary.firstDecision.id,'D-4');
+  assert.equal(result.summary.gapFindingId,'F-07');
+  assert.match(result.html,/D-4.*F-07.*Missing second image/s);
+  assert.doesNotMatch(result.html,/<img\b/);
+  item.members.push('F-07');
+  assert.throws(()=>renderPageAudit(d),/decision member/);
+});
+
+test('a separate report directory has the referenced images and never overwrites evidence',async t=>{
+  const root=await mkdtemp(path.join(os.tmpdir(),'wss-output-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const d=await cedar(), out=path.join(root,'fresh');
+  const pair=d.findings[0].comparison;
+  for(const file of [pair.current,pair.reference]) await writeFile(path.join(root,file),file);
+  await writePageAudit(d,out,root);
+  assert.equal(await readFile(path.join(out,pair.reference),'utf8'),pair.reference);
+  const other=await mkdtemp(path.join(root,'occupied-'));
+  await writeFile(path.join(other,pair.reference),'earlier');
+  await assert.rejects(writePageAudit(d,other,root),/exists/);
+  assert.equal(await readFile(path.join(other,pair.reference),'utf8'),'earlier');
+  await assert.rejects(readFile(path.join(other,'AFFECTED-PAGES.html')),/ENOENT/);
+});
+test('required-field handoff retains scoped evidence without treating claims as permissions',()=>{
+  const d=completed();
+  const rf={states:'Incomplete Save',owner:'Forms',approved:'border-color only',prohibited:'validation',
+    rules:['RF-19'],cases:['AC-02'],reproduction:'Save blank.\n<script>unsafe</script>'};
+  d.findings[0].requiredFields=rf;
+  assert.deepEqual(validatePageAudit(d),[]);
+  const handoff=renderPageAudit(d).handoff;
+  assert.match(handoff,/CSS approval excludes/);
+  assert.ok(!handoff.includes('<script>'));
+  assert.deepEqual(JSON.parse(handoff.match(/\x60{3}json\n([\s\S]*?)\n\x60{3}/)[1]).findings[0].requiredFields,rf);
+  for(const change of [{rules:['RF-34']},{cases:[['AC-02']]},{cases:['AC-13']},{owner:''},{input:'private'}]){
+    d.findings[0].requiredFields={...rf,...change};
+    assert.ok(validatePageAudit(d).some(message=>message.includes('required-field')));
+  }
+});
+
+test('new audit handoffs keep the full review private and ask once after all available checks', () => {
+  const guided = completed();
+  guided.inventoryReconciliation = [];
+  for (const d of [prepared(), completed(), guided]) {
+    const {handoff} = renderPageAudit(d);
+    assert.match(handoff, /all available read-only checks/);
+    assert.match(handoff, /one summary/i);
+    assert.match(handoff, /explicit Phase 3 approval/i);
+    assert.match(handoff, /phase2-summary.md/);
+    assert.doesNotMatch(handoff, /one correction|Select this fix|every permission separately/);
+  }
+});

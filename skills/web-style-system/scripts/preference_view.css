@@ -1,0 +1,22 @@
+body { font-size:16px }
+main,header div { max-width:860px }
+header div { gap:16px }
+main { display:grid; gap:16px; grid-template-columns:minmax(0,1fr) }
+h2,h3 { margin:6px 0 }
+h2 { margin-top:0 }
+.notice { background:#fff4de;color:#713900;border-left:4px solid #aa5900;padding:12px }
+.pair,.stats { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 }
+.stats { margin:0 }
+figure { margin:0;padding:12px;background:#f2f5f5;border-radius:8px }
+figure:last-child { background:#e2f4ef }
+figcaption { font-weight:700;color:#005e54;margin-bottom:8px }
+img,progress { display:block;width:100%;accent-color:#00776b }
+progress { margin:12px 0 }
+button { max-width:100% }
+#approve { background:#005e54;color:white }
+button:disabled { background:#e4e9e9!important;color:#3d5256!important;cursor:default }
+[role=status]:not(:empty) { background:#ddf2ed;padding:12px }
+details { padding-block:4px }
+details[open] { padding-bottom:14px }
+details h3 { margin-top:16px }
+@media(max-width:620px) { .pair { grid-template-columns:minmax(0,1fr) } }

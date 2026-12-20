@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head><meta charset="utf-8"><title>Fictional packing review</title></head>
+<body>
+<header><h1>Warehouse</h1></header>
+<nav><a href="#list">Orders</a></nav>
+<main>
+<article id="list">
+<h2>Dispatch</h2>
+<section><h3>Awaiting review</h3>
+<details><summary>Shipping terms</summary>Morning deliveries</details>
+<button type="button">Prepare</button>
+<ul><li>Pack</li></ul>
+<table><tr><th>Items</th></tr><tr><td>1</td></tr></table>
+<form><label>Packages<input type="number"></label><textarea aria-label="Instructions"></textarea></form>
+<output>Ready</output><div role="alert">Update required</div>
+<progress value="1" max="2"></progress>
+<dialog>Review</dialog>
+<figure><img alt="Crate"></figure>
+<time datetime="2026-01-05">5 January</time>
+<data value="12">Twelve</data>
+<iframe title="Print" sandbox></iframe>
+<task-panel>Unmapped</task-panel>
+<div role="button" aria-expanded="false">Location</div>
+<div role="tab">Unrecognized tab</div>
+</section></article></main>
+<footer>Fictional warehouse</footer>
+</body></html>

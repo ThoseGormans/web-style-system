@@ -1,0 +1,298 @@
+"""Private Phase 3 evidence, a short owner review and a separate Phase 4 invitation."""
+
+from html import escape
+from pathlib import Path
+import re
+from urllib.parse import quote
+
+from implementation_evidence import checked_file, require
+from phase2_review import digest, plain
+from worksheet_io import read_json
+
+ACCEPT = "I approve the Phase 3 result. Explain Phase 4 and wait for my separate permission."
+RECHECK = ("Resume the outstanding local checks. Correct only approved items and retest them. "
+           "Preserve my previous choices. Do not commit, push, merge or deploy.")
+PREPARE = ("I authorize Phase 4 preparation only. Check the approved result and explain any remaining limits. "
+           "Do not commit, push, merge or deploy.")
+
+
+def prompt(words):
+    return "\n\n**Copy to continue**\n\n~~~\n" + words + "\n~~~"
+
+
+def candidate(state):
+    return digest([state["owner"], state["approvals"], state["final"], state.get("correctionIds"),
+                   state.get("handoffContext"), state.get("discovery", {}).get("auditOnly")])
+
+
+def accepted(state):
+    report = state["final"]
+    saved = state.get("acceptedImplementation")
+    if saved:
+        return saved["candidate"] == candidate(state)
+    # Prior named acceptance is reusable only for its exact verified source and scope.
+    receipt = report.get("coverage", {}).get("ownerAcceptance", {})
+    return (receipt.get("status") == "accepted" and receipt.get("by") == state["owner"]
+            and receipt.get("scope") == report["descriptor"]["releaseScope"]
+            and receipt.get("sourceSha256") == report.get("sourceSha256")
+            and all(receipt.get(k) for k in ("sourceSha256","at","messageRef")))
+
+
+def questions(rows):
+    require(isinstance(rows, list) and rows, "Group outstanding factual questions in one review.")
+    seen = set()
+    result = ["**One detail to check**" if len(rows) == 1 else "**Please answer these questions together**", ""]
+    for i, item in enumerate(rows, 1):
+        q = item.get("question")
+        require(isinstance(q,str) and q.endswith("?") and plain(q[:-1],limit=125)
+                and not re.search(r"\b(approv\w*|accept\w*|authoriz\w*|proceed|continue|deploy\w*|phase)\b",q,re.I)
+                and set(item) <= {"question","example"} and q.casefold() not in seen,
+                "Ask only distinct unresolved facts. Keep earlier approvals closed.")
+        seen.add(q.casefold())
+        result.append(f"{i}. {q}")
+        if "example" in item:
+            require(plain(item["example"],limit=90), "Use a simple example without technical references.")
+            result.append("   " + item["example"])
+    return "\n".join(result)
+
+
+def name(state, key):
+    finding = state["approvals"]["2"]["selection"][key]["finding"]
+    rule = state["approvals"]["1"]["selection"].get(finding.get("ruleId"), {})
+    return plain(finding.get("object")) or plain(rule.get("name"), "the approved style")
+
+
+def photo(root, report, pair, side):
+    name = pair[side]
+    receipt = report["artifacts"]["evidence:" + name]
+    require(receipt["path"] == name and name in report["items"][pair["findingId"]]["visualEvidence"],
+            "A comparison must use the verified captures for this item.")
+    path = checked_file(root,receipt)
+    require(path.suffix.lower() in {".png",".jpeg",".jpg",".webp"}, "Use a local capture.")
+    # Chat hosts can attach these same local images without uploading the internal report.
+    if path.is_relative_to(Path("/workspace")) or path.is_relative_to(Path("/mnt/data")):
+        return "sandbox:" + path.as_posix()
+    return quote(path.as_posix(), safe="/:")
+
+
+def comparisons(root, report, ids):
+    """Take at most two distinct items from the already inspected, measured comparisons."""
+    if not ids:
+        return []
+    files = report["artifacts"]
+    model = read_json(checked_file(root, files["build"]))
+    inspected = {(p["findingId"], p["checkId"]) for p in report["pdfComparisons"]}
+    available = {}
+    for pair in model["captions"]:
+        key = pair["findingId"]
+        if key in ids and (key,pair["checkId"]) in inspected:
+            available.setdefault(key,pair)
+    require(set(ids) == set(available), "Restore missing inspected visual pairs before review.")
+    rows = []
+    for key in ids[:2]:
+        pair = available[key]
+        require(pair["reference"] != pair["actual"], "Use two separate comparison images.")
+        rows.append((key,photo(root,report,pair,"reference"),photo(root,report,pair,"actual")))
+    return rows
+
+
+def object_summary(review):
+    """Show every open worksheet row in one disclosure. Retain earlier previews."""
+    keys = ("total","verified","open","kept","exceptions","buttons","buttonsVerified","buttonsOpen")
+    if (not isinstance(review,dict) or any(type(review.get(k)) is not int or not 0 <= review[k] < 2**53 for k in keys)
+            or any(review[k] > review["total"] for k in ("verified","open","kept","exceptions","buttons"))
+            or max(review["buttonsVerified"],review["buttonsOpen"]) > review["buttons"]):
+        return ["", "**Object and button counts are unverified.** Check the recorded evidence."], True
+
+    def unit(n, label):
+        return f"{n} {label}" + ("" if n == 1 else "s")
+
+    buttons = (f"{review['buttonsVerified']} of {unit(review['buttons'],'button')} verified"
+               if review["buttons"] else "No buttons recorded")
+    objects = (f"{review['verified']} of {unit(review['total'],'object')} verified"
+               if review["total"] else "No objects recorded")
+    lines = ["", f"**{buttons}** · {unit(review['buttonsOpen'],'button')} unverified",
+             "", f"{objects} · {review['open']} open",
+             "", f"Kept current style · {review['kept']} · Approved exceptions · {review['exceptions']}"]
+    partial = review.get("scopeKnown") is not True
+    if partial:
+        lines.extend(["", "**Partial coverage.** Page coverage still needs evidence."])
+    samples = review.get("openRows")
+    if not isinstance(samples,list):
+        examples = review.get("examples")
+        samples = examples[:3] if isinstance(examples,list) else []
+    rows = [row for row in samples if isinstance(row,dict)]
+    if rows:
+        def cell(value):
+            label = " ".join(value.split()) if isinstance(value,str) else ""
+            return "<td>" + escape(label or "Unknown") + "</td>"
+
+        lines.extend(["", "<details><summary>Object and style IDs</summary>",
+                      "<table><thead><tr><th>Page</th><th>Object ID</th><th>Style ID</th>"
+                      "<th>State</th><th>Result</th></tr></thead><tbody>"])
+        for row in rows:
+            cells = (cell(row.get(key)) for key in ("page","objectId","styleId","state","status"))
+            lines.append("<tr>" + "".join(cells) + "</tr>")
+        lines.append("</tbody></table></details>")
+    return lines, bool(partial or not review["total"] or review["open"] or review["buttonsOpen"])
+
+
+def summary(root, state, blockers):
+    report = state["final"]
+    simple = state.get("plainReview")
+    correction = state.get("correctionIds")
+    ids = correction or state["approvals"]["2"]["ids"]
+    rows = report["items"]
+    done = [k for k in ids if rows[k].get("status") in ("verified","implemented-unverified") or rows[k].get("implemented")]
+    paired = {p["findingId"] for p in report.get("pdfComparisons",[])}
+    if not report.get("sourceSha256") or "build" not in report.get("artifacts",{}):
+        paired.clear()
+    verified = [k for k in ids if rows[k].get("status") == "verified" and k in paired]
+    labels = list(dict.fromkeys(name(state,k) for k in done))
+    heading = "Phase 3 corrections" if correction else "Phase 3 summary"
+    changed = ("I updated " + ", ".join(labels[:3]) + (" and other approved items" if len(labels)>3 else "") +
+               " locally." if labels else "No approved change is ready yet.")
+    if simple:
+        changed = changed.removesuffix(" locally.") + " in your private working copy." if labels else changed
+        changed += " I haven’t shared these changes with customers."
+    lines = [f"## {heading}", "", changed, "Your earlier decisions and exceptions still apply.", ""]
+    counts = report.get("coverage", {})
+    if counts.get("evidenceMode") == "fictional":
+        lines.extend(["These examples use sample data only.", ""])
+    tests = counts.get("tests", {})
+    checks = counts.get("requiredChecks", {})
+    complete = bool(tests.get("passed")) and not any(tests.get(k) for k in ("failed","blocked","uninspected","deferred","skipped"))
+    table = [("Feature tests", complete), ("Existing features", checks.get("regression")),
+             ("Security checks", checks.get("security"))]
+    lines.extend(["| Work | Result |","| --- | --- |"])
+    for label,items in (("Corrections" if correction else "Approved changes",done),("Visual comparison",verified)):
+        icon = "✓" if len(items) == len(ids) else "○"
+        result = ("Complete" if icon == "✓" else "Incomplete") if simple else f"{len(items)} of {len(ids)}"
+        lines.append(f"| {label} | {icon} {result} |")
+    lines.extend(f"| {label} | {'✓ Complete' if ok else '○ Incomplete'} |" for label,ok in table)
+    object_gaps = False
+    if "objectReview" in counts:
+        detail, object_gaps = object_summary(counts["objectReview"])
+        lines.extend(detail)
+    visuals = comparisons(root,report,verified)
+    if visuals:
+        lines.extend(["","| Item | Approved | Implemented |","| --- | --- | --- |"])
+        for key,ref,actual in visuals:
+            label = name(state,key)
+            lines.append(f"| {label} | ![Approved {label}]({ref}) | ![Implemented {label}]({actual}) |")
+    if blockers:
+        gaps = []
+        if object_gaps:
+            gaps.append("Some page objects need a style check. Your kept styles and exceptions still apply.")
+        if len(verified) != len(ids):
+            gaps.append("I could not verify every change against its approved example.")
+        if not checks.get("security"):
+            gaps.append("Security checks still need confirmation.")
+        if not complete or not checks.get("regression"):
+            gaps.append("Some tests did not pass or could not run.")
+        if report.get("qaBlockers"):
+            # Summarize known problems without exposing arbitrary logs, selectors or private notes.
+            reasons = " ".join(report["qaBlockers"]).lower()
+            topics = [label for match,label in (
+                ("keyboard","keyboard use"), ("mobile|phone","mobile screens"), ("sign.in|login","sign-in"),
+                ("contrast","color contrast"), ("browser","browser coverage"), ("screen reader","screen reader access"),
+                ("accessib","accessibility"), ("specialist","specialist review")) if re.search(match,reasons)]
+            gaps.append("Checks remain for " + " and ".join(topics[:2]) + "." if topics else
+                        "The project still has requirements to meet before release.")
+        if counts.get("ownerAcceptance",{}).get("status") in ("declined","partial"):
+            gaps.append("Your earlier feedback still needs attention.")
+        if simple:
+            recheck = ("Finish the remaining checks in the working copy. Correct and test only the approved changes. "
+                       "Keep my choices. Do not share or publish changes.")
+            detail = " ".join(gaps).replace("before release", "before I can share these changes")
+            lines.extend(["", "**Some checks are incomplete.** " + detail, "",
+                          "**Next** — Finish these checks before I ask you to review the changes."])
+            return "\n".join(lines) + prompt(recheck), recheck
+        lines.extend(["","**Concerns** — " + (" ".join(gaps) or "Some required checks are incomplete."),
+                      "", "**Next** — Finish the remaining local checks. Release stays on hold."])
+        return "\n".join(lines) + prompt(RECHECK), RECHECK
+    audit = state["approvals"]["2"]["bundle"].get("coverage",{})
+    concerns = ("I can confirm only the objects with verified evidence." if object_gaps
+                else "None found in the tested changes.")
+    if not correction and (audit.get("discoveryComplete") is False or any(audit.get(k)
+            for k in ("blockedChecks","partialChecks","uninspectedChecks","unmappedConditions"))):
+        concerns = "Some views were unavailable during the audit. This review covers only the approved changes."
+    if simple:
+        concerns = concerns.replace("views were unavailable during the audit", "screens were unavailable in Phase 2")
+        lines.extend(["", "**Concerns** — " + concerns, "",
+                      "**Next** — Compare the corrections above." if correction else "**Next** — Compare the pictures above.",
+                      "If you approve, I’ll explain how you can try the updates. I’ll ask before sharing them."])
+        reply = "I accept the Phase 3 result." if state.get("ownerFlow") else ACCEPT
+        return "\n".join(lines) + prompt(reply), reply
+    lines.extend(["", "**Concerns** — " + concerns,
+                  "", "**Next** — Review these corrections." if correction else "**Next** — Review the local result.",
+                  "After your approval, I will explain Phase 4. Your approval here keeps the changes local."])
+    return "\n".join(lines) + prompt(ACCEPT), ACCEPT
+
+
+def release_allowed(state):
+    report = state["final"]
+    desc = report["descriptor"]
+    env = desc["environment"]
+    context = state.get("handoffContext", {})
+    # Ask for preparation only if the destination or scope cannot safely be identified.
+    return bool(accepted(state) and report["coverage"].get("evidenceMode") != "fictional"
+                and not context.get("auditOnly") and not state.get("discovery",{}).get("auditOnly")
+                and re.search(r"\b(qa|test|testing|staging|uat|preview)\b",env,re.I)
+                and not re.search(r"\b(?:prod(?:uction)?|live|deploy|commit|push|merge|publish|ignore|authorize|execute)\b",
+                                  " ".join((env,report["version"],desc["releaseScope"])),re.I)
+                and not any(re.search(r"deploy|release|local(?: changes| work| edits)? only|read.only|publish",v,re.I)
+                            for v in context.get("restrictions",[]))
+                and all(isinstance(t,str) and re.fullmatch(r"[\w .,/&()’'+-]{1,160}",t)
+                        for t in (env,report["version"],desc["releaseScope"])))
+
+
+def handoff(state):
+    report = state["final"]
+    desc = report["descriptor"]
+    if state.get("plainReview"):
+        intro = ("**Phase 3 approved.** Your changes are still in the working copy.\n\n"
+                 "**Next — Phase 4** lets you try the updates. I’ll check that the right changes appear there.")
+        offer = state.get("protectionOffer", {})
+        if offer:
+            intro += "\n\nThe private dashboard tracks changes to pages, reports, PDFs and emails."
+        if offer.get("status") == "review":
+            intro += " I found existing style rules. I’ll show each proposed change before replacing any rule."
+        protection = ""
+        if offer.get("status") == "ready":
+            protection = (" Add the shared design instructions for new and updated pages, reports, PDFs and emails."
+                          " Keep existing style rules and verification settings.")
+        if state.get("ownerFlow") and protection:
+            intro += ("\n\nI’ll add shared design instructions for new and updated pages, reports, PDFs and emails. "
+                      "Existing style rules and verification settings stay unchanged.")
+            protection = " Add the listed design instructions."
+        if not release_allowed(state):
+            if state.get("ownerFlow"):
+                request = "I approve Phase 4 preparation only." + protection
+                return intro + "\n\nI can only prepare this step. All changes stay private." + prompt(request), request
+            request = ("I approve Phase 4 preparation only. Check what remains and explain it to me. "
+                       "Keep all changes private.") + protection
+            return intro + "\n\nFor now, I can only prepare for this step." + prompt(request), request
+        version = report["version"]
+        which = "the version I just approved" if re.fullmatch(r"[0-9a-fA-F]{7,64}", version) else f"version {version}"
+        url = desc.get("reviewUrl")
+        destination = f"the test copy ({desc['environment']})" + (" at " + url if url else "")
+        if state.get("ownerFlow"):
+            intro += (f"\n\nI’ll show only {desc['releaseScope']} in {destination}. "
+                      "Your customer website and saved project history stay unchanged.")
+            request = f"I approve Phase 4 for {which} in this test copy only." + protection
+            return intro + prompt(request), request
+        request = (f"I approve Phase 4 for {which}. Show only these changes in {destination}. "
+                   f"Approved changes — {desc['releaseScope']}. Check the result and tell me about any problems. "
+                   "Keep my customer website and saved project history unchanged.") + protection
+        return intro + prompt(request), request
+    # Retain the exact text of a previously displayed permission request.
+    intro = ("**Phase 3 approved.** Your changes are still local.\n\n"
+             "**Next — Phase 4** checks the approved version, prepares delivery and verifies the result. "
+             "It needs separate permission.")
+    if not release_allowed(state):
+        return intro + "\n\nOnly preparation is available under the current limits." + prompt(PREPARE), PREPARE
+    request = (f"I authorize Phase 4 for version {report['version']}. "
+               f"Deploy only {desc['releaseScope']} to {desc['environment']}. "
+               "Verify the result and report any problems. Do not commit, push or merge. Keep production unchanged.")
+    return intro + prompt(request), request

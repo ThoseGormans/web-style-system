@@ -39,6 +39,14 @@ class ImplementationEvidenceTests(unittest.TestCase):
         self.assertIn("390 x 844", result["caption"])
         self.assertEqual((result["selector"],result["source"],result["historicalSelector"]),(".meter","fixture.css:1",".old"))
 
+    def test_wrong_style_fails_until_actual_measurement_matches_the_approval(self):
+        measured = self.capture["sample"]["components"][0]["styles"]
+        measured["color"] = "rgb(255, 0, 0)"
+        with self.assertRaisesRegex(ValueError,"approved rule"):
+            self.measure()
+        measured["color"] = "rgb(255, 255, 255)"
+        self.assertEqual(self.measure()["actual"],"capture.bin")
+
     def test_wrong_viewport_and_crop_are_rejected(self):
         self.capture["sample"]["viewport"]["width"] = 393
         with self.assertRaisesRegex(ValueError,"viewport"):
@@ -81,6 +89,26 @@ class ImplementationEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cannot count as verified"):
             impl.control_results(item,"C1",{},True,True)
         impl.control_results(item,"C1",{},True,False)
+
+    def test_test_counts_include_skips_and_keep_other_gaps_separate(self):
+        evidence = dict(path="capture.bin", sha256=file_hash(self.root/"capture.bin"))
+        cases = [dict(id=status,kind="manual" if status=="skipped" else "automated",
+                      status=status,result="Fictional check",evidence=evidence)
+                 for status in ("passed", "failed", "blocked", "deferred", "skipped", "excluded", "uninspected")]
+        (self.root/"tests.json").write_text(json.dumps(dict(sourceSha256=self.source["sha256"],cases=cases)))
+        tests = impl.inspect_tests(self.root, dict(testResults="tests.json", testEvidence=["capture.bin"]),
+                                   self.source, set())
+        counts = impl.test_counts(tests)
+        self.assertEqual([counts[key] for key in ("passed","failed","skipped","blocked")], [1,1,1,1])
+
+    def test_shared_control_counts_each_consumer_and_state(self):
+        rows = [dict(page=page, consumer=(page,"save"), condition=(page,state), status=status)
+                for page, state, status in (("detail","ready","verified"), ("list","ready","verified"),
+                                            ("list","busy","blocked"), ("edit","ready","verified"))]
+        metrics = impl.coverage(rows, [{"shared"}], {"shared":{"status":"blocked"}}, {}, {"status":"pending"})
+        self.assertEqual(metrics["consumers"], {"verified":2,"selected":3})
+        self.assertEqual(metrics["states"], {"verified":3,"selected":4})
+        self.assertEqual(metrics["verified"], 0)
 
     def test_completion_counts_use_selected_groups_and_all_selected_consumers(self):
         rows = [dict(page="detail",consumer=("detail","label"),condition="ready",status="verified"),

@@ -16,6 +16,8 @@ except ImportError:
     PDF_DEPS=False
 
 SCRIPT=Path(__file__).resolve().parents[1]/'skills/web-style-system/scripts/render-page-audit-pdf.py'
+BRIEF_WARNING = "Zero recorded findings means the audit has not collected findings; it is not a clean-site result."
+RESULT_WARNING = "Implementation/fix verification: not performed by this audit."
 
 
 def prepared():
@@ -24,10 +26,19 @@ def prepared():
 
 @unittest.skipUnless(PDF_DEPS and shutil.which('node'),'Optional ReportLab/Pillow/pypdf and Node are required.')
 class PageAuditPdfTest(unittest.TestCase):
-    def run_pdf(self,folder,data,name='PAGE-AUDIT.pdf'):
+    def assert_full_warning(self, warning, text):
+        self.assertIn(warning, " ".join(text.split()))
+
+    def test_warning_check_accepts_wrapping_and_rejects_missing_words(self):
+        for warning in (BRIEF_WARNING, RESULT_WARNING):
+            self.assert_full_warning(warning, warning.replace("not ", "not\n"))
+            with self.assertRaises(AssertionError):
+                self.assert_full_warning(warning, warning.replace("not ", ""))
+
+    def run_pdf(self,folder,data,name='PAGE-AUDIT.pdf',page_size='a4'):
         record=folder/'page-audit.json';record.write_text(json.dumps(data),encoding='utf-8')
         out=folder/name
-        result=subprocess.run([sys.executable,str(SCRIPT),str(record),'--out',str(out)],capture_output=True,text=True,encoding='utf-8')
+        result=subprocess.run([sys.executable,str(SCRIPT),str(record),'--out',str(out),'--page-size',page_size],capture_output=True,text=True,encoding='utf-8')
         return result,out
 
     def test_prepared_brief_retains_notes_zero_review_and_truthful_status(self):
@@ -39,6 +50,7 @@ class PageAuditPdfTest(unittest.TestCase):
             self.assertIn('RUN BRIEF - NOT EXECUTED',text);self.assertIn('Reviewed pages: 0',text)
             self.assertIn('Source-family seeds (not runtime inspections): 1',text)
             self.assertIn('Process note 49',text);self.assertIn('not a clean-site result',text)
+            self.assert_full_warning(BRIEF_WARNING, text)
             self.assertGreater(len(reader.pages),3)
             for p in reader.pages:self.assertAlmostEqual(float(p.mediabox.width),595.2756,places=2)
 
@@ -52,7 +64,158 @@ class PageAuditPdfTest(unittest.TestCase):
             reader=PdfReader(out);text='\n'.join(p.extract_text() or '' for p in reader.pages)
             self.assertGreater(sum(len(p.images) for p in reader.pages),0)
             self.assertIn('Recommendation approval: pending',text);self.assertIn('not performed by this audit',text)
+            self.assert_full_warning(RESULT_WARNING, text)
             self.assertIn('14px',text);self.assertIn('16px',text)
+
+    def decision_example(self, root):
+        data = prepared()
+        data["run"].update(status="in-progress", kind="audit-results", title="Find the project link")
+        view = data["scope"]["viewports"][0]
+        current = {"path": "current.png", "note": "Synthetic original."}
+        reference = {"path": "reference.png", "note": "Synthetic reference."}
+        for file, color in [(current, "#234"), (reference, "#654")]:
+            Image.new("RGB", (390, 844), color).save(root / file["path"])
+        check = dict(id="C1", role="standard", state="default", viewport=view, disposition="reviewed",
+                     coverage={k: dict(status="partial", inspected=1, discovered=6, reason="First link only.")
+                               for k in ("text", "controls", "scroll")}, evidence=[current], findingIds=["F-06"])
+        data["pages"] = [dict(id="P1", name="Projects", route="/projects", pageType="list",
+                              discoveryEvidence="Demo", expectedStates=["default"], roles=["standard"],
+                              disposition="partially-reviewed", reason="5 links remain.", checks=[check])]
+        data["style"]["rules"] = [dict(id="LINK-01", description="Show a persistent link cue.",
+                                       expected={"font-size": "16px"})]
+        context = dict(page="/projects", viewport=view, scroll=dict(x=0, y=0), role="standard",
+                       state="default", fixture="Demo", engine="Fictional", origin="fictional-render")
+        data["findings"] = [dict(
+            id="F-06", pageIds=["P1"], checkIds=["C1"], ruleId="LINK-01", kind="link", priority="medium",
+            classification="candidate", object="Botanical identity", selector=".link",
+            current=dict(summary="Gray text.", provenance="supplied", styles={"font-size": "16px"}),
+            expected=dict(summary="Green underlined link.", styles={"font-size": "16px"}),
+            impact="The underline identifies a link.", scope="First project name only.",
+            recommendation="Underline the project name.", evidence=[current, reference],
+            comparison=dict(reference=reference["path"], current=current["path"], context=context,
+                            differences="Keep the table sizes unchanged.",
+                            focusBounds=dict(x=17, y=613, width=344, height=133)))]
+        return data
+
+    def test_first_page_shows_one_scoped_comparison_before_the_appendix(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data = self.decision_example(root)
+            result, out = self.run_pdf(root, data)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            reader = PdfReader(out)
+            first = " ".join(reader.pages[0].extract_text().split())
+            for label in ("F-06", "LINK-01", "Botanical identity", "The underline identifies a link.",
+                          "First project name only.", "Underline the project name.", "Reference design",
+                          "Keep the table sizes unchanged.", "5 links remain.", "Open full comparison",
+                          "Pending decision"):
+                self.assertIn(label, first)
+            self.assertLess(first.index("Current"), first.index("Reference design"))
+            self.assertGreaterEqual(len(reader.pages[0].images), 2)
+            links = [ref.get_object() for ref in reader.pages[0].annotations or []]
+            targets = [a["/Dest"][0].idnum for a in links if "/Dest" in a]
+            self.assertTrue(any(p.indirect_reference.idnum in targets and len(p.images) >= 2 for p in reader.pages[1:]))
+            self.assertTrue(any(len(p.images) >= 2 for p in reader.pages[1:]))
+            summary = json.loads(result.stdout)
+            self.assertIn(summary["nextAction"], first)
+            for line in summary["progressLines"]:
+                self.assertIn(line, first)
+            full = " ".join(" ".join(p.extract_text().split()) for p in reader.pages)
+            self.assertIn("F-06 · Full comparison", full)
+            self.assertIn("Partial coverage", full)
+            self.assertNotIn('{"font-size"', full)
+
+    def test_first_page_does_not_invent_a_missing_comparison(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data = self.decision_example(root)
+            finding = data["findings"][0]
+            finding["comparison"] = {"gap": "Reference image unavailable."}
+            finding["evidence"] = finding["evidence"][:1]
+            finding["object"] = "Long label " * 75
+            result, out = self.run_pdf(root, data)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            reader = PdfReader(out)
+            first = " ".join(reader.pages[0].extract_text().split())
+            self.assertIn("Reference image unavailable.", first)
+            self.assertIn("Scope", first)
+            self.assertNotIn("Reference design", first)
+            self.assertNotIn("Approved reference", first)
+            self.assertIn("Long label " * 74, " ".join(" ".join(p.extract_text().split()) for p in reader.pages))
+
+    def test_first_page_respects_guided_decision_terms_and_scope(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data = self.decision_example(root)
+            data["findings"].append({**data["findings"][0], "id": "F-07", "priority": "high"})
+            data["pages"][0]["checks"][0]["findingIds"].append("F-07")
+            choice = dict(id="D-4", terms="Use green links for both names.", members=["F-06", "F-07"],
+                          choice="pending", scope="Mobile only", dependsOn=[])
+            data["decisionHistory"] = dict(schemaVersion="guided-decisions/2", phase=2,
+                                           items=[choice], history=[])
+            result, out = self.run_pdf(root, data)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            first = " ".join(PdfReader(out).pages[0].extract_text().split())
+            for label in ("D-4", "F-06", "F-07", choice["terms"], choice["scope"]):
+                self.assertIn(label, first)
+            self.assertEqual(json.loads(result.stdout)["openDecisions"], 1)
+            self.assertNotIn(data["findings"][0]["scope"], first)
+            self.assertNotIn(data["findings"][0]["recommendation"], first)
+            choice["choice"] = "adjust"
+            result, out = self.run_pdf(root, data, name="revision.pdf")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            first = " ".join(PdfReader(out).pages[0].extract_text().split())
+            self.assertIn(json.loads(result.stdout)["nextAction"], first)
+            self.assertNotIn("Which option", first)
+            reference = data["findings"][1]["comparison"]
+            data["findings"][1]["comparison"] = {"gap": "Second reference is missing."}
+            result, out = self.run_pdf(root, data, name="gap.pdf")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            first = " ".join(PdfReader(out).pages[0].extract_text().split())
+            self.assertIn("Second reference is missing.", first)
+            self.assertIn("F-07", first)
+            self.assertIn("D-4", first)
+            self.assertNotIn("Which option", first)
+            data["findings"][1]["comparison"] = reference
+            choice["choice"] = "deferred"
+            for finding in data["findings"]:
+                finding.update(recommendationStatus="deferred", recommendationDecision=dict(
+                    by="Owner", at=data["run"]["createdAt"], scope="Phones below 400 px"))
+            result, out = self.run_pdf(root, data, name="deferred.pdf")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            reader = PdfReader(out)
+            self.assertEqual(json.loads(result.stdout)["openDecisions"], 0)
+            self.assertNotIn("Pending decision", reader.pages[0].extract_text())
+            self.assertIn("Phones below 400 px", " ".join(p.extract_text() for p in reader.pages[1:]))
+
+    def test_long_inputs_keep_the_decision_on_letter_paper_and_details_in_the_appendix(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data = self.decision_example(root)
+            finding = data["findings"][0]
+            long_label = " Long label" * 75
+            data["run"]["title"] += long_label
+            for field in ("object", "scope", "impact", "recommendation"):
+                finding[field] += long_label + " end of " + field
+            finding["expected"]["summary"] += long_label
+            result, out = self.run_pdf(root, data, page_size="letter")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            reader = PdfReader(out)
+            first = " ".join(reader.pages[0].extract_text().split())
+            self.assertIn(json.loads(result.stdout)["nextAction"], first)
+            self.assertIn("Open full comparison", first)
+            appendix = " ".join(" ".join(p.extract_text().split()) for p in reader.pages[1:])
+            for field in ("object", "scope", "impact", "recommendation"):
+                self.assertIn("end of " + field, appendix)
+
+    def test_refuse_a_focus_window_outside_the_capture(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data = self.decision_example(root)
+            data["findings"][0]["comparison"]["focusBounds"]["x"] = 390
+            result, out = self.run_pdf(root, data)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(out.exists())
 
     def test_invalid_execution_kind_and_existing_pdf_are_refused(self):
         with tempfile.TemporaryDirectory() as tmp:

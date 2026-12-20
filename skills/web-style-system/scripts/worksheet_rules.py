@@ -99,7 +99,52 @@ def rule_css(rule):
     return block
 
 
-def _validate_rule(rule, body_token, tokens, scope):
+def _check_control_selector(selector, disabled):
+    """Check simple state predicates on the action itself, excluding ancestors and siblings."""
+    parts = re.findall(r"\[[^]]*\]|:[\w-]+(?:\([^()]*\))?|[ +>~]+", selector.casefold())
+    for part in reversed(parts):
+        if part[0] in " +>~":
+            break
+        negated = part.startswith(":not(")
+        predicate = part[5:-1].strip() if negated else part
+        if predicate == ":enabled":
+            selects_disabled = False
+        elif predicate == ":disabled" or re.fullmatch(r"\[\s*disabled\s*(?:=[^]]+)?\]", predicate):
+            selects_disabled = True
+        elif re.fullmatch(r"\[\s*aria-disabled\s*\]", predicate):
+            if not negated:
+                raise ValueError("Use an explicit aria-disabled value for controlColorScope.")
+            selects_disabled = True
+        else:
+            aria = re.fullmatch(r"""\[\s*aria-disabled\s*=\s*(['"]?)(true|false)\1(?:\s+[is])?\s*\]""", predicate)
+            if not aria:
+                continue
+            selects_disabled = aria[2] == "true"
+        if negated:
+            selects_disabled = not selects_disabled
+        if selects_disabled != disabled:
+            raise ValueError("controlColorScope selector conflicts with the control interaction.")
+
+
+def _control_colors(rule, topics, selector, properties):
+    """Scope the two non-text colors to one action and its captured state."""
+    scope = _object(rule.get("controlColorScope"), "rule.controlColorScope")
+    state = _text(scope.get("state"), "controlColorScope.state").strip().casefold()
+    if (rule.get("interaction") not in ("actionable", "disabled")
+            or not topics & (BUTTONS | {"actionable"})
+            or scope.get("selector") != selector or "," in selector or selector.strip() in ("*", ":root")):
+        raise ValueError("controlColorScope requires one matching action selector and interaction.")
+    disabled = rule["interaction"] == "disabled"
+    if state in ("enabled", "actionable", "disabled") and (state == "disabled") != disabled:
+        raise ValueError("controlColorScope state conflicts with the control interaction.")
+    _check_control_selector(selector, disabled)
+    allowed = scope.get("properties")
+    if (not isinstance(allowed, list) or len(allowed) != len(properties)
+            or not all(isinstance(name, str) for name in allowed) or set(allowed) != properties):
+        raise ValueError("controlColorScope.properties must name exactly the requested control colors.")
+
+
+def _validate_rule(rule, body_token, tokens, scope, *, legacy):
     for key in ("id", "name", "selector", "useWhen"):
         _text(rule.get(key), "rule." + key)
     raw_topics = rule.get("topics")
@@ -138,10 +183,14 @@ def _validate_rule(rule, body_token, tokens, scope):
                 _text(rule["media"], "media")):
             raise ValueError("Unsupported worksheet media condition.")
         allowed = FORMAT_PROPERTIES.copy()
-        if topics & (BUTTONS | {"forms", "actionable", "disabled"}):
-            allowed.update(CONTROL_COLORS)
         if scope == "component-alignment":
             allowed.update(COMPONENT_PROPERTIES | CONTROL_COLORS)
+        elif legacy or status == "Observed":
+            if topics & (BUTTONS | {"forms", "actionable", "disabled"}):
+                allowed.update(CONTROL_COLORS)
+        elif CONTROL_COLORS & styles.keys():
+            _control_colors(rule, topics, selector, CONTROL_COLORS & styles.keys())
+            allowed.update(CONTROL_COLORS)
         for prop, value in styles.items():
             if prop not in allowed:
                 raise ValueError(f"CSS property {prop} is outside {scope} worksheet generation.")
@@ -175,7 +224,7 @@ def _validate_rule(rule, body_token, tokens, scope):
         raise ValueError("Cancel is an enabled secondary action.")
 
 
-def _model(data):
+def _model(data, *, legacy):
     worksheet = _object(data.get("worksheet"), "worksheet")
     scope = worksheet.get("changeScope", "format-only")
     if scope not in ("format-only", "component-alignment"):
@@ -200,7 +249,7 @@ def _model(data):
         raise ValueError("The body-size token must reference a positive site-chosen length.")
     rules, declarations = {}, {}
     for rule in _records(worksheet.get("rules"), "rules"):
-        _validate_rule(rule, body, tokens, scope)
+        _validate_rule(rule, body, tokens, scope, legacy=legacy)
         key = rule["id"]
         if not IDENT.fullmatch(key) or key in rules:
             raise ValueError("Invalid or duplicate rule ID.")
@@ -213,9 +262,9 @@ def _model(data):
     return tokens, rules
 
 
-def build_stylesheet(data):
+def build_stylesheet(data, *, legacy=False):
     """Generate the versioned candidate before evidence exists, without touching a file."""
-    tokens, rules = _model(data)
+    tokens, rules = _model(data, legacy=legacy)
     history = data["worksheet"].get("decisionHistory")
     selected = rules.keys()
     revised = isinstance(history, dict) and history.get("schemaVersion") == "guided-decisions/2"
@@ -225,18 +274,21 @@ def build_stylesheet(data):
         for decision in _records(history.get("items"), "decisionHistory.items"):
             choice = decision.get("choice")
             members = decision.get("members")
-            if (choice not in ("approved", "retained", "deferred") or not isinstance(members, list)
+            if (choice not in ("approved", "retained", "deferred", "rejected") or not isinstance(members, list)
                     or not members or any(not isinstance(key, str) or key not in rules for key in members)
                     or len(set(members)) != len(members) or assigned.intersection(members)):
                 raise ValueError("Assign each known rule once to a resolved decision before rebuilding the stylesheet.")
             assigned.update(members)
-            if choice != "deferred":
+            if choice in ("approved", "retained"):
                 selected.update(members)
-        if assigned != rules.keys():
+        required = rules.keys()
+        if "proposalReview" in data["worksheet"]:
+            required = {k for k,r in rules.items() if r.get("status", "Proposed") == "Proposed"}
+        if assigned != required:
             raise ValueError("A revised stylesheet needs a resolved decision for every rule.")
     emitted = [rule for key, rule in rules.items() if key in selected
                and rule.get("binding", "css") == "css" and rule.get("status") != "Observed"]
-    if revised:
+    if not legacy or revised:
         used = {name for rule in emitted for value in rule["styles"].values() for name in VAR.findall(value)}
         tokens = {name: value for name, value in tokens.items() if name in used}
     blocks = [f"/* Stage 1 proposed stylesheet | version {data['version']} */"]
@@ -275,13 +327,16 @@ def _normalized(prop, value, callout):
     return value
 
 
-def _check_callout(callout, rules, tokens, proposed, state):
+def _check_callout(callout, rules, tokens, proposed, state, *, format_only):
     key = _text(callout.get("ruleId"), "callout.ruleId")
     if key not in rules:
         raise ValueError(f"Unknown callout rule {key!r}.")
     rule = rules[key]
     if callout.get("selector") != rule["selector"]:
         raise ValueError("Callout selector differs from its rule.")
+    if (format_only and rule.get("binding", "css") == "css" and rule.get("status") != "Observed"
+            and CONTROL_COLORS & rule["styles"].keys() and state != rule["controlColorScope"]["state"]):
+        raise ValueError("Captured state differs from controlColorScope.state.")
     if "css" in callout and callout["css"] != rule_css(rule):
         raise ValueError("Callout CSS excerpt differs from canonical rule.")
     if "useWhen" in callout and callout["useWhen"] != rule["useWhen"]:
@@ -336,9 +391,29 @@ def _check_callout(callout, rules, tokens, proposed, state):
     return rule
 
 
-def validate_rules(data):
+def measured_topics(rule, sheet, callout, current):
+    """Return only topics demonstrated by both sides of the same example."""
+    if sheet.get("status") != "Proposed" or current is None or rule.get("status") == "Observed":
+        return set()
+    if current["ruleId"] != rule["id"] or current["selector"] != callout["selector"]:
+        raise ValueError("A matched object needs the same rule and selector on both sides.")
+    topics = set(rule["topics"])
+    # A reason for an absent measurement cannot supply a value for either side.
+    measured_both = callout["styles"].keys() & current["styles"].keys()
+    needs = set(rule["styles"])
+    if topics & (HEADINGS | ORDINARY | BUTTONS | FORMATS | {"table-header", "table-row", "table-numeric"}):
+        needs.update(ANNOTATIONS)
+    if not needs <= measured_both:
+        return set()
+    if topics & BUTTONS and sheet.get("presentation") != "specimens-only":
+        topics -= BUTTONS
+    return topics
+
+
+def validate_rules(data, *, legacy=False):
     """Validate canonical rules and topic demonstrations; validate_evidence checks capture provenance."""
-    tokens, rules = _model(data)
+    tokens, rules = _model(data, legacy=legacy)
+    format_only = not legacy and data["worksheet"].get("changeScope", "format-only") == "format-only"
     gaps = _object(data["worksheet"].get("topicGaps"), "topicGaps")
     for topic, reason in gaps.items():
         _text(reason, f"Gap reason for {topic}")
@@ -349,27 +424,12 @@ def validate_rules(data):
         current_calls = {}
         if reference:
             for item in _records(reference.get("callouts"), "current callouts"):
-                _check_callout(item, rules, tokens, False, reference.get("state"))
+                _check_callout(item, rules, tokens, False, reference.get("state"), format_only=format_only)
                 current_calls[item["id"]] = item
         for callout in _records(sheet.get("callouts"), "sheet.callouts"):
-            rule = _check_callout(callout, rules, tokens, proposed, sheet.get("state"))
-            topics = set(rule["topics"])
-            current = current_calls.get(callout["id"])
-            if not proposed or current is None or rule.get("status") == "Observed":
-                continue
-            if current["ruleId"] != rule["id"] or current["selector"] != callout["selector"]:
-                raise ValueError("A matched object needs the same rule and selector on both sides.")
-            # A reason for an absent measurement belongs on the worksheet, but cannot
-            # supply the measurement for the corresponding rule or text annotation.
-            measured_both = callout["styles"].keys() & current["styles"].keys()
-            needs = set(rule["styles"])
-            if topics & (HEADINGS | ORDINARY | BUTTONS | FORMATS | {"table-header", "table-row", "table-numeric"}):
-                needs.update(ANNOTATIONS)
-            if not needs <= measured_both:
-                continue
-            if topics & BUTTONS and sheet.get("presentation") != "specimens-only":
-                topics -= BUTTONS
-            else:
+            rule = _check_callout(callout, rules, tokens, proposed, sheet.get("state"), format_only=format_only)
+            topics = measured_topics(rule, sheet, callout, current_calls.get(callout["id"]))
+            if topics == set(rule["topics"]):
                 illustrated.add(rule["id"])
             demonstrated.update(topics)
     required = set(REQUIRED_TOPICS)

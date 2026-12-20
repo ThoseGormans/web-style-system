@@ -7,7 +7,7 @@ Usage:
 
 Requires reportlab and Pillow. It never launches a browser or requests a URL.
 Default page size is landscape A3. Existing output files are never replaced.
-For Stage 1 worksheet manifests use stage1.py, which validates the worksheet,
+For Phase 1 worksheet manifests use stage1.py, which validates the worksheet,
 derives the stylesheet and records readiness separately from coverage.
 
 Input contract (paths use forward slashes and stay inside the manifest directory):
@@ -366,7 +366,7 @@ class Atlas:
     def footer(self):
         self.canvas.setStrokeColor(colors.HexColor(EDGE))
         self.canvas.line(self.margin, 32, self.width - self.margin, 32)
-        label = ("Stage 1   /   Owner review" if self.worksheet_stats is not None else
+        label = ("Phase 1   /   Owner review" if self.worksheet_stats is not None else
                  f"{self.data['project']['name']} | {self.data['version']} | {self.data['status']}")
         for line in wrap(label, self.body, 9, self.width - 2 * self.margin - 60)[:1]:
             self.line(line, self.margin, 18, size=9, color=MUTED)
@@ -740,28 +740,69 @@ class WorksheetAtlas(Atlas):
                     y -= size + 5
             y -= 11
 
+    def cover_pair(self, pair, top):
+        """Show complete objects from the two actual sources at one common scale."""
+        sheet, current, proposed = pair
+        sides = [(sheet["reference"], current, "Current"), (sheet, proposed, "Proposed")]
+        if any(partially_captured(item["bounds"], capture_rect(side)) for side, item, _ in sides):
+            return top
+        width = (self.width - 2 * self.margin - 28) / 2
+        bounds = [item["bounds"] for _, item, _ in sides]
+        scale = min(2.5, *(min(width / b["width"], 76 / b["height"]) for b in bounds))
+        for index, (source, item, label) in enumerate(sides):
+            x = self.margin + index * (width + 28)
+            self.line(label, x, top, self.bold, 11, MUTED)
+            w, h = item["bounds"]["width"] * scale, item["bounds"]["height"] * scale
+            with self.crop(source, item) as crop:
+                self.image(None, (x, top - 10 - h, w, h), image=crop)
+        return top - 33 - max(b["height"] for b in bounds) * scale
+
+    def owner_cover(self):
+        w, stats = self.data["worksheet"], self.worksheet_stats
+        title, label = self.data["title"], "PHASE 1   /   OWNER REVIEW"
+        y = self.begin(title, label)
+        width = self.width - 2 * self.margin
+
+        def line(text, font, size, color=INK, indent=0):
+            nonlocal y
+            for part in wrap(text, font, size, width - indent):
+                if y < 54:
+                    y = self.begin(title + " - continued", label)
+                self.line(part, self.margin + indent, y, font, size, color)
+                y -= size + 5
+
+        line(f"{self.data['project']['name']}   /   Version {self.data['version']}   /   {w['date']}", self.body, 11, MUTED)
+        line(f"Proposed — awaiting {w['owner']}’s approval.", self.bold, 12)
+        y -= 12
+        heading, details, pair = stats.get("ownerChoice", ("Review pending", [], None))
+        line(heading, self.bold, 16, "#254d83")
+        y -= 5
+        if pair and y > 175:
+            y = self.cover_pair(pair, y)
+        summary = stats.get("reviewSummary", [
+            ("Requested scope", f"{stats['scope']} · {w.get('changeScope', 'format-only')}"),
+            ("Coverage", f"{stats['reviewed']} of {stats['total']} known conditions reviewed")])
+        for key, value in [*details, *summary]:
+            if y < 76:
+                y = self.begin(title + " - continued", label)
+            self.canvas.setStrokeColor(colors.HexColor(EDGE))
+            self.canvas.line(self.margin, y + 12, self.width - self.margin, y + 12)
+            if pdfmetrics.stringWidth(key, self.bold, 11) > 160:
+                line(key, self.bold, 11, MUTED)
+                line(value, self.body, 11)
+            else:
+                self.line(key, self.margin, y - 4, self.bold, 11, MUTED)
+                y -= 4
+                line(value, self.bold if key in ("Next step", "Your choice") else self.body, 11, indent=172)
+            y -= 5
+
     def worksheet_sections(self):
         w, stats = self.data["worksheet"], self.worksheet_stats
-        owner = w["owner"]
-        scope = "Requested in-scope rows" if stats["mode"] == "application" else "Fictional fixture rows"
-        cover = [
-            f"{self.data['project']['name']}   /   {self.data['version']}   /   {w['date']}",
-            f"Proposed — awaiting {owner}’s approval.",
-            f"Review scope: {stats['scope']}. CSS property scope: {w.get('changeScope', 'format-only')}.",
-            f"{scope} reviewed: {stats['reviewed']} of {stats['total']} known. Approved exclusions: {stats['excluded']}.",
-            "Unknown inventory totals: " + (", ".join(stats["unknownSystems"]) or "none recorded"),
-            "Review the illustrated rules alongside proposed.css. Choose the exact rule IDs and demonstrated pages/states you accept, or request a revision. Remaining decisions stay open.",
-            "Stylesheet SHA-256: " + stats["cssSha256"],
-            "Document readiness: generation produces a candidate. The separate inspection receipt records how many pages of this exact PDF were rendered and visually checked. Document readiness and application coverage are assessed independently.",
-        ]
-        if stats["mode"] == "fictional":
-            cover.append("All examples and counts describe fictional fixtures. Real application coverage is unverified.")
-        cover.extend(self.data.get("notes", []))
-        self.body_page(self.data["title"], cover, "STAGE 1   /   STYLE STANDARD")
+        self.owner_cover()
         choices = stats.get("decisionSummary", [])
         if choices:
             self.entries("Your choices for this version",
-                         [(title, details, None) for title, details in choices], "AWAITING FINAL PACKAGE APPROVAL")
+                         [(title, details, None) for title, details in choices], "RECORDED DECISIONS")
         systems = []
         for system, counts in stats["systems"].items():
             inventory = w["coverage"]["systems"][system]
@@ -783,7 +824,15 @@ class WorksheetAtlas(Atlas):
             totals.append(f"Matched protected presentation signatures: {stats['preservationReviewed']}/{stats['preservationTotal']} comparison pairs.")
         totals.extend(stats["gaps"])
         totals.extend(stats.get("comparisonGapDetails", []))
+        if stats["mode"] == "fictional":
+            totals.append("All examples and counts describe fictional fixtures. Real application coverage is unverified.")
         systems.append(("Evidence and approval limits", totals, None))
+        systems.append(("Document and stylesheet", [
+            "Stylesheet SHA-256: " + stats["cssSha256"],
+            "Document readiness: check the separate inspection receipt for the verified page count.",
+            "Older requests can still refer to Phase 1 as Stage 1.",
+            *self.data.get("notes", []),
+        ], None))
         self.entries("Coverage by presentation system", systems, "REVIEW SCOPE")
         body = next(t for t in w["tokens"] if t["name"] == w["bodySizeToken"])
         tokens = []
@@ -889,7 +938,7 @@ class WorksheetAtlas(Atlas):
         self.body_page("Owner decision and document inspection", [
             f"Final-page visual inspections at generation: 0 of {self.page_number + 1}.",
             "Use inspection.json and the verified handoff for the subsequent inspected-page count, bound to this PDF and its page renders.",
-            "Review the version on the cover alongside proposed.css. Accept named rule IDs for the specific demonstrated pages and states, or request revisions.",
+            "Review the version on the cover alongside proposed.css. Follow the next step on the cover.",
             "Record the approval decision separately. Pending rules, uninspected pages and follow-up work retain their own status.",
         ], "REVIEW HANDOFF")
         self.footer()

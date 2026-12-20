@@ -1,0 +1,11 @@
+{
+  "fictional": true,
+  "pages": ["orders", "returns", "shipments"],
+  "rule": "TABLE-01",
+  "approved": "16px",
+  "scenarios": {
+    "completed": ["Adjust", "Match", "Unverified"],
+    "combined": ["Missing", "Adjust", "Match", "Unverified"],
+    "demo": ["Match", "Adjust", "Match", "Match", "Adjust", "Match", "Match", "Missing", "Match", "Adjust"]
+  }
+}

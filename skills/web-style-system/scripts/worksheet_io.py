@@ -20,8 +20,14 @@ def scan_private(value):
     elif isinstance(value, list):
         for item in value:
             scan_private(item)
-    elif isinstance(value, str) and (SECRET_VALUE.search(value) or TOKEN_VALUE.search(value)):
-        raise ValueError("Possible credential or session material in worksheet records.")
+    elif isinstance(value, str):
+        # Every value pattern requires punctuation or whitespace. Fixed token
+        # prefixes are case sensitive. Keys above still need their own checks.
+        if type(value) is str and value.isalnum():
+            return
+        possible_token = type(value) is not str or "_" in value or "-----BEGIN " in value
+        if SECRET_VALUE.search(value) or (possible_token and TOKEN_VALUE.search(value)):
+            raise ValueError("Possible credential or session material in worksheet records.")
 
 
 def safe_local_path(root, value, suffixes=None):
@@ -37,11 +43,24 @@ def safe_local_path(root, value, suffixes=None):
 
 
 def file_hash(path):
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
+    # Most receipt artifacts fit in one chunk. Keep reading past short reads
+    # and only finalize the digest on explicit EOF.
+    digest = hashlib.sha256()
+    with path.open("rb", buffering=0) as stream:
+        while True:
+            chunk = stream.read(65536)
+            if chunk == b"":
+                return digest.hexdigest()
+            if chunk is None:
+                raise BlockingIOError("Evidence read would block.")
+            digest.update(chunk)
 
 
 def read_json(path):
+    return parse_json(path.read_bytes())
+
+
+def parse_json(data):
     def unique(pairs):
         result = {}
         for key, value in pairs:
@@ -50,7 +69,7 @@ def read_json(path):
             result[key] = value
         return result
 
-    return json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
+    return json.loads(data.decode("utf-8-sig"), object_pairs_hook=unique)
 
 
 def write_json(path, value):

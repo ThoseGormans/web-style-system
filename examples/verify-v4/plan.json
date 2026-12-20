@@ -1,0 +1,74 @@
+{
+  "schema": "verify-plan/2",
+  "fictional": true,
+  "source": [
+    "site"
+  ],
+  "standard": {
+    "kind": "standalone",
+    "file": "style/approval.json"
+  },
+  "context": {
+    "role": "guest",
+    "state": "confirmation",
+    "theme": "light",
+    "fixture": "fictional",
+    "scroll": {
+      "x": 0,
+      "y": 0
+    },
+    "scale": 1,
+    "zoom": 1,
+    "engine": "chrome"
+  },
+  "pages": [
+    {
+      "id": "dialog320",
+      "file": "site/dialog.html",
+      "route": "/dialog",
+      "context": {
+        "viewport": {
+          "width": 320,
+          "height": 710
+        }
+      },
+      "rules": [
+        "Actions",
+        "Cancel",
+        "Delete"
+      ]
+    },
+    {
+      "id": "dialog390",
+      "file": "site/dialog.html",
+      "route": "/dialog",
+      "context": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        }
+      },
+      "rules": [
+        "Actions",
+        "Cancel",
+        "Delete"
+      ]
+    },
+    {
+      "id": "dialog1280",
+      "file": "site/dialog.html",
+      "route": "/dialog",
+      "context": {
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        }
+      },
+      "rules": [
+        "Actions",
+        "Cancel",
+        "Delete"
+      ]
+    }
+  ]
+}

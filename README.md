@@ -1,270 +1,98 @@
 # Web Style System
 
-| ⚠️ Older version? | 🍵 Buy me a tea |
-| :--- | :--- |
-| **Installed an earlier copy from `main`?** I accidentally pushed a change that broke the review workflow before I realized people were already trying it. Thank you for giving it a try. This checkout contains the corrected workflow. You can keep your old copy while switching to the update. — David | If you like Web Style System, a cup of tea is always welcome. Thanks for giving it a try! |
-| **[Reinstall guide](docs/BEGINNERS-GUIDE.md#update-an-existing-installation)** | **[Open Venmo](https://venmo.com/u/BeastISNT)** |
+**Stop fixing the same button on every page.** This skill helps Codex, Claude Code and [other AI assistants](docs/AI-COMPATIBILITY.md) turn your approved design into a shared stylesheet and check the results in a browser.
 
-Web Style System is a skill for Codex, Claude Code and other AI assistants. It turns examples from your website into an illustrated style guide and a matching stylesheet. After you approve them, you can see how each page edit compares with your design.
+**[Install the skill →](docs/INSTALLATION.md)** · [Watch the 60-second demo](docs/EXAMPLES.md#watch-the-process-in-60-seconds) · [Try it locally](#try-it-on-cedar-studio) · [☕ Send me a coffee or tea](#support-the-work)
 
-<p align="center"><img src="docs/assets/hero.svg" alt="Web Style System: one visual language, every page" width="1040"></p>
+[![Change it once. Check each page. One shared color updates Send order and Save return. Both Cancel buttons keep their blue outline.](docs/assets/shared-action.svg)](docs/v11-2/chrome-158/README.md#shared-color)
 
-## Overview
+On a test site, we changed **one shared color** from blue to plum. **Send order** and **Save return** picked up the change at 320, 768 and 1280 px. Both **Cancel** buttons kept their blue outlines. [Compare all six views](docs/v11-2/chrome-158/README.md).
 
-I built this because I kept fixing the same details on different pages. I'd get the Save button right on one form, then find a smaller label on the next. I wanted Codex to remember what I'd already approved and show me when something changed. [David Gorman](https://www.linkedin.com/in/davidlgorman/)
+In a separate test, Web Style System caught an unintended change to **Cancel** and [restored the original stylesheet](docs/v11-2/chrome-158/README.md#rollback-and-dashboard).
 
-In a guided review, you see the proposed styles on your own pages, choose which differences to fix and compare the results side by side. You decide separately whether to deploy.
+## Why install it?
 
-Once the skill is installed, open your project in Codex and say **“Use $web-style-system to start Phase 1.”** The owner's guide has prompts for the full process and examples of what to say at each decision. [Start the guided review](docs/BEGINNERS-GUIDE.md#start-the-guided-review)
+**Choose once.** If three forms use three different Save buttons, which one should your assistant copy? Pick the example you like from your own app and use it as the standard for the next page.
 
-## Contents
+**Catch the one that slipped through.** A page can load the right stylesheet and still override a single button. On this sample order form, **Save copy** and **Cancel** both look small. Only one needs a fix.
 
-- [Owner's guide](docs/BEGINNERS-GUIDE.md#start-the-guided-review) · [Four stages](#one-standard-four-clear-stages) · [60-second video](#watch-the-process-in-60-seconds)
-- [Installation](#install-for-your-ai-assistant) · [Codex](#install-in-codex) · [Claude Code](#install-in-claude-code) · [Other assistants](#use-another-ai-assistant) · [Updates](docs/BEGINNERS-GUIDE.md#update-an-existing-installation)
-- [Start a review](#start-with-a-clear-request) · [Verify a page after editing](#verify-a-page-after-editing) · [What gets checked](#what-consistency-includes)
-- [Sample PDFs](#see-the-owner-facing-documents) · [Run the demo](#try-the-fictional-site-locally) · [What the evidence shows](#evidence-and-capability-limits)
-- [Development](#develop-and-validate) · [Contributing](#contributing-and-security) · [Security checks](docs/REPOSITORY-SECURITY.md) · [Discussions](#join-the-discussion)
-- [Credits](#inspiration-and-credits) · [License and citation](#license-and-citation) · [Buy me a tea](#buy-me-a-tea)
-
-## Install for your AI assistant
-
-**Use `main` for all installs and updates.** You'll need a coding assistant, any subscription it requires and permission to open the project and site you want to review.
-
-The bundled installers and JavaScript helpers require Node.js 22 or later. They have no npm dependencies. To generate PDFs, you'll also need Python and the optional packages in the [process guide](docs/README.md).
-
-1. On GitHub, select [`main`](https://github.com/ThoseGormans/web-style-system/tree/main), choose **Code → Download ZIP** and extract the folder. If you use Git, switch to `main` in your Web Style System checkout and pull the latest changes.
-2. Review that copy. It should include the [implementation evidence guide](skills/web-style-system/references/implementation-evidence.md). For an existing installation, follow the [update guide](docs/BEGINNERS-GUIDE.md#update-an-existing-installation) first.
-3. Open a terminal in the Web Style System folder and use the installer for [Codex](#install-in-codex), [Claude Code](#install-in-claude-code) or [another assistant](#use-another-ai-assistant). Then open a fresh chat in your application project and confirm which copy the assistant loaded.
-
-<details>
-<summary>Historical installation tests for v0.3.1</summary>
-
-These commands document a Windows installation test of `v0.3.1`, an earlier release that predates the guided review. They require Node.js 22.20+ and Skills CLI 1.9.1. Use the installers from `main` for the current workflow. [Skills CLI reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md)
-
-| Assistant | Command tested in a fresh project | Stage 1 request for that release |
+| Button | Target | Actual |
 | --- | --- | --- |
-| Codex | `npx skills@1.9.1 add ThoseGormans/web-style-system@v0.3.1 --skill web-style-system --agent codex --copy` | `Use $web-style-system for Stage 1 only.` |
-| Claude Code | `npx skills@1.9.1 add ThoseGormans/web-style-system@v0.3.1 --skill web-style-system --agent claude-code --copy` | `/web-style-system Stage 1 only.` |
-| Cursor | `npx skills@1.9.1 add ThoseGormans/web-style-system@v0.3.1 --skill web-style-system --agent cursor --copy` | Ask the agent to use `web-style-system` for Stage 1 only. |
-| GitHub Copilot | `npx skills@1.9.1 add ThoseGormans/web-style-system@v0.3.1 --skill web-style-system --agent github-copilot --copy` | Ask the coding agent to use `web-style-system` for Stage 1 only. |
-| Gemini CLI | `npx skills@1.9.1 add ThoseGormans/web-style-system@v0.3.1 --skill web-style-system --agent gemini-cli --copy` | Run `/skills list`, then ask to use `web-style-system` for Stage 1 only. |
+| Save | 16 px | 16 px |
+| **Save copy** | **16 px** | **14 px** |
+| Cancel | 14 px | 14 px |
 
-The list command shows the contents of that release without installing it.
+**Keep intentional differences.** Your assistant flags the local rule on **Save copy** and leaves **Cancel** at the size you chose. A [private worksheet](docs/OBJECT-WORKSHEET.md) carries your decisions into the next review, even if you switch assistants.
 
-```sh
-npx skills@1.9.1 add ThoseGormans/web-style-system@v0.3.1 --list
-```
+## See the difference on desktop and mobile
 
-Check the CLI's destination summary before confirming an install. It can replace a skill with the same name. Without `--global` it installs in the current project. The bundled installers refuse to overwrite an existing folder. [Agent directory reference](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)
+These screenshots show **Cedar Studio**, a fictional project management app. Select a screenshot to see it at full size.
 
-All five commands delivered the 35-file skill for `v0.3.1`, and the installed helpers ran successfully. The tests left existing global installations intact. They covered installation and helper execution only. [AI compatibility and live testing](docs/AI-COMPATIBILITY.md)
+### Line up the dashboard cards
 
-</details>
+The **Due this week** card sits 13 px below its neighbors. The [shared stylesheet](examples/cedar-studio/styles.css) lines up all three cards and increases the caption size from 13 to 16 px. The figures stay the same.
 
-## Install in Codex
+| Before · Dashboard | After · Dashboard |
+| :---: | :---: |
+| [![The Due this week card sits lower than Active projects and Awaiting payment.](docs/assets/screenshots/before-overview-desktop.jpg)](docs/assets/screenshots/before-overview-desktop.jpg) | [![All three cards align, with larger captions below the same figures.](docs/assets/screenshots/after-overview-desktop.jpg)](docs/assets/screenshots/after-overview-desktop.jpg) |
 
-From the root of your Web Style System checkout, check that `skills/web-style-system/references/implementation-evidence.md` is present. Replace the example destination with a new folder in your Codex skills directory, or use the full path to `.agents/skills/web-style-system` in your application project. The dry run shows where the files will go.
+### Make a form easier to read on a phone
 
-```sh
-node skills/web-style-system/scripts/install-codex.mjs --help
-node skills/web-style-system/scripts/install-codex.mjs --dest /YOUR/CODEX/SKILLS/web-style-system --dry-run
-node skills/web-style-system/scripts/install-codex.mjs --dest /YOUR/CODEX/SKILLS/web-style-system
-```
+At 390 px wide, **Studio name** and **Owner name** share a cramped row. With an approved layout change, each field gets its own row and the labels grow from 14 to 16 px. The values, required fields and tab order stay the same.
 
-The installer copies the whole skill folder and stops if the destination already exists. It leaves your application source alone.
+| Before · Mobile form | After · Mobile form |
+| :---: | :---: |
+| [<img src="docs/assets/screenshots/before-settings-mobile.jpg" width="260" alt="Studio name and Owner name sit side by side above small help text.">](docs/assets/screenshots/before-settings-mobile.jpg) | [<img src="docs/assets/screenshots/after-settings-mobile.jpg" width="260" alt="Studio name and Owner name stack vertically, with more room for labels and help text.">](docs/assets/screenshots/after-settings-mobile.jpg) |
 
-Start a new Codex session and begin your request with `Use $web-style-system …`. The included `agents/openai.yaml` controls how the skill appears in Codex.
+[See how an underline reveals a link](docs/examples/cedar-studio/owner-review/README.md) · [Compare a 26 px heading with a 14 px version](docs/process/04-release.md#see-the-exact-difference)
 
-## Install in Claude Code
+### Try it on Cedar Studio
 
-For one project, set the destination to the full path of its `.claude/skills/web-style-system` folder. For a personal installation, use `~/.claude/skills/web-style-system`, replacing the tilde with the path to your home folder.
-
-```sh
-node skills/web-style-system/scripts/install-claude.mjs --dest /YOUR/PROJECT/.claude/skills/web-style-system --dry-run
-node skills/web-style-system/scripts/install-claude.mjs --dest /YOUR/PROJECT/.claude/skills/web-style-system
-```
-
-Open a local Claude Code session in your project and enter `/web-style-system`. Claude.ai, Cowork and cloud sessions have separate setups. [Claude Code skill locations and commands](https://code.claude.com/docs/en/skills)
-
-The Codex and Claude Code installers copy the same instructions, references, scripts and license to a new folder. They leave your project's instructions and browser setup alone. [Installation paths and tested capabilities](docs/AI-COMPATIBILITY.md)
-
-## Use another AI assistant
-
-If your assistant loads skills from a folder, replace the example destination with the full path recommended by that assistant.
-
-```sh
-node skills/web-style-system/scripts/install-skill.mjs --dest /YOUR/ASSISTANT/SKILLS/web-style-system --dry-run
-node skills/web-style-system/scripts/install-skill.mjs --dest /YOUR/ASSISTANT/SKILLS/web-style-system
-```
-
-Otherwise, give your assistant access to the whole skill folder. Ask it to read [`SKILL.md`](skills/web-style-system/SKILL.md) and the guidance for your stage, then tell you which tools it can use. [Copy the loading prompt](docs/AI-COMPATIBILITY.md#assistants-without-a-skill-loader)
-
-Check file, browser, terminal and PDF access in the session you plan to use. A chat-only assistant can work from examples you provide. A live page comparison requires a browser, and inspecting a PDF requires a way to render its pages.
-
-## Start with a clear request
-
-Open your application project and paste this into **Codex chat**. In Claude Code, begin with `/web-style-system`.
-
-```text
-Use $web-style-system to guide me through the complete visual review of this
-project. Show me the illustrated proposal, then walk me through one choice
-at a time. Preserve the wording and workflows. Use my approved choices to
-audit the pages, and let me select the fixes before you change the application.
-```
-
-Open `STYLE-STANDARD.pdf` to see the proposal. The matching `proposed.css` contains the exact style rules. As you review each choice, you can say “Approve this for entry forms,” “Show me a different option,” “Keep the existing exception,” or “Leave this for later.”
-
-The assistant revises both files and asks whether you approve that version and want to start the audit. After the audit, you choose the fixes and authorize the work. Once you approve a transition, the assistant continues without asking you to paste another prompt. [Walk through the decisions](docs/BEGINNERS-GUIDE.md#start-the-guided-review)
-
-To stop after the style proposal, ask for Phase 1 only. “Stage 1” means the same thing in the sample prompts. If the site requires sign-in, ask for a browser handoff so you can sign in yourself. [Phase 1 prompt with sign-in guidance](docs/BEGINNERS-GUIDE.md#2-paste-this-basic-stage-1-prompt)
-
-```text
-Use $web-style-system for Stage 1 of my existing website.
-Use this repository and its authorized test site to define the theme. Scan
-the full application source, then inspect every in-scope page, nested view
-and relevant state in the running application. Record gaps and their scope.
-Show current and proposed components side by side. Define headings and body
-text, color roles, controls, table variants and pagination, shared layouts,
-and date, time and currency formats. Preserve content and workflows.
-Start a fresh versioned folder and preserve earlier runs. Give me direct
-links to the illustrated STYLE-STANDARD.pdf and matching proposed.css.
-List decisions and gaps, prepare AI-AUDIT-PROMPT.md, and stop for my approval.
-```
-
-For a smaller review, say “Limit Stage 1 to the invoice list and detail pages.” If you only have a URL, say “Review the authorized site visually and mark source bindings unverified.” The report lists what the assistant could inspect. Once you approve the PDF and stylesheet version, you can request the Phase 2 audit. [Phase 1 procedure](skills/web-style-system/references/phase-one-source-and-visual.md) · [Stage templates](skills/web-style-system/templates)
-
-## Verify a page after editing
-
-With Verify on, your assistant checks each page it edits against the styles you approved. Suppose a shared table header switches from 16 px to 14 px. The assistant checks the pages that use it and shows the **Approved reference** beside the **Updated page**. It includes **Before this edit** when a comparable capture is available and lists any pages or states it couldn't check.
-
-Phase 1 sets up Verify by default, even if you ask for “Phase 1 only.” The assistant saves the rule in your project instructions, usually `AGENTS.md` for Codex or `CLAUDE.md` for Claude Code. Checks begin once you approve the styles that apply to the page. The Codex rule includes this request.
-
-> Use $web-style-system to turn on Verify after every page edit for this project.
-
-At the end of Phase 3 you get a side-by-side review of the fixes, with links to the images and any remaining differences. The assistant also confirms the setting for future edits. If the rule is missing, it adds it once. It tells you where the setting is saved or why it couldn't write to the file.
-
-Say **“Turn off Verify after page edits”** to keep checks on demand. That choice survives a Phase 1 restart and the Phase 3 handoff. Say “Turn on Verify after page edits” to restore automatic checks. For a one-time review, use `$web-style-system verify` in Codex or `/web-style-system verify` in Claude Code. [Manage Verify after page edits](docs/PAGE-VERIFICATION.md#manage-verify-after-page-edits)
-
-## One standard, four clear stages
-
-[![Guided workflow. Approve the revised style to start the audit, approve selected fixes to begin local work, then review the result and decide separately whether to deploy.](docs/assets/guided-owner-workflow.png)](docs/assets/guided-owner-workflow.png)
-
-| Stage | What happens | Owner document | Example handoff |
-| --- | --- | --- | --- |
-| 1 · Define | The assistant compares your source with the running site. You review the examples and gaps, then approve a specific version of the guide and stylesheet. | [Style Standard PDF](docs/examples/cedar-studio/01-STYLE-STANDARD.pdf) | [Audit prompt](docs/examples/cedar-studio/01-CODEX-AUDIT-PROMPT.md) |
-| 2 · Audit | The assistant checks each page, component and state in scope from top to bottom against that version. You see where they differ and which checks are still open. | [Page Audit PDF](docs/examples/cedar-studio/02-PAGE-AUDIT.pdf) | [Implementation prompt](docs/examples/cedar-studio/02-CODEX-IMPLEMENTATION-PROMPT.md) |
-| 3 · Implement | You choose the fixes. The assistant applies them locally, compares the results with the approved design and confirms the [Verify setting for future edits](#verify-a-page-after-editing). | [Implementation Review PDF](docs/examples/cedar-studio/03-IMPLEMENTATION-REVIEW.pdf) | [Release prompt](docs/examples/cedar-studio/03-CODEX-RELEASE-PROMPT.md) |
-| 4 · Release | You authorize deployment separately. The assistant checks that the intended version is available at the agreed destination and records your acceptance or any recovery work. | [Release Handoff PDF](docs/examples/cedar-studio/04-RELEASE-HANDOFF.pdf) | [Continuation prompt](docs/examples/cedar-studio/04-CODEX-CONTINUATION-PROMPT.md) |
-
-Each report distinguishes what the assistant observed, what it proposed, what you approved and what it verified. Any gaps stay visible. You have the final say on how the pages look and work.
-
-The handoff records your decisions for the next stage. New files use `AI-…` names. The `CODEX-…` names in the older examples still work. If you switch assistants, the same approved version, decisions and permissions apply.
-
-## Watch the process in 60 seconds
-
-[![Watch the Web Style System explainer](docs/video/preview.png)](docs/video/web-style-system-linkedin-60s.mp4)
-
-The 1080p video follows the fictional Cedar Studio site through all four stages and opens a sample review PDF. It includes synthetic narration, original instrumental music and on-screen explanations. [Watch or download the LinkedIn MP4](docs/video/web-style-system-linkedin-60s.mp4)
-
-[Spoken-word captions](docs/video/web-style-system-linkedin-60s.srt) · [Narration script](docs/video/NARRATION.md) · [Silent version](docs/video/web-style-system-60s.mp4) · [Editable source and build instructions](tools/video/VIDEO-BUILD.md)
-
-## What consistency includes
-
-| Element | What you approve | What the assistant checks |
-| --- | --- | --- |
-| Brand and theme | Colors for backgrounds, accents and status messages. Contrast requirements for each theme. | Does each color serve its intended purpose? |
-| Typography | Heading levels H1, H2 and H3. Font, weight, line height and one body size for ordinary text, including table, chart, form and button labels. You can name exceptions. | Does a heading introduce a section? Is the rendered text the right size, legible and free of clipping? |
-| Controls and links | Primary, secondary and destructive actions. Selected, disabled and focus states. | Can you recognize a link, tell which buttons are available and see that Cancel is an enabled secondary action? |
-| Tables and pagination | Borders, headers, rows, totals and alignment for each table type. Default page size, size choices and navigation states. | Do two pages using the same table style match? With known records, are the ranges, row order and page boundaries correct? |
-| Text, dates and money | Formats for each field. Store event times in UTC and display them in the chosen time zone. Keep calendar dates on the same day and format each amount in its own currency for the approved locale. | Does a known value agree across a list, detail view and report? What evidence supports how it's stored or calculated? |
-| Spacing and alignment | Which cards or fields should line up and how widths and gaps change across screen sizes. | Do related elements align and fit at the approved text size? |
-| Headers and footers | Logo, icons and navigation for each layout and screen size. | Does a repeated header or footer keep the same placement across pages? |
-| Forms, charts and feedback | Labels, help text, errors, legends, images, icons and dialogs. Loading, empty and recovery states. | Does each state fit? Can you tell when a value is unknown or a request has failed? |
-
-Two pages that use the same table should look and behave alike. A financial report can still have its own table design. You decide which elements should match and which differences serve a purpose.
-
-On an existing page, the default *format review* preserves the layout. To change spacing, dimensions, table structure or the page frame, approve the specific *component alignment* rules first. Both modes protect your content, icons, meaningful background colors, routes, validation, permissions and workflows. [Scope and consistency rules](skills/web-style-system/references/consistency.md)
-
-For examples of the decisions you'll make in Phase 1, see the [component guide](skills/web-style-system/references/component-standard.md) and [illustrated Cedar Studio worksheet (PDF)](docs/examples/cedar-studio/COMPONENT-DECISIONS.pdf).
-
-## See the owner-facing documents
-
-I'm still working on the application that inspired this skill, so I'm keeping its design, screenshots and audit reports private. I created Cedar Studio as a fictional site with its own design and sample data.
-
-These PDFs come from release 0.3.1 and use the original Codex filenames. The approvals apply only to the example. The release is simulated, and the example doesn't document a live Claude Code trial.
-
-Select a preview to open the PDF. The images are embedded, so you can read it offline on a computer or phone, including an iPhone. The page size can differ from the browser size used for the screenshots.
-
-| Define the standard | Audit the pages |
-| --- | --- |
-| [![Style Standard preview](docs/assets/sample01-preview.png)](docs/examples/cedar-studio/01-STYLE-STANDARD.pdf) | [![Page Audit preview](docs/assets/sample02-preview.png)](docs/examples/cedar-studio/02-PAGE-AUDIT.pdf) |
-
-| Review the implementation | Prepare the release |
-| --- | --- |
-| [![Implementation Review preview](docs/assets/sample03-preview.png)](docs/examples/cedar-studio/03-IMPLEMENTATION-REVIEW.pdf) | [![Simulated Release Handoff preview](docs/assets/sample04-preview.png)](docs/examples/cedar-studio/04-RELEASE-HANDOFF.pdf) |
-
-## Try the fictional site locally
-
-Start the demo from the root of your Web Style System checkout.
+Run the sample site from the repository root with Node.js 22 or later. You can explore all five pages without an account.
 
 ```sh
 npm run demo:site
 ```
 
-Choose Overview, Projects, Project details, Invoices or Studio settings. The matching pages in `before/` and `after/` use the same content and interactions. Try comparing the Invoices table in both versions. [Open Cedar Studio locally](http://127.0.0.1:4369/examples/cedar-studio/after/overview.html)
+Open the [original dashboard](http://127.0.0.1:4369/examples/cedar-studio/before/overview.html) and the [updated dashboard](http://127.0.0.1:4369/examples/cedar-studio/after/overview.html). Visit **Settings** on both and narrow the browser to phone width.
 
-The original pages have deliberate inconsistencies. The demo runs without a backend or real accounts. It saves no changes and processes no payments. The walkthrough links each stage to its style version, PDF and prompt. [Cedar Studio walkthrough](docs/examples/cedar-studio/README.md)
+## What you get at each step
 
-## Evidence and capability limits
+1. **[A style guide](docs/examples/cedar-studio/01-STYLE-STANDARD.pdf).** Choose examples from your running site. Approve the colors, typography, buttons, tables and exceptions you want to reuse.
+2. **[A page audit](docs/examples/cedar-studio/02-PAGE-AUDIT.pdf).** Your assistant reviews the pages and states it can access. You get one summary of differences and gaps. The audit leaves your app unchanged.
+3. **[A side-by-side review](docs/examples/cedar-studio/03-IMPLEMENTATION-REVIEW.pdf).** Approve the fixes you want your assistant to apply locally. Compare the result with your reference at the same screen size, state and scroll position.
+4. **[A release handoff](docs/examples/cedar-studio/04-RELEASE-HANDOFF.pdf).** See what passed and what remains open. A [private dashboard](docs/process/04-release.md) tracks recurring issues. Any release needs separate permission.
 
-To say a page matches, the assistant needs both the approved reference and the rendered page. A font size in the source can be overridden in the browser. And a shared header can look right on one page and wrap on another. The report lists pages, roles and states the assistant couldn't inspect. [Tested environments and access requirements](docs/AI-COMPATIBILITY.md)
+Open the four Cedar Studio PDFs below to follow the review through a simulated release.
 
-The assistant needs permission and tools to inspect the repository and navigate the site. Bundled scripts organize the inventory, validate records and generate HTML, Markdown and optional PDF reports. The scripts don't sign in, store credentials, crawl private pages, rewrite your application or deploy it.
+<p align="center">
+  <a href="docs/examples/cedar-studio/01-STYLE-STANDARD.pdf"><img src="docs/assets/sample01-preview.png" width="23%" alt="Style standard PDF"></a>
+  <a href="docs/examples/cedar-studio/02-PAGE-AUDIT.pdf"><img src="docs/assets/sample02-preview.png" width="23%" alt="Page audit PDF"></a>
+  <a href="docs/examples/cedar-studio/03-IMPLEMENTATION-REVIEW.pdf"><img src="docs/assets/sample03-preview.png" width="23%" alt="Implementation review PDF"></a>
+  <a href="docs/examples/cedar-studio/04-RELEASE-HANDOFF.pdf"><img src="docs/assets/sample04-preview.png" width="23%" alt="Release handoff PDF"></a>
+</p>
 
-The assistant records any advice from specialists or plugins. Your project's permissions still govern tool installation, uploads, workflow changes, branches, commits and releases. You decide whether to accept the result.
+## Start with your own site
 
-## Develop and validate
+[Install Web Style System](docs/INSTALLATION.md) and open a fresh assistant session in your project. Start with a review in your own words or use this prompt.
 
-```sh
-npm test
-npm run demo:build
-python tools/build-demo-docs.py
-```
+> Start Web Style System. Show me where my pages differ. Ask before changing my design.
 
-The PDF build requires the optional Python packages and reviewed demo screenshots. If evidence is missing, the build stops. [Build instructions](docs/README.md) · [Test results and limitations](VALIDATION.md) · [Project requirements](REQUIREMENTS.md)
+Once you've approved a style guide, try these requests.
 
-## Contributing and security
+- **Build a new page.** “Use our Orders table style for Returns. Keep the filters and row actions we agreed on.”
+- **Compare formats.** “Show me the same invoice in the PDF and the email. Do the total and due date match?”
+- **[Check one edit](docs/PAGE-VERIFICATION.md).** “Compare this page with my approved design. Show me any buttons that clip on a phone.”
 
-Test your changes locally before opening a pull request. The maintainer reviews skill instructions and Markdown as closely as executable code because they guide what an assistant does. [Contribution guide](CONTRIBUTING.md)
+## Support the work
 
-Report vulnerabilities privately. If you download a release asset, check it against the published checksum. This public repository uses free CodeQL, dependency, secret and ClamAV checks. Paid AI scanning and automatic deployment are off. [Security policy](SECURITY.md) · [Repository security checks](docs/REPOSITORY-SECURITY.md)
+> I'd get the Save button right on one form, then find a smaller label on the next. I wanted Codex to remember what I'd already approved and show me when something changed.<br>
+> — [David Gorman, creator of Web Style System](docs/PROJECT.md#why-i-built-it)
 
-## Join the discussion
+If this skill saved you a few rounds of edits, **[send me a coffee or tea on Venmo](https://venmo.com/u/BeastISNT)**. Thank you!
 
-I'd like to hear which inconsistencies the review caught and which ones you spotted yourself. If you can share a fictional or sanitized example, include the assistant you used and what you expected to see. [GitHub Discussions](https://github.com/ThoseGormans/web-style-system/discussions) · [Introduce yourself](https://github.com/ThoseGormans/web-style-system/discussions/1)
+<a href="https://venmo.com/u/BeastISNT"><img src="docs/assets/venmo-tea.jpg" alt="Scan to send David Gorman a coffee or tea on Venmo" width="220"></a>
 
-Choose Q&A for help, Ideas for suggestions, Show and tell for examples or General for conversation. The repository's access settings also apply to Discussions.
+---
 
-## Inspiration and credits
-
-[David Gorman](https://www.linkedin.com/in/davidlgorman/) designed and developed Web Style System.
-
-My work on consistency across pages took inspiration from [Damir Sokolovsky](https://x.com/heydamir) and his [unslop project](https://github.com/heydamir/unslop) for improving AI-generated interfaces. [Unslop README](https://github.com/heydamir/unslop/blob/main/README.md) · [CC BY 4.0 license](https://github.com/heydamir/unslop/blob/main/LICENSE)
-
-Web Style System is independent of Damir Sokolovsky and unslop. Neither is affiliated with or endorses this project. The licensing review compared their terms without importing unslop's code, skill instructions or examples.
-
-Unslop's CC BY 4.0 terms apply to its own work. If you reuse or adapt third-party material, keep the required credit, license and notices of changes.
-
-## License and citation
-
-Web Style System is copyright 2026 David Gorman. You can use, modify and redistribute it, including commercially, under the MIT License. Keep the copyright and license notices with the work. The skill includes a copy of the license. Third-party components and embedded fonts have their own terms. [MIT License](LICENSE) · [License review and comparison with CC BY 4.0](docs/LICENSING.md)
-
-GitHub settings control access to a repository. Publishing the skill leaves your own application's visibility and permissions up to you.
-
-If you'd like to credit the project, GitHub's **Cite this repository** option includes the author, version and repository. Citation is optional under MIT. [CITATION.cff](CITATION.cff)
-
-## Buy me a tea
-
-If Web Style System saved you a few rounds of edits, you can [buy me a tea on Venmo](https://venmo.com/u/BeastISNT) at **@BeastISNT**. Thank you for supporting the project.
-
-<a href="https://venmo.com/u/BeastISNT"><img src="docs/assets/venmo-tea.jpg" alt="Venmo QR code for David Gorman, @BeastISNT" width="240"></a>
+[Owner guide](docs/BEGINNERS-GUIDE.md) · [All examples](docs/EXAMPLES.md) · [Process guide](docs/README.md) · [Developer guide](docs/PROJECT.md) · [MIT license](LICENSE)

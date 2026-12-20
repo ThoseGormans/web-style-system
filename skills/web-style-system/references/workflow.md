@@ -1,27 +1,53 @@
-# Four-stage visual standards workflow
+<a id="four-stage-visual-standards-workflow"></a>
 
-Keep the style definition, affected-page audit, implementation and release evidence in separate documents. Follow [guided review](guided.md) when the user requests the complete process. An explicit single-stage or Verify request retains its own scope. Existing evidence may inform planning. Every stage supplies an illustrated PDF and an internal handoff. Only an explicit transition authorizes using that handoff to begin the next phase.
+# Four-phase visual standards workflow
 
-| Stage | Owning document / artifacts | Completion gate |
+Keep the style definition, affected-page audit, implementation and release evidence in separate documents. Follow [guided review](guided.md) when the user requests the complete process. An explicit single-phase or Verify request retains its own scope. Existing evidence may inform planning. Every phase supplies an illustrated PDF and an internal handoff. Only an explicit transition authorizes using that handoff to begin the next phase.
+
+## Discovery before approval
+
+Phase 1 owns the complete [source and rendered inventory](discovery-ledger.md). Audit-only does not imply sampling. A few selected rules can coexist with full inspection. Carry every consumer, open condition, approval and exception forward independently of the example set. Phase 2 identifies repairs against applicable frozen standards, without granting edits.
+
+## Owner handoff
+
+End every phase with what finished, where to see it, what needs attention and what happens next.
+Use everyday words and the approved scope. Keep technical details private. Give one copyable reply only for a needed action.
+A generated prompt never grants authority. Start authorized work without asking for another reply.
+Respect a stop or pause. On resume, verify the checkpoint and continue without repeating decisions or completed work.
+
+1. **Phase 1** — Follow the [completion card](../templates/PHASE-COMPLETION.md). Keep direct access to the illustrated standard and stylesheet. Include the exact approval and read-only audit prompt.
+2. **Phase 2** — Give the [single summary](phase2-summary.md). Keep detailed evidence private. An explicit audit-only restriction stays in force.
+3. **Phase 3** — Give the [local implementation review](phase3-summary.md). Keep changes local. Wait for acceptance. Immediately explain Phase 4 and give the separate, filled authorization prompt.
+4. **Phase 4** — Start [design protection](phase4-protection.md). Use the [completion message](../templates/PHASE-COMPLETION.md). Give a verified application link when available. Never repeat delivery on resume.
+
+If a requirement blocks progress, explain the effect and whether the owner needs to act. Do not call unfinished work ready.
+Keep the project, branch, approvals, restrictions, exclusions, evidence and versions in the private handoff.
+Offer the full handoff when the owner requests a switch of assistant. Never expose private paths, secrets or unverified instructions.
+
+### Phase outcomes
+
+| Phase | Owning document / artifacts | Completion gate |
 | --- | --- | --- |
 | 1. Define the style | Versioned `STYLE-STANDARD.md`/HTML/PDF, `proposed.css`, evidence and coverage, component specimens, `AI-AUDIT-PROMPT.md` | Present the verified proposal and approval decisions. Record the owner's explicit selection before using it as the standard. |
 | 2. Audit every in-scope page | `PAGE-AUDIT.pdf`, `AFFECTED-PAGES.md`/HTML, `page-audit.json`, `AI-HANDOFF.md` | Discovered routes/page families, roles and states reconciled with rendered coverage; findings and unknowns tied to the frozen style version |
 | 3. Plan and apply | `IMPLEMENTATION-PLAN.md`, finding-status ledger, `IMPLEMENTATION-REVIEW.pdf`, local comparison evidence, `AI-RELEASE-PROMPT.md` | Authorized changes tested against the agreed standard, shared consumers and workflows checked, reference and actual application compared, owner acceptance recorded |
-| 4. Authorized release | `RELEASE-HANDOFF.pdf`, release identity/check record, `AI-CONTINUATION-PROMPT.md` | Separately authorized destination and version verified; actual checks/exclusions, known issues and owner acceptance remain explicit |
+| 4. Authorized release | Private `RELEASE-HANDOFF.pdf`, release identity and check records | Separately authorized destination and version verified; actual checks/exclusions, known issues and owner acceptance remain explicit |
 
-Use [Part 1 intake](../templates/START-STYLE-REVIEW.md), [Part 2 audit](../templates/START-PAGE-AUDIT.md), [Part 3 implementation](../templates/START-IMPLEMENTATION.md) and [Part 4 release](../templates/START-RELEASE.md). Populate project paths, exact style version, scope and approval decisions. An incomplete selection makes the next prompt a draft. A simulated example is never owner approval for a real application.
+Use [Phase 1 intake](../templates/START-STYLE-REVIEW.md), [Phase 2 audit](../templates/START-PAGE-AUDIT.md), [Phase 3 implementation](../templates/START-IMPLEMENTATION.md) and [Phase 4 release](../templates/START-RELEASE.md). Populate project paths, exact style version, scope and approval decisions. An incomplete selection makes the next prompt a draft. A simulated example is never owner approval for a real application.
 
-Apply the [assistant compatibility guidance](assistant-compatibility.md) when loading the skill or transferring work. New handoffs use `AI-*`; legacy `CODEX-*` equivalents remain valid. The selected stylesheet, rule IDs, approvals and evidence remain the same whichever assistant continues the stage.
+Apply the [assistant compatibility guidance](assistant-compatibility.md) when loading the skill or transferring work. New handoffs use `AI-*`; legacy `CODEX-*` equivalents remain valid. The selected stylesheet, rule IDs, approvals and evidence remain the same whichever assistant continues the phase.
 
 Use the [component and formatting standard](component-standard.md) for the approval sheet and QA examples. Carry the selected rules, shared bindings, consumer coverage and open checks into each handoff.
 
 ## Verify during page iteration
 
-After Step 1 approval, [Verify mode](verify.md) checks one edited page against that frozen style version without repeating style discovery or requiring a completed Stage 2 audit. Invoke `$web-style-system verify the page I just updated` in Codex, or the equivalent native/manual request in another assistant. Use [VERIFY-PAGE.md](../templates/VERIFY-PAGE.md) when explicit paths and capture conditions are useful. This is a focused loop within the existing workflow, not a fifth stage.
+After Phase 1 approval, [Verify mode](verify.md) checks one edited page against that frozen style version without repeating style discovery or requiring a completed Phase 2 audit. Invoke `$web-style-system verify the page I just updated` in Codex, or the equivalent native/manual request in another assistant. Use [VERIFY-PAGE.md](../templates/VERIFY-PAGE.md) when explicit paths and capture conditions are useful. This is a focused loop within the existing workflow, not a fifth phase.
 
 Default verification is read-only and supplies `PAGE-VERIFICATION.md`/PDF, `page-verification.json`, paired reference/actual evidence and a scoped `AI-FIX-PROMPT.md` for confirmed adjustments. Authorized `verify and fix` corrections follow apply.md and rerun the scoped checks. Missing approvals or evidence remain unverified; results do not replace full-page audit coverage, owner acceptance or release authorization.
 
-## Part 1 — Define and demonstrate
+<a id="part-1--define-and-demonstrate"></a>
+
+## Phase 1 — Define and demonstrate
 
 Derive the site standard from its preexisting branding, real components and current scoped approved references. Use saved observations where their scope/date remain suitable. Resolve conflicting observations as proposed role rules; do not treat the most common current value as approval.
 
@@ -32,7 +58,7 @@ The initial application review establishes the style's evidence base:
 3. Reconcile inconsistent observations into named proposed rules, tokens and existing selector/component bindings. Separate typography size, semantic usage and readable fit; preserve source composition and behavior.
 4. Produce the proposed stylesheet and render controlled current/proposed examples. On a full review, have project specialists check source, rendered evidence and coverage sequentially. Resolve discrepancies and state which gaps affect site-wide approval.
 5. Present direct links to the versioned PDF and matching `proposed.css` after inspecting every PDF page. In guided mode, explain the decisions individually or in an owner-requested batch. Record amendments, retained exceptions and deferrals, refresh affected examples, and present a new complete version before asking for final approval. Include a draft `AI-AUDIT-PROMPT.md` from [the launch template](../templates/START-PAGE-AUDIT.md) with the exact version, access/branch rules and fresh paths.
-6. Record the accepted version, stylesheet and PDF hashes, rule IDs, exceptions and demonstrated scope. Freeze them for Verify and Part 2. In guided review, the owner's combined final approval starts the audit immediately. A style-only approval freezes exactly that selection and waits for audit authorization.
+6. Record the accepted version, stylesheet and PDF hashes, rule IDs, exceptions and demonstrated scope. Freeze them for Verify and Phase 2. In guided review, the owner's combined final approval starts the audit immediately. For style-only approval, freeze exactly that selection and immediately supply the read-only audit request. Wait for audit authorization.
 
 Choose **format-only** or explicitly approved **component alignment** under the [consistency contract](consistency.md). The default format-only PDF title is **CSS Format Review**; broader component work is **Visual Style Standard**. Define exact selector/component/state/property scope, rule IDs, values, variants, approval and provenance. Default candidate changes remain font family/size/weight, text and named action-control colors. Approved alignment additionally names table/card/header/footer geometry, spacing, symmetry groups, responsive rules and tolerances; observing a value does not authorize changing it. Keep exact CSS readable/downloadable and unapproved broader ideas in separate **Recommendations**.
 
@@ -40,17 +66,19 @@ Define site-chosen H1/H2/H3/body tokens and [semantic usage checks](design.md#se
 
 Use the actual existing renderer/source DOM, assets and baseline stylesheet order, with shared styles. For format-only work, retain original inline styles, presentation attributes, SVG markup and geometry; append one small shared override and introduce no new classes/markup. Approved component alignment uses the actual shared components and only listed properties; it is not permission to reconstruct the page or change its behavior. Preserve exact copy, icons/images, meaningful fills and action order. Keep baseline/style provenance readable/downloadable; site values stay out of the generic skill.
 
-Use the same authorized fixture on baseline and proposal. Any synthetic values are bound through the unchanged renderer on both sides and labeled in the report, not added as application text. Explain action/selection/disabled roles using cropped actual buttons only, without app headers, footers or form shells. Preserve existing labels and colored icons. Object-focused page annotations may document other roles. Part 1 changes no application source or workflow.
+Use the same authorized fixture on baseline and proposal. Any synthetic values are bound through the unchanged renderer on both sides and labeled in the report, not added as application text. Explain action/selection/disabled roles using cropped actual buttons only, without app headers, footers or form shells. Preserve existing labels and colored icons. Object-focused page annotations may document other roles. Phase 1 changes no application source or workflow.
 
 Render baseline and proposal at matching viewport/state/scroll conditions. Assert unchanged structure, text, assets/icon identities, meaningful fills and locked computed properties, then verify the allowed computed differences. Capture sanitized DOM boxes and styles; validate callout coordinates against the raster. Record missing equivalence or font-induced wrap/height impact; do not alter locked geometry to compensate. Use readable PDF pages with offline media and separate screenshot viewport metadata. Inspect every PDF page; do not claim a live match from an unverified reconstruction or confuse PDF caption fonts with application type.
 
-Part 1 can finish with a reviewable **Proposed** standard. Record owner acceptance separately. Do not start the affected-page audit or application edits merely because the style examples render correctly.
+Phase 1 can finish with a reviewable **Proposed** standard. Record owner acceptance separately. Do not start the affected-page audit or application edits merely because the style examples render correctly.
 
 If the user names BuildWebApps or BuildiOSApps, record availability and exactly which guidance was consulted. Advice is optional and subordinate to preservation. It does not authorize a plugin installation, upload, native conversion or redesign, nor imply an external agent reviewed the result.
 
-## Part 2 — Audit pages against the chosen version
+<a id="part-2--audit-pages-against-the-chosen-version"></a>
 
-Read the [full page-audit procedure](page-audit.md). Bind the run to the selected style-pack version, stylesheet/rule identifiers and per-rule acceptance. Keep the audit separate from the style definition. If some comparison rules remain proposed, label their findings provisional; acceptance of Part 1 does not silently approve open fit/layout decisions.
+## Phase 2 — Audit pages against the chosen version
+
+Read the [full page-audit procedure](page-audit.md). Bind the run to the selected style-pack version, stylesheet/rule identifiers and per-rule acceptance. Keep the audit separate from the style definition. If some comparison rules remain proposed, label their findings provisional; acceptance of Phase 1 does not silently approve open fit/layout decisions.
 
 Start with a coverage ledger from available router/source, navigation and sitemap evidence. Reconcile duplicates and dynamic page families, then inspect the rendered routes, applicable roles and safe reachable states. A shared template may consolidate repeated findings but must retain each discovered consumer and any unverified instance/variant. Explain the finite scope of dynamic-record coverage rather than claiming every possible record was opened.
 
@@ -62,27 +90,31 @@ Group findings by page/route/state and shared source component. Each finding rec
 
 Record no-change pages, blocked access, source-only contexts and uninspected states with reasons. A complete run accounts for the entire discovered in-scope ledger; a page cap, truncated sampler, unavailable role or remaining unknown must remain visible in the completion statement. Batch or resume a large audit without silently changing its scope or calling a partial sample complete.
 
-Deliver the human review as **`PAGE-AUDIT.pdf`**, with an overview, coverage/dispositions, page findings and actual sanitized evidence at a readable scale. Embed media for offline use and render/inspect every PDF page. Also produce `AFFECTED-PAGES.md`/`.html`, `page-audit.json` and **`AI-HANDOFF.md`**. The assistant handoff records the frozen standard, finding/page IDs, source locations, recommended batches, unresolved decisions, dependencies and verification requirements. It is not permission to implement them.
+Keep the detailed review in the private workspace as **`PAGE-AUDIT.pdf`**, with an overview, coverage/dispositions, page findings and actual sanitized evidence at a readable scale. Embed media for offline use and render/inspect every PDF page. Also produce `AFFECTED-PAGES.md`/`.html`, `page-audit.json` and **`AI-HANDOFF.md`**. The assistant handoff records the frozen standard, finding/page IDs, source locations, recommended batches, unresolved decisions, dependencies and verification requirements. It is not permission to implement them.
 
-Update the documentation index with run status and links. The audit documents where presentation needs adjustment; it neither redefines the selected standard nor authorizes repairs. A launch/run package must say **Prepared, not executed** until actual inspection populates its evidence.
+Update only the private review index. Follow the [Phase 2 owner review](phase2-summary.md) after all available checks. Leave application files unchanged. The audit documents where presentation needs adjustment; it neither redefines the selected standard nor authorizes repairs. A launch/run package must say **Prepared, not executed** until actual inspection populates its evidence.
 
-## Part 3 — Plan, validate impact and update
+<a id="part-3--plan-validate-impact-and-update"></a>
+
+## Phase 3 — Plan, validate impact and update
 
 Build the implementation plan from the approved style version and affected-page inventory. State scope, rule IDs, page/component batches, dependency order, shared consumers, workflow-preservation checks, local functional/visual regression checks, acceptance criteria, rollback approach and tracking updates.
 
-Prepare the authorized branch for impact validation before application edits. If the owner or project requires a new Git branch, agree its repository, baseline and name and obtain any required explicit branch approval before creating it. Keep existing queued work safe. A branch is not needed just to finish Part 1, and a request for a plan does not authorize creating a branch. Follow the target project's instructions when they designate an existing branch or require separate approval.
+Use the existing authorized checkout. Follow the [Phase 3 procedure](phase3-summary.md). Never commit, push, merge or deploy during Phase 3. If the owner or project requires a new Git branch, agree its repository, baseline and name and obtain any required explicit branch approval before creating it. Keep existing queued work safe. A branch is not needed just to finish Phase 1, and a request for a plan does not authorize creating a branch. Follow the target project's instructions when they designate an existing branch or require separate approval.
 
 Implement authorized presentation changes in manageable batches, reusing real components and accepted tokens/classes. Apply geometry only for named approved component-alignment rules; format-only work keeps it locked. Preserve routes, labels, fields, validation, permissions, task order, logic and data. Test shared consumers locally, compare actual application output against accepted references and fix observable mismatches. Keep exact role sizes, semantic usage, readable fit, symmetry, verification and owner acceptance separate. Unresolved field meaning is not a failed read; retain known counts, withheld uncertainty and genuine retry/refresh recovery.
 
-Use the [implementation evidence procedure](implementation-evidence.md) to bind tests, comparisons and specialist reviews to the final source checkpoint. Deliver `IMPLEMENTATION-REVIEW.pdf` with actual matched before/after pages and object callouts, applied rule/finding IDs, checks, preserved behavior, exceptions and remaining decisions. Update the finding-status ledger without promoting source bindings to verified resolutions. Provide `AI-RELEASE-PROMPT.md`, tied to the tested source/version and project release rules. Local completion remains local until separately authorized delivery.
+Use the [implementation evidence procedure](implementation-evidence.md) for actual source, test output, security checks, comparisons and specialist reviews. Keep the inspected report, ledger and release draft private. Correct discrepancies and repeat affected checks before showing the owner a short summary. Ask for local acceptance separately. Explain Phase 4 immediately on acceptance.
 
 Branch creation, application edits, commit, push, Actions and deployment are separate authorizations. Do not infer any of them from completion of a style document, audit, plan or test run. Apply the project's release rules.
 
-## Part 4 — Authorize, deliver and report
+<a id="part-4--authorize-deliver-and-report"></a>
+
+## Phase 4 — Authorize, deliver and report
 
 Read [release.md](release.md). Confirm the explicit release instruction, repository, existing branch, complete queued scope, exclusions, exact version and allowed destination. A Git push does not by itself authorize hosting. Prevent unintended automatic release effects and use only the target project's permitted mechanism; this skill supplies no automatic deployment integration.
 
-Verify source/deployment identity and permitted basic availability at the authorized destination. Publish `RELEASE-HANDOFF.pdf` for the human owner with the observed version/destination, actual checks, exclusions, known issues, acceptance status and next maintenance prompt. If delivery is blocked or not authorized, the report says so; it never claims deployed. Fictional examples say **Simulated - not deployed** and contain no invented production evidence. Final visual/usability acceptance remains with the owner.
+Verify source/deployment identity and permitted basic availability at the authorized destination. Keep `RELEASE-HANDOFF.pdf` private with the observed version, address, actual checks, exclusions, known issues and acceptance status. If delivery is blocked or not authorized, the report says so; it never claims deployed. Fictional examples say **Simulated - not deployed** and contain no invented production evidence. Final visual/usability acceptance remains with the owner.
 
 ## Document boundaries
 
@@ -96,7 +128,7 @@ Public demonstrations use an independently fictional application and synthetic d
 
 ## Annotated visual atlas PDF helper
 
-New Stage 1 packets use the [worksheet commands](phase-one-source-and-visual.md#build-and-check-the-worksheet), which call the atlas after checking the stylesheet, evidence and coverage. The standalone `scripts/render-visual-atlas.py` command still renders earlier atlas manifests. It draws numbered boxes, arrows and crops from supplied images and measurements.
+New Phase 1 packets use the [worksheet commands](phase-one-source-and-visual.md#build-and-check-the-worksheet), which call the atlas after checking the stylesheet, evidence and coverage. The standalone `scripts/render-visual-atlas.py` command still renders earlier atlas manifests. It draws numbered boxes, arrows and crops from supplied images and measurements.
 
 Set the manifest title to **CSS Format Review** for the default existing-page task. Keep button catalog evidence limited to actual control-only crops/style details; a contextual app screenshot or reconstructed specimen page does not satisfy that component-only output. Put unapproved broader ideas in separate Recommendations.
 
@@ -128,9 +160,11 @@ Use the same coordinate system for callout bounds and `imageCssBounds`. Both sup
 
 No page contains more than five callout cards; long content continues without discarding values. Requested enlargements use actual image pixels rather than reconstructed controls. Keep source/provenance, browser/scroll/crop conditions, role coverage and limitations in notes or accompanying records. Run `python -m unittest discover -s tests -p visual_atlas_test.py` from the repository root with test-only `pypdf` available.
 
-## Optional Part 1 PDF helper
+<a id="optional-part-1-pdf-helper"></a>
 
-The self-contained `scripts/render-style-standard-pdf.py` consumes `STYLE-STANDARD.json` and already-rendered local screenshots. It produces a technical companion containing the positive rules and screenshots, not an annotated visual atlas or affected-page report. Its fixed narrow portrait layout is a helper-specific format, not the required Part 1 page size. It does not generate the stylesheet, HTML pages, measured callouts or screenshots, and does not certify that their presentation matches the rules. Fulfill the visual-guide requirements above separately.
+## Optional Phase 1 PDF helper
+
+The self-contained `scripts/render-style-standard-pdf.py` consumes `STYLE-STANDARD.json` and already-rendered local screenshots. It produces a technical companion containing the positive rules and screenshots, not an annotated visual atlas or affected-page report. Its fixed narrow portrait layout is a helper-specific format, not the required Phase 1 page size. It does not generate the stylesheet, HTML pages, measured callouts or screenshots, and does not certify that their presentation matches the rules. Fulfill the visual-guide requirements above separately.
 
 ```text
 python scripts/render-style-standard-pdf.py DIR/STYLE-STANDARD.json --out DIR/STYLE-STANDARD.pdf

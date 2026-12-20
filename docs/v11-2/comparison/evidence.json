@@ -1,0 +1,183 @@
+{
+  "fictional": true,
+  "origin": "Recorded Qt WebEngine 83.0.4103.122 trial",
+  "phases": {
+    "cleanup": {
+      "cases": [
+        {
+          "case": "orders-320",
+          "changed": 0,
+          "comparison": "cleanup-320.png",
+          "marked": 0,
+          "originalCaptureSha256": "be4334aa32c3293c9f1381792691109e72d239ebd69691061e6e31753edf63cb",
+          "sha256": "a310a5aff58fce503a10fa4a499af64e865f4a7b41d75b1362b3faa28a7ce6d5",
+          "updatedCaptureSha256": "be4334aa32c3293c9f1381792691109e72d239ebd69691061e6e31753edf63cb",
+          "viewport": [
+            320,
+            710
+          ]
+        },
+        {
+          "case": "returns-768",
+          "changed": 0,
+          "comparison": "cleanup-768.png",
+          "marked": 0,
+          "originalCaptureSha256": "f766d3be204993d6fbc68e40c7b25b2ae7614a38d041fcafc0843c20d67005d6",
+          "sha256": "daef792f0ac44f8e2257ee014e689d2e1a325575ee3f314a45dae195cdbb9241",
+          "updatedCaptureSha256": "f766d3be204993d6fbc68e40c7b25b2ae7614a38d041fcafc0843c20d67005d6",
+          "viewport": [
+            768,
+            1024
+          ]
+        },
+        {
+          "case": "orders-1280",
+          "changed": 0,
+          "comparison": "cleanup-1280.png",
+          "marked": 0,
+          "originalCaptureSha256": "85cf1372426d2851e691b99162a394e244a746a1ed812cf9e94847629a2811b1",
+          "sha256": "31761d0a14d24974bebac72a4564a39c41e360d12824be4b92cd1162bf830240",
+          "updatedCaptureSha256": "85cf1372426d2851e691b99162a394e244a746a1ed812cf9e94847629a2811b1",
+          "viewport": [
+            1280,
+            800
+          ]
+        }
+      ],
+      "metrics": {
+        "accessibilityRegressions": 0,
+        "affectedPages": 3,
+        "approvedDifferences": 0,
+        "approvedPixels": 0,
+        "equivalentPages": 3,
+        "functionalRegressions": 0,
+        "layoutShifts": 0,
+        "pagesCaptured": 3,
+        "pagesVerified": 3,
+        "unexpectedPixels": 0,
+        "unverifiedPages": 0,
+        "visualEquivalence": 100.0
+      },
+      "outcome": "Match"
+    },
+    "regression": {
+      "cases": [
+        {
+          "case": "orders-320",
+          "changed": 5955,
+          "comparison": "regression-320.png",
+          "marked": 5955,
+          "originalCaptureSha256": "be4334aa32c3293c9f1381792691109e72d239ebd69691061e6e31753edf63cb",
+          "sha256": "a447473095b3930775a04b0428d562c965734b34beecd6b340b7435daee2c03b",
+          "updatedCaptureSha256": "f5f7b6d0856651bdc20e1b99d983d999bdb053ee984b0e8eb2791c0c90d84869",
+          "viewport": [
+            320,
+            710
+          ]
+        },
+        {
+          "case": "returns-768",
+          "changed": 6193,
+          "comparison": "regression-768.png",
+          "marked": 6193,
+          "originalCaptureSha256": "f766d3be204993d6fbc68e40c7b25b2ae7614a38d041fcafc0843c20d67005d6",
+          "sha256": "5486981c8792500056c5d73c6548d77455eb734e5590c1f5ca85dcc5468c53e2",
+          "updatedCaptureSha256": "ae93be703bb84ec59a84c77d98920ec9d96c5486fa09ba19e5cf537a0a84f508",
+          "viewport": [
+            768,
+            1024
+          ]
+        },
+        {
+          "case": "orders-1280",
+          "changed": 5955,
+          "comparison": "regression-1280.png",
+          "marked": 5955,
+          "originalCaptureSha256": "85cf1372426d2851e691b99162a394e244a746a1ed812cf9e94847629a2811b1",
+          "sha256": "c9bce96ddc0c2194adf38fe0e487b19cc616e1849ebe5b633c71dd10c5ec01e2",
+          "updatedCaptureSha256": "83a2d0869fbec964809ada1170296cfe74669db941f8c74895e1cfaf4cf7ada8",
+          "viewport": [
+            1280,
+            800
+          ]
+        }
+      ],
+      "metrics": {
+        "accessibilityRegressions": 0,
+        "affectedPages": 3,
+        "approvedDifferences": 0,
+        "approvedPixels": 0,
+        "equivalentPages": 0,
+        "functionalRegressions": 0,
+        "layoutShifts": 0,
+        "pagesCaptured": 3,
+        "pagesVerified": 3,
+        "unexpectedPixels": 18103,
+        "unverifiedPages": 0,
+        "visualEquivalence": 0.0
+      },
+      "outcome": "Adjust"
+    },
+    "token": {
+      "cases": [
+        {
+          "case": "orders-320",
+          "changed": 5664,
+          "comparison": "token-320.png",
+          "marked": 5664,
+          "originalCaptureSha256": "be4334aa32c3293c9f1381792691109e72d239ebd69691061e6e31753edf63cb",
+          "sha256": "ccd560a8d6510c6a961715ef67cb47ff7e0e78810e1d9042b39341314895ec19",
+          "updatedCaptureSha256": "560634064517a7ca5d6fc44db3cb11a8d902e2a37d6aaf23e5a86d15ab695dd7",
+          "viewport": [
+            320,
+            710
+          ]
+        },
+        {
+          "case": "returns-768",
+          "changed": 5879,
+          "comparison": "token-768.png",
+          "marked": 5879,
+          "originalCaptureSha256": "f766d3be204993d6fbc68e40c7b25b2ae7614a38d041fcafc0843c20d67005d6",
+          "sha256": "27e45f2b009fc46e2130b2218ae35180f2122dc507f14949bfeb2211daa3ad2a",
+          "updatedCaptureSha256": "3ec9e639cbf0d2f5cb64777dc358953131c5fb058b17124988eeb26730bded6c",
+          "viewport": [
+            768,
+            1024
+          ]
+        },
+        {
+          "case": "orders-1280",
+          "changed": 5664,
+          "comparison": "token-1280.png",
+          "marked": 5664,
+          "originalCaptureSha256": "85cf1372426d2851e691b99162a394e244a746a1ed812cf9e94847629a2811b1",
+          "sha256": "4638f3fa2263344f94a6717cf86499d6c4dde03b18bd34a331d53f1a45dc9fd8",
+          "updatedCaptureSha256": "d5837a5aefdeab670cbc3687714debe98357a1f9519136584f53256626a6aa58",
+          "viewport": [
+            1280,
+            800
+          ]
+        }
+      ],
+      "metrics": {
+        "accessibilityRegressions": 0,
+        "affectedPages": 3,
+        "approvedDifferences": 3,
+        "approvedPixels": 17207,
+        "equivalentPages": 0,
+        "functionalRegressions": 0,
+        "layoutShifts": 0,
+        "pagesCaptured": 3,
+        "pagesVerified": 3,
+        "unexpectedPixels": 0,
+        "unverifiedPages": 0,
+        "visualEquivalence": 0.0
+      },
+      "outcome": "Match"
+    }
+  },
+  "scale": 1,
+  "theme": "light",
+  "unit": "changed pixels per full page"
+}

@@ -30,9 +30,22 @@ for (const [client, entry, directory] of [
     await run(process.execPath, [installer, '--dest', target, '--dry-run'], { cwd: root });
     await assert.rejects(stat(path.join(project, directory)), { code: 'ENOENT' });
     await run(process.execPath, [installer, '--dest', target], { cwd: root });
+    const instructions = await readFile(path.join(target, 'SKILL.md'), 'utf8');
+    const intro = instructions.split('For “Set up my design standards”')[0];
+    assert.match(intro, /Do not start a review or change a checkpoint/);
+    const prompts = intro.match(/^> Use \$web-style-system .+$/gm) ?? [];
+    assert.equal(prompts.length, 1);
+    assert.match(prompts[0], /entire app from scratch.*approved decisions.*visual recommendations.*Audit only/i);
+    assert.match(intro, /new version and checkpoint.*no current coverage credit for past checks/s);
     const requiredResources = [
       'SKILL.md', 'LICENSE', 'references/workflow.md', 'references/assistant-compatibility.md',
       'references/phase-one-source-and-visual.md', 'references/guided.md', 'references/guided-records.md',
+      'references/phase2-summary.md', 'scripts/phase2_review.py',
+      'references/phase3-summary.md', 'scripts/phase3_review.py',
+      'references/release.md', 'scripts/phase4_review.py', 'templates/START-RELEASE.md',
+      'references/phase4-protection.md', 'templates/DESIGN-PROTECTION.md', 'references/visual-mismatch.md',
+      'scripts/phase4_protection.py', 'scripts/verify_phase4.py', 'scripts/verify_review.py',
+      'scripts/project-protection.mjs', 'scripts/verify_dashboard.mjs', 'scripts/verify_dashboard.css',
       'scripts/guided.py', 'scripts/guided_packages.py', 'scripts/stage1.py',
       'scripts/worksheet_evidence.py', 'scripts/worksheet_io.py', 'scripts/worksheet_rules.py',
       'templates/STAGE1-WORKSHEET.json', 'templates/GUIDED-DECISION.md',

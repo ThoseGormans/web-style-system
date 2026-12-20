@@ -38,8 +38,8 @@ Record the actual assistant/client and available version, loaded skill path/vers
 | Approved authentication or supported user sign-in handoff | Inspection of permitted authenticated roles/states | Follow the environment's real sign-in process or request user assistance. Never invent an API, extract sessions or store passwords in artifacts. |
 | Local command execution | The bundled Node.js 22+ record/report helpers and the project's local checks | Prepare a precise handoff with commands and inputs. Do not claim helpers or checks ran. |
 | PDF creation plus PDF rendering/inspection | The required illustrated, offline owner document and all-page quality review | Use another already-permitted document tool if suitable. Otherwise provide the editable report and name the missing PDF/inspection step; the stage's PDF gate remains unfinished. |
-| Source editing and local application runtime | Authorized Stage 3 implementation and verification | Finish independent planning/evidence work; do not report changes implemented or verified. |
-| Authorized delivery tools | Separately authorized Stage 4 release and identity checks | Produce a truthful preparation/blocked report. Never call it deployed. |
+| Source editing and local application runtime | Authorized Phase 3 implementation and verification | Finish independent planning/evidence work; do not report changes implemented or verified. |
+| Authorized delivery tools | Separately authorized Phase 4 release and identity checks | Produce a truthful preparation/blocked report. Never call it deployed. |
 
 Use whichever browser, document and delegation tools the active environment permits. The skill provides no model API, account, browser connector or tool permission. Do not install a plugin, weaken a sandbox, expand access or change models merely to make a capability available. A single assistant can perform role passes; it must not claim those passes were independent agents.
 
@@ -52,7 +52,7 @@ New runs use assistant-neutral filenames:
 | 1 · Define | `AI-AUDIT-PROMPT.md` | `CODEX-AUDIT-PROMPT.md` |
 | 2 · Audit | `AI-HANDOFF.md` | `CODEX-HANDOFF.md` |
 | 3 · Implement | `AI-RELEASE-PROMPT.md` | `CODEX-RELEASE-PROMPT.md` |
-| 4 · Release | `AI-CONTINUATION-PROMPT.md` | `CODEX-CONTINUATION-PROMPT.md` |
+| 4 · Release | `AI-CONTINUATION-PROMPT.md` only for requested follow-up work | `CODEX-CONTINUATION-PROMPT.md` |
 
 Existing `CODEX-*` artifacts remain usable. Do not rewrite historical PDFs or break their links simply to rename a handoff. The page-audit renderer writes both `AI-HANDOFF.md` and a byte-identical `CODEX-HANDOFF.md` compatibility copy; its existing CLI remains valid. If a project keeps another pair of aliases, generate them from one authoritative prompt and keep them identical.
 

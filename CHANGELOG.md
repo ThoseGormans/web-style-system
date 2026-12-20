@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- The optional video tools now resolve vulnerable semver 7 copies to 7.8.6, addressing [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6). The existing ws fix and semver 6 consumers stay in place.
+- Installation and capability guides now identify the V11.4 development preview and explain explicitly authorized CSS corrections.
+
+- The worksheet and button audit now flag conflicting width or height readings. [Verification results](docs/V11-4-VALIDATION.md)
+
+- V11.4 uses the [Phase 1 worksheet](docs/OBJECT-WORKSHEET.md) in all 4 phases. Filter open rows by selecting **Show only open rows**.
+- Audits now catch missing repairs, conflicting measurements and overlapping decisions. Approved exceptions stay in place.
+- Checks include button fit and objects beyond the preview. Dashboard rechecks refresh counts without adding edits. [Tests and limits](docs/V11-4-VALIDATION.md)
+
+- V11.3 adds [project setup and recovery](docs/INSTALLATION.md), source discovery and [one guided review](docs/BEGINNERS-GUIDE.md).
+- Phase 4 groups instruction conflicts, keeps prior decisions and separates automatic coverage from attempts.
+- Scoped repairs check opt-outs again. Shared inputs need less repeated work. [Evidence and limits](docs/V11-3-VALIDATION.md)
+
+- V11.2 adds [central style management](skills/web-style-system/references/central-styles.md), dependency tracing, protected comparisons and selected CSS changes.
+- [Style Health](docs/V11-2-KPI.md) reports source coverage, exceptions, changes, rollback results and timing. [Review the trial limits](docs/V11-2-VALIDATION.md).
+
 - Step 1 records whole-table and paginator decisions, locale and currency examples, UTC instant storage and local display, and control acceptance cases. Later stages and single-page verification reuse these rules and document the evidence behind each result.
 
 - Focused `verify` mode checks an edited page against approved Step 1 styles during development, without repeating style definition or requiring the full Stage 2 audit.
