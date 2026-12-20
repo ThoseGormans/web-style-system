@@ -60,7 +60,7 @@ The audit is read-only. For a control that saves immediately, the assistant uses
 | `page-audit.json` | Finding IDs, component and source references, expected rules, evidence and the status of each check |
 | `AI-HANDOFF.md` | Proposed implementation scope and the checks each fix must pass. The helper also writes an identical copy named `CODEX-HANDOFF.md` for compatibility. |
 
-Before Phase 3, every check in scope needs an entry in the ledger, including those still open. In a guided review, you receive the full report before the first choice. You review 1 choice at a time unless you request a batch. The assistant updates the plan and handoff against the approved style version. It begins editing source only after you approve the selected scope and authorize implementation.
+Before Phase 3, every check in scope needs an entry in the ledger, including those still open. In a guided review, you receive 1 summary after the accessible checks finish and choose which fixes to make. The full report is available on request. The assistant updates the plan and handoff against the approved style version. It begins editing source only after you approve the selected scope and authorize implementation.
 
 ## Cedar Studio sample
 

@@ -24,7 +24,7 @@ Each phase includes a PDF you can open offline on your phone. Desktop and mobile
 
 ## The three decisions that matter
 
-In a guided review, you see the full proposal or audit before discussing individual choices. The assistant revises the package to reflect your decisions and asks before moving on. [Complete guided review](../skills/web-style-system/references/guided.md)
+In a guided review, you see the full Phase 1 proposal before discussing its choices. Phase 2 gives you one summary after the accessible checks finish, with the full audit report available on request. The assistant revises the package to reflect your decisions and asks before moving on. [Complete guided review](../skills/web-style-system/references/guided.md)
 
 1. Choose the style standard. Approve a specific version, the rules that apply and any exceptions. A style you see often on the site still needs your approval.
 2. Choose the fixes. The audit is read-only. You decide which changes the assistant may make to the application and its layout. Branches and publication require their own authorization.
