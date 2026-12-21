@@ -1,8 +1,39 @@
 # Web Style System
 
-**Stop fixing the same button on every page.** This skill helps Codex, Claude Code and [other AI assistants](docs/AI-COMPATIBILITY.md) turn your approved design into a shared stylesheet and check the results in a browser.
+**Stop fixing the same button on every page.** This skill helps Codex, Claude Code and [other AI assistants](docs/AI-COMPATIBILITY.md) turn your approved design into one shared stylesheet and check the results in a browser.
 
 **[Install the skill →](docs/INSTALLATION.md)** · [Watch the 60-second demo](docs/EXAMPLES.md#watch-the-process-in-60-seconds) · [Try it locally](#try-it-on-cedar-studio) · [☕ Send me a coffee or tea](#support-the-work)
+
+## See what you get
+
+Explore **Cedar Studio**, a fictional project management app. Compare designs before you approve them, then see which of 61 changes passed review across five pages.
+
+<p align="center">
+  <a href="docs/examples/cedar-studio/showcase/visual-guide.pdf"><img src="docs/assets/cedar-guide.png" width="368" alt="Phase 1 · Open the Visual Design Standards Guide PDF. See 16 styles and six page comparisons."></a>
+  <a href="docs/examples/cedar-studio/showcase/final-report.pdf"><img src="docs/assets/cedar-results.png" width="368" alt="Phase 4 · Open the Final Results Report PDF. Compare the original design with the finished work."></a>
+</p>
+
+<p align="center">
+  <a href="docs/examples/cedar-studio/showcase/visual-guide.pdf">Guide PDF</a> ·
+  <a href="docs/examples/cedar-studio/showcase/overview.pdf"><strong>One-page summary</strong></a> ·
+  <a href="docs/examples/cedar-studio/showcase/final-report.pdf">Full report</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ThoseGormans/web-style-system/raw/refs/heads/main/docs/examples/cedar-studio/showcase/cedar-studio.zip">
+    <picture>
+      <source media="(max-width: 767px)" srcset="docs/assets/cedar-dashboard-mobile.png">
+      <img src="docs/assets/cedar-dashboard.png" width="740" alt="Download the interactive Cedar Studio dashboard, visual guide and all three PDFs in one ZIP.">
+    </picture>
+  </a>
+</p>
+
+**[Download the interactive examples (ZIP)](https://github.com/ThoseGormans/web-style-system/raw/refs/heads/main/docs/examples/cedar-studio/showcase/cedar-studio.zip)** · Unzip the folder and open either HTML file in your browser. No account or installation needed.
+
+- **`guide.html`** — Switch between mobile and desktop to see how the invoice table and settings form fit each screen.
+- **`dashboard.html`** — Open **Final results** to see why 58 fixes passed and three still need attention.
+
+## Why install it?
 
 [![Change it once. Check each page. One shared color updates Send order and Save return. Both Cancel buttons keep their blue outline.](docs/assets/shared-action.svg)](docs/v11-2/chrome-158/README.md#shared-color)
 
@@ -10,9 +41,7 @@ On a test site, we changed **one shared color** from blue to plum. **Send order*
 
 In a separate test, Web Style System caught an unintended change to **Cancel** and [restored the original stylesheet](docs/v11-2/chrome-158/README.md#rollback-and-dashboard).
 
-## Why install it?
-
-**See what changed.** Every four-phase review now ends with [Final results](docs/FINAL-RESULTS.md). Get a one-page overview, the detailed PDF and a private dashboard automatically. One Save button checked on three screen sizes counts once. Missing evidence stays visible.
+**Get the results automatically.** The [final report](docs/FINAL-RESULTS.md) counts a Save button once, even if you check it at three screen sizes. It also shows what you couldn't verify.
 
 **Choose once.** If three forms use three different Save buttons, which one should your assistant copy? Pick the example you like from your own app and use it as the standard for the next page.
 
@@ -28,9 +57,7 @@ In a separate test, Web Style System caught an unintended change to **Cancel** a
 
 ## See the difference on desktop and mobile
 
-Phase 1 now includes a [Visual Design Standards Guide](skills/web-style-system/references/design-guide.md). Open it in a browser or download the PDF. See each style in use, compare whole pages on phones, tablets and desktops, and approve the package once or name an adjustment. The approved examples stay with the stylesheet for the local implementation review and final report.
-
-These screenshots show **Cedar Studio**, a fictional project management app. Select a screenshot to see it at full size.
+The dashboard sample leaves three issues open. The original Cedar Studio walkthrough below shows the finished layout, including the fix for **Due this week**. Select a screenshot to see it at full size.
 
 ### Line up the dashboard cards
 
@@ -67,7 +94,7 @@ Open the [original dashboard](http://127.0.0.1:4369/examples/cedar-studio/before
 3. **[A side-by-side review](docs/examples/cedar-studio/03-IMPLEMENTATION-REVIEW.pdf).** Approve the fixes you want your assistant to apply locally. Compare the result with your reference at the same screen size, state and scroll position.
 4. **[A release handoff](docs/examples/cedar-studio/04-RELEASE-HANDOFF.pdf).** See what passed and what remains open. A [private dashboard](docs/process/04-release.md) tracks recurring issues. Any release needs separate permission.
 
-Open the four Cedar Studio PDFs below to follow the review through a simulated release.
+The four original Cedar Studio PDFs follow the review through a simulated release. For the expanded examples, open the [Phase 1 Visual Design Standards Guide](docs/examples/cedar-studio/showcase/visual-guide.pdf) and the [Phase 4 Final Results Report](docs/examples/cedar-studio/showcase/final-report.pdf).
 
 <p align="center">
   <a href="docs/examples/cedar-studio/01-STYLE-STANDARD.pdf"><img src="docs/assets/sample01-preview.png" width="23%" alt="Style standard PDF"></a>
