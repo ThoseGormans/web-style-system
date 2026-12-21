@@ -19,7 +19,7 @@ Finish with [Final results](../references/final-results.md). Record the outcome 
 - Required local/release checks and owner decisions: <CHECKS_AND_ACCEPTANCE>
 - Release output/artifact location: <REVIEWED_RELEASE_FOLDER>
 
-A guided Phase 3 creates this as a proposal. Activate it only on a later explicit deployment instruction for the identified destination and scope. Read project instructions, the skill release guidance, implementation evidence and acceptance record. If the current request authorizes preparation only or leaves delivery authorization missing, prepare the concrete reviewable release plan and report **Not deployed**; do not deploy. A Git-only publication request does not authorize hosting. A prior release instruction is not standing permission when this project requires a fresh instruction for each release.
+Phase 3 prepares a draft for the next step. Follow only the owner's actual Phase 4 permission. Read the project instructions, release guidance, implementation evidence and acceptance record. For preparation only, document the proposed work and report **Not deployed**. Deliver only with separate explicit permission for this version, destination and scope. A Git-only publication request cannot authorize hosting. Respect any project requirement for fresh permission on each release.
 
 For an explicitly authorized release, preserve all queued work, apply the project's complete-work/exclusion policy, confirm repository/branch/destination and use only its permitted delivery mechanism. Keep secrets, private captures/session material and machine-specific files out. New branches, Actions, merges, production or environment/access changes need their own authorization where required. Prevent unintended deployment side effects and do not create an extra hosted verification deployment when local testing is required.
 
@@ -39,6 +39,6 @@ Label public examples **Fictional demonstration - Simulated - not deployed**. Ne
 ## What to tell the owner
 
 Use the [completion message](PHASE-COMPLETION.md) and [destination checks](../references/release.md).
-Say what changed and where. Give a clickable link to the confirmed application. Say what to check and what happens next.
+Say what changed and where. Link the application only when the address and approved changes are verified. Say what to check and what happens next. Include the results for local, blocked and simulated outcomes too.
 Explain whether the owner needs to act. Never claim success with outstanding checks. Never repeat the release.
 If no action is required, end without a continuation prompt.

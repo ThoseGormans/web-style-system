@@ -1,4 +1,6 @@
-# One choice for the owner
+# Optional review of individual choices
+
+Show the [complete design package](DESIGN-GUIDE.md) first. Use this template only when the owner asks to adjust a style or review individual choices. Skip these cards after approval of the complete guide.
 
 For forms, skip the pattern choice and use this record to identify a remaining scope question. With no open question, carry the recorded decision forward.
 
@@ -16,7 +18,7 @@ Use one [form record](../references/required-fields.md#rule-sources) per conditi
 
 ## Phase 1 opening
 
-> I checked your app for styles that make it harder to read or use. I need your choices so matching pages can follow the same standard. There are <unique total> recommendations <so far if incomplete>. Compare Current and Proposed below.
+> You asked to review the choices individually. Compare the current and proposed designs below. There are <unique total> recommendations <so far if incomplete>.
 >
 > **<actual range> · <approved> approved · <remaining> remaining · <open exceptions> open exceptions**
 >
@@ -27,7 +29,7 @@ Use one [form record](../references/required-fields.md#rule-sources) per conditi
 
 **Current** <matched image> | **Proposed** <matched image>
 
-Include the linked comparison pages and their printed numbers. Show 100 unique recommendations by default, with page comparisons in sets of 25. Say how many conditions were inspected separately. Keep measurement details in the linked report. Skip approval if none require a choice. See [worked examples](../examples/review-pace.md).
+Link the comparisons and give their printed page numbers. Offer “Next” only when the displayed group is set up to accept that reply. Show 100 unique recommendations by default, with page comparisons in sets of 25. Say how many conditions were inspected separately. Keep measurement details in the linked report. Skip approval if none require a choice. See [worked examples](../examples/review-pace.md).
 
 ## Decision card
 

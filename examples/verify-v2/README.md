@@ -6,10 +6,10 @@ The training standard covers the first table heading only. Its approved font siz
 ## Try the watcher without a browser
 
 1. Copy this directory outside the repository.
-2. Install the complete package into the disposable project from the repository root.
+2. Replace `PROJECT` with the absolute path to that copy. Keep the quotes and run the command from the Web Style System repository root.
 
 ```sh
-node skills/web-style-system/scripts/install-codex.mjs --dest PROJECT/.agents/skills/web-style-system
+node skills/web-style-system/scripts/install-codex.mjs --dest "PROJECT/.agents/skills/web-style-system"
 ```
 
 3. Open the copy as the project root. Run these commands there.

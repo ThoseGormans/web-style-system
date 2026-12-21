@@ -9,7 +9,7 @@ Collect the complete [button and component inventories](object-capture.md) for e
 Compare each current value with its original evidence. Record known source lines and local overrides.
 Keep unknown locations explicit. Resolve conflicting measurements before saving the baseline.
 Use stable IDs for each occurrence. Include disabled controls, menus, dialogs and repeated rows.
-Keep measurements and technical details private. The owner chooses once per displayed design decision.
+Keep measurements and technical details private. Record each decision once, even when the owner approves the entire package.
 
 Use [control quality](control-quality.md) and the existing measured Current and Proposed workflow. Classify each action by its result before proposing style. Identify primary, secondary, destructive, safety, confirmation, completion, navigation and approved brand or page exceptions. A warning is not necessarily a delete button. Read the actual behavior, prior decisions and design tokens. Never infer intent from color. Do not invent a palette or overwrite a scoped exception.
 
@@ -23,8 +23,12 @@ New application worksheets use worksheet.proposalReview. Keep observations and a
 
 ## Owner review
 
+Present the [complete guide](design-guide.md) and offer one package approval first. Save a complete approval once. Skip the groups below unless the owner asks for adjustments or individual review.
+
+### Optional individual review
+
 Use [the saved queue](guided-records.md#phase-1-pace). Reuse one rule across equivalent occurrences. For multiple rules match semantic family, purpose, intent, variant, scope, dependencies, styles and exception bindings. Keep distinct meanings separate. Never infer wider applicability from a single screenshot. Review 100 distinct proposals at a time or the owner's chosen size. Include every displayed ID with a linked comparison in a concise register. Bundle changed pages into sets of 25 by default. Deliver all sets for the displayed IDs before recording collective approval. Suppress unchanged pages from owner questions only. Use a short summary with a single recommendation, and link measurements separately.
 
 On every selection or amendment recheck the full occurrence mapping, all prior pages and every affected consumer, including responsive sizes. For a change rebuild the complete candidate in a new version, recapture changes, recheck dependent decisions and preserve unaffected approvals. Revisit only genuine conflicts. Repeat application-wide before final approval. Show only unresolved conflicts, new decisions and remaining coverage gaps. Preserve rejections separately from deferrals. Never infer approval of a package, application edits, commits or release from a group answer.
 
-Use the [owner handoff](workflow.md#owner-handoff) with unique approved decisions, separate measured coverage, approved exceptions, limitations and exact continuation options. If authorized, continue immediately. Otherwise recommend the short reply here and link the full transferable prompt. Respect stops and read-only limits.
+Use the [owner handoff](workflow.md#owner-handoff) with unique approved decisions, separate measured coverage, approved exceptions, limitations and exact continuation options. If authorized, continue immediately. Offer a short reply only when action is needed. Keep the full prompt for a change of assistant. Respect stops and read-only limits.

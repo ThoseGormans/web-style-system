@@ -4,6 +4,14 @@
 
 [Video](#watch-the-process-in-60-seconds) · [Sample reports](#see-the-owner-facing-documents) · [Local demo](#try-the-fictional-site-locally) · [What gets checked](#what-consistency-includes)
 
+## Start with Cedar Studio
+
+**Before you approve**, open the [Visual Design Standards Guide](examples/cedar-studio/showcase/visual-guide.pdf) to compare current and proposed pages on phones, tablets and computers.
+
+**After the changes**, open the [one-page summary](examples/cedar-studio/showcase/overview.pdf) or [Final Results Report](examples/cedar-studio/showcase/final-report.pdf). In this fictional review, 58 of 61 changes matched the design. Two page titles and one dashboard card still need attention.
+
+[Download the interactive guide and dashboard](https://github.com/ThoseGormans/web-style-system/raw/refs/heads/main/docs/examples/cedar-studio/showcase/cedar-studio.zip). Unzip the folder and open `guide.html` or `dashboard.html`. Choose **Final results** on the dashboard to see the three remaining differences.
+
 ## 1 change, 6 views
 
 We changed 1 shared color on a test site. **Send order** and **Save return** changed at 320, 768 and 1280 pixels.
@@ -29,14 +37,10 @@ The assistant needs your permission before it can apply the change.
 
 ## Follow a review from start to finish
 
-| Phase | What happens | Owner document | Example handoff |
-| --- | --- | --- | --- |
-| 1 · Define | The assistant compares your source with the running site. You review the examples and gaps, then approve a specific version of the guide and stylesheet. | [Style Standard PDF](examples/cedar-studio/01-STYLE-STANDARD.pdf) | [Audit prompt](examples/cedar-studio/01-CODEX-AUDIT-PROMPT.md) |
-| 2 · Audit | The assistant checks each page, component and state in scope from top to bottom against that version. One summary explains the standards, concerns, gaps and proposed use of one shared stylesheet. | [Page Audit PDF](examples/cedar-studio/02-PAGE-AUDIT.pdf) | [Implementation prompt](examples/cedar-studio/02-CODEX-IMPLEMENTATION-PROMPT.md) |
-| 3 · Implement | The assistant applies approved changes locally. You see a short summary, visual comparisons and any concerns. Corrections return for review on their own. | [Implementation Review PDF](examples/cedar-studio/03-IMPLEMENTATION-REVIEW.pdf) | [Release prompt](examples/cedar-studio/03-CODEX-RELEASE-PROMPT.md) |
-| 4 · Try the updates | Give separate permission. You get a link once the assistant confirms the changes are visible. Any remaining checks stay clear. | [Release Handoff PDF](examples/cedar-studio/04-RELEASE-HANDOFF.pdf) | [What you will see](BEGINNERS-GUIDE.md#what-you-will-see) |
-
-Each step tells you what changed, where to look and whether you need to do anything. You can ask for details at any time. When all checks pass, use the link to try your updates. If everything looks good, you’re done!
+1. **Define.** Approve the complete guide and stylesheet or name the changes you want.
+2. **Audit.** Your assistant checks all accessible pages without editing them. You get one summary of differences and limits.
+3. **Implement.** Compare the approved design with the local changes. Your assistant rechecks anything you ask it to fix.
+4. **Report and protect.** You automatically get [results and a dashboard](FINAL-RESULTS.md), even when the work stays local. You decide separately whether to publish.
 
 Each report separates observations, proposals, approvals and verified results. You have the final say on how the pages look and work.
 
@@ -51,6 +55,15 @@ The 1080p video follows the fictional Cedar Studio site through all 4 phases and
 [Spoken-word captions](video/web-style-system-linkedin-60s.srt) · [Narration script](video/NARRATION.md) · [Silent version](video/web-style-system-60s.mp4) · [Editable source and build instructions](../tools/video/VIDEO-BUILD.md)
 
 ## See the owner-facing documents
+
+The original walkthrough below shows the finished card layout. The newer [dashboard example](#start-with-cedar-studio) deliberately leaves that card open for review.
+
+| Original example | Sample instructions |
+| --- | --- |
+| [Style Standard PDF](examples/cedar-studio/01-STYLE-STANDARD.pdf) | [Audit prompt](examples/cedar-studio/01-CODEX-AUDIT-PROMPT.md) |
+| [Page Audit PDF](examples/cedar-studio/02-PAGE-AUDIT.pdf) | [Implementation prompt](examples/cedar-studio/02-CODEX-IMPLEMENTATION-PROMPT.md) |
+| [Implementation Review PDF](examples/cedar-studio/03-IMPLEMENTATION-REVIEW.pdf) | [Release prompt](examples/cedar-studio/03-CODEX-RELEASE-PROMPT.md) |
+| [Release Handoff PDF](examples/cedar-studio/04-RELEASE-HANDOFF.pdf) | [Continuation prompt](examples/cedar-studio/04-CODEX-CONTINUATION-PROMPT.md) |
 
 The [4 illustrated sample reports](README.md#see-the-complete-fictional-example) use the original Codex filenames from release 0.3.1.
 You can open the PDFs offline. The sample covers a fictional project and a simulated release.

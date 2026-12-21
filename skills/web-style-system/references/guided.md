@@ -10,13 +10,13 @@ Follow the [4-phase owner guide](owner-flow.md) for new and continuing reviews.
 Read the private checkpoint before asking for a decision.
 Continue authorized work without asking the owner to repeat a reply.
 
-For a held audit, explain that Phase 2 checks the unchanged application against the approved standard.
-Offer the short reply for this chat.
+For a held audit, explain that Phase 2 checks the unchanged application against the approved standard. If the owner requested Phase 1 only, stop at the approved guide.
+For a continuing review, offer the short reply for this chat.
 Keep the full handoff available for another session.
 
 ## Prepare before asking for choices
 
-Read project instructions, approved references, previous decisions and queued work. Preserve them. Create a fresh version and an ignored, project-private checkpoint. For a long review, tell the owner what you have seen, what remains and what is blocking evidence. Write links that work in their client. Keep private fixtures, credentials and session data out of shareable packages and checkpoints.
+Read project instructions, approved references, previous decisions and queued work. Preserve them. Create a fresh version and an ignored, project-private checkpoint. During a long Phase 1 review, explain what you checked, what remains and where access was limited. Keep progress in Phases 2 and 3 private. Write links that work in their client. Keep private fixtures, credentials and session data out of shareable packages and checkpoints.
 
 First bind the [independent discovery ledger](discovery-ledger.md) and save validated batches before showing choices. Do not ask again about existing scoped approvals. In audit-only mode, skip project instruction writes. Use the [Phase 1 worksheet startup command](phase-one-source-and-visual.md#build-and-check-the-worksheet) during project setup. Where authorized it applies the project's Verify after edits preference. Tell the owner the saved state or any restriction on writing project instructions. Continue the requested review within its scope.
 
@@ -24,29 +24,31 @@ Follow the [Phase 1 source and visual procedure](phase-one-source-and-visual.md)
 
 Use one reading size for ordinary text including form, button, table and chart labels. Document every exception. Cover colors and their purposes, heading roles, links and actions, focus, busy and disabled states, forms, cards, charts, icons, imagery, spacing, alignment, repeated record headers, footers, table families, wrapping, paging and typed values. Preserve wording, workflows, meaningful backgrounds, colored icons, imagery and compact metadata unless a specific change is approved. Show control-only button crops and matched Current/Proposed examples from the actual component at the same data, viewport, state and scroll. Explain any legitimate difference. Carry missing comparisons as gaps.
 
-Finish the whole initial proposal before asking about the first decision. Present direct links to the visual guide and matching stylesheet. Keep the decision register and detailed evidence private. Embed images and inspect every rendered PDF page. Record application coverage and inspected PDF pages separately. Describe material gaps in plain language. Explain which rules the available evidence supports and which gaps limit site-wide acceptance.
+Finish the whole initial proposal before asking for approval. Present direct links to the visual guide and matching stylesheet. Keep the decision register and detailed evidence private. Embed images and inspect every rendered PDF page. Record application coverage and inspected PDF pages separately. Describe material gaps in plain language. Explain which rules the available evidence supports and which gaps limit site-wide acceptance.
 
 ## Explain the visual choices
 
-First offer [the complete guide](design-guide.md) with one package decision. On a complete approval freeze it immediately. Use the individual review and rebuild procedure below for requested adjustments or a decision-by-decision review only.
+Finish the [Phase 1 checks](phase1-bulk.md). Present [the complete guide](design-guide.md) first with current and proposed pages, the listed uses, exceptions and gaps. Ask for one package decision. If the owner approves the guide as shown, save that exact version with its stylesheet and evidence. No individual votes or rebuild are needed. Start Phase 2 only when the owner explicitly asks.
 
-Complete the [Phase 1 checks](phase1-bulk.md) first. Use the [opening and cards](../templates/GUIDED-DECISION.md#phase-1-opening) in one response. Give recommendations in groups of 100, with separate sets of 25 page comparisons. Never wait for a pace selection. Follow the [saved queue](guided-records.md#phase-1-pace) and close settled choices. Use remaining counts on resume. A request to keep today's value instead of the proposal is an adjustment or rejection, never automatic approval. End with the phase completion card. Audit-only remains binding until explicitly changed.
+### If the owner wants adjustments or individual review
 
-Introduce the first choice in the same response as the initial package. Lead with what someone will see or do. Keep exact measurements and selectors in the supporting records. For each rule or coherent finding group, use the [visual decision card](../templates/GUIDED-DECISION.md). Show the actual labeled visual inline if supported. Also provide a direct image link and the linked PDF with its printed page number. Check that the file the owner receives opens in their client. If the owner cannot see it, repair the attachment/link or provide a viewable page image and return to the same choice. A local file existing on the assistant's machine alone cannot establish delivery.
+Use the [opening and cards](../templates/GUIDED-DECISION.md#phase-1-opening) for the first requested group. Default to 100 unique decisions and 25 page comparisons per set. Apply any saved sizes immediately. Use the [saved queue](guided-records.md#phase-1-pace) to show progress and the next available group after each answer. Leave settled choices closed. A request to keep today's value declines that proposal. Preserve audit-only limits.
 
-For example, a fictional card could say **D-04 · Make Cancel easy to recognize**. “Both buttons look equally prominent. In the example, Save keeps the filled button and Cancel has an outline. Cancel still works. I recommend the outline because the primary action is easier to find. Both labels use the 16 px reading size.” Under the real visual include the actual values and source. Ask “Approve this choice, adjust it, or leave it for later?”
+Lead with what someone will see or do. Keep exact measurements and selectors in the supporting records. For each rule or coherent finding group, use the [visual decision card](../templates/GUIDED-DECISION.md). Show the actual labeled visual inline if supported. Also provide a direct image link and the linked PDF with its printed page number. Check that the file the owner receives opens in their client. If the owner cannot see it, repair the attachment/link or provide a viewable page image and return to the same choice. A local file existing on the assistant's machine alone cannot establish delivery.
 
-Wait for an answer about the choice shown. Explain what the change preserves. Record approvals, requested revisions, explicitly retained exceptions and deferrals under their own IDs and scopes. For revisions keep the choice open, show the changed example and revisit affected dependents. Preserve earlier decisions. Accept “next” as approval only when the immediately preceding single-choice question explicitly assigned it that meaning. If a visual is unavailable, explain the gap and offer to restore it or defer the choice.
+For example, a fictional card could say **D-04 · Make Cancel easy to recognize**. “Both buttons look equally prominent. In the example, Save keeps the filled button and Cancel has an outline. Cancel still works. I recommend the outline because the primary action is easier to find. Both labels use the 16 px reading size.” Keep the actual values and source in the evidence. Ask “Approve this choice, adjust it, or leave it for later?”
 
-When the owner requests a batch, present independent choices together, each with its own ID, visual, tradeoff and decision. For example, “Approve D-01, keep the existing exception on D-02, and defer D-03.” Record exactly those outcomes. A question, silence, an omitted ID or an ambiguous “yes” leaves the relevant choices open. The batch changes the pace of the review. Final approval of the complete revised package remains a separate decision.
+Record approvals, revisions, retained exceptions and deferrals under their own IDs and scopes. For a revision, keep the choice open, show the changed example and revisit affected decisions. If a visual is unavailable, explain the gap and offer to restore it or defer the choice.
+
+For each group show independent choices together, each with its own ID, visual and tradeoff. An example reply is “Approve D-01, keep the existing exception on D-02, and defer D-03.” Record exactly those outcomes. Accept “Next” as approval only when explicitly offered for the displayed choices. A question, silence, an omitted choice in a mixed reply or an ambiguous “yes” leaves the relevant choices open. A group answer never approves the entire package.
 
 ## Reconcile the package and advance
 
-**After the last Phase 1 choice.** Rebuild the *entire* package in a fresh version from the ledger. Refresh affected renders under the revised stylesheet and relabel any inherited images that no longer demonstrate current values. Check the final rules, examples, captions, decision history, updated draft handoff and coverage together. Render and inspect every final PDF page, and calculate SHA-256 for the final PDF and CSS. Present both links again, summarize accepted changes, pending choices and coverage limits. Record the precise version, selected IDs and scope privately. Name the agreed pages in ordinary words.
+**After individual review or a change in scope.** Rebuild the *entire* package in a fresh version from the ledger. Refresh affected renders under the revised stylesheet and relabel any inherited images that no longer demonstrate current values. Check the final rules, examples, captions, decision history, updated draft handoff and coverage together. Render and inspect every final PDF page, and calculate SHA-256 for the final PDF and CSS. Present both links again, summarize accepted changes, pending choices and coverage limits. Record the precise version, selected IDs and scope privately. Name the agreed pages in ordinary words.
 
-> Do you approve these styles for the agreed pages and want me to check those pages in Phase 2?
+Use the [guide message](../templates/DESIGN-GUIDE.md) for the checked version. Use its approval-only wording if the owner requested Phase 1 only.
 
-Explicit combined approval freezes the identified bytes, rules, exceptions and scope. Consume the audit handoff yourself and begin Phase 2 on that scope. If the owner accepts the standard only, record it and offer the populated read-only Phase 2 request immediately. Keep the audit idle until authorized. Use the [completion card](../templates/PHASE-COMPLETION.md) immediately. In the current chat offer “Proceed to Phase 2, audit only.” Keep the dated record private. Offer the full prompt for another assistant when needed. The latter needs access to the project checkout, existing branch, private checkpoint and listed evidence. Preserve the frozen draft and its hashes. If the owner narrows or changes the package, retain only the explicitly accepted subset. Reconcile altered terms before acting. Leave deferred items pending. If there are no accepted rules, record that outcome and await direction.
+An explicit request to approve the package and start Phase 2 authorizes the read-only audit of the listed uses. Begin immediately. If the owner approves only the standard, save that approval and wait. When a next step is appropriate, offer “Proceed to Phase 2, audit only.” Keep the full [handoff](../templates/PHASE-COMPLETION.md) for a change of assistant. The next assistant needs the same project, branch, private checkpoint and evidence. Preserve the frozen draft and its hashes. Rebuild and show a narrower selection before requesting approval. Keep deferred items pending. If no rules are accepted, record that outcome and await direction.
 
 **Phase 2.** Follow the [page audit](page-audit.md). Verify the actual stylesheet hash against the frozen approval and the build record before auditing. On disagreement, record the discrepancy privately and finish all independent work. Explain the effect on verification in the summary. Reconcile the inventory with current source/navigation and start each new check as uninspected. Keep verified results on resume. Compare approved references with current local renders. Test semantic roles as well as appearance, including heading versus ordinary text, actions versus information, table structure, typed values and repeatable alignment. Inspect consumers individually. Keep loading, populated, permission and other relevant states distinct.
 
@@ -65,7 +67,7 @@ Immediately explain Phase 4 on acceptance and supply its exact authorization pro
 If verification is incomplete, recover the missing evidence before offering any release.
 
 **Phase 4.** Start [design protection](phase4-protection.md). Present any required instruction review separately from the release result.
-Follow [release.md](release.md). Show only the [plain result](../templates/PHASE-COMPLETION.md). Omit a continuation prompt when the owner has nothing to do. Record the actual outcome separately. On restart check that record before considering any delivery action.
+Follow [release.md](release.md). Record the actual outcome once. Include [Final results](final-results.md) in the [completion message](../templates/PHASE-COMPLETION.md) automatically, even for a local, simulated or blocked outcome. Link the overview PDF, detailed PDF and private dashboard. Explain any missing report or check. Keep the technical handoff private unless requested. On restart check the record before considering any delivery. Omit a prompt when the owner has nothing to do.
 
 A completed report can describe blocked work. A passing test cannot establish visual acceptance. The deployment question grants no permission.
 
@@ -95,7 +97,7 @@ Keep earlier `init` checkpoints and their original permission text.
 1. Read the current action with `next`.
 2. Show the requested comparison or owner message once.
 3. Record the actual reply with its message reference and current revision.
-4. Bind the revised package before final approval.
+4. For adjustments, bind and show the revised package before final approval.
 5. Record each active operation before launch.
 6. Record its actual outcome afterward.
 

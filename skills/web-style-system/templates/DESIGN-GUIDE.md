@@ -8,9 +8,11 @@ See [reviewed styles] in [sample pages]. [One sentence about the most important 
 
 [Open guide](HTML) · [See current and proposed pages](HTML#pages) · [Download PDF](PDF)
 
-[Exceptions and coverage notes](HTML#review)
+[Where the styles apply](SCOPE) · [Exceptions and coverage notes](HTML#review)
 
-Name any changes by page or style, or approve the package.
+[Detailed standard](STANDARD_PDF) · [Matching stylesheet](CSS)
+
+One approval covers the listed uses, including pages beyond the examples. You can name a change by page or style, ask to review individual choices, or approve the package.
 
 > Approve the design package and start Phase 2. Keep my application unchanged.
 

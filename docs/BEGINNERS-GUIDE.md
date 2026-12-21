@@ -4,36 +4,39 @@
 
 ## Start the guided review
 
-Open the project in your assistant. Say **Start Web Style System.**
+[Install the skill](INSTALLATION.md), then open a fresh assistant session in your project. Say **Start Web Style System.**
 
 The assistant finds the project’s pages and shared styles.
 It continues your saved review and keeps your approved choices and exceptions.
+Starting a review gives no permission to edit your app or publish changes.
 If you ask how it works, the assistant only explains the process.
 
 ## What you will see
 
-| Phase | What you see | Your decision |
-| --- | --- | --- |
-| 1. Choose | Current and proposed designs side by side | Approve the standard and any exceptions. |
-| 2. Check | 1 summary of differences and missing evidence | Select the local fixes you want. |
-| 3. Compare | The approved example beside the local result | Accept the result or request a correction. |
-| 4. Protect | A private dashboard and proposed project instructions | Decide which instructions to install. Authorize any release separately. |
+1. **[Choose your design](process/01-define.md).** Compare your pages in the HTML guide or PDF. Approve the whole design or ask for changes.
+2. **[Review the audit](process/02-audit.md).** Get one summary of differences and gaps. Your app stays unchanged. Choose which fixes to make.
+3. **[Compare the results](process/03-implement.md).** See the approved design beside the local changes. Accept them or ask for a correction.
+4. **[See the final report](process/04-release.md).** Get both PDFs and a private dashboard. Decide which future checks to enable. Publishing needs separate permission.
+
+Try the fictional Cedar Studio review. Open the [design guide](examples/cedar-studio/showcase/visual-guide.pdf), then see [which fixes passed](examples/cedar-studio/showcase/overview.pdf).
 
 **For example**, your approved heading uses 26 px. A new page uses 14 px.
 The assistant shows both versions, explains the difference and identifies the shared style.
 An approved exception stays in place.
 
 If a project rule conflicts, compare both rules. Choose **Keep**, **Replace** or **Defer**.
-Only explicit permission allows replacement. You can continue without releasing your application.
+Only explicit permission allows replacement.
 
 ### Stop, resume or check one page
 
 - Say **Stop** to pause the review.
 - Say **Resume** to continue from the saved decision.
-- Say **Check this page** for a single review.
+- Say **Check this page** to [compare one page](PAGE-VERIFICATION.md) with your approved design.
 - Say **Turn off Verify after page edits** to keep checks on demand.
 
 ### When your updates are ready
+
+At the end of Phase 4, you automatically get a [summary](FINAL-RESULTS.md) with links to a one-page overview PDF, a detailed PDF and your private dashboard. You get these even if the work stays local or a release is blocked.
 
 Use **Open design dashboard** to see what changed and what needs attention.
 [Review a difference](process/04-release.md#see-the-exact-difference) or [check the release](REVIEW-EXAMPLES.md#when-your-updates-are-ready).
@@ -54,6 +57,8 @@ Keep your saved review files in place.
 
 ## Request Phase 1 only
 
-> Define my design standards only. Show the current and proposed designs together. Preserve my approved exceptions.
+> Start Web Style System. Phase 1 only. Show the current and proposed designs together in the HTML guide and PDF. Keep my approved exceptions.
+
+You can reply **Approve the design package** and stop there. Or ask for an adjustment, such as “Keep the current Cancel button and show me the revised guide.”
 
 [More examples and limited reviews](REVIEW-EXAMPLES.md) · [Compare pages, reports and emails](process/04-release.md)

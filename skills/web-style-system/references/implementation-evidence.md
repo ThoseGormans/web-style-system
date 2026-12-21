@@ -9,7 +9,7 @@ The worksheet defines checks. Only the approved correction IDs authorize changes
 Use the same worksheet digest as the Phase 2 observations. Retain complete button and component inventories in the measurement.
 Compare all assigned styles and button geometry, including controls without selected changes.
 Use [supplemental observations](object-inventory.md#check-later-captures) for the remaining views. Keep missing and conflicting evidence open.
-Reconcile every observed object before requesting local acceptance.
+Reconcile every observed object before requesting local acceptance. Measure [what changed](final-results.md) against the original inventory. Separately compare each [approved page](design-guide.md#use-the-approved-baseline) with a fresh capture of the implementation. Keep these full-page comparisons separate from the checks for each finding.
 
 After the last authorized edit, take a checkpoint of the local files that determine the selected result. Include the component, stylesheet, consuming views, runtime styles, assets, configuration and relevant build inputs. Include uncommitted files. A scoped file manifest proves the bytes of the files it lists. Document dependencies that could not be bound and keep affected checks unverified.
 

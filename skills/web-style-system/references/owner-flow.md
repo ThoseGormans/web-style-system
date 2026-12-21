@@ -8,11 +8,11 @@ Keep earlier decisions, exceptions, opt-outs and limits.
 | --- | --- | --- |
 | 1 · Choose styles | [Visual guide](design-guide.md), PDF and full-page comparisons | Offer a single approval or individual adjustments. Save the selected styles and exceptions. |
 | 2 · Check the application | 1 summary of differences and limits | Finish the available checks. Ask about local changes only when eligible. |
-| 3 · Check local changes | Approved and actual examples with test results | Correct and retest approved changes. Get local acceptance. |
-| 4 · Protect the design | The dashboard, instruction changes and [Final results](final-results.md) | Get separate permission. Preserve exceptions and record the actual outcome. Present the summary and both PDFs automatically. |
+| 3 · Make and check local changes | Approved previews beside the actual working pages, with test results | Apply the agreed fixes, compare each page, correct differences and retest. Get local acceptance. |
+| 4 · Protect the design | Proposed instruction changes, the private dashboard and [Final results](final-results.md) | Preserve exceptions. Ask separately about delivery. Include both PDFs and the dashboard automatically, even for a blocked or local outcome. |
 
 A request for help needs only an explanation.
-An audit-only request keeps the application unchanged.
+An audit-only request keeps the application unchanged. Approving the design alone saves it for later. Start Phase 2 only when the owner asks. For individual review, show [100 decisions and 25 page comparisons per set](phase1-bulk.md) by default. Remember changes to either size.
 Use [guided review](guided.md) for the full procedure and [guided records](guided-records.md) for events.
 
 ## Start or return

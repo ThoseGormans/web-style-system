@@ -1,13 +1,15 @@
 # Changelog
 
-## Unreleased
+## Published on main since the last version tag
+
+- [Cedar Studio](README.md#see-what-you-get) now includes a downloadable guide, a one-page summary, the full results report and a dashboard that works offline. The original four-phase walkthrough is still available.
 
 - Phase 1 now gives owners an [interactive design guide and a printable PDF](skills/web-style-system/references/design-guide.md). Both show approved styles and full-page comparisons. The approved guide and stylesheet become the reference for implementation.
 - The audit tracks individual objects across all four phases. Owners can review a repeated issue once and still see how many objects it affects. Missing evidence stays visible.
 - Phase 4 now produces a [one-page overview, detailed PDF and updated dashboard](docs/FINAL-RESULTS.md) with measured results and any remaining gaps.
 
 - The optional video tools now resolve vulnerable semver 7 copies to 7.8.6, addressing [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6). The existing ws fix and semver 6 consumers stay in place.
-- Installation and capability guides now identify the V11.4 development preview and explain explicitly authorized CSS corrections.
+- The installation and capability guides added V11.4 setup instructions and explain which CSS corrections need explicit approval.
 
 - The worksheet and button audit now flag conflicting width or height readings. [Verification results](docs/V11-4-VALIDATION.md)
 

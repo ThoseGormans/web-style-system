@@ -56,7 +56,7 @@ If a native fixture cannot load its data, compare its initialization, identity/s
 
 Compare the supplied reference, or latest approved reference, with the actual implementation. Check layout, size, spacing, typography, colors, imagery, selected states, and relevant interactions. For motion inspect transition and settled states. Fix observable mismatches within the authorized implementation scope, recapture, and compare again before declaring visual work complete. A read-only verification records Adjust and a fix handoff instead of making application edits.
 
-Keep every comparison privately. Show a small selection of verified reference and implementation pairs together in the [owner review](phase3-summary.md). Explain material differences and missing evidence plainly. The owner retains final visual and usability acceptance.
+Compare every [approved page](design-guide.md#use-the-approved-baseline) with a fresh local capture. Measure [actual changes](final-results.md) against the original inventory separately. Keep every comparison privately. Show a small selection of verified reference and implementation pairs together in the [owner review](phase3-summary.md). Explain material differences and missing evidence plainly. The owner retains final visual and usability acceptance.
 
 For button-specimen sheets, provide paired actual button crops/style details without surrounding headers, footers or forms. Separately show real page-context annotations, including approved frame/table/symmetry examples. Use `IMPLEMENTATION-REVIEW.pdf` for this stage; CSS Format Review remains the default Phase 1 title. Recommendations stay visibly separate from applied rules.
 

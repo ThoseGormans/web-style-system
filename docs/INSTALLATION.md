@@ -2,10 +2,7 @@
 
 [Owner guide](BEGINNERS-GUIDE.md) · [Troubleshooting](TROUBLESHOOTING.md) · [Developer guide](PROJECT.md)
 
-**V11.4 is the current [development preview](https://github.com/ThoseGormans/web-style-system/tree/develop).**
-Use a separate test project for preview changes.
-Use [main](https://github.com/ThoseGormans/web-style-system/tree/main) for the published source.
-Follow the steps below with the reviewed checkout you selected.
+**Start with [main](https://github.com/ThoseGormans/web-style-system/tree/main).** It includes the visual design guide, final results and dashboard. Use [develop](https://github.com/ThoseGormans/web-style-system/tree/develop) only to try upcoming changes in a separate test project.
 
 ## Before you start
 
@@ -36,7 +33,7 @@ It leaves application code, instructions, approvals, exceptions and permissions 
 
 Open a fresh assistant session in the application. Say **Start Web Style System.**
 
-For a review only, say “Start Web Style System. Show me where my pages differ. Ask before changing my design.”
+For a read-only first look, say “Show me the proposed design on my pages. Leave my application and project instructions unchanged. Stop after Phase 1.”
 
 The assistant checks the project and resumes your saved review.
 It asks about unresolved choices together. [See the 4 phases](BEGINNERS-GUIDE.md#what-you-will-see).
@@ -46,7 +43,7 @@ It asks about unresolved choices together. [See the 4 phases](BEGINNERS-GUIDE.md
 Run the same command from the reviewed new checkout with `--upgrade`.
 It backs up a recognized copy, installs the update and verifies the files.
 Reopen your assistant. Confirm automatic checks with a fresh authorized edit.
-An update never grants approval to change a style.
+Updates to the repository do not replace installed copies. An upgrade preserves your approvals and permissions.
 
 Use `--dry-run` to preview an operation. Use `--rollback` to restore the verified backup.
 [Backup and recovery details](../skills/web-style-system/references/installation.md) · [Resolve an interrupted update](TROUBLESHOOTING.md)

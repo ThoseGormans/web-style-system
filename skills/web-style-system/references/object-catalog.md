@@ -1,6 +1,6 @@
 # Object catalog and page consistency
 
-Read this when gathering or reconciling object evidence for the [four-phase workflow](workflow.md). A requested catalog records roles, measured variants and usage. Phase 1 derives a positive style standard/shared stylesheet; Phase 2 produces page adjustments; Phase 3 records implementation; Phase 4 records authorized delivery. Do not force all documents into every stage. Use [consistency.md](consistency.md) for explicit brand, table, header/footer and symmetry rules.
+Use the catalog to record each object's role, measured variants and uses. In the [four-phase workflow](workflow.md), Phase 1 presents the design guide and shared stylesheet. Phase 2 checks the application without changing it. Phase 3 implements and tests approved changes locally. Phase 4 protects the design and [reports the outcome](final-results.md), including any separately authorized delivery. Use [consistency.md](consistency.md) for brand, table, header, footer and symmetry rules.
 
 ## Record every family, including unknowns
 

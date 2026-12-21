@@ -8,6 +8,8 @@ The examples below stop after the proposal. You can also [start a guided review]
 
 ## Choose a loading method
 
+For a new project, start with the [project installer](INSTALLATION.md). The options below also cover personal copies, custom folders and assistants with their own installers. To replace an existing project copy, follow the [upgrade steps](INSTALLATION.md#update-a-project-copy).
+
 | Assistant | Where to install | How to start | What to check |
 | --- | --- | --- | --- |
 | Codex | Use `install-codex.mjs` with the full path to a Codex skill folder. | `Use $web-style-system for Phase 1 only.` | See the validation record for the Codex checks we ran. |
@@ -49,7 +51,7 @@ For your first install, use the bundled installer above. If you already use Skil
 
 Run the CLI from your project. Use `--agent` to choose the assistant and `--copy` to make an independent copy. Check the destination before you confirm. The CLI can replace a skill with the same name. If you already have a copy, review the differences first or use the bundled installers with `--dry-run`.
 
-The CLI installs to the current project by default. Several assistants may share that folder. Use `--global` for a personal installation. You’ll still need the assistant and any browser, terminal or PDF tools your review calls for. [Supported agents and paths](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) · [CLI usage metrics and opt-out](https://www.skills.sh/docs/cli#telemetry)
+The CLI installs to the current project by default. Several assistants may share that folder. Use `--global` for a personal installation. You’ll still need the assistant and any browser, terminal or PDF tools your review calls for. [Supported agents and paths](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) · [CLI usage metrics and opt-out](https://www.skills.sh/docs/cli)
 
 ## Assistants without a skill loader
 
@@ -66,7 +68,8 @@ Follow the shared workflow using your own available tools. Do not assume
 Codex-specific or Claude-specific APIs exist, install tools or gain access.
 Preserve content, icons, meaningful fills, data and workflows. Keep this
 initial review read-only and distinguish observed, proposed and approved styles.
-Produce the Phase 1 style documents, illustrated offline PDF, readable CSS,
+Show the interactive design guide and an offline PDF with matching current
+and proposed pages. Offer one approval or specific adjustments. Keep the CSS,
 versioned decisions and AI-AUDIT-PROMPT.md. Record anything your tools cannot
 inspect or produce. Never invent an observation or PDF link.
 Stop after Phase 1 for owner review.

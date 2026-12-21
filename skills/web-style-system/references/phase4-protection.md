@@ -142,4 +142,4 @@ Rebuild a missing snapshot with `python -B scripts/guided.py dashboard STATE.jso
 | Instructions | Files covered, pending rules, replacements, retained rules, deferred choices and disabled checks. |
 | Release | Approved change sets, latest outcome, open checks, owner review and observed customer impact. |
 
-Keep the dashboard private. An unavailable dashboard never authorizes another delivery.
+Keep the dashboard private. At Phase 4 completion, automatically share [Final results](final-results.md) with the owner. Include the overview PDF, detailed PDF and local dashboard even when delivery was blocked or changes stayed local. Explain any missing report and retry only the local report. An unavailable dashboard never authorizes another delivery.

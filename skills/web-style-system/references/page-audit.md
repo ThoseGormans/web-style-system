@@ -2,7 +2,7 @@
 
 # Phase 2 — Full-page presentation audit
 
-Phase 1 reviews the existing application, defines its role rules and publishes the stylesheet/reference pack. Phase 2 freezes a selected style version and records **where the existing application differs**. It produces a user PDF and an assistant handoff; it does not modify the application. Read [the workflow](workflow.md), [safe inspection](audit.md), [semantic typography roles](design.md#semantic-typography-roles) and [button/link affordances](control-affordances.md).
+Phase 1 records the approved styles and examples. Phase 2 checks **where the existing application differs**. Keep the audit PDF and assistant handoff private unless requested. Leave the application unchanged. Read [the workflow](workflow.md), [safe inspection](audit.md), [semantic typography roles](design.md#semantic-typography-roles) and [button/link affordances](control-affordances.md).
 
 Use [START-PAGE-AUDIT.md](../templates/START-PAGE-AUDIT.md) to prepare the launch request. The launch prompt is input to an audit. `AI-HANDOFF.md` is generated output: a prepared record launches inspection; an executed audit hands its findings to later planning. Neither grants repair or release permission.
 
@@ -38,7 +38,7 @@ Confirm the user's scope before inspection: page templates, object/state variant
 5. Resolve intended H1/H2/H3/body roles from the selected pack and each object's purpose, then compare actual font values. Record the actual DOM tag separately; a heading tag is not an automatic role assignment. All ordinary reading labels and button labels share the site's body-size token unless a named exception was accepted. Keep **source size**, **proposed/expected size**, **semantic correctness**, **visual fit** and **accessibility** separate. A correct computed size does not pass a clipped header or split status word.
 6. Check controls by purpose and state: actions should have the approved button affordance; navigation should have the approved link affordance. Inspect names, persistent cues, selected/disabled/focus states, consistency and legibility. An HTML tag alone does not establish intent or an accepted appearance. Never click a business action merely to discover its behavior.
 7. Record exact current evidence, expected rule, recommendation, priority and shared consumers. Verify recorded DOM selectors resolve to the observed objects; never invent pseudo-selectors to make an ordinal look like a usable selector. Keep unresolved locators explicit. Distinguish confirmed rendered mismatch, candidate, accepted exception and unverified question. No-change pages remain explicit, as do blocked/excluded/uninspected states with reasons.
-8. Reconcile the complete ledger, validate it, publish the PDF and assistant handoff, render and inspect every PDF page, then update the private review index. Keep pending scope and human acceptance explicit.
+8. Reconcile the complete ledger, validate it, save the private PDF and assistant handoff, render and inspect every PDF page, then update the private review index. Keep pending scope and human acceptance explicit.
 
 ### Before settling a check
 
@@ -163,7 +163,7 @@ For a public, authentication or signed-in browser comparison, also link `compari
 
 Complete is a coverage claim, not “no issues,” accessibility certification, approved design or authorization to repair. Accepted exceptions require owner scope/date. A review can contain findings after coverage is complete. Unknown/blocked/inaccessible pages and states must never become no-change results. If discovery cannot be settled, report complete-with-gaps or in-progress; do not silently cap a full-page audit.
 
-In a [guided review](guided.md), submit the inspected package once. Use the [single summary](phase2-summary.md).
+In a [guided review](guided.md), submit the inspected package once. Use the [single summary](phase2-summary.md) for all Phase 2 reviews.
 State meaningful gaps plainly. Include the shared stylesheet plan and explain the proposed local changes and tests.
-Keep finding IDs and verification records internal. Wait for explicit Phase 3 approval.
+Keep finding IDs and verification records internal. Ask once about Phase 3 only for confirmed, eligible fixes. Omit the question for audit-only requests. Wait for explicit approval before making changes.
 Preserve earlier decisions and narrower scopes when resuming an older review. Never treat an audit report as permission.

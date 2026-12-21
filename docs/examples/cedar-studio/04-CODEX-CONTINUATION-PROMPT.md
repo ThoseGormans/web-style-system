@@ -15,7 +15,7 @@ component/selector bindings. The seeded ledger is
 examples/cedar-studio/page-audit.json; distinguish its illustrative findings from
 newly executed observations and preserve their identities and evidence scope.
 Approvals are illustrative and no application has been deployed by this example.
-The repository remains private unless its owner separately changes that decision.
+Preserve repository visibility. Keep local working evidence private.
 
 First inspect the current branch, working tree, existing run checkpoints and
 original finding ledger. Preserve queued work, unresolved decisions, named

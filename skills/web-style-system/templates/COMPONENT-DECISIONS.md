@@ -24,7 +24,7 @@ Copy the relevant sections into the target application's Phase 1 standard. Recor
 
 Give appearance, paging/selection behavior, value formatting and UTC persistence separate IDs when the owner can accept one and defer another. A proposed rule or an unresolved field meaning remains Unverified in conformance checks. Record who selected the version, each decision's date and the revision it supersedes.
 
-For the [guided conversation](../references/guided.md), use each rule ID to find its component in the PDF and image evidence. Show a single choice in plain language with the visible result first, followed by exact measurements and sources. Use the guided decision register to retain revised choices and dependencies.
+For the [guided conversation](../references/guided.md), use each rule ID to find its component in the PDF and image evidence. Offer one approval for the complete guide. For individual review, explain each requested choice in plain language. Keep measurements and sources in the supporting records. Use the guided decision register to retain revised choices and dependencies.
 
 ### Visual reference
 

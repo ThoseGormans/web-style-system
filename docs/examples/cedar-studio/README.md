@@ -4,7 +4,7 @@
 
 Cedar Studio is a fictional workspace for managing creative projects. Follow the review from the proposed styles through a simulated release, or open the before and after pages to see what changed.
 
-The application that inspired this project is still in development and stays private. Cedar Studio uses its own design, code and screenshots. All clients, projects, account details and amounts are fictional. The sample prompts reflect the repository’s privacy settings when these examples were created. The owner approvals and release are simulated.
+The application that inspired this project is still in development and stays private. Cedar Studio uses its own design, code and screenshots. All clients, projects, account details and amounts are fictional. The sample prompts grant no permission to publish or change repository visibility. The owner approvals and release are simulated.
 
 ## Explore the design guide and results
 

@@ -1,5 +1,7 @@
 # Package validation
 
+For current instructions, see the [four phases](docs/README.md) and [project status](STATUS.md). This record preserves the original test environments, results and limitations. Historical instructions and links describe those runs. GitHub security alerts may require maintainer access.
+
 ## Release candidate checks
 
 The visual guide and final results candidate passed **1,443 distinct tests** with synthetic data. Test discovery and platform-specific reruns overlap. Count each case once.

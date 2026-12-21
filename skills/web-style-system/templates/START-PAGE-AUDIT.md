@@ -1,4 +1,4 @@
-Use the web-style-system skill for Phase 2: a complete presentation audit against this project's selected Phase 1 style standard.
+Use the web-style-system skill for Phase 2. Check the full application against the approved Phase 1 styles without changing it.
 
 Follow [four-phase tracking](../references/final-results.md). Preserve object identities and each affected occurrence behind one grouped decision. Record inaccessible objects and remaining gaps.
 
@@ -34,7 +34,7 @@ Do not silently stop at a previous page limit or a DOM sampler cap. Inspect comp
 
 ## Inspect text, controls and fit
 
-For each view, state the user's task and read the headings in order. Check whether the main title identifies that task, which content each section heading introduces, and whether an ordinary label or paragraph deserves more or less prominence. Show the current role, the approved expectation, and the reason for any UX recommendation in the owner report. If the page already follows the rule, send a proposed change to the owner for decision.
+For each view, state the user's task and read the headings in order. Check whether the main title identifies that task, which content each section heading introduces, and whether an ordinary label or paragraph deserves more or less prominence. Record the current role, the approved rule and the reason for any suggested change in the private report. If the page already follows the rule, keep alternatives as pending ideas. Exclude them from the proposed fixes.
 
 For every inspected text/control object, map the actual HTML/accessibility role, intended semantic use, existing component/selector, measured current styles and expected style-rule ID. Check H1/H2/H3 in the complete page context. Ordinary body, table, chart, form, help/status/date/navigation and button text uses the selected shared body-size token unless an explicitly accepted exception applies. Use weight for emphasis rather than a silent smaller-size exception.
 
