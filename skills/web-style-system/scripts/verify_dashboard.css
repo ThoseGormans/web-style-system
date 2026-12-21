@@ -619,3 +619,70 @@ article.platformRow{grid-template-columns:1fr;gap:0;padding:12px}
 .designObjects .objectExample{grid-template-columns:repeat(2,minmax(0,1fr))}
 .designBody .stat .big{overflow-wrap:normal;font-size:clamp(19px,5.7vw,29px)}
 }
+
+/* Completed review, scoped separately from the edit journal. */
+.resultBanner,.resultActions{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.resultTools{display:grid;gap:8px;justify-items:end;flex-shrink:0}
+.resultActions{flex-wrap:wrap;gap:10px}
+.resultAction{display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:8px;min-height:46px;padding:11px 18px;color:var(--ink);background:var(--pale);border:1px solid transparent;border-radius:7px;font-weight:650;font-variant-numeric:normal;line-height:22px;text-decoration:none}
+.resultAction.back{background:transparent;color:white;border-color:#638294}
+.resultAction:hover{color:var(--ink);background:white}
+.finalResults{grid-template-columns:minmax(0,1fr)}
+.finalResults+.credits{margin-inline:auto}
+.designBody.finalResults .stat .row{flex-wrap:nowrap}
+.resultAlerts,.resultGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.resultAlerts:empty{display:none}
+.resultAlerts>:only-child{grid-column:1/-1}
+.resultAlerts>div{margin:0;padding:14px 20px;border-radius:8px}
+.resultAlerts b{display:block;margin-bottom:4px;font-size:17px}
+.resultAlerts .notice{color:var(--amber)}
+.resultNext{background:var(--mint);color:var(--teal);border-left:4px solid var(--teal)}
+.resultPanel{display:grid;gap:12px;align-content:start}
+.resultPanel>.meta{line-height:1.5}
+.resultMeasure .row{align-items:baseline}
+.resultMeasure b{text-align:right}
+.resultPanel progress{display:block;width:100%;height:10px;border:none;appearance:none;background:var(--mint);border-radius:6px;overflow:hidden;--fill:var(--teal)}
+.resultMeasure progress{margin-top:6px}
+.resultPanel progress.before{--fill:#4572ac}
+.resultPanel progress.open{--fill:#aa4a12;background:#fff1db}
+.resultPanel progress::-webkit-progress-bar{background:transparent}
+.resultPanel progress::-webkit-progress-value{background:var(--fill)}
+.resultPanel progress::-moz-progress-bar{background:var(--fill)}
+@media(forced-colors:active){
+.finalResults .resultPanel progress{forced-color-adjust:none;background:Canvas;border:1px solid CanvasText;--fill:Highlight}
+}
+.resultPanel select{border:1px solid #8aa1aa;color:var(--ink);background:white;padding:9px 12px;min-height:44px;border-radius:6px}
+.resultPanel summary{min-height:44px;border-top:1px solid var(--line);padding:11px 4px;display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;align-items:center;list-style:none}
+.resultPanel summary::-webkit-details-marker{display:none}
+.resultPanel summary:before{content:'+'}
+.resultPanel details[open]>summary:before{content:'−'}
+.resultPanel summary:hover{background:var(--mint)}
+.resultCategories summary{grid-template-columns:14px minmax(0,1fr) minmax(0,1fr) minmax(4.5em,auto)}
+.resultCategories b{text-align:right}
+.resultCategories summary>b{grid-column:-2}
+.resultFacts{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px}
+.resultFacts>div{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.resultFacts dd{margin:0;font-weight:650}
+.resultSurfaces caption{font-weight:650;text-align:left;margin-bottom:8px}
+.resultSurfaces :is(td,th){height:auto;padding:6px 8px}
+.resultSurfaces :is(td,th):not(:first-child){text-align:right}
+.resultPanel details .resultFacts{background:#f2f5f5;padding:12px;border-radius:6px;margin-bottom:8px}
+@media(max-width:980px){
+.resultGrid,.resultAlerts{grid-template-columns:minmax(0,1fr)}
+.finalResults .stats{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
+.finalResults .stat{padding:14px}
+.finalResults .stat:nth-child(odd){border-left:none}
+.finalResults .stat:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@media(max-width:750px){
+.resultBanner,.resultTools{flex-direction:column;align-items:start;justify-items:start}
+.resultActions{justify-content:start}
+.resultAction{padding-inline:17px}
+.resultPanel .row{flex-wrap:wrap;gap:4px 12px}
+.resultCategories summary{grid-template-columns:14px minmax(0,1fr) auto}
+.resultCategories progress{grid-column:2/-1;grid-row:2}
+}
+@media(max-width:520px){
+.resultFacts{grid-template-columns:minmax(0,1fr)}
+.resultAlerts>div{padding:12px 14px}
+}

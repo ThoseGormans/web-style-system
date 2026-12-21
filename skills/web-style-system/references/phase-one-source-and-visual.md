@@ -49,6 +49,7 @@ Use the project's designated specialists one at a time. Have a source reviewer t
 
 Deliver the following in the fresh version folder:
 
+- **VISUAL-DESIGN-GUIDE.html**, **VISUAL-DESIGN-GUIDE.pdf** and **DESIGN-COVERAGE.json**. Follow [the guide procedure](design-guide.md) and present both guides together. A complete approval freezes the exact package. The individual review and decision export below apply when the owner prefers adjustments.
 - **STYLE-STANDARD.pdf** with version, date and the status `Proposed — awaiting <owner>’s approval`, substituting the approver's name. Include exact values, named exceptions, labeled pairs, coverage by system, unresolved gaps and explicit choices for the owner.
 - **proposed.css** with the same version. Record the file's SHA-256 in the standard, verify each published CSS rule/value against the delivered file and its preview, and document non-CSS bindings separately. Regenerate affected examples and the PDF if the CSS changes.
 - The searchable standard, coverage matrix, specialist findings, **DECISION-REGISTER.json** and draft **AI-AUDIT-PROMPT.md** bound to this version. Link the pending proposal in the project's documentation index.
@@ -71,9 +72,11 @@ python scripts/stage1.py inventory WORK/start.json --ledger start.discovery.json
 python scripts/stage1.py progress WORK/worksheet.json
 python scripts/stage1.py css WORK/worksheet.json --out WORK/preview.css
 python scripts/stage1.py check WORK/worksheet.json
-python scripts/stage1.py build WORK/worksheet.json --packs PACKS
-python scripts/stage1.py render-pages WORK/worksheet.json --packs PACKS --out WORK/page-review
-python scripts/stage1.py verify WORK/worksheet.json --packs PACKS --inspection WORK/page-review/inspection.json
+python scripts/stage1.py build WORK/worksheet.json --guide-plan snapshot/plan.json --packs PACKS
+python scripts/stage1.py render-pages WORK/previews-v1.json --packs PACKS --out WORK/page-review
+python scripts/stage1.py render-guide WORK/previews-v1.json --packs PACKS --out WORK/guide-review
+# Open the HTML and visually inspect both PDFs. Record the actual results before verifying.
+python scripts/stage1.py verify WORK/previews-v1.json --packs PACKS --inspection WORK/page-review/inspection.json --guide-inspection WORK/guide-review/inspection.json
 ```
 
 1. **Fill the rule record before running `css`.** Initialization lists the required worksheet topics and six presentation systems. Supply the site's actual values in `worksheet.tokens` with `name`, `value`, `role` and `useWhen`. Set `bodySizeToken` to the chosen size token. Each rule has an `id`, `name` (the object's role), `selector`, `topics`, `styles` and `useWhen`. Add rules for as many variants as the evidence requires. One example rule fragment follows.

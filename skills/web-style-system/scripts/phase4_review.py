@@ -18,7 +18,7 @@ OTHER = {
                        "You don’t need to do anything unless you want to share them later."),
     "simulated": ("**This was a practice run.**\n\n"
                   "I walked through the steps without putting updates on your website. "
-                  "There’s nothing new to open. You don’t need to do anything."),
+                  "Your application is unchanged."),
     "blocked": ("**I could not finish the update.**\n\n"
                 "I cannot confirm that the changes are available. I need to check what stopped the update first. "
                 "You don’t need to do anything right now."),

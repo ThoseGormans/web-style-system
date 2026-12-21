@@ -2,6 +2,7 @@
 
 A new Phase 1 build creates a private `OBJECT-WORKSHEET.json`.
 Keep this file with its versioned build.
+Follow [four-phase measurement](final-results.md) for durable IDs, named views, outputs, shared sources and individual change counts. The worksheet keeps every observation. The final report counts each distinct object once.
 An illustrated example cannot establish how many buttons a page contains.
 
 ## Record each occurrence

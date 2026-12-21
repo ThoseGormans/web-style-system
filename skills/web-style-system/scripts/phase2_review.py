@@ -225,6 +225,10 @@ def message(review):
         status = ("I checked every screen I could reach." if gaps else "I checked all the agreed screens.")
     intro = f"**What I checked** — {status} Your application is unchanged." if simple else (
         f"**Audit status** — {status} No application files changed.")
+    if review.get("objectCounts"):
+        counts = review["objectCounts"]
+        intro += (f' Of {counts["inspected"]} objects checked, {counts["compliant"]} matched and '
+                  f'{counts["requiresCorrection"]} need attention. {counts["unverified"]} are unverified.')
     lines = ["## Phase 2 summary", "", intro,
              "", "| Design area | Approved standard |", "| --- | --- |"]
     lines.extend(f"| {label} | {value} |" for label,value in review["standards"])
@@ -261,6 +265,10 @@ def message(review):
         if review.get("styleGroups"):
             group_count = len({review["styleGroups"][key] for key in fixes})
             count += f" across {group_count} shared " + ("style" if group_count == 1 else "styles")
+        groups = [g for g in review.get("objectGroups", []) if set(g["ids"]) <= fixes.keys()]
+        if groups and sum(len(g["ids"]) for g in groups) == len(fixes) and all(g["objects"] for g in groups):
+            total = len({oid for g in groups for oid in g["objects"]})
+            count += f' affecting {total} ' + ("object" if total == 1 else "objects")
         details = "" if set(priority) == set(fixes) else f" Affected areas include {labels}."
         next_step = (f"**Phase 3** — I can make and test {count} in a private working copy." if simple else
                      f"**Phase 3** would apply and test {count} locally.")

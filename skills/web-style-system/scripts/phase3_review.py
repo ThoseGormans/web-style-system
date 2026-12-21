@@ -62,6 +62,13 @@ def name(state, key):
     return plain(finding.get("object")) or plain(rule.get("name"), "the approved style")
 
 
+def image_link(path):
+    url = quote(path.as_posix(), safe="/:")
+    if path.is_relative_to(Path("/workspace")) or path.is_relative_to(Path("/mnt/data")):
+        return "sandbox:" + url
+    return url
+
+
 def photo(root, report, pair, side):
     name = pair[side]
     receipt = report["artifacts"]["evidence:" + name]
@@ -70,9 +77,7 @@ def photo(root, report, pair, side):
     path = checked_file(root,receipt)
     require(path.suffix.lower() in {".png",".jpeg",".jpg",".webp"}, "Use a local capture.")
     # Chat hosts can attach these same local images without uploading the internal report.
-    if path.is_relative_to(Path("/workspace")) or path.is_relative_to(Path("/mnt/data")):
-        return "sandbox:" + path.as_posix()
-    return quote(path.as_posix(), safe="/:")
+    return image_link(path)
 
 
 def comparisons(root, report, ids):
@@ -180,6 +185,18 @@ def summary(root, state, blockers):
         for key,ref,actual in visuals:
             label = name(state,key)
             lines.append(f"| {label} | ![Approved {label}]({ref}) | ![Implemented {label}]({actual}) |")
+    pages = counts.get("guideComparisons", [])
+    if pages:
+        lines.extend(["", f"Checked {len(pages)} full pages against your approved guide.",
+                      "", "| Sample | Approved | Implemented |", "| --- | --- | --- |"])
+        for pair in pages[:2]:
+            images = [checked_file(root, report["artifacts"]["evidence:" + pair[k]]) for k in ("reference", "actual")]
+            ref, actual = map(image_link, images)
+            label = plain(pair["title"], "Sample page") + " · " + pair["device"]
+            lines.append(f"| {label} | ![Approved]({ref}) | ![Implemented]({actual}) |")
+        for pair in pages:
+            if pair["differences"]:
+                lines.append(plain(pair["differences"], "See the report for rendering or sample data differences.", 200))
     if blockers:
         gaps = []
         if object_gaps:

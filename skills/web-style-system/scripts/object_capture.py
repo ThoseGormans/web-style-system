@@ -189,9 +189,12 @@ def objects(sample,bindings):
         selector=row['selector']
         key='unmapped-'+sha256(selector.encode()).hexdigest()[:16]
         rules=[]
+        metadata={}
         if selector in bindings:
             binding=bindings[selector]
-            require(isinstance(binding,dict) and binding.keys()=={'objectId','styleIds'})
+            optional={'objectType','componentId','componentSource','sharedStyles'}
+            require(isinstance(binding,dict) and binding.keys()-optional=={'objectId','styleIds'})
+            metadata={k:binding[k] for k in optional if k in binding}
             key,rules=binding['objectId'],binding['styleIds']
             require(isinstance(key,str) and IDENT.fullmatch(key) and isinstance(rules,list)
                     and all(isinstance(r,str) and IDENT.fullmatch(r) for r in rules)
@@ -206,7 +209,7 @@ def objects(sample,bindings):
         if details.get('buttonFacts') is not None:
             require(verify_buttons.grade(details['buttonFacts'],{})['status']!='Unverified')
         result.append(dict(objectId=key,selector=selector,styleIds=list(rules) if row['visible'] else [],
-                           styles=row['styles'],button=index<len(controls),**details))
+                           styles=row['styles'],button=index<len(controls),**details,**metadata))
     return result
 
 

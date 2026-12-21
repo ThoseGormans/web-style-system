@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 
+import design_guide
 import object_inventory
 import phase1_inventory as discovery
 import phase1_review
@@ -474,6 +475,33 @@ def fresh_output(destination, receipt_name):
             raise
 
 
+def capture_guide(manifest, plan, channel):
+    """Create a new private worksheet with the exact proposed stylesheet and preview receipts."""
+    from verify_state import local
+    data, css, _ = checked(manifest)
+    root = manifest.parent.resolve()
+    source = local(root, plan, must_exist=True)
+    if "designPreviews" in data["worksheet"] or source.suffix != ".json":
+        raise ValueError("Use a fresh private worksheet and a synthetic JSON preview plan.")
+    stylesheet = local(source.parent, "proposed.css")
+    if not stylesheet.exists():
+        with stylesheet.open("xb") as stream:
+            stream.write(css)
+    if stylesheet.read_bytes() != css:
+        raise ValueError("Use a fresh snapshot folder for the revised stylesheet.")
+    name = "previews-" + data["version"]
+    cmd = ["node", str(HERE / "design-capture.mjs"), str(source), "--out", name]
+    if channel:
+        cmd.extend(["--channel", channel])
+    subprocess.run(cmd, check=True, timeout=600)
+    index = local(source.parent, name + "/preview.json", must_exist=True)
+    data["worksheet"]["designPreviews"] = dict(path=index.relative_to(root).as_posix(), sha256=file_hash(index))
+    bound = root / (name + ".json")
+    write_json(bound, data)
+    print(f"Use this measured worksheet for inspection and approval: {bound}")
+    return bound
+
+
 def build(manifest, parent):
     data, css, stats = checked(manifest)
     import verify_buttons
@@ -489,7 +517,9 @@ def build(manifest, parent):
         write_json(stage / REGISTER, decision_register(data, stats["cssSha256"], file_hash(stage / FILES[0])))
         write_json(stage / OBJECT_WORKSHEET, objects)
         write_companions(stage, data, stats)
+        design = design_guide.build(stage, manifest.parent, data, stats["cssSha256"])
         write_json(stage / "build.json", {
+            "designGuide": design,
             "schemaVersion": "stage1-build/4", "version": data["version"], "manifestSha256": file_hash(manifest),
             "baselineVersion": objects["baselineVersion"],
             "objectWorksheetSha256": file_hash(stage / OBJECT_WORKSHEET),
@@ -529,6 +559,7 @@ def verify_pack(manifest, parent):
         expected = object_inventory.build(data, root=manifest.parent, legacy="baselineVersion" not in receipt)
         if json.dumps(read_json(worksheet), sort_keys=True) != json.dumps(expected, sort_keys=True):
             raise ValueError("Object worksheet differs from the original condition inventory.")
+    design_guide.verify(folder, manifest.parent, data, stats["cssSha256"], receipt)
     return folder, receipt, data, stats
 
 
@@ -570,7 +601,7 @@ def rasterize(pdf, out, expected, engine=None):
     return "poppler"
 
 
-def prepare_pdf_inspection(pdf, count, out, previous_pdf=None, previous_inspection=None):
+def prepare_pdf_inspection(pdf, count, out, previous_pdf=None, previous_inspection=None, *, guide=None):
     if (previous_pdf is None) != (previous_inspection is None):
         raise ValueError("Supply both the previous PDF and its inspection receipt to carry page reviews.")
     prior = eligible = None
@@ -597,6 +628,8 @@ def prepare_pdf_inspection(pdf, count, out, previous_pdf=None, previous_inspecti
             if carried:
                 write_json(stage / "previous-inspection.json", prior)
                 record["previousInspectionSha256"] = file_hash(stage / "previous-inspection.json")
+        if guide:
+            record.update(guide)
         write_json(stage / "inspection.json", record)
     return carried
 
@@ -659,10 +692,30 @@ def verify_pdf_pages(pdf, inspection, count):
     return passed
 
 
-def verify_inspection(manifest, parent, inspection):
+def render_guide(manifest, parent, out):
+    folder, receipt, _, _ = verify_pack(manifest, parent)
+    register = read_json(folder / design_guide.FILES["guideRegister"])
+    count = register["renderedPdfPages"]
+    if not count:
+        raise ValueError("Build the guide with PDFium or Poppler before presentation.")
+    review = dict(guide=receipt["designGuide"], cssSha256=register["cssSha256"],
+                  pageIds=[page["id"] for page in register["pages"]])
+    review.update({k: False for k in design_guide.VISUAL_CHECKS})
+    prepare_pdf_inspection(folder / design_guide.FILES["guidePdf"], count, out, guide=review)
+    print(f"Inspect {count} pages and the offline HTML. Record only observed results in {out / 'inspection.json'}.")
+
+
+def verify_inspection(manifest, parent, inspection, guide_inspection=None):
     folder, receipt, data, stats = verify_pack(manifest, parent)
     count = receipt["pageCount"]
     passed = verify_pdf_pages(folder / FILES[0], inspection, count)
+    if "designGuide" in receipt:
+        if guide_inspection:
+            design_guide.check_inspection(folder, receipt, guide_inspection)
+            for name in ("guideHtml", "guidePdf"):
+                print(f"[Visual Design Standards Guide]({(folder / design_guide.FILES[name]).resolve().as_uri()})")
+        elif data["worksheet"]["evidenceMode"] == "application" or "designPreviews" in data["worksheet"]:
+            raise ValueError("Inspect the visual guide first. Provide --guide-inspection.")
     print(f"Document ready for owner review: {passed}/{count} pages have a named visual inspection.")
     print(coverage_text(stats))
     print("Site-wide source and rendered coverage:", "supported" if stats["siteWide"] else "incomplete or outside scope")
@@ -701,15 +754,19 @@ def main():
     inventory.add_argument("--out", type=Path, required=True)
     progress = commands.add_parser("progress", help="Verify a private inventory batch before making proposals")
     progress.add_argument("manifest", type=Path)
-    for name in ("css", "check", "build", "render-pages", "verify"):
+    for name in ("css", "check", "build", "render-pages", "render-guide", "verify"):
         sub = commands.add_parser(name)
         sub.add_argument("manifest", type=Path)
-        if name in ("build", "render-pages", "verify"):
+        if name in ("build", "render-pages", "render-guide", "verify"):
             sub.add_argument("--packs", type=Path, required=True, help="Parent of the versioned review folder")
-        if name in ("css", "render-pages"):
+        if name in ("css", "render-pages", "render-guide"):
             sub.add_argument("--out", type=Path, required=True)
         if name == "verify":
             sub.add_argument("--inspection", type=Path, required=True)
+            sub.add_argument("--guide-inspection", type=Path)
+        if name == "build":
+            sub.add_argument("--guide-plan", help="Relative path to the isolated synthetic preview plan")
+            sub.add_argument("--channel", choices=("chrome","msedge","chromium"))
         if name == "render-pages":
             sub.add_argument("--previous-pdf", type=Path)
             sub.add_argument("--previous-inspection", type=Path)
@@ -747,11 +804,14 @@ def main():
         _, _, stats = checked(args.manifest)
         print(json.dumps(stats, indent=2, ensure_ascii=False))
     elif args.command == "build":
-        build(args.manifest, args.packs)
+        manifest = capture_guide(args.manifest, args.guide_plan, args.channel) if args.guide_plan else args.manifest
+        build(manifest, args.packs)
     elif args.command == "render-pages":
         render_pages(args.manifest, args.packs, args.out, args.previous_pdf, args.previous_inspection)
+    elif args.command == "render-guide":
+        render_guide(args.manifest, args.packs, args.out)
     else:
-        verify_inspection(args.manifest, args.packs, args.inspection)
+        verify_inspection(args.manifest, args.packs, args.inspection, args.guide_inspection)
 
 
 if __name__ == "__main__":

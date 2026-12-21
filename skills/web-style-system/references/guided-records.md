@@ -1,5 +1,9 @@
 # Guided records for the assistant
 
+## Phase 1 package approval
+
+Follow the [design guide procedure](design-guide.md) first. Include `guideInspection` in the package descriptor. Present the complete checked package once via `guided.py owner STATE`. For a complete approval of the untouched proposal use `{"type":"approve-guide","atRevision":N,"messageRef":"actual message ID","reply":"actual owner reply","advance":false}` with the current revision and original reply. Set advance only for an explicit Phase 2 request. This event derives scope and IDs from the displayed package. For edits use the regular decisions below. Never replay one reply across many cards.
+
 Run these helpers from the skill directory with Python 3.11+ and the Phase 1 PDF tools. Linking a decision to its printed PDF page uses PDFium or Poppler's `pdftotext`. When Pillow is unavailable, use the verified PDF page raster for the visual. Phase 2 validation also uses Node.js 22+. For the conversation and the exact approval questions, follow [guided review](guided.md). The owner can answer naturally in chat.
 
 ## Phase 2 exception to the individual review protocol

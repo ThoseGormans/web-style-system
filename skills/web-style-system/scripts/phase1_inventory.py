@@ -58,6 +58,8 @@ def conditions(ledger):
             require(all(named(row[k]) for k in ("role", "theme", "state", "fixture")), "Invalid condition.")
             digest = sha256(json.dumps(row, sort_keys=True).encode()).hexdigest()
             cid = key + "-" + digest[:20]
+            row.update({k:surface[k] for k in ("pageId","viewId","surfaceType","componentId","componentSource")
+                        if k in surface})
             require(cid not in rows, "Duplicate discovery condition.")
             rows[cid] = dict(row, id=cid, surface=key)
     return rows, surfaces

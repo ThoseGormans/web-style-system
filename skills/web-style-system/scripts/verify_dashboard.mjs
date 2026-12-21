@@ -26,6 +26,7 @@ const details=document.getElementById('findings');
 const demo=data.example==='demo';
 const byId=new Map(data.rows.map(r=>[r.id,r]));
 const state={page:'Overview',window:'10',from:'',to:'',trigger:'',filters:false,index:0};
+const finalResults=data.phase4?.finalResults;
 const pages=['Overview','Pages','Issues','Trends','Performance','Findings'];
 const corrections=data.corrections;
 if(data.styleHealth)pages.splice(1,0,'Style Health');
@@ -136,7 +137,7 @@ function go(page,id,sub=0){
 function nav(){
   const menu=div('tray wrap row');
   menu.hidden=true;
-  const active=state.page==='Edit'?state.back:state.page;
+  const active=state.page==='Edit'?state.back:state.page==='Final results'?'Overview':state.page;
   const extended=data.styleHealth||corrections||data.listControls||hasUsability||hasPlatforms;
   const entries=(governance||extended?pages:pages.slice(0,5)).map(name=>span(name===active?'selected':'',button('',()=>go(name),name)));
   if(extended){
@@ -710,11 +711,12 @@ function designOverview(info){
     div('',heading('Last release check'),p(labels[d.result]||labels.unverified),
       meta(count(d.approvedChanges,'approved change')+' · Open checks '+num(d.open)+
         (d.ownerPending?' · Owner review pending':'')+' · Customer impact '+(d.customer||'unknown'))));
-  const header=div('designBanner',div('wrap',span('eyebrow',data.fictional?'Phase 4 · Fictional data':'Phase 4 · Private dashboard'),
+  const header=div('designBanner',div('wrap resultBanner',div('',span('eyebrow',data.fictional?'Phase 4 · Fictional data':'Phase 4 · Private dashboard'),
     h('h1','','Design changes'),p(info.edits?count(info.edits,'page edit')+' since setup · '+
       count(info.affected,'affected view')+' · '+count(info.shared,'shared change'):'No page edits recorded since setup.',
     !info.configured?' Set up a Verify plan to check pages.':''),
-    meta('Since '+info.startedAt.slice(0,10)+' · Last refresh '+data.updated.slice(0,19).replace('T',' ')+' UTC')));
+    meta('Since '+info.startedAt.slice(0,10)+' · Last refresh '+data.updated.slice(0,19).replace('T',' ')+' UTC')),
+    finalResults&&button('resultAction',()=>go('Final results'),'Final results',icon('right',18))));
   const outputs=info.outputs;
   const content=div('wrap designBody',
     d.result==='alert'&&div('notice bad',labels.alert),
@@ -790,6 +792,135 @@ function designOverview(info){
   return [header,content];
 }
 
+// Final results describe one completed review. Edit-history filters must not change its totals.
+function resultsView(report){
+  const m=report.metrics||{}, times=report.timing||{}, styles=report.styles||{};
+  const text=s=>typeof s==='string'&&s.trim()?s:'Unknown';
+  const rows=list=>Array.isArray(list)?list.filter(row=>row&&typeof row==='object'&&!Array.isArray(row)):[];
+  const count=v=>Number.isSafeInteger(v)&&v>=0?v:null;
+  const percent=v=>Number.isFinite(v)&&v>=0&&v<=100?v:null;
+  const value=v=>num(count(v));
+  const amount=(v,one)=>countLabel(count(v),one);
+  const before=count(m.comparable)?percent(m.complianceBefore):null;
+  const after=count(m.comparable)?percent(m.complianceAfter):null;
+  const coverage=count(m.discovered)&&count(m.verified)!==null&&m.verified<=m.discovered?percent(m.verificationCoverage):null;
+  function date(iso){
+    const time=typeof iso==='string'?Date.parse(iso):NaN;
+    return Number.isFinite(time)?new Date(time).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'})+' UTC':'Unknown';
+  }
+  function duration(s){
+    if(!Number.isFinite(s)||s<0)return 'Unknown';
+    const ms=Math.round(s*1000);
+    const hours=Math.floor(ms/3600000),minutes=Math.floor(ms%3600000/60000);
+    return [hours&&hours+' h',minutes&&minutes+' min',ms%60000/1000+' s'].filter(Boolean).join(' ');
+  }
+  function documents(){
+    const {overviewPdf,detailPdf}=report;
+    const valid=url=>typeof url==='string'&&/^final-results\/(?:[a-f0-9]{32}){1,2}\/(overview|report)\.pdf$/.test(url);
+    const same=!(valid(overviewPdf)&&valid(detailPdf))||overviewPdf.split('/')[1]===detailPdf.split('/')[1];
+    function pdf(label,file,url){
+      if(!same||!valid(url)||!url.endsWith('/'+file+'.pdf'))return meta(label+' unavailable');
+      const a=h('a','resultAction',icon('doc',18),label);
+      a.href=url;
+      return a;
+    }
+    return div('resultActions',pdf('Overview PDF','overview',overviewPdf),pdf('Full report PDF','report',detailPdf));
+  }
+  function bar(n,max,cls=''){
+    if(!Number.isFinite(n)||n<0||n>max||!Number.isFinite(max)||max<=0)return null;
+    const meter=h('progress',cls);
+    meter.max=max;
+    meter.value=n;
+    meter.setAttribute('aria-hidden','true');
+    return meter;
+  }
+  const unit=(name,label,meter)=>span('resultMeasure',span('row spread',span('',name),b(label)),meter);
+  const facts=(source,fields)=>h('dl','resultFacts',Object.entries(fields).map(([key,label])=>
+    div('',h('dt','',label),h('dd','',value(source[key])))));
+  const panel=(name,...body)=>h('section','sheet pad resultPanel',heading(name),...body);
+  const notes=list=>Array.isArray(list)?list.filter(s=>typeof s==='string'&&s.trim()).map(s=>p(s)):[];
+  const gaps=notes(report.limitations),next=notes(report.nextSteps);
+  const header=div('designBanner',div('wrap resultBanner',
+    div('',span('eyebrow',report.fictional||data.fictional?'Fictional data · ':'',text(report.app)),
+      h('h1','','Final results'),p(text(report.delivery)),meta('Review completed · '+date(report.completed))),
+    div('resultTools',button('resultAction back',()=>go('Overview'),icon('left',18),'Back to dashboard'),documents())));
+  const totals=div('sheet stats',
+    stat('browser','Pages',value(m.pages),'',count(m.views)===null?'Other views · Unknown':amount(m.views,'other view')),
+    stat('doc','Objects updated',value(m.updated),'',count(m.verifiedUpdates)===null?'Verified updates · Unknown':amount(m.verifiedUpdates,'update')+' verified'),
+    stat('pass','Findings resolved',value(m.resolved),'','Remaining · '+value(m.remaining)),
+    stat('flask','Verification coverage',pct(coverage),'',count(m.discovered)===0?'No objects recorded':
+      count(m.verified)===null?'Verified count unknown':count(m.discovered)===null?amount(m.verified,'object')+' verified':
+        value(m.verified)+' of '+amount(m.discovered,'object')+' verified'));
+  const alerts=div('resultAlerts',
+    (report.limited!==false||gaps.length>0)&&div('notice',
+      b(report.limited||gaps.length?'Limited review':'Coverage unknown'),gaps.length?gaps:p('Check the missing evidence before relying on these totals.')),
+    next.length>0&&div('resultNext',b('What to do next'),next));
+  const matching=panel('Match with approved styles',
+    meta('Only objects assessed both times · '+amount(m.comparable,'object')),
+    unit('Before changes',pct(before),bar(before,100,'before')),
+    unit('After changes',pct(after),bar(after,100)),
+    disclosure('How we counted',p('Verification coverage includes unchanged objects. A match means the object followed the approved styles. Unknown means there was no reliable measurement.')));
+  const severities=rows(report.severity);
+  const findings=panel('Findings by severity',
+    meta('Total across all levels · '+amount(m.findings,'finding')),
+    severities.length?severities.map(row=>unit(text(row.name),
+      row.findings===0?'No findings':value(row.remaining)+' of '+value(row.findings)+' remaining',
+      bar(count(row.remaining),count(row.findings),'open'))):p('Breakdown unknown.'));
+  const categories=rows(report.categories);
+  const fields={discovered:'Found',inspected:'Inspected',updated:'Updated',verified:'Verified',findings:'Findings'};
+  function breakdown(){
+    const chart=panel('Objects by type');
+    if(!categories.length){chart.append(p('No category measurements available.'));return chart;}
+    const select=h('select','');
+    for(const [key,label] of Object.entries(fields))select.add(new Option(label,key));
+    select.value='updated';
+    const list=div('resultCategories');
+    function compare(){
+      const key=select.value;
+      const max=categories.reduce((n,row)=>Math.max(n,count(row[key])||0),0);
+      const bars=categories.map(row=>h('details','',h('summary','',span('',text(row.name)),
+        bar(count(row[key]),max),b(value(row[key]))),facts(row,fields)));
+      list.replaceChildren(...bars);
+    }
+    select.onchange=compare;
+    compare();
+    chart.append(h('label','inline','Compare',select),meta('Bars compare counts across types. Expand a row for all measurements.'),list);
+    return chart;
+  }
+  const surfaces=rows(report.surfaces);
+  const scope=panel('Review scope',meta('Counts from the initial review, before changes.'),
+    facts(m,{discovered:'Objects found',inspected:'Objects inspected',compliant:'Already matched',requiresCorrection:'Needed changes',
+      inaccessible:'Blocked by access',unverified:'Unverified',exceptions:'Approved exceptions',sharedComponents:'Shared components'}),
+    surfaces.length>0&&h('table','resultSurfaces',
+      h('caption','','Pages, views and outputs'),
+      h('thead','',h('tr','',h('th','','Type'),h('th','','Found'),h('th','','Updated'))),
+      h('tbody','',surfaces.map(row=>h('tr','',h('td','',text(row.name)),h('td','',value(row.discovered)),h('td','',value(row.updated)))))),
+    disclosure('Changes by area',facts(m,{pagesAffected:'Pages affected',componentsUpdated:'Shared components updated',sharedStyleUpdates:'Objects updated by shared styles',
+      outputsUpdated:'Other outputs updated',accessibility:'Objects verified for accessibility improvements',responsive:'Objects verified for screen size improvements'})));
+  const phases=['Define styles','Review the app','Make changes','Protection and delivery'];
+  const phaseTimes=phases.map((_,i)=>times['phase'+(i+1)]);
+  const longest=Math.max(...phaseTimes.map(s=>Number.isFinite(s)?s:0));
+  const timing=panel('Elapsed time',meta('Includes time waiting for decisions and checks.'),
+    phases.map((name,i)=>unit(i+1+' · '+name,duration(phaseTimes[i]),bar(phaseTimes[i],longest))),
+    unit('Review and implementation',duration(times.reviewAndImplementation)),unit('Total time',duration(times.total)));
+  const css=panel('Style sheets',meta('A shared style can change many objects at once.'),
+    unit('Files · before → after',value(styles.sheetsBefore)+' → '+value(styles.sheetsAfter)),
+    unit('Rules · before → after',value(styles.rulesBefore)+' → '+value(styles.rulesAfter)),
+    facts(styles,{added:'Rules added',modified:'Modified',consolidated:'Consolidated',removed:'Removed',duplicates:'Original duplicates',conflicts:'Original conflicts'}));
+  const tests=rows(report.tests);
+  const checks=panel('Tests and evidence',tests.length?tests.map(row=>unit(text(row.name),value(row.count))):p('Test totals unknown.'),
+    unit('Visual comparisons',value(report.visuals)),p(b('Future checks · '),text(report.protection)),p(b('Dashboard · '),text(report.dashboard)));
+  const history=rows(report.history);
+  const timeline=panel('Review history',history.length?[
+    meta('Each review can cover different objects. Expand a date for the counts behind that review.'),
+    [...history,{...m,complianceAfter:after,completed:report.completed}].map((row,i)=>disclosure(
+      unit((i===history.length?'This review · ':'')+date(row.completed),percent(row.complianceAfter)===null?'Match unknown':pct(row.complianceAfter)+' match',
+        bar(percent(row.complianceAfter),100,i===history.length?'':'before')),
+      facts(row,{updated:'Objects updated',remaining:'Findings remaining'})))]:p('No earlier results available.'));
+  return [header,div('wrap designBody finalResults',totals,alerts,
+    div('resultGrid',matching,findings,breakdown(),scope,timing,css,checks,timeline))];
+}
+
 function paint(focus){
   nav();
   const {current,previous}=selectPeriod(data.rows,state);
@@ -803,6 +934,8 @@ function paint(focus){
     intro.firstChild.firstChild.prepend(link(state.back||'Overview',()=>go(state.back||'Overview'),'left','desk'),span('sep desk'));
     intro.firstChild.append(...[strip(current,state.id)].flat(Infinity).filter(Boolean));
     view.replaceChildren(intro,editView(byId.get(state.id),current));
+  }else if(active==='Final results'){
+    view.replaceChildren(...resultsView(finalResults));
   }else if(active==='Style Health'){
     view.replaceChildren(styleHealthView(data.styleHealth));
   }else if(active==='Cross-platform'){
@@ -866,7 +999,7 @@ function paint(focus){
     document.getElementById('findingsScope').replaceChildren(meta(outside?'Selected record outside the current window. ':'Choose All history to include baselines and unchanged reviews. ',
       single?link('Return to '+editLabel(single),()=>go('Edit',single.id)):link('Reset selection',reset)));
   }
-  const footer=div('wrap credits',(data.fictional?'Fieldnotes · Fictional data · ':'')+'Read-only snapshot. Reload this file after the next check. '+data.updated);
+  const footer=div('wrap credits',(data.fictional&&!finalResults?'Fieldnotes · Fictional data · ':'')+'Read-only snapshot. Reload this file after the next check. '+data.updated);
   view.append(footer);
   if(focus) [...view.querySelectorAll('[aria-label],[data-focus]')].find(el=>el.getAttribute('aria-label')===focus||el.dataset.focus===focus)?.focus();
 }

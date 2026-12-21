@@ -14,6 +14,7 @@ Use these steps unless the owner requests a narrower task.
 4. Use `guided.py start` with the original checkpoint and approver. Respect a pause. Use `guided.py next` after each recorded event.
 5. Work through the current authorized phase. Show one plain summary and group unresolved decisions. Keep command output private.
 6. Show the approved example beside the actual result. Check affected views after each authorized change.
+7. For every application and client, follow [object tracking and final results](references/final-results.md) from the first inventory. On Phase 4 completion, present the executive overview and links to both PDFs and the dashboard automatically, in the same message. No separate request or approval is needed to report the outcome.
 
 A start request grants no permission to edit the application, replace rules, send messages or release changes.
 For a specific CSS change, use the [shared style workflow](references/central-styles.md) within existing permissions.
@@ -62,8 +63,8 @@ Read [workflow.md](references/workflow.md). Use [guided review](references/guide
 
 **Phase 2 uses the [single summary](references/phase2-summary.md) in all modes.** Run all available checks automatically. Preserve every Phase 1 choice and exception. Keep reports, technical findings and progress private. Ask any necessary questions together after checking the entire accessible application. Never edit the application. Give one short summary. Ask once about Phase 3 only for eligible work. This replaces individual cards, routine updates and alternate continuation prompts for Phase 2.
 
-1. For Phase 1, give the owner the whole package before asking for a choice.
-2. For Phase 1, finish discovery and [validate every occurrence](references/phase1-bulk.md) before asking. Group equivalent choices once. Present [the first recommendations](templates/GUIDED-DECISION.md#phase-1-opening) immediately. Default to 100 unique decisions and 25 page comparisons per group. Remember changes to either size. Follow every answer with progress and the next available group. Keep the decision ID, recommendation and scope consistent across chat, reports and saved records.
+1. For Phase 1, automatically build and inspect the [Visual Design Standards Guide](references/design-guide.md) for every application. Work in isolation. Present the whole package, HTML, PDF, examples, comparisons, exceptions and gaps before asking for a choice. Offer one complete approval or individual adjustments. Freeze the exact guide, evidence and stylesheet on approval. Compare local pages to those previews in Phase 3 and include representative approved and implemented pairs in Phase 4.
+2. For Phase 1, finish discovery and [validate every occurrence](references/phase1-bulk.md) before asking. Group equivalent choices once. For individual review present [the first recommendations](templates/GUIDED-DECISION.md#phase-1-opening) immediately. Default to 100 unique decisions and 25 page comparisons per group. Remember changes to either size. Follow every answer with progress and the next available group. Keep the decision ID, recommendation and scope consistent across chat, reports and saved records.
 3. Carry the [private object worksheet](references/object-inventory.md) into the revised Phase 1 pack. Record each approved or kept style. Preserve earlier decisions, exceptions and exclusions.
    Use the same page, object and style IDs in all 4 phases. Keep the approved worksheet unchanged.
    In guided Phase 2, [reconcile the draft](references/object-inventory.md#prepare-the-phase-2-audit) before rendering the audit. Review all occurrences, including repeated controls.
@@ -130,7 +131,7 @@ Explain what ran and what remains unverified. Never infer protection from a save
 
 **Phase 4 uses the [verified result](references/release.md) and [plain completion message](templates/PHASE-COMPLETION.md).** After separate authorization, confirm the approved changes at the agreed address. Link directly to the application only after confirming access and identity. Call it ready only after every required check passes. State the actual destination and any customer impact you verified. If checks remain, explain what remains in plain language.
 
-Keep `RELEASE-HANDOFF.pdf`, observations, approvals and testing records private unless requested. Retain historical `AI-*` and `CODEX-*` handoffs. A fictional release example must say **Simulated - not deployed** in its private records. Never invent deployment evidence.
+Keep `RELEASE-HANDOFF.pdf`, observations, approvals and testing records private unless requested. The owner always receives [Final results](templates/FINAL-RESULTS.md), including limitations for a blocked or local outcome. Retain historical `AI-*` and `CODEX-*` handoffs. A fictional release example must say **Simulated - not deployed** in its private records. Never invent deployment evidence.
 
 ## Establish the site pack
 

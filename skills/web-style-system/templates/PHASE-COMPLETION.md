@@ -4,13 +4,13 @@ Write one short message in everyday language. Start with the result. State where
 Explain what to check, anything that needs attention and what happens next.
 Give one copyable reply only when the owner needs to decide or act. Leave it out when they are done.
 
-- **Phase 1** — Show the design examples. Say the application is unchanged. Ask about choices that remain open.
+- **Phase 1** — Present the [visual design guide](DESIGN-GUIDE.md). Say the application is unchanged. Offer one approval or adjustments.
 - **Phase 2** — Give the [single summary](../references/phase2-summary.md). Ask once about confirmed fixes when permitted.
 - **Phase 3** — Give the [comparison](../references/phase3-summary.md). Say the changes are in a private working copy. Show only corrections after feedback. On acceptance, explain Phase 4 and request separate permission.
 - **Phase 4** — Start [design protection](../references/phase4-protection.md) at the handoff. Follow the [availability checks](../references/release.md). Use the message below only when all required checks pass.
 
 Keep the earlier approvals, exceptions, limits and stop requests. Continue work the owner already approved.
-Keep measurements, reports, file names, revision numbers and detailed test results in the private records.
+Always include the [Final results overview](FINAL-RESULTS.md) and verified local report links at Phase 4 completion. Keep raw measurements, revision numbers and detailed test receipts in the private records.
 Never add this card after another summary. See the [owner handoff](../references/workflow.md#owner-handoff).
 
 ## When the approved changes are available

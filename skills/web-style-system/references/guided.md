@@ -28,6 +28,8 @@ Finish the whole initial proposal before asking about the first decision. Presen
 
 ## Explain the visual choices
 
+First offer [the complete guide](design-guide.md) with one package decision. On a complete approval freeze it immediately. Use the individual review and rebuild procedure below for requested adjustments or a decision-by-decision review only.
+
 Complete the [Phase 1 checks](phase1-bulk.md) first. Use the [opening and cards](../templates/GUIDED-DECISION.md#phase-1-opening) in one response. Give recommendations in groups of 100, with separate sets of 25 page comparisons. Never wait for a pace selection. Follow the [saved queue](guided-records.md#phase-1-pace) and close settled choices. Use remaining counts on resume. A request to keep today's value instead of the proposal is an adjustment or rejection, never automatic approval. End with the phase completion card. Audit-only remains binding until explicitly changed.
 
 Introduce the first choice in the same response as the initial package. Lead with what someone will see or do. Keep exact measurements and selectors in the supporting records. For each rule or coherent finding group, use the [visual decision card](../templates/GUIDED-DECISION.md). Show the actual labeled visual inline if supported. Also provide a direct image link and the linked PDF with its printed page number. Check that the file the owner receives opens in their client. If the owner cannot see it, repair the attachment/link or provide a viewable page image and return to the same choice. A local file existing on the assistant's machine alone cannot establish delivery.

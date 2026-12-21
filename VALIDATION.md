@@ -1,5 +1,28 @@
 # Package validation
 
+## Visual Design Standards Guide
+
+Use [the Phase 1 inspection procedure](skills/web-style-system/references/design-guide.md) with disposable synthetic data. Put the skill's scripts directory and tests on PYTHONPATH. Use an installed Chromium channel with the local Playwright module available. Run these alongside the complete suites.
+
+```sh
+node --test tests/design-capture.test.mjs
+python -B -m unittest design_guide_test design_html_test design_pdf_test guided_packages_test phase3_review_test results_pdf_test phase4_review_test
+```
+
+Set WSS_TEST_BROWSER_CHANNEL to the approved installed channel to exercise the worksheet-to-browser build. Confirm that a missing state, unmeasured specimen, stale stylesheet, changed preview or incomplete inspection prevents the corresponding claim or approval. Recheck a pre-guide package without regenerating it. Verify a whole approval and a scoped adjustment. Confirm that Phase 3 requires independent actual captures and Phase 4 labels approved comparisons separately from original images.
+
+The Cedar Studio sample used two fictional layouts, 16 styles and six paired previews. Local Chrome checks covered widths of 320, 390, 768, 1,024, 1,366 and 1,440 pixels, the 28 embedded images, filters, zoom and keyboard navigation. All 32 PDF pages were visually inspected and all 279 internal links resolved. A second build produced identical HTML and PDF files. Horizontal scroll areas show their starting position. Static snapshots cannot verify live application behavior.
+
+Across local suites and targeted reruns, 225 Node and 1,212 Python tests passed. Two Python tests could not create symbolic links on Windows. Two more checks skipped for symbolic link privileges and a dedicated WebDriver. The working tree's credential check matched an intentional synthetic refusal case in the capture tests. Hosted scans, native device and screen reader checks were unavailable.
+
+Regression checks cover approval of the exact package shown, the scope of an adjustment, and refreshing verification after a correction. They also check that missing font measurements do not inflate update counts and partial coverage never rounds up to 100%.
+
+## Four-phase object tracking and Final Results Report
+
+Run the [results checks](docs/FINAL-RESULTS.md#validation) in addition to the existing regression suites. Inspect the one-page overview, complete PDF and dashboard on the same synthetic review. Verify both missing-data and full-evidence cases.
+
+Local Windows validation used disposable fixtures and the fictional Cedar Studio example. Across the suite and targeted reruns, 220 Node tests and 1,188 Python tests passed. Two Python file-link tests could not set up their fixtures because Windows denied symbolic-link creation. Another link test and the dedicated WebDriver case were skipped. These are coverage gaps. Local Chromium checks separately opened both report links at 390 and 1,366 pixels. No deployment was performed.
+
 ## V11.4 | Worksheet checks across all 4 phases
 
 [Read the V11.4 test record](docs/V11-4-VALIDATION.md) for the initial corrections, button dimension checks and platform results.

@@ -7,6 +7,8 @@ Ask before replacing existing style instructions. Install the approved section o
 Keep checking new and changed pages, reports, PDFs and emails under the owner's verification settings.
 Show [side-by-side evidence](../references/visual-mismatch.md) with the visible impact and next correction.
 
+Finish with [Final results](../references/final-results.md). Record the outcome once. Present the executive summary, both PDFs, dashboard and any remaining action automatically. A missing report never authorizes another delivery.
+
 ## Required release inputs
 
 - Operation authorized in the current request: <EXPLICIT_RELEASE_AUTHORIZATION_OR_PREPARATION_ONLY>
@@ -31,7 +33,7 @@ Carry the exact [component and formatting decisions](../references/component-sta
 - Release identity/check record and updated documentation index/checkpoint under the project's artifact rules.
 
 Preserve release checks, approval records and any remaining work. Identify local captures clearly.
-Embed images and fonts. Inspect every rendered PDF page. Share the report only on request.
+Embed images and fonts. Inspect every rendered PDF page. Keep the technical release handoff private unless requested. Always share the owner overview, detailed Final Results Report and updated dashboard.
 Label public examples **Fictional demonstration - Simulated - not deployed**. Never invent delivery evidence.
 
 ## What to tell the owner

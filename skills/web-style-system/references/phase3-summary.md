@@ -1,5 +1,9 @@
 # Phase 3 local implementation and owner review
 
+Compare each frozen page with an independent full-page implementation capture. Follow [the design baseline procedure](design-guide.md#use-the-approved-baseline). Keep finding-level checks separate. Show the approved and implemented examples together.
+
+Collect [actual changes](final-results.md) for the final report. Include complete matching captures for unchanged and changed objects, including each affected output. Recheck every consumer after shared changes.
+
 Use this procedure for guided, resumed and standalone work. The assistant performs the work in the authorized project.
 The helpers bind evidence and decisions. They never publish an application.
 

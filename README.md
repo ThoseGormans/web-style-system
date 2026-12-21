@@ -12,6 +12,8 @@ In a separate test, Web Style System caught an unintended change to **Cancel** a
 
 ## Why install it?
 
+**See what changed.** Every four-phase review now ends with [Final results](docs/FINAL-RESULTS.md). Get a one-page overview, the detailed PDF and a private dashboard automatically. One Save button checked on three screen sizes counts once. Missing evidence stays visible.
+
 **Choose once.** If three forms use three different Save buttons, which one should your assistant copy? Pick the example you like from your own app and use it as the standard for the next page.
 
 **Catch the one that slipped through.** A page can load the right stylesheet and still override a single button. On this sample order form, **Save copy** and **Cancel** both look small. Only one needs a fix.
@@ -25,6 +27,8 @@ In a separate test, Web Style System caught an unintended change to **Cancel** a
 **Keep intentional differences.** Your assistant flags the local rule on **Save copy** and leaves **Cancel** at the size you chose. A [private worksheet](docs/OBJECT-WORKSHEET.md) carries your decisions into the next review, even if you switch assistants.
 
 ## See the difference on desktop and mobile
+
+Phase 1 now includes a [Visual Design Standards Guide](skills/web-style-system/references/design-guide.md). Open it in a browser or download the PDF. See each style in use, compare whole pages on phones, tablets and desktops, and approve the package once or name an adjustment. The approved examples stay with the stylesheet for the local implementation review and final report.
 
 These screenshots show **Cedar Studio**, a fictional project management app. Select a screenshot to see it at full size.
 

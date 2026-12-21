@@ -1,5 +1,7 @@
 # Phase 2 owner review
 
+Carry the [original object inventory](final-results.md) through this review. Keep each finding and its affected objects behind the grouped decision. Check the counts of distinct objects separately from per-view checks.
+
 This procedure controls Phase 2, including earlier saved reviews and single-phase requests.
 Use it in place of individual finding cards, completion cards and continuation prompts.
 Keep working until all accessible checks finish. Send no progress messages or requests to continue.

@@ -1,5 +1,9 @@
 Use the web-style-system skill for Phase 1: define a visual style standard from this existing application and demonstrate it for the owner.
 
+Begin [object tracking](../references/final-results.md) now. Record each page, view, output and object with durable IDs and current measurements. Retain this baseline through the automatic Phase 4 report.
+
+Automatically generate the [Visual Design Standards Guide](../references/design-guide.md) in isolated HTML and PDF form. Show every style, real sample layouts and matching current and proposed pages across screen sizes. Verify them and offer one package decision or individual adjustments. Keep the application unchanged.
+
 Load the complete skill using the current assistant's supported invocation or explicit file access. Follow its [assistant compatibility guidance](../references/assistant-compatibility.md), including the capability check and portable handoff rules.
 
 Default to full source and rendered discovery, including audit-only requests. Use the [independent ledger](../references/discovery-ledger.md) before selecting examples. Complete all accessible conditions. Preserve late discoveries, explicit owner scope, unknown totals, gaps, measured evidence and approval limits in every batch. Keep source, render, example, PDF and approval counts separate. Pass --audit-only when changes are prohibited.
