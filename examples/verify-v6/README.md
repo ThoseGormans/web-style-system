@@ -1,6 +1,6 @@
 # Fictional correction exercise
 
-Create a new empty destination outside this checkout. From the repository root run:
+Choose an unused path outside this checkout. The first command creates the folder. Run these commands from the repository root.
 
 ```
 python -B examples/verify-v6/demo.py create cards16 ../fictional-cards

@@ -2,7 +2,7 @@
 
 Ask **“Show my style worksheet.”** Select **Show only open rows** to find missed changes.
 
-Your assistant builds the worksheet. You choose **Approve** or **Keep current** for a style.
+Your assistant builds the worksheet. Approve the whole guide or review individual styles with **Approve** or **Keep current**.
 You can also change, reject or defer a proposal. Your earlier decisions and exceptions still apply.
 
 ## Example from an order page
@@ -25,9 +25,9 @@ It shows the file, line and local override when the source is known. Unknown loc
 ## How 1 decision travels through all 4 phases
 
 1. **Define.** Your assistant records every observed page, object, style and state. It checks current measurements before recording your decisions.
-2. **Audit.** It compares each occurrence with the approved worksheet. You get 1 summary and 1 approval question for eligible fixes.
+2. **Audit.** It compares each occurrence with the approved worksheet. You get one summary. If a fix needs your approval, the assistant asks once.
 3. **Implement.** It changes only the fixes you approve. It also checks other controls on the affected pages.
-4. **Protect.** It checks affected views after later edits when automatic verification is active. The private dashboard shows the latest results.
+4. **Report and protect.** You receive the [final results](FINAL-RESULTS.md) and a private dashboard, even if the changes stay local. Later edits get automatic checks only when verification is active.
 
 The approved worksheet stays unchanged. The assistant stores each review separately.
 The worksheet cannot approve an edit. A conflict with a kept value or exception stays open.
@@ -41,6 +41,7 @@ Open **Buttons and other objects**. Expand **Object and style IDs** for the open
 Select **Review measurements and images** when available.
 
 - **Verified** counts an object once per view. Every assigned style must pass. Buttons also need their fit and alignment checks.
+- **Final results** count each changed object once across screen sizes and states. Several worksheet rows can describe the same object.
 - **Open** includes new or missing objects, changed styles, clipped controls and incomplete evidence.
 - **Partial coverage** means the assistant could not verify every required object or state.
 - **Latest recheck** can change 3 matches to 4 after a correction. A recheck adds no edit.

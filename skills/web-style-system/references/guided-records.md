@@ -72,7 +72,7 @@ Use the real reply and a unique conversation reference (a local turn number is s
 | `choose` | Current `id`, `choice` (`approve`, `adjust`, `retain`, `defer`), `reply`, `messageRef`, and narrower `scope` when applicable. Include `amendment` for an adjustment or `visualGap` for an explicit deferral with missing evidence. `retain` preserves an existing approved exception and its scope. |
 | `revise` | Current `id`, updated `terms`, `scope` and `expected` mapping member IDs to their revised canonical records. For changed token values include `tokens` mapping referenced names to exact values. Present the refreshed visual. Use `reopen` with `id` and `reason` to revisit a prior choice and its dependents. |
 | `final` | Fresh revised `bundle`. Copy the JSON from `guided.py decisions STATE` into `worksheet.decisionHistory` in Phase 1 or `page-audit.json`'s `decisionHistory` in Phase 2 *before* building the final package. |
-| `approve` | Owner's `reply`, `messageRef`, accepted member `ids`, exact `scope` and boolean `advance`. Use true only for an affirmative answer to the combined question. With false, freeze the approval and show both continuation options immediately. Keep the next phase pending. A later explicit continuation uses `proceed` with the real reply and message reference. |
+| `approve` | Owner's `reply`, `messageRef`, accepted member `ids`, exact `scope` and boolean `advance`. Use true only for an affirmative answer to the combined question. With false, freeze the approval and leave the next phase pending. Offer one short reply only when appropriate. A later explicit continuation uses `proceed` with the real reply and message reference. |
 | `operation-start` / `operation-end` | Record owned operation `id`, `description` and authorized finding `ids` for implementation before launch. Record `outcome` on completion or confirmed cancellation. |
 | `checkpoint` | Store lists of `completed` and `remaining` work. |
 | `ask` / `clarify` | In Phase 3 group all open factual questions once. Show the review. Record one `reply` with its `messageRef`. No change in authority. |
@@ -109,9 +109,9 @@ All paths below are project-relative. Bind only finished artifacts. Keep full ve
 
 | Phase | Bundle descriptor | Next authorized input |
 | --- | --- | --- |
-| 1 | `manifest`, versioned `folder`, `inspection` | After combined approval run `python scripts/guided_packages.py seed STATE --phase 2 --out FRESH.json`. Use its frozen style and references, consume its audit prompt, and reconcile its newly uninspected inventory. |
+| 1 | `manifest`, versioned `folder`, `inspection` and `guideInspection` for the visual guide | After combined approval run `python scripts/guided_packages.py seed STATE --phase 2 --out FRESH.json`. Use its frozen style and references, consume its audit prompt, and reconcile its newly uninspected inventory. |
 | 2 | `version`, `folder`, `inspection`, with a saved `plan` only for older reconciled packages | After explicit authorization, the helper stores the plan separately. The plan JSON has the same `version` and a `fixes` array with `id`, `scope`, `correction`, `verification`. Put any project-required ordered roles in `specialistSequence`. After combined approval, seed with `--phase 3`; use only the returned selected fixes and scopes. |
-| 3 | `version`, `folder`, `inspection`, `ledger`, `sourceCheckpoint`, `testResults`, `environment`, `releaseScope`, and the `testEvidence` and `visualEvidence` path lists | Record every selected finding in the ledger's `findings` array. For verified fixes link actual tests and comparisons, and give the reason for every unresolved status. Deliver the artifacts. Ask about the named QA destination only when eligible. |
+| 3 | `version`, `folder`, `inspection`, `ledger`, `sourceCheckpoint`, `testResults`, `environment`, `releaseScope`, and the `testEvidence` and `visualEvidence` path lists | Record every selected finding in the ledger's `findings` array. For verified fixes link actual tests and comparisons, and give the reason for every unresolved status. Keep the detailed records private. Show the local comparison, get acceptance and then explain the separate Phase 4 request. |
 
 In Phase 2 copy the seed's `style` into the audit record. In `inventoryReconciliation` map each inherited condition `id` to current `checkIds`; include a specific reason for empty or changed mappings. Keep new routes in the current inventory. Use the [page audit reference](page-audit.md) for findings and comparison metadata. In Phases 2 and 3 render the completed human PDF using `python scripts/guided_packages.py render-inspection PDF --out FRESH_DIR`. Inspect each resulting image, record the actual checks and reviewer in `inspection.json`, and correct and rebuild if necessary. To carry over identical pages, supply both `--previous-pdf` and `--previous-inspection`. Check every pending raster at readable scale. File identity supports the reviewer’s judgment about what is visible.
 
@@ -131,7 +131,7 @@ Include the public project label and current limits in the normal checkpoint eve
 
 Set handoffContext before the final decision. Verify the project label, current checkout and existing branch against the project itself. Keep the checkpoint and generated files in an ignored private directory outside reviewed packages. For a legacy checkpoint missing branch information, supply it in a checkpoint event preserving the existing limits and progress. Mark auditOnly true for a run restricted to review. It remains read-only through recovery. An implementation request needs separate scope and explicit authority. Do not change permissions to make a handoff work.
 
-Use the [completion card](../templates/PHASE-COMPLETION.md) for all boundaries. Phase 1 retains the dated decision record and portable handoff.
+Follow the [owner handoff](../templates/PHASE-COMPLETION.md) for each phase. Phase 1 retains the dated decision record and portable handoff.
 Use the combined Phase 2 or Phase 3 message without additional prompts. Confirm current permissions and evidence privately.
 A stop overrides the card. Restore stale evidence before relying on a decision. Standalone work follows the same owner experience.
 
@@ -164,7 +164,7 @@ Keep the original report and every earlier check ID. Use fresh files and the cur
 {"type":"release-checks","atRevision":26,"verification":"handoffs/v4/observations-2.json"}
 ```
 
-Read the new message once with `python scripts/guided.py owner STATE`. Send only that message.
+Read the new message once with `python scripts/guided.py owner STATE`. Include [Final results](final-results.md) in the same response for every outcome. Check links to both PDFs and the dashboard. Explain any missing output. Retry local reporting only. Keep the release handoff private unless requested.
 The private status lists `ready` separately from local acceptance. A changed source, approval or receipt removes the ready message and link.
 The owner gets no continuation prompt when finished. Keep old handoff files intact.
 
@@ -174,9 +174,11 @@ Before presenting, submit an inventory event with atRevision and receipt (projec
 
 For late discoveries before approval submit an expanded inventory under a new version. Preserve earlier IDs and update the worksheet. Reconcile and rebuild without replaying settled choices. After approval preserve the frozen record and reconcile new routes in the current audit or a fresh review. Never edit historical evidence.
 
-For a ledger-backed Phase 1 approve event supply conditions, a map from each selected rule ID to its explicit reviewed condition IDs within both approved scopes. Keep inherited approvals and exceptions from the ledger. Review the mapping with the owner. Do not infer applicability from examples. The Phase 2 inventory carries phase1 observations alongside the new uninspected state. Include system, component, consumer, theme, scroll and fixture on mapped checks, as well as route, role, viewport and state. Preserve excluded dispositions. Each finding must be within its approved conditions. A missing reference remains a comparison gap.
+For `approve-guide`, let the helper derive the reviewed conditions. Never add IDs, scope or conditions. For `approve` with `proposalReview`, keep the derived mapping. For an older ledger-backed `approve` without that mapping, supply `conditions` with each selected rule ID and its reviewed condition IDs within both approved scopes. Keep inherited approvals and exceptions from the ledger. Review the mapping with the owner. Do not infer applicability from examples. The Phase 2 inventory carries phase1 observations alongside the new uninspected state. Include system, component, consumer, theme, scroll and fixture on mapped checks, as well as route, role, viewport and state. Preserve excluded dispositions. Each finding must be within its approved conditions. A missing reference remains a comparison gap.
 
 ## Phase 1 pace
+
+Use this queue only for requested adjustments or individual review after showing the complete guide.
 
 Use `decisionQueue.summary`, `display` and `comparisonBatches` after each answer or resume. The new checkpoint uses reviewVersion 3. Older checkpoints retain their pace and historical evidence. Use a fresh version for renewed discovery. Do not rewrite approved artifacts. Group equivalent members before allocating stable IDs. Reconcile [occurrences](phase1-bulk.md) first.
 

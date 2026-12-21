@@ -1,4 +1,4 @@
-Use the web-style-system skill for Phase 3: implement and verify the explicitly accepted presentation findings below.
+Use the web-style-system skill for Phase 3. Make and test only the approved local changes listed below.
 
 Compare every measured object with its [original baseline](../references/final-results.md). Count shared definitions separately. Carry actual changes and test outcomes forward to the automatic final report.
 
@@ -46,7 +46,7 @@ Embed PDF media and fonts. Render and inspect every page. Retain all proof priva
 ## Owner review
 
 Give one short summary with actual changes, passed checks, a completion table and meaningful concerns.
-Explain that the changes are in the working copy. Show up to 2 verified pairs labeled Approved and Implemented. Include the next step and exact prompt for local acceptance.
+Explain that the changes are in the working copy. Show up to 2 verified pairs labeled Approved and Implemented. Ask for local acceptance only after the required checks pass. Explain any blockers and the next safe step.
 On correction, make the authorized changes, verify the full scope and show only the corrected items.
 
 Before acceptance, record the agreed address and required checks under [release.md](../references/release.md).

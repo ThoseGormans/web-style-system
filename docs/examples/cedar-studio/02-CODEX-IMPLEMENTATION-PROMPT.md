@@ -26,9 +26,11 @@ baseline before editing and record the newly observed evidence. If bindings or
 the selected version cannot be established, prepare the plan and report the gap.
 
 This invocation authorizes only presentation edits in a fresh ignored folder
-under .local/cedar-studio-implementation/. Copy the five baseline demo pages
-there, preserving the versioned before/after examples. Both variants load the
-shared styles.css; baseline before.css introduces the intentional defects.
+under .local/cedar-studio-implementation/. Copy the five pages in
+examples/cedar-studio/before/ into a before/ subfolder there. Copy styles.css,
+before.css and demo.js from examples/cedar-studio/ into the parent of that
+subfolder so the relative links still work. Leave both original versions
+unchanged. The baseline before.css introduces the intentional defects.
 Reuse the verified shared stylesheet and approved bindings in the new copy.
 No change to a private
 application, source branch, account, production data or external service is

@@ -5,7 +5,15 @@ description: Guide an owner through visual standards, page audits and local fixe
 
 # Web Style System
 
-**Start Web Style System** starts or continues [1 review across 4 phases](references/owner-flow.md).
+**Start Web Style System** starts or continues [one review across four phases](references/owner-flow.md).
+
+| Phase | What the owner sees |
+| --- | --- |
+| 1. Choose styles | Current and proposed pages. Approve the complete design guide once or ask for changes. |
+| 2. Check the application | One summary of differences and any pages that could not be checked. The application stays unchanged. |
+| 3. Make local changes | Approved previews beside the working pages, with test results. The owner decides whether to accept the local changes. |
+| 4. Protect the design | Review proposed instruction changes. Get the results, both PDFs and the private dashboard automatically, even when changes stay local. Delivery needs separate permission. |
+
 Use these steps unless the owner requests a narrower task.
 
 1. Confirm the project, checkout, applicable instructions and existing permissions. Preserve approvals, exceptions and opt-outs.
@@ -86,7 +94,7 @@ Phase 1 defines styles, Phase 2 audits their use, Phase 3 implements approved lo
 | Build | New page using an approved site style pack | [apply.md](references/apply.md) |
 | Align | Approved visual changes to existing pages | [apply.md](references/apply.md) |
 | Verify | Check one edited page against approved Phase 1 styles; report matches, adjustments and unverified checks | [verify.md](references/verify.md) |
-| Release | Observed authorized delivery, version/destination checks and human PDF | [release.md](references/release.md) |
+| Release | Record the actual outcome, verify any authorized delivery and share the results, both PDFs and dashboard | [release.md](references/release.md) |
 
 Read the target repository's current instructions before acting. An audit request does not authorize application edits; a design approval does not authorize a push or release. The reusable package contains no target application's private design or access rules.
 
@@ -104,17 +112,17 @@ Verification is read-only by default and can run between page edits without repe
 
 Read [object-catalog.md](references/object-catalog.md) when collecting or reconciling object evidence. A requested full audit/catalog includes all recorded roles, variants, usage rules and unknowns. Phase 1 uses that evidence to publish positive style rules and a shared stylesheet; its standard/PDF need not repeat the diagnostic catalog or an affected-page audit. Phase 2 groups adjustments by page against the selected style version.
 
-At the Phase 1 handoff, link directly to the versioned `STYLE-STANDARD.pdf` and matching `proposed.css`. Ask the owner to approve the version and scope or request revisions. Include a site-filled `AI-AUDIT-PROMPT.md` using [the launch template](templates/START-PAGE-AUDIT.md). Bind it to the exact version, rule decisions, project instructions and output paths. Keep it in draft while approval is pending.
+At the Phase 1 handoff, use the [guide message](templates/DESIGN-GUIDE.md). Show current and proposed pages. Link the guide in HTML and PDF, where the styles apply, the detailed `STYLE-STANDARD.pdf` and matching `proposed.css`. One approval covers the listed uses. Rebuild the guide for a narrower selection. Start Phase 2 only on explicit request. Keep the [audit prompt](templates/START-PAGE-AUDIT.md) in `AI-AUDIT-PROMPT.md` bound to the version, decisions, instructions and paths. Leave it in draft until approved.
 
 For Phase 2, freeze the selected style-pack version and per-rule acceptance state before inspecting pages. Discover the application through available routes/source, navigation and sitemap evidence, then reconcile that inventory with rendered coverage. Inspect each page's full scroll range, text roles, controls and links plus reachable states. Do not silently retain a prior page cap or treat a truncated DOM sample as everything. Record every in-scope page/role/state as reviewed, needing adjustment, blocked or uninspected with evidence/reason; shared-component deduplication must retain its consumers. Unknown rendering or access is never a pass.
 
-Save private `PAGE-AUDIT.pdf`, `AFFECTED-PAGES.md`/`.html`, `page-audit.json` and `AI-HANDOFF.md`. Lead with status, version, scope, gaps and the next permitted decision. Show the first supported recommendation and comparison on page 1 when available. If evidence is missing, name the gap and the next check.
+Save private `PAGE-AUDIT.pdf`, `AFFECTED-PAGES.md`/`.html`, `page-audit.json` and `AI-HANDOFF.md`. In the private PDF, lead with status, version, scope, gaps and the next permitted decision. Show the first supported recommendation and comparison on page 1 when available. If evidence is missing, name the gap and the next check.
 
 Use labeled rows and text for status. Keep technical evidence in the appendix and structured records. Bind finding IDs, selectors, expected rules, evidence, dependencies and verification in the handoff. An empty record or prepared prompt cannot establish completion. Audit and handoff alone authorize no repairs, branch, commit, push or deployment.
 
 Keep Phase 2 progress internal. Record reviewed versus required checks, blocked checks, open decisions and verified versus selected fixes. Separate tests passed, failed and skipped from PDF pages inspected and owner acceptance. Mark unknown counts as unknown. Keep partial coverage visible and list approved exclusions separately.
 
-**Phase 3 uses the [local implementation review](references/phase3-summary.md).** Apply all approved changes within the recorded selection. Preserve prior approvals, exceptions and limits. Complete local implementation, visual comparisons, corrections, tests, security checks and regression tests independently. Never commit, push, merge or deploy during Phase 3.
+**Phase 3 uses the [local implementation review](references/phase3-summary.md).** Apply all approved changes within the recorded selection. Preserve prior approvals, exceptions and limits. Compare each approved full page with a fresh local capture under matching conditions. Measure actual changes against the original inventory separately. Complete corrections, local tests, security checks and regression tests independently. Never commit, push, merge or deploy during Phase 3.
 
 Combine any unavoidable questions once after independent work. Present one short summary with completion indicators, important concerns and selected approved versus implemented images. For a correction, test the full scope and show only the corrected items. Preserve the inspected report, ledger and evidence privately.
 

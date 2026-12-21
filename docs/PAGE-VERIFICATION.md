@@ -1,14 +1,13 @@
 # Verify a page after editing
 
-See [V4 verification](V4-VERIFICATION.md) for optional action pairs,
-scroll comparisons, accessibility evidence, migration and rollback.
+Ask **“Check this page against my approved design. Show me any differences on a phone and a computer.”**
 
-Once you approve a style standard in Phase 1, you can check a new or revised page against that version. Verify shows the updated page beside the approved design and flags differences. You can use it before the broader Phase 2 audit.
+Use this after you approve the design in Phase 1. The assistant checks the page without changing it. You can [check one edit](#the-short-request) or [set up checks after future edits](#manage-verify-after-page-edits). Missing views stay unverified.
 
 ## Phase 4 dashboard
 
 [Phase 4](process/04-release.md) creates the private dashboard at the handoff, even before you configure page checks.
-First check the [protection status](TROUBLESHOOTING.md) and the suggested action.
+Open **[Final results](FINAL-RESULTS.md)** for the one-page summary, detailed report and remaining findings. To check later edits, see the [protection status](TROUBLESHOOTING.md) and the suggested action.
 The overview counts complete page comparisons separately from attempted checks.
 Open **How we counted** to see timing and rollback evidence.
 Expand **Edit history and technical details** to inspect earlier checks.
@@ -17,6 +16,8 @@ A recorded check can still find a problem. Open the comparison to see what needs
 Automatic checks require a working project trigger. The dashboard preserves any existing opt-out.
 
 ## Open the V3 dashboard
+
+See [V4 verification](V4-VERIFICATION.md) for optional action pairs, scroll comparisons, accessibility evidence, migration and rollback.
 
 After [project setup](../skills/web-style-system/references/verify-runtime.md), open
 `.local/web-style-system/v2/dashboard.html`. The latest automatic check writes the dashboard
@@ -129,7 +130,7 @@ when required. Never use a manual result to count a missed automatic check.
 
 ## Manage Verify after page edits
 
-Open your project in Codex and say “Use $web-style-system to start Phase 1.” Both guided and standalone Phase 1 save a preference. You can also activate the skill before Phase 1. When Verify is on, the project instructions include this line.
+Open your project in Codex and say “Use $web-style-system to start Phase 1.” Both guided and standalone Phase 1 can save a preference when the project and your request allow it. Read-only requests and opt-outs take priority. You can also activate the skill before Phase 1. When Verify is on, the project instructions include this line.
 
 > Use $web-style-system to turn on Verify after every page edit for this project.
 

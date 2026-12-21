@@ -10,7 +10,7 @@ Give one copyable reply only when the owner needs to decide or act. Leave it out
 - **Phase 4** — Start [design protection](../references/phase4-protection.md) at the handoff. Follow the [availability checks](../references/release.md). Use the message below only when all required checks pass.
 
 Keep the earlier approvals, exceptions, limits and stop requests. Continue work the owner already approved.
-Always include the [Final results overview](FINAL-RESULTS.md) and verified local report links at Phase 4 completion. Keep raw measurements, revision numbers and detailed test receipts in the private records.
+At Phase 4 completion, automatically include [Final results](FINAL-RESULTS.md) with links to the overview PDF, detailed PDF and private dashboard. Include these for local, blocked and simulated outcomes. Explain missing files. Keep `RELEASE-HANDOFF.pdf` private unless requested. Keep raw measurements, revision numbers and detailed test receipts in the private records.
 Never add this card after another summary. See the [owner handoff](../references/workflow.md#owner-handoff).
 
 ## When the approved changes are available

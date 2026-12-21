@@ -2,11 +2,9 @@
 
 # 02 - Audit every in-scope page
 
-The audit uses the [same object worksheet](../OBJECT-WORKSHEET.md) for each page and state.
-The assistant checks for missed objects even when the initial audit lists no findings.
-It groups confirmed differences by style. You get 1 summary. Your existing decisions and exceptions still apply.
+**Phase 2 is read-only.** Your assistant finishes every accessible check, then gives you one summary of what differs from your approved guide, why it matters and what it couldn't verify. It keeps your earlier decisions and exceptions.
 
-The audit shows you where the site differs from the approved design and how each difference affects the page. It also lists the pages and states the assistant couldn't check.
+The assistant checks the [original worksheet](../OBJECT-WORKSHEET.md) for missed objects, even when the first pass finds no issues. For example, a page can load the right shared style and still shrink **Save copy** to 14 px. The same size on **Cancel** may be an approved exception.
 
 **[Review F-06 in Cedar Studio](../examples/cedar-studio/owner-review/README.md)**
 
@@ -16,13 +14,13 @@ Compare “Botanical identity” with the reference at the same scale. An underl
 
 Underline the link and use the existing green. Keep the 16 px label and its project.html destination.
 
-Select the change, request a revision or defer this decision. You approve implementation separately after reviewing the full plan.
+This example covers one of six links. The full audit groups related fixes in the summary. You won't have to answer a question for each link.
 
 The assistant checks the Phase 1 version, approved rules and scope. The stylesheet's SHA-256 hash must match the approval and build records before the audit proceeds. In a partial approval, only the rules and pages you approved can be judged against that standard.
 
 ## Build the coverage ledger first
 
-The assistant compares the routes and templates in the repository with the site's navigation and any available sitemap. Every check starts as uninspected, even if the same component appeared in Phase 1.
+The assistant compares the routes and templates in the repository with the site's navigation and any available sitemap. Seeing a component in Phase 1 doesn't establish an audit result. On resume, the assistant reuses valid audit checks for unchanged conditions.
 
 For each page, the ledger records how to reach it, the template, user role, screen size, state and how far the assistant scrolled. It lists each page that uses a shared component and any limits on records inspected. It includes forms, menus and dialogs even when the application renders them outside the main page container.
 
@@ -51,7 +49,15 @@ Each finding has an ID you can follow through the repair. It names the page, sta
 
 A confirmed mismatch needs a correction. Other observations may need a design decision or more evidence. A financial table, for instance, can have a different header from a project table if both follow their approved designs.
 
-The audit is read-only. For a control that saves immediately, the assistant uses observations and existing local tests. If it can't verify a save, error or retry, it records the gap and specifies the disposable test data needed during implementation.
+The assistant uses existing access. It leaves forms unsubmitted, settings untouched and business actions alone. If it can't verify a save, error or retry from existing evidence, it records the gap and the disposable test data needed in Phase 3.
+
+## Decide whether to fix anything
+
+The assistant groups any remaining factual questions together. Answering them leaves the app unchanged. The [single summary](../../skills/web-style-system/references/phase2-summary.md) lists the proposed local fixes, the shared styles involved, how many objects they affect and how the assistant would test them.
+
+For eligible fixes, the assistant asks once whether you authorize Phase 3 for the listed work. You can narrow the plan before approving it. An audit-only request ends with the summary, as does an audit with no eligible fixes.
+
+The detailed reports stay private and are available on request.
 
 | Deliverable | Purpose |
 | --- | --- |
@@ -60,15 +66,13 @@ The audit is read-only. For a control that saves immediately, the assistant uses
 | `page-audit.json` | Finding IDs, component and source references, expected rules, evidence and the status of each check |
 | `AI-HANDOFF.md` | Proposed implementation scope and the checks each fix must pass. The helper also writes an identical copy named `CODEX-HANDOFF.md` for compatibility. |
 
-Before Phase 3, every check in scope needs an entry in the ledger, including those still open. In a guided review, you receive 1 summary after the accessible checks finish and choose which fixes to make. The full report is available on request. The assistant updates the plan and handoff against the approved style version. It begins editing source only after you approve the selected scope and authorize implementation.
-
 ## Cedar Studio sample
 
 ![Preview of the historical audit](../assets/sample02-preview.png)
 
 - [Compare the current F-06 example](../examples/cedar-studio/owner-review/README.md).
 - [Open the historical sample page-audit PDF](../examples/cedar-studio/02-PAGE-AUDIT.pdf).
-- [Read the sample implementation prompt](../examples/cedar-studio/02-CODEX-IMPLEMENTATION-PROMPT.md).
+- [Read the historical implementation prompt](../examples/cedar-studio/02-CODEX-IMPLEMENTATION-PROMPT.md).
 - [Inspect the intentionally inconsistent pages](../../examples/cedar-studio/before/overview.html).
 
 Cedar Studio has five fictional page templates. They cover Overview, Projects, Project detail, Invoices and Settings. Use the validation record to see which browser checks ran. A screenshot of a page in its default state can't establish how the keyboard works, how native Safari renders the page or what happens with every record and dialog. The example contains no private application data.

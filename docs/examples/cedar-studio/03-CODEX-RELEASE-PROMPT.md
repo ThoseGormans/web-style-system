@@ -23,7 +23,7 @@ This demonstration has no authorized external destination and no live
 deployment. It authorizes no branch creation, commit, push, Actions, provider
 configuration, domain assignment or deployment. Do not invent a commit SHA,
 deployment ID, live availability result or owner acceptance.
-The repository remains private under its owner's current decision. A local
+Preserve repository visibility and keep working evidence private. A local
 npm run demo:site preview on 127.0.0.1:4369 is not a deployment or permission to
 publish the example externally.
 

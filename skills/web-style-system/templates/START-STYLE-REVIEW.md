@@ -1,4 +1,4 @@
-Use the web-style-system skill for Phase 1: define a visual style standard from this existing application and demonstrate it for the owner.
+Use the web-style-system skill for Phase 1. Show the owner how the proposed styles would look in this application.
 
 Begin [object tracking](../references/final-results.md) now. Record each page, view, output and object with durable IDs and current measurements. Retain this baseline through the automatic Phase 4 report.
 
@@ -22,7 +22,7 @@ Default to full source and rendered discovery, including audit-only requests. Us
 
 Read the project's current instructions and this skill's workflow, design, consistency and privacy guidance. Preserve existing work and use the designated branch; do not create a branch or change application source during this definition stage.
 
-Follow the [Phase 1 startup command](../references/phase-one-source-and-visual.md#build-and-check-the-worksheet) to initialize the [worksheet record](STAGE1-WORKSHEET.json) and, only where authorized, set up Verify in project instructions. Do this for standalone and guided reviews. Tell the owner the saved setting or any setup limitation. Honor opt-outs and limits on instruction writes. Extend the worksheet's rules, capture sheets and coverage rows to match the agreed scope. Give every required topic a demonstrated example or a specific evidence gap. Use its six presentation systems when reconciling the source inventory with rendered coverage.
+Use the [Phase 1 startup command](../references/phase-one-source-and-visual.md#build-and-check-the-worksheet) to start the [worksheet](STAGE1-WORKSHEET.json). Add `--guided` for the complete [guided workflow](../references/guided.md). Only set up Verify where authorized. Honor opt-outs and restrictions on instruction changes. Tell the owner the saved setting or any setup limitation. Extend the worksheet to cover the agreed scope. Give every required topic an example or a specific evidence gap. Use the six presentation systems to compare source and rendered coverage.
 
 Use a fresh version. Follow the full review's page, state, device and scroll checks, retaining the owner's scope and any unknowns. Exercise state-changing paths only with authorized disposable local fixtures and external side effects disabled. Apply the [property and symmetry scope](../references/consistency.md) and retain the existing content, colored icons, meaningful backgrounds, compact metadata and workflows.
 
@@ -30,15 +30,22 @@ Use measured Current and Proposed examples and separate control-only crops. Use 
 
 ## Outputs
 
+- `VISUAL-DESIGN-GUIDE.html` and `VISUAL-DESIGN-GUIDE.pdf` with full pages, examples and comparisons. Check the coverage in `DESIGN-COVERAGE.json`.
 - A fresh versioned `STYLE-STANDARD.pdf` with date and “Proposed — awaiting <owner>’s approval.” Include exact values and usage, named exceptions, matched current/proposed pairs and decisions for the owner.
 - Matching `proposed.css`, searchable `STYLE-STANDARD.md` and HTML, and page recipes with approval status. Record the final CSS version and SHA-256 in the standard.
 - A coverage matrix linking source and rendered evidence, with dispositions and approval impact. On full runs, have the designated specialists check the findings one at a time, resolve discrepancies and disclose unavailable reviewers.
-- `DECISION-REGISTER.json` with stable IDs, exact values, callout references and history. Record approvals, amendments, retained exceptions and deferrals distinctly. Use the owner's requested review format, defaulting to 100 unique recommendations and 25 comparisons per group.
+- `DECISION-REGISTER.json` with stable IDs, exact values, callout references and history. Record approvals, amendments, retained exceptions and deferrals distinctly. Keep equivalent choices together and record where each applies.
 - `AI-AUDIT-PROMPT.md` populated from the Phase 2 template with the exact standard/version, scope, branch/access rules and fresh output paths. If selection is pending, label it draft. Creating this prompt does not execute Phase 2.
 - Updated documentation index/checkpoint with coverage and exact next step.
 
-Run the worksheet checks, build the versioned packet, render every final PDF page, inspect it and verify the saved page results. Present the direct PDF and stylesheet links. Report document readiness (inspected pages / final PDF pages) and application coverage (reviewed conditions / known in-scope conditions), with unknown totals, exclusions and approval impact. For Phase 1 only, ask for approval of named rules in their demonstrated scope and finish at handoff. For the complete [guided workflow](../references/guided.md), initialize the worksheet with `--guided`. Use the [Phase 1 opening](GUIDED-DECISION.md#phase-1-opening) at the top of the first response with the initial package and first decision. Give the distinct count, mark provisional totals “so far” and start immediately after [occurrence validation](../references/phase1-bulk.md). Incorporate the recorded choices into a fresh complete version and re-present it with both hashes. A final approval covering this version, named scope and proceeding to Phase 2 activates the internal audit handoff.
+## Owner review
 
-End with the [phase completion card](PHASE-COMPLETION.md). Say that the application is unchanged. Offer one reply if approval is needed.
+Finish [occurrence validation](../references/phase1-bulk.md). Open the HTML and inspect every page of both PDFs. Check the links. Keep document checks separate from the number of application views reviewed. Explain exclusions, unknown totals and any limits on approval.
+
+Present the [guide message](DESIGN-GUIDE.md) first. Include the guide, PDF, listed uses, detailed standard and matching stylesheet. Offer one approval for the package or changes by page or style. Approval of the original package needs no second vote.
+
+Only for requested adjustments or individual review, use the [Phase 1 opening](GUIDED-DECISION.md#phase-1-opening). Default to 100 unique decisions and 25 page comparisons per set. Respect saved sizes. Record each choice and rebuild the complete package in a fresh version. Check the standard PDF and stylesheet hashes privately, inspect the revised files and present them for approval.
+
+Follow the [phase completion card](PHASE-COMPLETION.md) in that same message. For Phase 1 only, stop after recording the agreed scope. Begin the read-only audit only when the owner explicitly requests Phase 2.
 When the owner already approved the transition, continue without another reply. Preserve all restrictions and honor a stop.
 Keep the full handoff available for switching assistants. Never infer release authority.

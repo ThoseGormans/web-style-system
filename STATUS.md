@@ -1,12 +1,20 @@
 # Web Style System development status
 
-## Release candidate · Design guide and final results
+## Available on main
+
+The [four-phase review](docs/README.md) includes a visual design guide, individual object tracking and automatic final results. [Try the Cedar Studio examples](README.md#see-what-you-get) or [install from main](docs/INSTALLATION.md).
+
+The design guide and reporting changes reached `main` in [PR #20](https://github.com/ThoseGormans/web-style-system/pull/20). [PR #21](https://github.com/ThoseGormans/web-style-system/pull/21) added downloadable examples. Both changes were reconciled with `develop`. Existing installations can follow the [update instructions](docs/INSTALLATION.md#update-a-project-copy).
+
+## Historical release candidate · Design guide and final results
+
+The entries below describe the checks and decisions at the time. Later entries appear first.
 
 Owners can review the proposed design on full pages, approve the package, and see which objects changed. The final report separates verified results from missing evidence. Older reviews keep their approvals.
 
 Local validation covered 1,443 distinct tests across Windows and Linux. All four previously blocked checks passed in their dedicated environments. A repeated capture matched all 12 sample images. See [release checks](VALIDATION.md#release-candidate-checks) for coverage and limits.
 
-The previous release was squashed on main. Its files match the earlier develop snapshot exactly. Reconcile that shared history before merging and compare the resulting files with the tested candidate. The release still needs owner approval.
+At this checkpoint the previous release had been squashed on main. Its files matched the earlier develop snapshot. Reconciliation and owner approval were pending at the time and are now complete.
 
 ## V11.4 · Record final regression results | Built and tested
 

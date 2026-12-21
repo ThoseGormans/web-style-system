@@ -370,15 +370,14 @@ The observer remains responsible for the accuracy of the supplied figures.
 
 1. Stop the watcher.
 2. Keep the old installation and project records available.
-3. Install the new package into a separate vacant directory ending in `web-style-system`.
-4. Run setup from that installation with the same host, instruction file, plan and intended endpoints.
+3. For a managed project copy, use the [project upgrade instructions](installation.md#update-or-restore) with the same host and destination. The installer backs up the current copy. For an older, separately installed copy, choose a new empty location ending in `web-style-system` outside the active installation.
+4. Run setup from the verified installation with the same host, instruction file, plan and intended endpoints.
 5. Recheck diagnostics and a disposable ordinary edit before using it elsewhere.
 
-For example, from the reviewed repository root, replace `PROJECT` with the authorized project path.
-Use the original destination for a fresh install. Choose a vacant versioned parent for an upgrade.
+For a fresh Codex installation only, run this from the reviewed repository root. Replace `PROJECT` with the absolute path to the authorized project. The destination must not already exist.
 
 ```sh
-node skills/web-style-system/scripts/install-codex.mjs --dest PROJECT/.agents/skills/web-style-system
+node skills/web-style-system/scripts/install-codex.mjs --dest "PROJECT/.agents/skills/web-style-system"
 ```
 
 The runtime fingerprint includes the dashboard scripts and stylesheet. Recheck the three exact

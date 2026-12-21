@@ -2,19 +2,18 @@
 
 # 01 - Define the visual standard
 
-Choose **Approve** or **Keep current** for a displayed style.
-Your assistant records each occurrence in a [private worksheet](../OBJECT-WORKSHEET.md).
-It checks each original value before saving your choice. Ask **“Show my style worksheet”** to see the page, object and style IDs.
+Start with the complete **Visual Design Standards Guide** in HTML and PDF. Compare your current pages with the proposed design. You can approve the whole package once or name anything you want to change. Your app stays unchanged.
 
-In Phase 1, you decide how your site should look and where each style belongs. You work from examples on your own pages. An annotation might point to a table header, show its font and alignment, and name the CSS rule that controls its appearance.
+[![Open the fictional Cedar Studio design guide PDF with 16 styles and six page comparisons](../assets/cedar-guide.png)](../examples/cedar-studio/showcase/visual-guide.pdf)
 
-![Preview of the human style standard](../assets/sample01-preview.png)
+Your assistant checks each original value and records every use of a style in a [private worksheet](../OBJECT-WORKSHEET.md).
+Ask **“Show my style worksheet”** to see the page, object and style IDs. One shared button design can cover many separate buttons. Each still needs a check.
 
-Your assistant starts with the project instructions and any branding you've approved. If the project allows instruction updates, the assistant sets up Verify after page edits and tells you where it saved the setting. An earlier choice to turn Verify off still applies. Checks begin once you've approved the styles for the page.
+The assistant reads your project instructions and approved branding first. If instruction updates are allowed, it saves your preference for [Verify after page edits](../PAGE-VERIFICATION.md) and tells you where. An earlier choice to turn Verify off still applies. Automatic checks need approved styles and a working trigger.
 
 For a full review, the assistant traces routes, nested views, shared components, local overrides and responsive styles through the source to the running application. It reviews public pages, sign-in, signed-in pages, email, browser print and generated PDFs separately. Sampling is available only if you explicitly limit the review or provide URL-only access. With only a URL, the assistant marks the source unavailable. The assistant lists what it saw and which source or visual checks remain open. [Full Phase 1 procedure](../../skills/web-style-system/references/phase-one-source-and-visual.md)
 
-The assistant visits each page and subpage in scope, checks the relevant states and scrolls through long content at iPhone, narrow mobile and desktop widths. For actions that change data, it uses isolated local test records. The coverage matrix links each page, component and state to its source and visual evidence. It gives a reason for each blocked, deferred or excluded check and identifies gaps that prevent approval for the whole site.
+The assistant visits each accessible page and subpage in scope, checks the relevant states and scrolls through long content on desktop, tablet and mobile. It tests actions that change data only with permission and isolated local records. It links each check to the source and visual evidence and explains blocked, deferred or excluded checks. A few examples in a guide cannot establish that the whole site passed.
 
 ## Turn observations into named rules
 
@@ -43,29 +42,32 @@ Keep the wording, data, icons and meaningful background colors. A new button col
 
 ## What the owner receives
 
-The visual guide shows your brand colors and real examples of controls and page layouts. Each callout identifies the element's role, its current and proposed values, the CSS selector or component, and whether you've approved it. The PDF includes a short list of decisions and readable CSS or a link to the CSS appendix.
+The guide shows where each style belongs. Look at a table header up close, then check the whole page. Do the headings, rows and page controls still line up on a phone? For amounts, compare the same invoice in two locales.
 
-For a fair comparison, the assistant renders both versions in the application with the same test data, screen size, state and scroll position. Button examples use close-ups of the actual controls. Separate page views show where they appear.
+The assistant builds the proposal in isolation. It compares both versions with the same test data, user role, theme, screen size, state and scroll position. It checks the interactive HTML and inspects every PDF page for readability, clipping and missing images. It reports gaps in evidence and any required reviews that couldn't run.
 
 | Deliverable | Purpose |
 | --- | --- |
-| `STYLE-STANDARD.pdf` | Dated visual guide with the version, proposed values, exceptions, comparisons, coverage, open decisions and approval status |
-| `STYLE-STANDARD.md` / HTML | A searchable copy of the specification |
-| `proposed.css` and versioned style record | The same rules, values, exceptions and component references as the PDF, with the source of each decision |
-| `AI-AUDIT-PROMPT.md` | A draft of your project's Phase 2 handoff until approval. Existing `CODEX-AUDIT-PROMPT.md` files are also accepted. |
+| `VISUAL-DESIGN-GUIDE.html` and `VISUAL-DESIGN-GUIDE.pdf` | Full-page comparisons, individual examples, exceptions, open decisions and coverage limits |
+| `STYLE-STANDARD.pdf`, `.md` and `.html` | Detailed rules and values to check when you want an adjustment |
+| `proposed.css` | The shared stylesheet used in the proposal |
+| `AI-AUDIT-PROMPT.md` | Your assistant's private draft for Phase 2. Existing `CODEX-AUDIT-PROMPT.md` files also work. |
 
-When reviewing a table, try comparing two pages with different records. Do the borders, headings, rows and page controls line up? For amounts, look at the same invoice in two locales. Your project keeps the examples, field meanings, component and formatting rules, and approved exceptions alongside the stylesheet for future checks. [Owner guide](../../skills/web-style-system/references/component-standard.md) · [Cedar Studio decisions PDF](../examples/cedar-studio/COMPONENT-DECISIONS.pdf)
+## Approve the package or adjust it
 
-The project's designated specialists review the source, rendered pages and coverage one at a time. The assistant explains any disagreements, missing reviews or open questions. It checks that the PDF and stylesheet agree and inspects every rendered PDF page for readability, clipping and missing evidence.
+- **Approve the design package** saves that exact guide, stylesheet, worksheet, evidence and scope. The review stops there unless you also authorize Phase 2.
+- **Request adjustments** by page or style. For example, “Keep the existing Cancel button and show me the new table spacing on mobile.” You can choose **Approve** or **Keep current** for a style, request a revision, reject it or defer it.
 
-You receive direct links to both files, labeled “Proposed — awaiting [owner]’s approval” with your name. You can approve typography and leave table fit open, for example. The assistant saves each revision in a fresh folder and records exactly which version, PDF, stylesheet, rules and scope you approve.
+For individual review, the assistant groups equivalent choices once. The defaults are 100 distinct decisions per group and 25 page comparisons per set. You can change either number. After adjustments, you get a new, checked package for approval. Your previous versions and unaffected decisions remain intact.
 
-A Phase 1-only request ends with the standard ready for your review. In a guided review, you consider one choice at a time by default and receive the revised package. If you approve that version and scope and authorize Phase 2, the assistant begins the audit. [Guided review](../../skills/web-style-system/references/guided.md)
+To approve the displayed version and continue in a guided review, say **“Approve the design package and start Phase 2. Keep my application unchanged.”** A Phase 1-only request stops with the design review.
+
+[Guide requirements](../../skills/web-style-system/references/design-guide.md) · [Guided review](../../skills/web-style-system/references/guided.md) · [Component decisions](../../skills/web-style-system/references/component-standard.md)
 
 ## Cedar Studio sample
 
-- [Open the sample style PDF](../examples/cedar-studio/01-STYLE-STANDARD.pdf).
-- [Read the sample Codex audit prompt](../examples/cedar-studio/01-CODEX-AUDIT-PROMPT.md).
+- [Download the interactive showcase](../examples/cedar-studio/showcase/cedar-studio.zip). Unzip it and open `guide.html`.
+- See the historical [style PDF](../examples/cedar-studio/01-STYLE-STANDARD.pdf), [component decisions](../examples/cedar-studio/COMPONENT-DECISIONS.pdf) and [Codex audit prompt](../examples/cedar-studio/01-CODEX-AUDIT-PROMPT.md).
 - [See the fictional example and disclosure](../examples/cedar-studio/README.md).
 
 Cedar Studio uses pine, warm neutrals and a clay accent. Its heading sizes are 28, 22 and 18 px, with 16 px body text. These choices and the illustrative approval apply only to the fictional sample. You choose the values and authorize changes for your own site.

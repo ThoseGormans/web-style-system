@@ -2,6 +2,10 @@
 
 [Owner guide](BEGINNERS-GUIDE.md) · [Install or update](INSTALLATION.md) · [Developer guide](PROJECT.md)
 
+## Find your results
+
+Ask “Show me my latest review and what still needs attention.” After Phase 4, open **Final results** in your [private dashboard](FINAL-RESULTS.md) for the summary and both PDFs. You can receive results even if the changes stayed on your computer. If a report is missing, ask which check or tool blocked it.
+
 ## Read the first line of the dashboard
 
 | Automatic checks | What it means | Next action |

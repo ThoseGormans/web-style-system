@@ -2,35 +2,26 @@
 
 [Install or update](INSTALLATION.md) · [Owner guide](BEGINNERS-GUIDE.md) · [Troubleshooting](TROUBLESHOOTING.md) · [Developer guide](PROJECT.md)
 
-**Start Web Style System.** Your assistant finds shared styles and continues your review.
-[See examples](EXAMPLES.md) · [See the worksheet](OBJECT-WORKSHEET.md) · [V11.4 validation](V11-4-VALIDATION.md) · [V11.3 validation](V11-3-VALIDATION.md)
+When the same table looks different on two pages, which one should the next page use? Pick the example you prefer. Your assistant checks each accessible use of the table and applies only the fixes you approve.
 
-[Check later edits](PAGE-VERIFICATION.md) · [Security](../SECURITY.md) · [Discussions](PROJECT.md#join-the-discussion) · [Support the project](PROJECT.md#buy-me-a-tea)
+Open your project and say **Start Web Style System.** Your assistant finds shared styles or continues your saved review. [First review](BEGINNERS-GUIDE.md#start-the-guided-review) · [AI setup](AI-COMPATIBILITY.md) · [Examples](EXAMPLES.md)
 
-When the same table looks different on two pages, which one should the next page use? With Web Style System, you choose a reference from your site, review the proposed styles and see where the pages differ. Your assistant applies the fixes you approve while preserving how the site works.
+| Phase | What you see | What your assistant checks |
+| --- | --- | --- |
+| [1. Define](process/01-define.md) | A complete Visual Design Standards Guide in HTML and PDF with current and proposed pages side by side | Your running app, shared styles, repeated objects, exceptions and coverage gaps |
+| [2. Audit](process/02-audit.md) | One summary of differences, their impact and any missing checks | Each accessible page and state against the approved guide and [private worksheet](OBJECT-WORKSHEET.md). The audit is read-only. |
+| [3. Implement](process/03-implement.md) | Approved examples beside actual local results, plus test results and concerns | Every approved page, affected use of a shared style and selected fix |
+| [4. Protect and release](process/04-release.md) | Proposed project rules, a private dashboard and [final results](FINAL-RESULTS.md) | Your accepted version, existing instructions and the outcome of any separately authorized release |
 
-If this is your first review, the owner walkthrough gives you a prompt to get started, sign-in options and examples of how to approve, revise or defer a choice. [Owner walkthrough](BEGINNERS-GUIDE.md#start-the-guided-review) · [AI setup](AI-COMPATIBILITY.md)
-
-[![Review the proposed style, approve the audit, select fixes for local implementation, then decide separately whether to deploy.](assets/guided-owner-workflow.png)](assets/guided-owner-workflow.png)
-
-| Phase | What you see | What the assistant keeps for the next phase | Guide |
-| --- | --- | --- | --- |
-| 1. Define | Annotated examples of your colors, text styles, controls and layout, with rules for what should line up | The approved stylesheet, page and object worksheet, choices and exceptions | [Define the style](process/01-define.md) |
-| 2. Audit | Which elements differ from the approved design, how much it matters and which pages still need review | A record of each finding and a plan for the fixes you select, tied to the approved version | [Audit the pages](process/02-audit.md) |
-| 3. Implement | The approved design beside each local result, with the fixes, test results and gaps | The tested changes and a prompt to prepare a release | [Implement and compare](process/03-implement.md) |
-| 4. Release and protect | A private dashboard, proposed instruction changes and any verified release | Approved project rules and comparison history | [Release and maintain](process/04-release.md) |
-
-Each phase includes a PDF you can open offline on your phone. Desktop and mobile screenshots appear in a readable report layout. You can also inspect the HTML, stylesheet and structured records.
+Phase 4 ends with a summary and links to a one-page overview PDF, the full report PDF and your dashboard. You get them automatically even when the work stays local or a release is blocked. The detailed audit, implementation review and technical release handoff stay private unless you ask for them.
 
 ## The three decisions that matter
 
-In a guided review, you see the full Phase 1 proposal before discussing its choices. Phase 2 gives you one summary after the accessible checks finish, with the full audit report available on request. The assistant revises the package to reflect your decisions and asks before moving on. [Complete guided review](../skills/web-style-system/references/guided.md)
+1. **Choose the design.** Approve the package once or request adjustments. You get a revised version to review after changes. Say when to start the audit.
+2. **Choose the local fixes.** After checking the accessible pages, your assistant asks once about eligible fixes. You decide what to authorize. Compare the local results before accepting them or requesting corrections.
+3. **Decide what happens next.** Review proposed changes to project instructions. You can keep the work local. A release needs separate approval for the exact version, scope and destination under your project's rules.
 
-1. Choose the style standard. Approve a specific version, the rules that apply and any exceptions. A style you see often on the site still needs your approval.
-2. Choose the fixes. The audit is read-only. You decide which changes the assistant may make to the application and its layout. Branches and publication require their own authorization.
-3. Decide whether to release. If local checks block quality assurance (QA), the report shows the next corrective step. Once eligible, the assistant asks separately about deploying the exact version and scope to the named QA environment. Your project’s rules govern the scope, push and deployment.
-
-Once you approve a transition, the assistant uses the saved handoff to continue. You can also request just one phase. Test results, screenshots and similarity scores help you judge the work. You have the final say on how the site looks and feels.
+You can request just one phase. You have the final say on how the site looks and feels. [Complete guided review](../skills/web-style-system/references/guided.md)
 
 ## What consistency means
 
@@ -44,7 +35,7 @@ Decide which cards, columns, controls and page edges should line up and how thei
 
 Use the [installer for your version](INSTALLATION.md). For Phase 1 only, use the following request in Codex. [Repository instructions](../README.md)
 
-> Use $web-style-system for Phase 1 only. Review this application's existing branding and real components. Propose a versioned style standard covering typography, color usage, buttons, links, tables, headers, footers and named symmetry groups. Preserve workflows, copy, icons and data. Produce the human PDF and a project-filled AI prompt for Phase 2. Record the allowed properties and keep unapproved layout changes separate.
+> Use $web-style-system for Phase 1 only. Show me current and proposed pages in the HTML guide and PDF. Keep my approved exceptions, content and workflows. Show layout changes separately. Leave my application unchanged.
 
 In Claude Code, use `/web-style-system` with the same request. Other assistants can read the skill files directly. [Load the shared skill](AI-COMPATIBILITY.md#assistants-without-a-skill-loader)
 
@@ -52,7 +43,7 @@ New handoffs use `AI-…` filenames. Earlier `CODEX-…` files, including the fi
 
 ## Verify an individual page between edits
 
-Phase 1 enables Verify after page edits when your project permits instruction changes. The assistant checks the setting again at the end of Phase 3. Both checks respect a saved choice to turn Verify off.
+Phase 1 saves your preference for Verify after page edits when your project permits instruction changes. The assistant checks the setting again at the end of Phase 3. Both checks respect a saved choice to turn Verify off. Automatic checks need a working trigger.
 
 With Verify on, once you've approved the relevant styles, the assistant compares each page it edits with the approved reference and shows you the two together. You can also ask for a one-time check with `$web-style-system verify`. Verify is read-only. Corrections need separate authorization.
 
@@ -60,9 +51,11 @@ You get an illustrated PDF, a short Markdown report and a structured record. Mis
 
 ## See the complete fictional example
 
-Start with [F-06 in the current audit format](examples/cedar-studio/owner-review/README.md). Compare “Botanical identity” with the underlined green link in the reference. Would you select this change, request a revision or defer the choice?
+Start with the **Cedar Studio showcase**. Compare proposed pages in the [design guide](examples/cedar-studio/showcase/visual-guide.pdf), then open the [one-page overview](examples/cedar-studio/showcase/overview.pdf) and [full report](examples/cedar-studio/showcase/final-report.pdf). Of 61 items that changed, 58 passed and three still need attention.
 
-The 4 historical reports below show all phases for Cedar Studio, a fictional workspace for creative projects. Compare its original pages with the revised design to see what changed in the dashboard, page titles, project cards, tables, invoices and reports. The examples also cover forms, buttons and the shared header and footer. [Open Cedar Studio](examples/cedar-studio/README.md)
+[Download the interactive examples](examples/cedar-studio/showcase/cedar-studio.zip). Unzip the folder and open `guide.html` or `dashboard.html`. For a closer look at one finding, [compare the “Botanical identity” link](examples/cedar-studio/owner-review/README.md) with its underlined reference.
+
+The four **historical reports** below follow the [original Cedar Studio walkthrough](examples/cedar-studio/README.md) through a simulated release. That example shows the finished layout, including the fix for **Due this week** that remains open in the newer showcase.
 
 | Define the style | Audit the pages |
 | --- | --- |
@@ -80,15 +73,17 @@ From the repository root, create an isolated Python environment and run the docu
 
 ```sh
 python -m venv .local/docs-venv
-# Activate that environment using the command for your shell, then:
+# Activate that environment using the command for your shell.
 python -m pip install -r tools/requirements-docs.txt
 python tools/build-demo-docs.py
 ```
 
-The builder regenerates the four example PDFs and their README thumbnails, then renders each PDF page. Inspect every rendered page before publishing.
+The builder regenerates the four historical PDFs and their README thumbnails, then renders each PDF page. Inspect every rendered page before publishing. The newer showcase files are separate.
 
 The Python packages are optional documentation tools. The installed skill's Node helpers need no runtime npm packages. `npm run demo:build` rebuilds the fictional HTML and CSS and preserves any reviewed audit ledger.
 
 The historical demo uses a separate record format. The general validators cannot read that ledger. The [F-06 example](examples/cedar-studio/owner-review/README.md) uses `page-audit/1.0`.
 
 For contribution checks and dependency updates, the repository uses a separate dependency lock for Linux CI. The PDF setup above works across platforms. [Repository security](REPOSITORY-SECURITY.md)
+
+[Check later edits](PAGE-VERIFICATION.md) · [V11.4 validation](V11-4-VALIDATION.md) · [V11.3 validation](V11-3-VALIDATION.md) · [Security](../SECURITY.md) · [Discussions](PROJECT.md#join-the-discussion) · [Support the project](PROJECT.md#buy-me-a-tea)

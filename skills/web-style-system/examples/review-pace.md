@@ -1,6 +1,8 @@
 # Fictional reading list
 
-I checked your app for styles that make it harder to read or use. I need your choices so matching pages follow the same standard. There are 103 recommendations. Compare Current and Proposed below.
+The owner has seen the [whole guide](../templates/DESIGN-GUIDE.md) and asked to review the recommendations individually. This example shows the first group.
+
+There are 103 recommendations. Compare Current and Proposed below.
 
 **R1–R100 · 103 unique · 0 approved · 103 remaining · 0 open exceptions**
 
@@ -17,4 +19,4 @@ I recommend these changes. Reply “Approved” or “Next” for the displayed 
 
 After the actual first 100 have been delivered and approved, immediately show **R101–R103 · 103 unique · 100 approved · 3 remaining · 0 open exceptions** with the final three comparisons. Resume there after interruption. No app edits.
 
-At the end, give the [phase handoff](../templates/PHASE-COMPLETION.md). If only the standard is accepted, recommend “Proceed to Phase 2, audit only.” in the current chat and link the full prompt for a new assistant. Use one route only.
+After individual review, rebuild and show the [complete guide](../templates/DESIGN-GUIDE.md) for approval. A group reply covers only the choices shown. Stop after approval for a Phase 1-only request. For a continuing review, follow the [phase handoff](../templates/PHASE-COMPLETION.md).

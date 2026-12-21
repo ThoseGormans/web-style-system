@@ -1,5 +1,9 @@
 # Web Style System requirements
 
+[Start with the four phases](#outputs-for-the-4-phases) for what owners receive. Use the same [skill instructions](skills/web-style-system/SKILL.md) across assistants. Track individual objects from the first review through [final results](docs/FINAL-RESULTS.md).
+
+## How earlier requirements fit together
+
 [V11.4](docs/V11-4-VALIDATION.md) uses the [same worksheet](docs/OBJECT-WORKSHEET.md) for all 4 phases.
 Bind each original measurement to its page, state, object and style. Preserve approved versions and exceptions.
 Check every recorded occurrence before selecting fixes. Require explicit approval for eligible changes.
@@ -56,12 +60,12 @@ Broader component alignment may include named approved table, card, header/foote
 | Human instructions | Illustrated README and `docs/` process guides, fictional examples, approval responsibilities and troubleshooting |
 | Site inspection | Agent-operated through permitted browser/repository tools; explicit coverage records |
 | Structured records | Versioned inventory and validation helper |
-| Reports | Phase-specific human PDFs, Markdown/HTML and next-assistant prompts, with machine-readable records where supported |
+| Reports | Present the Phase 1 guide and Phase 4 results automatically. Keep technical records, handoffs and detailed Phase 2 and 3 reports private unless requested. |
 | Visual demonstration | Independently fictional local HTML pages, annotated brand/style examples, before/after comparisons and downloadable sample PDFs |
 | Consistency | Named typography, color/theme, button/link, table/chart/form/card, shared frame and responsive/symmetry rules with exact usage and exceptions |
 | Implementation | Guided presentation changes after decision/scope approval, shared-consumer impact and real local verification |
 | Release | Separately authorized delivery evidence; examples explicitly simulated, never automatic hosting or invented production checks |
-| Installation | Shared generic installer with Codex and Claude Code entry points, explicit destination and no overwrites or project-instruction edits; no application installation during publication |
+| Installation | Detect the project host or ask for a choice. Fresh installs refuse overwrites. An explicit upgrade backs up and verifies a recognized installation. Publishing never installs into another project. |
 
 The package must not claim that initialized data is a completed audit, a fictional sample is an owner's approved private branding, a generated preview verifies the real application, or an automated check substitutes for owner acceptance. Publication does not install the skill into another environment or release any application.
 
@@ -71,10 +75,10 @@ The package must not claim that initialized data is a completed audit, a fiction
 
 | Phase | Human owner | Assistant and records |
 | --- | --- | --- |
-| 1. Define the visual standard | `STYLE-STANDARD.pdf` with brand/color usage, typography/CSS callouts, table/frame/component variants and annotated page examples | Shared stylesheet/tokens, version/decisions, Markdown/HTML, `AI-AUDIT-PROMPT.md` |
-| 2. Audit every in-scope page | One summary with approved standards, verification limits and a decision only for eligible work | Private `PAGE-AUDIT.pdf`, `page-audit.json`, `AFFECTED-PAGES.md`/HTML and `AI-HANDOFF.md` |
-| 3. Implement and verify locally | One summary with status, approved versus implemented images and local acceptance prompt | Private `IMPLEMENTATION-REVIEW.pdf`, plan, ledger, tests, security results and `AI-RELEASE-PROMPT.md` |
-| 4. Try the updates | Confirm availability, give the verified link, list what to check and state any action needed | Private `RELEASE-HANDOFF.pdf`, actual destination, proof of identity, checks, exclusions and acceptance |
+| 1. Define the visual standard | [Visual Design Standards Guide](skills/web-style-system/references/design-guide.md) in HTML and PDF with full pages, comparisons, exceptions and gaps. Offer one approval or specific adjustments. | Preserve the approved guide, shared stylesheet, version, decisions, object inventory, `STYLE-STANDARD.pdf` and `AI-AUDIT-PROMPT.md`. |
+| 2. Audit every in-scope page | One read-only summary with approved standards, verification limits and a decision only for eligible work | Private `PAGE-AUDIT.pdf`, `page-audit.json`, `AFFECTED-PAGES.md`/HTML and `AI-HANDOFF.md` |
+| 3. Implement and verify locally | One summary with measured changes, approved versus implemented images and local acceptance prompt | Private `IMPLEMENTATION-REVIEW.pdf`, plan, ledger, tests, security results and `AI-RELEASE-PROMPT.md` |
+| 4. Report and protect | Automatically show the overview, both PDFs and private dashboard, including local or blocked outcomes. Give a verified application link only after authorized delivery. | Private `RELEASE-HANDOFF.pdf`, actual destination when applicable, checks, exclusions and acceptance |
 
 Each phase completes only its requested operation. A handoff alone gives no permission to start the next phase. Every PDF embeds media/fonts for offline use, uses readable normal paper sizes, and must be rendered and visually inspected. Paper size is independent of browser viewport. A fictional release sample says **Simulated - not deployed** and invents no deployment ID, source version or production result.
 
@@ -103,10 +107,11 @@ Existing `CODEX-*` handoff names remain accepted aliases. The page-audit helper 
 - Show an application link only after confirming the agreed address and the approved changes there.
 - Require all checks before a ready message. Report unknowns and customer impact truthfully. Suppress follow-up prompts when done.
 - Keep private dashboard counts for confirmed availability, open checks, owner decisions and any alerts. Count a result once per approved change set.
-- Use the agreed Phase 1 group size and keep approval evidence tied to the version and scope.
+- Offer the complete Phase 1 guide first. For individual review, group up to 100 distinct decisions or 25 page comparisons at a time unless the owner chooses another size. Tie approval evidence to the version and scope.
 - Run Phase 2 read-only. Run Phase 3 locally. Finish independent work before grouping outstanding questions.
 - Keep detailed records private. Preserve every consumer, coverage gap, image, test result and decision.
-- Count each page, role, state and viewport combination once. Keep finding IDs linked to each cited check.
+- Count each page, role, state and viewport combination once for coverage. Keep finding IDs linked to each cited check.
+- Count each changed object once across properties, states and screen sizes. Count affected instances separately from shared definitions. Never substitute approval, selector or screenshot counts for measured changes. Keep estimates, unknowns and blocked checks distinct.
 - Preserve measured coverage, unknown totals, exclusions, partial checks and blocked work across formats.
 - Keep test results, verified fixes, PDF inspection and human acceptance separate. Verify stale evidence on resume.
 - Follow the project's QA rules. Explain unresolved blockers before any release decision.

@@ -89,10 +89,10 @@ Open the [original dashboard](http://127.0.0.1:4369/examples/cedar-studio/before
 
 ## What you get at each step
 
-1. **[A style guide](docs/examples/cedar-studio/01-STYLE-STANDARD.pdf).** Choose examples from your running site. Approve the colors, typography, buttons, tables and exceptions you want to reuse.
-2. **[A page audit](docs/examples/cedar-studio/02-PAGE-AUDIT.pdf).** Your assistant reviews the pages and states it can access. You get one summary of differences and gaps. The audit leaves your app unchanged.
-3. **[A side-by-side review](docs/examples/cedar-studio/03-IMPLEMENTATION-REVIEW.pdf).** Approve the fixes you want your assistant to apply locally. Compare the result with your reference at the same screen size, state and scroll position.
-4. **[A release handoff](docs/examples/cedar-studio/04-RELEASE-HANDOFF.pdf).** See what passed and what remains open. A [private dashboard](docs/process/04-release.md) tracks recurring issues. Any release needs separate permission.
+1. **[Choose your design](docs/examples/cedar-studio/showcase/visual-guide.pdf).** See your pages side by side. Approve the guide and shared stylesheet or ask for changes.
+2. **[Review the audit](docs/process/02-audit.md).** Get one summary of differences and gaps across all accessible pages. Your app stays unchanged.
+3. **[Compare the changes](docs/process/03-implement.md).** See the approved design beside the local fixes at the same screen size. Check what still needs work.
+4. **[See the results](docs/FINAL-RESULTS.md).** Get a one-page overview, full report and private dashboard automatically. Publishing requires separate permission.
 
 The four original Cedar Studio PDFs follow the review through a simulated release. For the expanded examples, open the [Phase 1 Visual Design Standards Guide](docs/examples/cedar-studio/showcase/visual-guide.pdf) and the [Phase 4 Final Results Report](docs/examples/cedar-studio/showcase/final-report.pdf).
 
@@ -113,7 +113,7 @@ Once you've approved a style guide, try these requests.
 
 - **Build a new page.** “Use our Orders table style for Returns. Keep the filters and row actions we agreed on.”
 - **Compare formats.** “Show me the same invoice in the PDF and the email. Do the total and due date match?”
-- **[Check one edit](docs/PAGE-VERIFICATION.md).** “Compare this page with my approved design. Show me any buttons that clip on a phone.”
+- **[Check one edit](docs/PAGE-VERIFICATION.md#the-short-request).** “Compare this page with my approved design. Show me any buttons that clip on a phone.”
 
 ## Support the work
 

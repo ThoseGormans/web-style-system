@@ -55,7 +55,7 @@ An edit without current rendered evidence stays open. Your visual approval remai
 
 The V2 verifier can check affected pages through a local watcher or supported project hooks. Suppose a shared table header switches from 16 px to 14 px. The assistant checks the pages that use it and shows the **Approved reference** beside **After this edit**. It includes **Before this edit** when a comparable capture is available and lists any pages or states it couldn't check.
 
-Phase 1 saves a preference by default when the project allows instruction changes. This includes “Phase 1 only.” The assistant respects any saved choice to turn it off.
+When project rules and your request allow instruction changes, Phase 1 can save a preference for future checks. A read-only request or a saved opt-out takes priority. Check [what actually runs](PAGE-VERIFICATION.md#check-what-actually-runs) after setup.
 
 The assistant usually saves the setting in `AGENTS.md` for Codex or `CLAUDE.md` for Claude Code. A saved instruction alone cannot prove that a check ran. You can also request setup directly.
 

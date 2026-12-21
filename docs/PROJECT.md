@@ -16,14 +16,16 @@ Check the [validation record](../VALIDATION.md) for the scope of each result.
 [Phase 4 design protection](../skills/web-style-system/references/phase4-protection.md) starts a private dashboard, reviews existing project rules and records authorized choices.
 [See an example](process/04-release.md#see-the-exact-difference) of a visible heading difference.
 
-**V11.4 development preview on [develop](https://github.com/ThoseGormans/web-style-system/tree/develop)** · Say “Start Web Style System” to resume the selected project.
+Say “Start Web Style System” to resume the selected project. The [design guide](../skills/web-style-system/references/design-guide.md) records the approved design. [Final results](FINAL-RESULTS.md) compare it with the local implementation, including any gaps. See [downloadable examples](../README.md#see-what-you-get).
+
+### Earlier versions and optional features
 
 [Check installation](../skills/web-style-system/references/installation.md) · [Find sources and routes](../skills/web-style-system/references/project-discovery.md) · [Resume the workflow](../skills/web-style-system/references/owner-flow.md) · [Test results and limits](V11-4-VALIDATION.md)
 
 For each authorized update, review the approved component, shared stylesheet and active exceptions.
 Check affected consumers and keep incomplete measurements visible. [Shared style guidance](../skills/web-style-system/references/central-styles.md)
 The assistant first shows the proposed standard, affected pages and open decisions.
-[Owner guide](../skills/web-style-system/references/central-styles.md) · [Style Health](V11-2-KPI.md) · [Results and comparisons](V11-2-VALIDATION.md)
+[Owner guide](BEGINNERS-GUIDE.md) · [Style Health](V11-2-KPI.md) · [Results and comparisons](V11-2-VALIDATION.md)
 
 [V10 enterprise governance](../skills/web-style-system/references/enterprise.md) adds optional local policy reviews, separate application decisions, an executive dashboard and scoped offline exports. See [policy operations](V10-POLICY.md), [measures](V10-KPI.md) and [timing results](V10-SCALE.md). Verified enterprise identity is unavailable. Fictional exercises grant no real authority.
 
@@ -60,7 +62,7 @@ node --test
 python -m unittest discover -s tests -p "*_test.py"
 ```
 
-To rebuild the fictional example, use the same isolated copy.
+To rebuild the original Cedar Studio site and four historical reports, use the same isolated copy. These commands do not regenerate the separate interactive showcase.
 
 ```sh
 npm run demo:build

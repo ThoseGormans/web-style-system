@@ -149,7 +149,7 @@ When the user names BuildWebApps or BuildiOSApps, discover what is actually avai
 
 ## Approval and later reuse
 
-Ask the project owner or designated design approver to approve a concrete visual proposal in sensible batches, such as foundations, navigation, actions, tables, forms, and media. Record approved decisions and explicit deferrals with who and when. A rejection is not permission to apply that proposal. Changed proposals require renewed approval for their changed scope.
+Offer the project owner or designated approver [the complete guide](design-guide.md) first. A single approval covers the listed uses. For requested adjustments or individual review, use the [saved groups](phase1-bulk.md). Record decisions, author and date. Leave rejected and deferred proposals out of the approved changes. Present a revised package for approval when the proposed styles or scope change.
 
 Once approved, keep one site style pack with its specification, named design values, real component references, page recipes, and current visual reference. Generate short AI rules pointing to that pack. Preserve the site's existing `AGENTS.md`/`CLAUDE.md` instructions; insert a clearly bounded section rather than replacing the files.
 
