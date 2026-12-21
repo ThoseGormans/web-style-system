@@ -163,7 +163,7 @@ Define site-chosen [H1/H2/H3/body roles](references/design.md#semantic-typograph
 
 ## Helpers
 
-The Node helpers run with Node.js 22+ and no runtime npm dependencies. Optional PDF helpers use Python dependencies documented with each renderer. Paths below are relative to this skill folder.
+The core Node helpers use Node.js 22+ with no runtime npm packages. The optional [design guide capture tool](references/design-capture.md) uses Playwright and a local Chromium browser. Optional PDF helpers use Python dependencies documented with each renderer. Paths below are relative to this skill folder.
 
 ```text
 node scripts/init-audit.mjs --project NAME --url URL --out DIR

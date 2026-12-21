@@ -1,5 +1,24 @@
 # Package validation
 
+## Release candidate checks
+
+The visual guide and final results candidate passed **1,443 distinct tests** with synthetic data. Test discovery and platform-specific reruns overlap. Count each case once.
+
+| Checks | Passed | Evidence |
+| --- | ---: | --- |
+| Node.js | 227 | The complete suite includes capture stability and Windows line endings. |
+| Python on Windows | 1,212 | The ordinary run needed four supplemental checks. |
+| Dedicated Chromium 151 | 1 | A matching browser and driver verified required fields, keyboard focus and paging through preference changes. |
+| Python on isolated Linux | 3 | Real symbolic links were rejected for source inventory, review observations and PDF images. Matching regular files were accepted. |
+
+Windows could not create file symbolic links. Two cases failed during setup and one skipped there. The Linux guest ran the same three tests without network access and with no elevated guest privileges in the test process. The ordinary Windows run also skipped the dedicated browser case. The browser rerun passed both cases in its module, one of which had already passed.
+
+After tightening snapshot input checks, all 12 re-rendered Cedar Studio images matched the saved examples byte for byte. The rebuilt guide covered 16 of 16 styles and six full-page comparisons. Its 32-page PDF contained 279 valid internal links.
+
+Local CodeQL checks covered JavaScript, TypeScript and Python. The capture reader now checks one open file before and after a bounded read. The project setup helper handles repeated Windows blank lines without ambiguous matching. Both fixes passed regression tests and their alerts cleared on rescan. Review of the other ten JavaScript alerts found no confirmed defects. They involved restricted dashboard links, fixed test assertions, Markdown handling and an installer that checks file identity.
+
+Gitleaks checked the candidate and Git history. ClamAV scanned the tracked files. Neither reported a detection. The dependency audit found no known vulnerabilities in the ten locked Python packages. These local checks do not establish hosted check status, physical device behavior, screen reader support or owner acceptance.
+
 ## Visual Design Standards Guide
 
 Use [the Phase 1 inspection procedure](skills/web-style-system/references/design-guide.md) with disposable synthetic data. Put the skill's scripts directory and tests on PYTHONPATH. Use an installed Chromium channel with the local Playwright module available. Run these alongside the complete suites.
@@ -13,7 +32,7 @@ Set WSS_TEST_BROWSER_CHANNEL to the approved installed channel to exercise the w
 
 The Cedar Studio sample used two fictional layouts, 16 styles and six paired previews. Local Chrome checks covered widths of 320, 390, 768, 1,024, 1,366 and 1,440 pixels, the 28 embedded images, filters, zoom and keyboard navigation. All 32 PDF pages were visually inspected and all 279 internal links resolved. A second build produced identical HTML and PDF files. Horizontal scroll areas show their starting position. Static snapshots cannot verify live application behavior.
 
-Across local suites and targeted reruns, 225 Node and 1,212 Python tests passed. Two Python tests could not create symbolic links on Windows. Two more checks skipped for symbolic link privileges and a dedicated WebDriver. The working tree's credential check matched an intentional synthetic refusal case in the capture tests. Hosted scans, native device and screen reader checks were unavailable.
+The initial guide review passed 225 Node and 1,212 Python tests. The [release candidate checks](#release-candidate-checks) above close the four gaps in that run and include two additional regression tests. The earlier credential pattern check matched an intentional synthetic refusal case in the capture tests.
 
 Regression checks cover approval of the exact package shown, the scope of an adjustment, and refreshing verification after a correction. They also check that missing font measurements do not inflate update counts and partial coverage never rounds up to 100%.
 

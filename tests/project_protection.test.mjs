@@ -30,6 +30,20 @@ async function fixture(t){
   return {root,write,read,run,call};
 }
 
+test('protection preserves leading Windows blank lines with and without a heading',async t=>{
+  const blanks='\r\n'.repeat(100);
+  for (const heading of ['', '# Project rules\r\n']) {
+    const {write,read,run}=await fixture(t);
+    const body=blanks+heading+'Keep release steps.\r\n';
+    await write('AGENTS.md',body);
+    const preview=await run('preview');
+    assert.equal((await run('install',approved(preview))).status,'installed');
+    const result=await read('AGENTS.md');
+    assert.ok(result.startsWith(heading ? blanks+heading+'\r\n'+begin : begin));
+    assert.ok(result.endsWith(heading ? 'Keep release steps.\r\n' : body));
+  }
+});
+
 test('an empty project gets one high-priority rule only after a matching grant',async t=>{
   const {root,call,read}=await fixture(t);
   const preview=call('preview');

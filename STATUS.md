@@ -1,5 +1,13 @@
 # Web Style System development status
 
+## Release candidate · Design guide and final results
+
+Owners can review the proposed design on full pages, approve the package, and see which objects changed. The final report separates verified results from missing evidence. Older reviews keep their approvals.
+
+Local validation covered 1,443 distinct tests across Windows and Linux. All four previously blocked checks passed in their dedicated environments. A repeated capture matched all 12 sample images. See [release checks](VALIDATION.md#release-candidate-checks) for coverage and limits.
+
+The previous release was squashed on main. Its files match the earlier develop snapshot exactly. Reconcile that shared history before merging and compare the resulting files with the tested candidate. The release still needs owner approval.
+
 ## V11.4 · Record final regression results | Built and tested
 
 

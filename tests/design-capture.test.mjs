@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { link, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { appendFile, link, mkdtemp, open, readFile, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -79,6 +79,22 @@ test('refuses traversal, scripts as assets, and obvious private input before sta
   await save();
   await writeFile(file('index.html'),'password=synthetic-value');
   await assert.rejects(run(),e => /credential/.test(e.message) && !e.message.includes('synthetic-value'));
+  assert.equal(existsSync(file('captured')),false);
+});
+
+test('stops if an input changes while its contents are being read', async t => {
+  const { file } = await fixture(t);
+  const plan = file('plan.json');
+  const sample = await open(plan, 'r');
+  const prototype = Object.getPrototypeOf(sample);
+  await sample.close();
+  const read = prototype.read;
+  t.mock.method(prototype, 'read', async function (...args) {
+    const result = await read.apply(this, args);
+    await appendFile(plan, ' ');
+    return result;
+  }, {times:1});
+  await assert.rejects(capture(plan), /changed local input/);
   assert.equal(existsSync(file('captured')),false);
 });
 

@@ -1,6 +1,7 @@
 // Offline, synthetic snapshots only. Never serve the source tree or run application code.
 import { createHash } from 'node:crypto';
-import { lstat, mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { lstat, mkdir, open, readFile, realpath, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -20,16 +21,45 @@ function check(ok, message) {
   if (!ok) throw new CaptureError(message);
 }
 
+async function snapshotBytes(file, root, relative) {
+  const flags = constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0);
+  const handle = await open(file, flags);
+  try {
+    const item = await handle.stat({bigint:true});
+    check(item.isFile() && item.nlink === 1n && item.size <= 16n * 1024n ** 2n, 'Expected a bounded regular file.');
+    // Windows lacks O_NOFOLLOW. Check the name against the open file on every platform.
+    async function verifyName() {
+      const named = await lstat(file, {bigint:true});
+      check(named.isFile() && named.nlink === 1n && named.dev === item.dev && named.ino === item.ino &&
+        named.size === item.size && named.ctimeNs === item.ctimeNs && named.mtimeNs === item.mtimeNs &&
+        path.relative(root, await realpath(file)) === relative, 'Missing, linked or changed local input.');
+    }
+    await verifyName();
+    const bytes = Buffer.alloc(Number(item.size));
+    for (let offset = 0; offset < bytes.length;) {
+      const {bytesRead} = await handle.read(bytes, offset, bytes.length - offset);
+      check(bytesRead > 0, 'Incomplete local input.');
+      offset += bytesRead;
+    }
+    await verifyName();
+    return bytes;
+  } finally {
+    await handle.close();
+  }
+}
+
 async function local(root, name) {
   check(typeof name === 'string' && name.split('/').every(identifier), 'Expected a safe relative snapshot path.');
   const file = path.join(root, name);
-  let item;
+  const relative = name.split('/').join(path.sep);
+  let bytes;
   try {
-    item = await lstat(file);
-    check(path.relative(root, await realpath(file)) === name.split('/').join(path.sep), 'No linked paths.');
-  } catch { throw new CaptureError('Missing or linked local input.'); }
-  check(item.isFile() && item.nlink === 1 && item.size <= 16 * 1024 ** 2, 'Expected a bounded regular file.');
-  const bytes = await readFile(file);
+    check(path.relative(root, await realpath(file)) === relative, 'Missing or linked local input.');
+    bytes = await snapshotBytes(file, root, relative);
+  } catch (error) {
+    if (error instanceof CaptureError) throw error;
+    throw new CaptureError('Missing or linked local input.');
+  }
   if (/\.(?:html|css|json|svg)$/i.test(name)) check(!secret.test(decode(bytes)), 'Remove credential material from inputs.');
   return bytes;
 }
