@@ -162,7 +162,7 @@ def _matched(condition, check_ids, evidence, cache, archived):
     return views, changes
 
 
-def reconcile(sheet, audit, evidence, *, archived=False):
+def reconcile(sheet, audit, evidence, *, archived=False, observed=None):
     """Compare each style. Count a button once per condition, only after all its styles pass."""
     checks = {row["id"]:set(row["checkIds"]) for row in audit["inventoryReconciliation"]}
     groups = defaultdict(list)
@@ -199,7 +199,7 @@ def reconcile(sheet, audit, evidence, *, archived=False):
 
     for view_id, ids in pages.items():
         selectors, identifiers = defaultdict(set), defaultdict(set)
-        expected, observed = set(), set()
+        expected, seen_controls = set(), set()
         entries = []
         policies = defaultdict(dict)
         for cid in ids:
@@ -208,9 +208,9 @@ def reconcile(sheet, audit, evidence, *, archived=False):
             known &= (bool(views) and condition["enumerated"] and condition["disposition"] == "reviewed"
                       and all(r["baseline"] and r["styleId"] for r in groups[cid]))
             for controls_in_view, elements in views:
-                observed.update((key, True) for key in controls_in_view)
+                seen_controls.update((key, True) for key in controls_in_view)
                 if not archived:
-                    observed.update((key, False) for key in elements)
+                    seen_controls.update((key, False) for key in elements)
                     if sheet.get("baselineVersion"):
                         known &= all("buttonFacts" in button for button in controls_in_view.values())
             for row in groups[cid]:
@@ -235,9 +235,23 @@ def reconcile(sheet, audit, evidence, *, archived=False):
                 status, differences = "ambiguous", {}
             else:
                 status, differences = _compare(row, key, views, policies[key], archived)
+                if observed is not None and status in ("verified", "style changed", "geometry changed"):
+                    # Keep the actual sample, never fill missing values with the approved target.
+                    matches = [view[0 if row["button"] else 1].get(key) for view in views]
+                    if matches and all(matches):
+                        # A second capture may differ in unrelated properties. Keep only stable facts.
+                        def common(field):
+                            first = matches[0].get(field) or {}
+                            return {p:v for p,v in first.items() if all(
+                                (obj.get(field) or {}).get(p) == v for obj in matches[1:])}
+                        sample = dict(styles=common("styles"), buttonFacts=common("buttonFacts"))
+                        basis = matches[0].get("rootFontSizePx")
+                        if basis is not None and all(obj.get("rootFontSizePx") == basis for obj in matches):
+                            sample["rootFontSizePx"] = basis
+                        observed[row["id"]] = sample
             known &= status in ("verified", "style changed", "geometry changed")
             record(view_id, row, status, differences)
-        for key, button in sorted(observed - expected):
+        for key, button in sorted(seen_controls - expected):
             known = False
             identity = sha256((view_id + "\0" + key).encode()).hexdigest()[:16]
             record(view_id, dict(conditions[ids[0]], conditionId=ids[0], id="new-" + identity,

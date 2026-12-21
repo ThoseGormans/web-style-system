@@ -74,9 +74,14 @@ class CompletionTests(unittest.TestCase):
                       "phone", "computer", "What’s next", "screenshot", "you’re done",
                       "Your live customer website has not been changed."):
             self.assertIn(words, body)
-        self.assertEqual(body.count("]("), 1)
+        self.assertEqual(body.count(URL), 1)
+        self.assertIn("**Final results**", body)
+        self.assertIn("Design dashboard", body)
+        if result["finalResults"]["overviewPdf"]:
+            self.assertIn("One-page overview", body)
+            self.assertIn("Detailed report", body)
         for technical in ("~~~", "next prompt", "commit", "deploy", "qa", "v3-private", "receipt",
-                          "sha256", ".pdf", ".json", "release", "maintenance"):
+                          "sha256", ".json", "release", "maintenance"):
             self.assertNotIn(technical, body.lower())
         for key in ("continuation", "question", "recoveryPrompt"):
             self.assertNotIn(key, result)

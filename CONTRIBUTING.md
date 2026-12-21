@@ -19,7 +19,7 @@ AI-assisted contributions are welcome. Review the diff yourself and describe wha
 
 ## Validate locally
 
-Use an isolated copy with Node.js 22+ and Python 3.11+. The Node helpers have no runtime npm dependencies. For PDF checks, use the [document setup](docs/README.md#rebuild-the-example-documents).
+Use an isolated copy with Node.js 22+ and Python 3.11+. The core Node helpers need no runtime npm packages. The optional [design guide capture tool](skills/web-style-system/references/design-capture.md) uses Playwright and a local Chromium browser. For PDF checks, use the [document setup](docs/README.md#rebuild-the-example-documents).
 
 Run both suites from the repository root. The Python command includes the guided review, worksheet, evidence and PDF tests.
 

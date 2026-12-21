@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 
+import design_guide
 import owner_flow
 import phase1_inventory as discovery
 import stage1
@@ -21,6 +22,8 @@ import phase1_review as review
 import phase2_review as phase2
 import phase3_review as phase3
 import phase4_review as phase4
+import results_tracking
+import final_results
 import verify_phase4 as design
 import phase4_protection as protection
 from specialist_reviews import ordered_roles
@@ -129,7 +132,7 @@ def init(path, root, owner, mode="guided", *, simple=False):
                  owner=owner, phase=1, step="prepare", revision=0, stopped=False, stopMessage=None,
                  decisions={}, current=None, initial=None, final=None, approvals={}, shown=None,
                  reviewFormat="batch", groupSize=100, pageSize=25, reviewVersion=3,
-                 operations={}, completed=[], remaining=[], journal=[])
+                 operations={}, completed=[], remaining=[], journal=[], tracking={"starts":{"1":now()}})
     if simple:
         state["ownerFlow"] = 1
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -157,12 +160,13 @@ def last_decision(state):
     # Steering, checkpoint notes and report builds are never owner choices.
     for row in reversed(state["journal"]):
         event = row["event"]
-        if event["type"] in ("choose", "choose-batch", "approve", "proceed", "accept", "correct"):
+        if event["type"] in ("choose", "choose-batch", "approve", "approve-guide", "proceed", "accept", "correct"):
             fields = ("type", "id", "ids", "choice", "scope", "advance", "messageRef")
             decision = {key:event[key] for key in fields if key in event}
-            if event["type"] == "proceed":
+            if event["type"] in ("proceed", "approve-guide"):
                 approval = state["approvals"][str(row["phase"])]
-                decision.update(ids=approval["ids"], scope=approval["scope"], advance=True)
+                decision.update(ids=approval["ids"], scope=approval["scope"],
+                                advance=event["type"] == "proceed" or approval["advance"])
             if event["type"] == "choose-batch":
                 decision["choices"] = [{k:c[k] for k in ("id", "choice", "scope") if k in c} for c in event["choices"]]
             return dict(phase=row["phase"], revision=row["revision"], **decision)
@@ -264,7 +268,7 @@ def audit_only(state):
 def handoff_scope(approval):
     bundle = approval["bundle"]
     history = bundle.get("decisionHistory") or {}
-    rows = history.get("items", []) if isinstance(history, dict) else []
+    rows = approval.get("guideDecisions") or (history.get("items", []) if isinstance(history, dict) else [])
     selected = set(approval["ids"])
     return dict(conditions=approval.get("conditions", {}), version=bundle["version"], approved=approval["ids"], scope=approval["scope"],
                 decisions=[dict(ids=[k for k in row["members"] if k in selected], terms=row["terms"])
@@ -292,10 +296,9 @@ def continuation(state, view, project_name):
         approved = approvals[str(phase)]
         done = f"Phase {phase} approved for the recorded selection in {approved['bundle']['version']}."
         if phase == 1:
-            package = approved["bundle"]
-            decisions = (package.get("decisionHistory") or {}).get("items", [])
-            unique = sum(bool(set(d["members"]).intersection(approved["ids"])) for d in decisions)
-            done += f" {unique} unique decisions approved."
+            unique = len(facts["approvals"]["1"]["decisions"])
+            if unique:
+                done += f" {unique} unique {'decision' if unique == 1 else 'decisions'} approved."
             target = "Phase 2 read-only page audit"
             goal = ("Finish all available read-only checks for style mismatches. Keep diagnostics private. "
                     "Follow references/phase2-summary.md for one owner summary.")
@@ -592,6 +595,8 @@ def status(path, *, navigation=False):
         package = state["final"] or state["initial"]
         if package and state["step"] != "held":
             verify_evidence(root, package)
+            if state["phase"] == 1 and state.get("guideScope") and (state["step"] == "final" or guide_offer(state)):
+                design_guide.verify_scope(root, state["guideScope"], package, state["decisions"].values())
             if archived_audit(package):
                 counts = archived_progress(root, package, state["approvals"]["1"])
             if state["step"] == "final":
@@ -616,6 +621,11 @@ def status(path, *, navigation=False):
         issue = "A required evidence file or receipt is unavailable."
     checked(load(path)["revision"] == state["revision"], "Checkpoint changed during verification. Read status again.")
     view = summary(state, issue, frozen, counts)
+    if not issue and state["phase"] == 1 and state["step"] in ("review", "final"):
+        bundle = state["final"] or state["initial"]
+        if bundle.get("designGuide", {}).get("inspected") and (state["step"] == "final" or guide_offer(state)):
+            view["designOffer"] = state["step"] == "review"
+            view["ownerReply"] = design_guide.owner_summary(root, bundle, state["guideScope"], offer=view["designOffer"])
     if issue:
         view["progress"].update(siteWide=False, discoveryComplete=False, reviewedChecks=None)
         view["progress"]["summary"] = "Evidence unavailable. Previous counts are not current. " + issue
@@ -632,6 +642,8 @@ def status(path, *, navigation=False):
                               "Local preparation only. Record the actual outcome without delivery.")
     elif state["step"] == "release-recorded":
         view["ready"], view["ownerReply"] = result if result and not issue else (False, phase4.UNKNOWN)
+        if not issue:
+            final_results.present(root, design.checkpoint(state), view)
         view["nextAction"] = "No action required." if view["ready"] else "Respect the recorded outcome. Do not repeat delivery."
     elif not issue and not state["operations"]:
         followup = continuation(state, view, project_name)
@@ -949,7 +961,7 @@ def check_visual(root, event, bundle, members):
     return {"visual": event["visual"], "imageSha256": digest, "pdfPage": page}
 
 
-def inspect(root, state, descriptor):
+def inspect(root, state, descriptor, observed=None):
     approvals = state["approvals"]
     for approval in approvals.values():
         verify_frozen(root, approval)
@@ -963,7 +975,8 @@ def inspect(root, state, descriptor):
         if original and "openRows" not in original:
             # Only the exact, previously presented report may use its original comparison method.
             recorded = saved
-    bundle = inspect_bundle(root, state["phase"], descriptor, approvals.get("1"), approvals.get("2"), recorded)
+    bundle = inspect_bundle(root, state["phase"], descriptor, approvals.get("1"), approvals.get("2"), recorded,
+                            observed)
     if state["phase"] == 1:
         if state.get("discovery") or "discovery" in bundle["artifacts"]:
             checked(state.get("discovery", {}).get("receipt") == bundle["artifacts"].get("discovery"),
@@ -980,13 +993,16 @@ def inspect(root, state, descriptor):
 def check_object_bindings(initial, candidate):
     def observations(package):
         return {r["id"]: {k:r.get(k) for k in ("objects", "pageId", "page", "state", "role", "viewport",
-                                                "system", "theme", "fixture", "scroll", "disposition")}
+                                                "system", "theme", "fixture", "scroll", "disposition",
+                                                "viewId", "surfaceType", "componentId", "componentSource")}
                 for r in package.get("inventory", []) if "objects" in r}
     checked(observations(initial) == observations(candidate),
             "Reconcile changed page objects and measurements before final approval.")
 
 
 def rules_for_final(state, bundle):
+    if state["phase"] == 1:
+        design_guide.require_ready(bundle)
     checked(bundle["version"] != state["initial"]["version"], "Use a fresh reconciled package version.")
     checked(bundle["descriptor"]["folder"] != state["initial"]["descriptor"]["folder"], "Preserve the initial package folder.")
     checked(set(bundle["itemIds"]) == set(state["initial"]["itemIds"]), "Reconcile added or removed decisions before presenting the final package.")
@@ -1211,6 +1227,11 @@ def start_summary(state, event, root, bundle):
                         "Restore the original terms of the saved choice.")
     review_data = phase2.prepare(audit, counts, state["approvals"]["1"], previous=recorded + previous,
                                  questions=event.get("questions"), audit_only=audit_only(state))
+    if state.get("tracking", {}).get("baseline", {}).get("worksheet"):
+        detail = results_tracking.second(root, state, bundle)
+        review_data["objectGroups"] = detail["groups"]
+        if detail["linked"] and detail["statuses"]:
+            review_data["objectCounts"] = results_tracking.audit_counts(detail)
     if state.get("ownerFlow"):
         review_data["shortReply"] = True
     review_data["specialistSequence"] = ordered_roles(event.get("specialistSequence", []))
@@ -1235,12 +1256,50 @@ def review_digest(state):
 
 
 
+def guide_offer(state):
+    bundle = state["initial"]
+    guide = bundle.get("designGuide", {})
+    return (state["step"] == "review" and guide.get("inspected") and guide["pages"]
+            and not state["shown"] and not state.get("batch") and not bundle.get("decisionHistory")
+            and not any(row["event"]["type"] in ("choose", "choose-batch", "reopen") for row in state["journal"])
+            and not guide["missingStyles"] and not guide["missingSamples"]
+            and {m for d in state["decisions"].values() for m in d["members"]} <= set(guide["styleIds"])
+            and not any(row.get("assessment") == "conflict" for row in bundle["inventory"])
+            and all(item["choice"] == "pending" and not item.get("revised") for item in state["decisions"].values()))
+
+
 def delivery_id(state, body):
+    if state["phase"] == 1 and state["step"] == "review":
+        return phase2.digest([state["initial"], state["decisions"], body])
     # The dashboard is a private attachment. Its availability grants no authority.
     if state["step"] == "deployment-question":
         body = body.removesuffix("\n\n" + design.LINK)
     return phase2.digest([state["step"], phase3.candidate(state), state.get("clarification"),
                           state.get("acceptedImplementation"), state.get("releaseReport"), body])
+
+
+def save_guide_scope(root, state, bundle):
+    # Use the private worksheet directory. Leave every signed build and earlier scope intact.
+    manifest = root / bundle["artifacts"]["manifest"]["path"]
+    body = design_guide.scope_text(bundle, state["decisions"].values())
+    path = private_copy(manifest, "design-scope", body)
+    state["guideScope"] = dict(path=path.relative_to(root).as_posix(), sha256=file_hash(path))
+
+
+def check_guide_reply(state, root, event, package, whole):
+    """Both the original and a revised guide require a fresh, visible owner decision."""
+    fields = {"type", "atRevision", "reply", "messageRef", "advance"}
+    if not whole:
+        fields.update(("ids", "scope", "conditions"))
+    checked(set(event) <= fields, "Use only the displayed design package. Review adjustments separately.")
+    design_guide.verify_scope(root, state["guideScope"], package, state["decisions"].values())
+    body = design_guide.owner_summary(root, package, state["guideScope"], offer=whole)
+    checked(state.get("deliveredView") == delivery_id(state, body), "Show this exact design package first.")
+    reply = text(event.get("reply"), "owner reply")
+    checked(re.fullmatch(r"(?i)\s*approve(?:d)?(?: the design package)?"
+                         r"(?: and start phase 2(?:\. keep my application unchanged)?)?[.!\s]*", reply),
+            "Record adjustments separately from a complete design approval.")
+    checked(event.get("advance") == ("start phase 2" in reply.lower()), "Start Phase 2 only when the owner asks.")
 
 
 def deliver_once(path, state):
@@ -1446,7 +1505,7 @@ def release_permission(state, event):
     return view
 
 
-def process(state, event, root, path=None):
+def process(state, event, root, path=None, observed=None):
     action = event["type"]
     phase, step = state["phase"], state["step"]
     if state["stopped"]:
@@ -1622,6 +1681,8 @@ def process(state, event, root, path=None):
             items[key] = item
         state.update(initial=bundle, decisions=items)
         pick_current(state)
+        if guide_offer(state):
+            save_guide_scope(root, state, bundle)
         return
     if action == "present":
         checked(step in ("prepare", "audit") and not state["operations"], "Initial presentation must follow completed preparation.")
@@ -1634,6 +1695,8 @@ def process(state, event, root, path=None):
         state["decisions"] = review_items(event["items"], bundle)
         state["initial"] = bundle
         pick_current(state)
+        if phase == 1 and guide_offer(state):
+            save_guide_scope(root, state, bundle)
         return
     original_event = event
     if action in ("choose", "choose-batch") and "pace" in event:
@@ -1764,6 +1827,8 @@ def process(state, event, root, path=None):
         bundle = inspect(root, state, event["bundle"])
         rules_for_final(state, bundle)
         state.update(final=bundle, step="final")
+        if phase == 1 and bundle.get("designGuide", {}).get("inspected"):
+            save_guide_scope(root, state, bundle)
         if phase == 1 and not any(d["choice"] in ("approved", "retained") for d in state["decisions"].values()):
             state["step"] = "no-rules"
         if phase == 2:
@@ -1783,26 +1848,54 @@ def process(state, event, root, path=None):
             checked(not re.search(r"\b(?:audit[- ]only|read[- ]only|no (?:edits|changes|implementation)|"
                                   r"(?:phase|stage)\s*2)\b", answer, re.I),
                     "A read-only request cannot authorize implementation.")
-    if action == "approve":
-        checked(step == "final", "Individual decisions cannot authorize a phase transition.")
+    if action in ("approve", "approve-guide"):
+        whole = action == "approve-guide"
+        if whole:
+            checked(phase == 1 and step == "review" and guide_offer(state) and not state["operations"],
+                    "Use the inspected design package before individual decisions, or finish the current review.")
+        else:
+            checked(step == "final", "Individual decisions cannot authorize a phase transition.")
+        package = state["initial"] if whole else state["final"]
+        guide_backed = phase == 1 and package.get("designGuide", {}).get("pages")
+        if guide_backed:
+            check_guide_reply(state, root, event, package, whole)
         reply = user_reply(state, event)
         advance = event.get("advance")
         checked(type(advance) is bool, "Record whether the owner explicitly authorized proceeding.")
         affirmative(reply, advance=advance)
-        checked(inspect(root, state, state["final"]["descriptor"]) == state["final"], "Presented final package changed; rebuild and present again.")
-        rules_for_final(state, state["final"])
-        ids = unique_ids(event.get("ids"), "selected rule or finding IDs")
+        checked(inspect(root, state, package["descriptor"]) == package, "Presented final package changed; rebuild and present again.")
+        if whole:
+            if "proposalReview" in package:
+                review.final_check(state, package)
+            state.update(final=package, current=None)
+            for decision in state["decisions"].values():
+                decision["choice"] = "approved"
+        else:
+            rules_for_final(state, state["final"])
         eligible = ("approved", "retained") if phase == 1 else ("approved",)
         accepted = {m: item for item in state["decisions"].values() if item["choice"] in eligible for m in item["members"]}
+        ids = list(accepted) if whole else unique_ids(event.get("ids"), "selected rule or finding IDs")
+        if guide_backed:
+            design_guide.require_ready(state["final"])
+            allowed = set(state["final"]["designGuide"]["styleIds"]).intersection(
+                m for decision in state["decisions"].values() for m in decision["members"])
+            checked(set(ids) == allowed, "Rebuild the guide and CSS for a narrower selection first.")
         checked(ids and set(ids) <= set(accepted), "Final approval can only select individually approved members.")
-        check_named_selection(reply, state["decisions"], ids)
-        scope = text(event.get("scope"), "owner's exact approved scope")
+        if not guide_backed:
+            check_named_selection(reply, state["decisions"], ids)
+        scope = (design_guide.PACKAGE_SCOPE if whole else
+                 text(event.get("scope"), "owner's exact approved scope"))
         selection = bind_selection(state["final"], ids, scope)
         state["approvals"][str(phase)] = dict(phase=phase, by=state["owner"], at=now(), ids=ids, scope=scope,
                     decisionScopes={m:accepted[m]["scope"] for m in ids}, bundle=state["final"],
                     retainedExceptionIds=[m for m in ids if accepted[m]["choice"] == "retained"],
                     selection=selection, advance=advance, reply=reply, messageRef=event["messageRef"])
         if phase == 1:
+            if guide_backed:
+                state["approvals"]["1"]["guideScope"] = state["guideScope"]
+            if whole:
+                # Preserve the grouping without rewriting the signed pre-decision package.
+                state["approvals"]["1"]["guideDecisions"] = decision_export(state)["items"]
             kept = [key for d in state["decisions"].values() if d.get("keepCurrent") for key in d["members"]]
             if kept:
                 state["approvals"]["1"]["keepCurrentIds"] = kept
@@ -1856,7 +1949,7 @@ def process(state, event, root, path=None):
         return
     if action == "finish":
         checked(phase == 3 and step == "implement" and not state["operations"], "Finish local implementation and verification first.")
-        report = inspect(root, state, event["bundle"])
+        report = inspect(root, state, event["bundle"], observed)
         phase4.validate_plan(report["descriptor"])
         checked(all(report["version"] != row["version"] and report["descriptor"]["folder"] != row["folder"]
                     for row in state.get("previousReports", [])), "Use a new version and a fresh report folder.")
@@ -1882,12 +1975,14 @@ def apply(path, event):
             "Stale event. Read the current checkpoint before continuing.")
     phase, previous = state["phase"], state["step"]
     root = project(state, path)
-    process(state, event, root, path)
+    observed = {}
+    process(state, event, root, path, observed)
     if previous != state["step"] and state["step"] == "deployment-question" and phase3.accepted(state):
         state["protection"] = protection.offer(root, state)
         state["protectionOffer"] = deepcopy(state["protection"])
     record(state, event)
     state["journal"][-1]["phase"] = phase
+    results_tracking.advance(root, state, phase, previous, command, observed)
     with lock(path):
         checked(load(path)["revision"] == revision, "Checkpoint changed during preparation. Read status; discard stale work.")
         if command == "protect":
@@ -1951,9 +2046,12 @@ def objects(path):
         checked(bundle, "Build the Phase 1 pack first.")
         verify_evidence(root, bundle)
         sheet = object_sheet(root, bundle)
+        from results_objects import baseline
+        mapping = baseline(bundle["inventory"], sheet)["rowIds"]
         answers = {key:("keep-current" if d.get("keepCurrent") else d["choice"])
                    for d in state["decisions"].values() for key in d["members"]}
         for row in sheet["rows"]:
+            row["instanceId"] = mapping.get(row["id"])
             if row["decision"] != "exception":
                 row["decision"] = answers.get(row["styleId"], row["decision"])
         sheet["finalApproval"] = False
@@ -1961,6 +2059,11 @@ def objects(path):
     sheet = audit_seed(root, state["approvals"]["1"]).get("objectWorksheet")
     checked(sheet, "This previous approval predates object tracking. Keep its original evidence.")
     sheet["finalApproval"] = True
+    tracking = state.get("tracking", {})
+    if tracking.get("baseline"):
+        sheet["tracking"] = tracking
+        for row in sheet["rows"]:
+            row["instanceId"] = tracking["baseline"]["rowIds"].get(row["id"])
     report = state["final"] or state["initial"]
     audit = state["approvals"].get("2", {}).get("bundle") or report
     if audit and audit.get("phase") == 2 and "objectReview" in audit["coverage"]:
@@ -1973,6 +2076,8 @@ def objects(path):
         model = read_json(safe_local_path(root, report["artifacts"]["build"]["path"]))
         checked(model["objectWorksheetSha256"] == sheet["sha256"], "The implementation used another worksheet.")
         sheet.update(review=model["coverage"]["objectReview"], results=model["objectResults"], reviewPhase=3)
+        if tracking.get("implementation"):
+            sheet["measurements"] = results_tracking.summarize(state)
     return sheet
 
 

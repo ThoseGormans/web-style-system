@@ -99,7 +99,8 @@ def fingerprint():
     from fnmatch import fnmatch
     patterns=("project-protection.mjs","project-verify.mjs","collect-dom.js","styles.py","style_*.py","style_*.js","verify*","preference*","list_*.py","governance*.py","correction*.py","correct.py",
               "usability*.py","worksheet_io.py","object_*.py","local-result.py","required_*.py","platform_*.py",
-              "shared_standards.py","portfolio_registry.py","portfolio_dashboard.css")
+              "shared_standards.py","portfolio_registry.py","portfolio_dashboard.css","results_*.py","final_results.py",
+              "design_*", "design-*")
     files = [p for p in HERE.iterdir() if p.suffix in {".py", ".mjs", ".css", ".js"}
              and any(fnmatch(p.name, pattern) for pattern in patterns)]
     if os.name != "nt" or len(files) < 12:

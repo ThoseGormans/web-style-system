@@ -17,6 +17,7 @@ from worksheet_rules import build_stylesheet
 import guided
 import guided_packages as packages
 import object_review
+import results_tracking
 import phase2_review as review
 import stage1
 
@@ -287,7 +288,24 @@ class WorksheetAudit(unittest.TestCase):
                 comparison=pair,controlChecks={'observed':matrix}))
         packages.write_json(self.root/'ledger.json',dict(sourceSha256=source['sha256'],findings=ledger))
         packages.write_json(self.root/'tests.json',dict(sourceSha256=source['sha256'],cases=cases))
-        report, _ = packages.implementation_inputs(self.root,desc,self.signed,approved,{})
+        observed = {}
+        report, items = packages.implementation_inputs(self.root,desc,self.signed,approved,{},observed=observed)
+        # The frozen baseline predates both changed audit observations. Check the actual ledger
+        # separately from the findings and count only measured baseline differences.
+        state = guided.load(self.checkpoint)
+        track = state['tracking']
+        track['baseline'] = results_tracking.first(self.root, state)
+        track['audit'] = results_tracking.second(self.root, state, approved['bundle'])
+        packages.write_json(self.root/'measured-report.json', report)
+        state['final'] = dict(items=items, coverage=report['coverage'],
+                              artifacts={'build':{'path':'measured-report.json'}})
+        track['implementation'] = results_tracking.third(self.root, state, observed)
+        metrics = results_tracking.summarize(state)['metrics']
+        self.assertEqual((metrics['discovered'],metrics['inspected'],metrics['verified']), (4,4,4))
+        self.assertEqual((metrics['findings'],metrics['resolved']), (2,2))
+        self.assertEqual((metrics['complianceBefore'],metrics['complianceAfter']), (50,100))
+        self.assertEqual(metrics['updated'], sum(r['baseline']['font-size']!='16px'
+                                                  for r in self.seed['objectWorksheet']['rows']))
         self.assertEqual(report['coverage']['objectReview']['verified'],4)
         self.assertEqual(report['coverage']['states'],dict(verified=2,selected=2))
         sheet = self.seed['objectWorksheet']

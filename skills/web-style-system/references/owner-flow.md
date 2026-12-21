@@ -6,10 +6,10 @@ Keep earlier decisions, exceptions, opt-outs and limits.
 
 | Phase | What the owner sees | What the assistant does |
 | --- | --- | --- |
-| 1 · Choose styles | Current and proposed examples for each open choice | Check the pages. Save the selected styles and exceptions. |
+| 1 · Choose styles | [Visual guide](design-guide.md), PDF and full-page comparisons | Offer a single approval or individual adjustments. Save the selected styles and exceptions. |
 | 2 · Check the application | 1 summary of differences and limits | Finish the available checks. Ask about local changes only when eligible. |
 | 3 · Check local changes | Approved and actual examples with test results | Correct and retest approved changes. Get local acceptance. |
-| 4 · Protect the design | The private dashboard and any instruction changes | Get separate permission. Preserve exceptions and record the actual outcome. |
+| 4 · Protect the design | The dashboard, instruction changes and [Final results](final-results.md) | Get separate permission. Preserve exceptions and record the actual outcome. Present the summary and both PDFs automatically. |
 
 A request for help needs only an explanation.
 An audit-only request keeps the application unchanged.

@@ -27,6 +27,8 @@ def guide(state, view, displayed=False, plan=None):
     if phase == 2 and step in ("review", "rebuild", "final") and "audit" in state["initial"]["artifacts"]:
         return action("summarize", "Combine the remaining findings into 1 review. Keep earlier choices.")
     if step == "review":
+        if view.get("designOffer"):
+            return owner(1)
         queue = view.get("decisionQueue") or {}
         ids = queue.get("display") or [state["current"]]
         count = view["progress"]["openDecisions"]

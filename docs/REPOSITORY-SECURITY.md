@@ -43,7 +43,9 @@ The repository has branch and version-tag protections, private vulnerability rep
 
 ## Maintain the dependency lock
 
-`tools/requirements-docs.txt` lists the five direct packages for building documentation across platforms. `tools/requirements-docs.lock.txt` records the resolved versions and wheel hashes for CPython 3.13 on Ubuntu x86_64. If your platform needs different wheels, use the direct requirements to build PDFs locally. The Node helpers have no runtime npm dependencies.
+`tools/requirements-docs.txt` lists the five direct packages for building documentation across platforms. `tools/requirements-docs.lock.txt` records the resolved versions and wheel hashes for CPython 3.13 on Ubuntu x86_64. If your platform needs different wheels, use the direct requirements to build PDFs locally.
+
+The core Node helpers need no runtime npm packages. The optional [design guide capture tool](../skills/web-style-system/references/design-capture.md) uses a trusted local Playwright installation and Chromium. The Python dependency lock does not cover those tools.
 
 When updating a dependency, follow these steps.
 

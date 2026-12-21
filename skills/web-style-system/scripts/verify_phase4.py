@@ -6,6 +6,7 @@ import subprocess
 import phase3_review
 import phase4_review
 import phase4_protection
+import final_results
 from verify_hooks import now
 from verify_metrics import safe, summarize
 from verify_state import PRIVATE, digest, file_hash, load, local, lock, require, save, storage
@@ -29,7 +30,10 @@ def identity(state):
 
 def checkpoint(state):
     # Display acknowledgements and steering notes do not change the observed result.
-    return digest([phase3_review.candidate(state), state.get("releaseReport"), state.get("protection"), state.get("phase4Grant")])
+    fields = [phase3_review.candidate(state), state.get("releaseReport"), state.get("protection"), state.get("phase4Grant")]
+    if state.get("tracking"):
+        fields.append(state["tracking"])
+    return digest(fields)
 
 
 def read_index(home):
@@ -63,6 +67,11 @@ def refresh(path, state, root):
         record.update(checkpoint=relative, result=checkpoint(state))
         index["active"] = key
         save(index_file, index)
+        if state["step"] == "release-recorded":
+            current = delivery(root, state)
+            if current["result"] != "unverified" or current.get("receiptVerified"):
+                # Keep the release receipt independent of optional PDF tools and the dashboard.
+                final_results.publish(home, state, record["result"], current, phase4_protection.public_status(root,state))
         if local(home, "config.json").exists():
             from verify import inventory
             inventory(root, home, load(local(home, "config.json")), "audit", observe=True)
@@ -132,6 +141,8 @@ def delivery(root, state):
                 "Check the original handoff.")
         if receipt["outcome"] in phase4_review.OTHER:
             return dict(result, result=receipt["outcome"])
+        if not receipt.get("verification"):
+            return dict(result, receiptVerified=True)
         if receipt.get("verification"):
             checks = phase4_review.observations(root, state)
             customer = checks.get("customerSite","unknown")
@@ -237,6 +248,7 @@ def snapshot(home, data):
     current = dict(result="unverified", approvedChanges=None, available=None, open=None,
                    ownerPending=None, customer="unknown")
     protection = dict(status="unknown")
+    report = None
     review = None
     worksheet_hash = None
     try:
@@ -250,6 +262,8 @@ def snapshot(home, data):
             worksheet_hash = original["artifacts"]["objectWorksheet"]["sha256"]
         current = delivery(root, state)
         protection = phase4_protection.public_status(root, state)
+        if state["step"] == "release-recorded" and (current["result"] != "unverified" or current.get("receiptVerified")):
+            report = final_results.projection(home, entry["result"])
     except ERRORS:
         pass
     since = datetime.fromisoformat(index["startedAt"])
@@ -266,6 +280,8 @@ def snapshot(home, data):
         outputs = [r for r in surface_summary(home) if r["at"] is None or datetime.fromisoformat(r["at"]) >= since]
     metrics = executive(edits, data)
     objects = {}
+    if report:
+        objects["finalResults"] = report
     if review is not None:
         objects["objectReview"] = object_snapshot(review, worksheet_hash, rows, data,
                                                    current["result"] == "unverified", entry["firstSeen"])

@@ -32,7 +32,7 @@ Record failures and exclusions, including blocked checks. A prepared release pro
 
 Use the [completion message](../templates/PHASE-COMPLETION.md) for every client, including standalone reviews.
 Show one short result in everyday language. State what changed, where the owner can see it and what needs attention.
-Keep timestamps, version numbers, hosting details, test counts and reports private unless requested.
+Include the [automatic final results](final-results.md) in this one reply. Link the owner overview, detailed report and local dashboard. Keep raw timestamps, version numbers, hosting details, test receipts and the technical release handoff private unless requested.
 
 | Verified result | Owner message |
 | --- | --- |

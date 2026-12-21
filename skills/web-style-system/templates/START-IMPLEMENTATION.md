@@ -1,5 +1,9 @@
 Use the web-style-system skill for Phase 3: implement and verify the explicitly accepted presentation findings below.
 
+Compare every measured object with its [original baseline](../references/final-results.md). Count shared definitions separately. Carry actual changes and test outcomes forward to the automatic final report.
+
+Match every [approved full page](../references/design-guide.md#use-the-approved-baseline) against a fresh local capture under the same conditions. Preserve the original guide. Include representative approved and implemented examples in the final report.
+
 Load the complete skill using the current assistant's supported invocation or explicit file access. Follow its [assistant compatibility guidance](../references/assistant-compatibility.md), including the capability check and portable handoff rules.
 
 Follow the [single Phase 3 review](../references/phase3-summary.md). Finish the approved local work without unnecessary pauses.

@@ -62,7 +62,8 @@ class Phase3Tests(unittest.TestCase):
         f.apply("release-report",path="local-v3/brief.pdf",outcome="simulated")
         end = self.owner()
         self.assertIn("practice run",end.lower())
-        self.assertIn("nothing new to open",end)
+        self.assertIn("Your application is unchanged",end)
+        self.assertIn("Final results",end)
         self.assertNotIn("~~~",end)
         self.assertEqual(self.owner(),"")
 

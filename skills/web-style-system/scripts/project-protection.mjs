@@ -79,7 +79,8 @@ function top(body) {
     requireThat(meta,'Close the instruction front matter before setup.');
     offset=meta[0].length;
   }
-  const heading=/^(?:[ \t]*(?:\r\n?|\n))*# [^\r\n]*(?:\r\n?|\n|$)/.exec(body.slice(offset));
+  // Consume each line-break character once, even across many empty Windows lines.
+  const heading=/^(?:[ \t]*[\r\n])*# [^\r\n]*(?:\r\n?|\n|$)/.exec(body.slice(offset));
   return offset+(heading?.[0].length||0);
 }
 
