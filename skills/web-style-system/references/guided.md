@@ -6,7 +6,7 @@ Use this mode when someone asks for the complete process. “Phase 1 only”, �
 
 ## Show 1 next action
 
-Follow the [4-phase owner guide](owner-flow.md) for new and continuing reviews.
+Follow the [owner guide](owner-flow.md) for new and continuing reviews.
 Read the private checkpoint before asking for a decision.
 Continue authorized work without asking the owner to repeat a reply.
 
@@ -16,7 +16,7 @@ Keep the full handoff available for another session.
 
 ## Prepare before asking for choices
 
-Read project instructions, approved references, previous decisions and queued work. Preserve them. Create a fresh version and an ignored, project-private checkpoint. During a long Phase 1 review, explain what you checked, what remains and where access was limited. Keep progress in Phases 2 and 3 private. Write links that work in their client. Keep private fixtures, credentials and session data out of shareable packages and checkpoints.
+Read project instructions, approved references, previous decisions and queued work. Preserve them. Resume the existing checkpoint. Create a fresh version and an ignored, project-private checkpoint only for a new review. During a long Phase 1 review, explain what you checked, what remains and where access was limited. Keep progress in Phases 2 and 3 private. Write links that work in their client. Keep private fixtures, credentials and session data out of shareable packages and checkpoints.
 
 First bind the [independent discovery ledger](discovery-ledger.md) and save validated batches before showing choices. Do not ask again about existing scoped approvals. In audit-only mode, skip project instruction writes. Use the [Phase 1 worksheet startup command](phase-one-source-and-visual.md#build-and-check-the-worksheet) during project setup. Where authorized it applies the project's Verify after edits preference. Tell the owner the saved state or any restriction on writing project instructions. Continue the requested review within its scope.
 
@@ -63,10 +63,12 @@ Combine open factual questions once. Never commit, push, merge or deploy.
 
 Keep reports and detailed proof private. Give one plain summary, a small table and selected comparison images.
 After feedback, show only corrected items. Ask for local acceptance once.
-Immediately explain Phase 4 on acceptance and supply its exact authorization prompt.
+On acceptance, explain the next step for this review's saved version.
 If verification is incomplete, recover the missing evidence before offering any release.
 
-**Phase 4.** Start [design protection](phase4-protection.md). Present any required instruction review separately from the release result.
+**Phase 4 in V12.** Follow [Independent Cross-Validation](workflow.md#independent-cross-validation). Preserve the accepted changes and explain the hold once. No release or protection request is available.
+
+**Release and Protect (Phase 5 in V12, Phase 4 in older reviews).** Only when permitted by the checkpoint, supply the exact authorization prompt. Start [design protection](phase4-protection.md). Present any required instruction review separately from the release result.
 Follow [release.md](release.md). Record the actual outcome once. Include [Final results](final-results.md) in the [completion message](../templates/PHASE-COMPLETION.md) automatically, even for a local, simulated or blocked outcome. Link the overview PDF, detailed PDF and private dashboard. Explain any missing report or check. Keep the technical handoff private unless requested. On restart check the record before considering any delivery. Omit a prompt when the owner has nothing to do.
 
 A completed report can describe blocked work. A passing test cannot establish visual acceptance. The deployment question grants no permission.

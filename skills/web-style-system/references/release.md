@@ -1,18 +1,20 @@
 # Authorized release and human handoff
 
-This is Phase 4. The skill describes evidence and checks; it does not install a hosting integration or grant release permission. Start delivery only on the owner's later authorization of the identified environment and release scope. The [guided process](guided.md) keeps release authority separate. Finish with the [owner handoff](workflow.md#owner-handoff) even for a blocked or simulated release. Follow the target project's current instructions and the user's actual authorization. A prior release instruction is not standing permission for later work when the project requires each release separately.
+Release and Protect is Phase 5 for [V12](v12-foundation.md) and Phase 4 for older reviews. This development version cannot complete the required independent check. Keep V12 release drafts private. Do not start release, protection or final reporting, including simulated or preparation-only outcomes, while that check is pending. Apply this restriction to standalone work and changes of assistant too.
+
+The skill describes evidence and checks. It cannot install a hosting integration or grant release permission. Start delivery only on the owner's later authorization of the identified environment and release scope. The [guided process](guided.md) keeps release authority separate. Finish with the [owner handoff](workflow.md#owner-handoff) even for a blocked or simulated release. Follow the target project's current instructions and the user's actual authorization. A prior release instruction is not standing permission for later work when the project requires each release separately.
 
 Carry the approved [component and formatting decisions](component-standard.md), candidate-bound test evidence, affected consumers and open checks into the private record. Identify which results came from local tests and which were observed at the authorized destination.
 
 ## Dashboard and project instructions
 
-Follow [Phase 4 design protection](phase4-protection.md) at startup. Share the verified dashboard link during the handoff.
+Follow [design protection](phase4-protection.md) at startup. Share the verified dashboard link during the handoff.
 Review existing instructions before changing them. Preserve project settings and explicit opt-outs.
 Show [paired evidence](visual-mismatch.md) for future design differences. Keep the application link and final availability result separate.
 
 ## Owner authorization
 
-After Phase 3 acceptance, explain what Phase 4 will do. Provide one ready-to-copy prompt using the exact tested version, approved scope and named testing destination.
+At an eligible release handoff, explain what release and protection will do. Provide one ready-to-copy prompt using the exact tested version, approved scope and named testing destination.
 Honor restrictions and existing approvals. If release is unavailable, provide a preparation-only prompt.
 The owner must separately authorize delivery. The local acceptance reply cannot double as release permission.
 

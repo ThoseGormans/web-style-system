@@ -1,8 +1,10 @@
 <a id="four-stage-visual-standards-workflow"></a>
 
-# Four-phase visual standards workflow
+# Visual standards workflow
 
-Use [guided review](guided.md) for the complete process. Respect requests limited to a single phase or [Verify](verify.md). Keep separate records for design, audit, implementation and delivery. Only an explicit transition authorizes the next phase.
+Use the [workflow definition](../scripts/owner_workflow.py) for phase numbers and names. The saved [review version](v12-foundation.md) controls transitions in every client. V12 has five owner phases. Earlier reviews keep their four phases, including release and protection in Phase 4. Keep the original approval, invitation, evidence and report history. If the version is uncertain, recover the checkpoint before acting.
+
+Use [guided review](guided.md) for the complete process. Respect requests limited to a single phase or [Verify](verify.md). Keep design, audit, implementation, independent checks and delivery evidence separate. Follow the checkpoint only within the owner's actual permissions.
 
 ## Discovery before approval
 
@@ -11,14 +13,15 @@ Phase 1 owns the complete [source and rendered inventory](discovery-ledger.md). 
 ## Owner handoff
 
 End every phase with what finished, where to see it, what needs attention and what happens next.
-Use everyday words and the approved scope. Keep technical details private. Give one copyable reply only for a needed action.
+Use everyday words. Show labeled examples side by side when they help explain a difference. Group related choices, keep settled approvals closed and retain technical evidence separately. Whenever a decision or action is needed, include one complete, copyable reply for the exact choice and scope. Otherwise omit the prompt.
 A generated prompt never grants authority. Start authorized work without asking for another reply.
 Respect a stop or pause. On resume, verify the checkpoint and continue without repeating decisions or completed work.
 
 1. **Phase 1** — Show the [complete guide](../templates/DESIGN-GUIDE.md), current and proposed pages, detailed standard and stylesheet. Offer one decision or adjustments. Explain which pages the decision covers.
 2. **Phase 2** — Give the [single summary](phase2-summary.md). Keep detailed evidence private. An explicit audit-only restriction stays in force.
-3. **Phase 3** — Make and test only the approved local changes. Show [approved and implemented examples](phase3-summary.md). Wait for local acceptance. Then immediately explain Phase 4 and give the separate, filled authorization prompt.
-4. **Phase 4** — Start [design protection](phase4-protection.md). Automatically include [Final results](final-results.md) in the [completion message](../templates/PHASE-COMPLETION.md), even if work stays local or blocked. Only link the application when verified. Never repeat delivery on resume.
+3. **Phase 3** — Make and test only the approved local changes. Show [approved and implemented examples](phase3-summary.md). Wait for local acceptance. Explain the recorded next step.
+4. **Independent Cross-Validation (V12 only)** — Explain the pending independent check once. Keep changes local. Never ask the owner to approve a missing check.
+5. **Release and Protect (legacy Phase 4)** — Start [design protection](phase4-protection.md). Automatically include [Final results](final-results.md) in the [completion message](../templates/PHASE-COMPLETION.md), even if work stays local or blocked. Only link the application when verified. Never repeat delivery on resume.
 
 If a requirement blocks progress, explain the effect and whether the owner needs to act. Do not call unfinished work ready.
 Keep the project, branch, approvals, restrictions, exclusions, evidence and versions in the private handoff.
@@ -28,12 +31,13 @@ Offer the full handoff when the owner requests a switch of assistant. Never expo
 
 | Phase | Owning document / artifacts | Completion gate |
 | --- | --- | --- |
-| 1. Choose styles | Visual Design Standards Guide in HTML and PDF, versioned `STYLE-STANDARD.md`/HTML/PDF, `proposed.css`, evidence and coverage, `AI-AUDIT-PROMPT.md` | Present the complete guide. Record the owner's explicit approval before using it as the standard. |
-| 2. Audit every in-scope page | `PAGE-AUDIT.pdf`, `AFFECTED-PAGES.md`/HTML, `page-audit.json`, `AI-HANDOFF.md` | Discovered routes/page families, roles and states reconciled with rendered coverage; findings and unknowns tied to the frozen style version |
-| 3. Plan and apply | `IMPLEMENTATION-PLAN.md`, finding-status ledger, `IMPLEMENTATION-REVIEW.pdf`, local comparison evidence, `AI-RELEASE-PROMPT.md` | Authorized changes tested against the agreed standard, shared consumers and workflows checked, reference and actual application compared, owner acceptance recorded |
-| 4. Protect the design and report results | Private dashboard, overview PDF, detailed report PDF and private `RELEASE-HANDOFF.pdf` | Record the actual outcome, checks, gaps and acceptance. Verify any separately authorized delivery at its agreed destination. |
+| 1. Define Visual Standards | Visual Design Standards Guide in HTML and PDF, versioned `STYLE-STANDARD.md`/HTML/PDF, `proposed.css`, evidence and coverage, `AI-AUDIT-PROMPT.md` | Present the complete guide. Record the owner's explicit approval before using it as the standard. |
+| 2. Audit Application | `PAGE-AUDIT.pdf`, `AFFECTED-PAGES.md`/HTML, `page-audit.json`, `AI-HANDOFF.md` | Discovered routes/page families, roles and states reconciled with rendered coverage; findings and unknowns tied to the frozen style version |
+| 3. Implement and Verify | `IMPLEMENTATION-PLAN.md`, finding-status ledger, `IMPLEMENTATION-REVIEW.pdf`, local comparison evidence, `AI-RELEASE-PROMPT.md` | Authorized changes tested against the agreed standard, shared consumers and workflows checked, reference and actual application compared, owner acceptance recorded |
+| 4. Independent Cross-Validation | Accepted local version, scope, independent evidence and gaps | V12 requires a separate verified result. This version cannot complete that check. |
+| 5. Release and Protect | Private dashboard, overview PDF, detailed report PDF and private `RELEASE-HANDOFF.pdf` | Record the actual outcome, checks, gaps and acceptance. Verify any separately authorized delivery at its agreed destination. |
 
-Use [Phase 1 intake](../templates/START-STYLE-REVIEW.md), [Phase 2 audit](../templates/START-PAGE-AUDIT.md), [Phase 3 implementation](../templates/START-IMPLEMENTATION.md) and [Phase 4 release](../templates/START-RELEASE.md). Populate project paths, exact style version, scope and approval decisions. An incomplete selection makes the next prompt a draft. A simulated example is never owner approval for a real application.
+Use [Phase 1 intake](../templates/START-STYLE-REVIEW.md), [Phase 2 audit](../templates/START-PAGE-AUDIT.md), [Phase 3 implementation](../templates/START-IMPLEMENTATION.md) and the private [release draft](../templates/START-RELEASE.md). Never use that draft as the V12 Phase 4 handoff. Populate project paths, exact style version, scope and approval decisions. An incomplete selection makes the next prompt a draft. A simulated example is never owner approval for a real application.
 
 Apply the [assistant compatibility guidance](assistant-compatibility.md) when loading the skill or transferring work. New handoffs use `AI-*`; legacy `CODEX-*` equivalents remain valid. The selected stylesheet, rule IDs, approvals and evidence remain the same whichever assistant continues the phase.
 
@@ -41,13 +45,13 @@ Use the [component and formatting standard](component-standard.md) for the appro
 
 ## Verify during page iteration
 
-After Phase 1 approval, [Verify mode](verify.md) checks one edited page against that frozen style version without repeating style discovery or requiring a completed Phase 2 audit. Invoke `$web-style-system verify the page I just updated` in Codex, or the equivalent native/manual request in another assistant. Use [VERIFY-PAGE.md](../templates/VERIFY-PAGE.md) when explicit paths and capture conditions are useful. This is a focused loop within the existing workflow, not a fifth phase.
+After Phase 1 approval, [Verify mode](verify.md) checks one edited page against that frozen style version without repeating style discovery or requiring a completed Phase 2 audit. Invoke `$web-style-system verify the page I just updated` in Codex, or the equivalent native/manual request in another assistant. Use [VERIFY-PAGE.md](../templates/VERIFY-PAGE.md) when explicit paths and capture conditions are useful. This focused check leaves the current phase unchanged. It cannot complete independent cross-validation.
 
 Default verification is read-only and supplies `PAGE-VERIFICATION.md`/PDF, `page-verification.json`, paired reference/actual evidence and a scoped `AI-FIX-PROMPT.md` for confirmed adjustments. Authorized `verify and fix` corrections follow apply.md and rerun the scoped checks. Missing approvals or evidence remain unverified; results do not replace full-page audit coverage, owner acceptance or release authorization.
 
 <a id="part-1--define-and-demonstrate"></a>
 
-## Phase 1 — Define and demonstrate
+## Phase 1 — Define Visual Standards
 
 Derive the site standard from its preexisting branding, real components and current scoped approved references. Use saved observations where their scope/date remain suitable. Resolve conflicting observations as proposed role rules; do not treat the most common current value as approval.
 
@@ -76,7 +80,7 @@ If the user names BuildWebApps or BuildiOSApps, record availability and exactly 
 
 <a id="part-2--audit-pages-against-the-chosen-version"></a>
 
-## Phase 2 — Audit pages against the chosen version
+## Phase 2 — Audit Application
 
 Read the [full page-audit procedure](page-audit.md). Bind the run to the selected style-pack version, stylesheet/rule identifiers and per-rule acceptance. Keep the audit separate from the style definition. If some comparison rules remain proposed, label their findings provisional; acceptance of Phase 1 does not silently approve open fit/layout decisions.
 
@@ -96,7 +100,7 @@ Update only the private review index. Follow the [Phase 2 owner review](phase2-s
 
 <a id="part-3--plan-validate-impact-and-update"></a>
 
-## Phase 3 — Plan, validate impact and update
+## Phase 3 — Implement and Verify
 
 Build the implementation plan from the approved style version and affected-page inventory. State scope, rule IDs, page/component batches, dependency order, shared consumers, workflow-preservation checks, local functional/visual regression checks, acceptance criteria, rollback approach and tracking updates.
 
@@ -104,15 +108,27 @@ Use the existing authorized checkout. Follow the [Phase 3 procedure](phase3-summ
 
 Implement authorized presentation changes in manageable batches, reusing real components and accepted tokens/classes. Apply geometry only for named approved component-alignment rules; format-only work keeps it locked. Preserve routes, labels, fields, validation, permissions, task order, logic and data. Test shared consumers locally, compare actual application output against accepted references and fix observable mismatches. Keep exact role sizes, semantic usage, readable fit, symmetry, verification and owner acceptance separate. Unresolved field meaning is not a failed read; retain known counts, withheld uncertainty and genuine retry/refresh recovery.
 
-Use the [implementation evidence procedure](implementation-evidence.md) for actual source, test output, security checks, comparisons and specialist reviews. Compare each approved full page with a new local capture under the same conditions. Measure actual changes against the original inventory separately. Keep the report, ledger and release draft private. Correct discrepancies and repeat affected checks. Show selected approved and implemented pairs and ask for local acceptance. Explain Phase 4 immediately on acceptance.
+Use the [implementation evidence procedure](implementation-evidence.md) for actual source, test output, security checks, comparisons and specialist reviews. Compare each approved full page with a new local capture under the same conditions. Measure actual changes against the original inventory separately. Keep the report, ledger and release draft private. Correct discrepancies and repeat affected checks. Show selected approved and implemented pairs and ask for local acceptance. On acceptance, follow the [next action](owner-flow.md#start-or-return) for this checkpoint.
 
 Branch creation, application edits, commit, push, Actions and deployment are separate authorizations. Do not infer any of them from completion of a style document, audit, plan or test run. Apply the project's release rules.
+
+## Independent Cross-Validation
+
+V12 Phase 4 starts after local acceptance for the tested work. Read the checkpoint and relay the pending-check notice once. The independent check is under development. Leave the review here with its acceptance, source, evidence and gaps intact. Do not start protection, request release, record a simulated outcome or create a new review to get past this step. A lack of tooling or a change of assistant leaves the hold in place.
+
+For example, “I saved your approval. The changes are still on your computer. They need a separate visual check before release. That check isn’t available yet. You don’t need to do anything.”
+
+## Learn from a missed issue
+
+Record the affected view, state, object and rule with the actual comparison and the earlier check that missed it. Explain the cause if known. Keep an unknown cause open. Search the authorized scope for other uses of the same component, rule and layout, including different widths and states. Record matches and gaps. Add a regression check within the permitted scope, or record what it should test and why it is pending. Verify corrections against the original case and related uses. Keep the project’s choices and exceptions private to that project. A general improvement needs a reusable check with fictional data and separate permission to change the skill.
 
 <a id="part-4--authorize-deliver-and-report"></a>
 
 <a id="phase-4--authorize-deliver-and-report"></a>
 
-## Phase 4 — Protect the design and report results
+## Release and Protect
+
+Use Phase 5 in V12 only after verified independent validation. The current foundation keeps this step closed. Earlier checkpoints use Phase 4 under their original rules.
 
 Start [design protection](phase4-protection.md) from the accepted version. Show the verified private dashboard. Get permission for instruction changes and preserve opt-outs. Refresh the dashboard after checks.
 
@@ -124,7 +140,7 @@ For every outcome, automatically give the [owner summary](../templates/FINAL-RES
 
 ## Document boundaries
 
-The style standard owns visual rules/version; the audit owns where they differ; implementation owns authorized changes and verification; release owns delivery evidence. Link by version and rule/finding ID rather than copying competing rules. A changed standard can invalidate audit recommendations and requires an explicit impact review. Each PDF stands alone for its human reader: status/purpose, governing version, illustrated pages/objects, usage, exact decisions, coverage and next step.
+The style standard owns visual rules/version; the audit owns where they differ; implementation owns authorized changes and local verification. V12 records independent evidence separately. Release owns delivery evidence. Link by version and rule/finding ID rather than copying competing rules. A changed standard can invalidate audit recommendations and requires an explicit impact review. Each PDF stands alone for its human reader: status/purpose, governing version, illustrated pages/objects, usage, exact decisions, coverage and next step.
 
 ## Storage and versioning
 

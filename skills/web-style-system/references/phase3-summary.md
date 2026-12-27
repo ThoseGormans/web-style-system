@@ -74,16 +74,16 @@ Record a direct “Approved”, “Yes” or the copied acceptance prompt for th
 This accepts the local result only. A clarification, prompt file or passing test cannot approve the result.
 When prior owner acceptance already covers the exact source and scope, preserve it.
 
-**Immediately** run `python scripts/guided.py owner STATE` and relay the Phase 4 explanation and filled prompt in the same response.
-Include the verified private dashboard link from the handoff. Follow [Phase 4 startup](phase4-protection.md) for instruction decisions.
-Never stop at an acknowledgment. Phase 4 checks the accepted version and scope, delivers only with separate permission and verifies the result.
-Use a preparation-only prompt if the destination, access or release rules limit delivery.
-Bind the agreed review address and required checks as described in [release.md](release.md) before seeking acceptance.
+Before seeking acceptance, bind the agreed review address and required checks when known as described in [release.md](release.md). On acceptance, run `python scripts/guided.py owner STATE` immediately. Relay only the new message for the saved workflow.
+
+- V12 enters [Independent Cross-Validation](workflow.md#independent-cross-validation). Explain the hold once. Keep the release draft private.
+- Earlier reviews keep the Phase 4 release invitation. Include the verified private dashboard link and the exact prompt. Use preparation only if the destination, access or release rules limit delivery. Follow [protection startup](phase4-protection.md) for instruction decisions.
+
 Never treat Phase 3 approval as release authority. Follow the [release procedure](release.md) only within separate permission.
 
 For standalone work, apply the same checks and owner experience to the verified exported approvals.
 Use `verify-standalone` to check the package. Keep its technical output private. Never manufacture a checkpoint approval.
-Fill the next prompt from the actual result and named testing environment. Never expose placeholders or guess a destination.
+A standalone review cannot bypass the V12 hold. Fill any eligible release prompt from the actual result and named testing environment. Never expose placeholders or guess a destination.
 
 ## Internal measures
 

@@ -19,6 +19,7 @@ class GuidedFlow(unittest.TestCase):
         self.addCleanup(f.doCleanups)
         if new:
             f.path = f.root / "private" / "run.json"
+            fixtures.historical_checkpoint(f.path, f.root, "Fictional owner", simple=True)
             guided.start(f.path, f.root, "Fictional owner")
         self.f = f
         return f

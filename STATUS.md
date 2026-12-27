@@ -1,5 +1,9 @@
 # Web Style System development status
 
+## V12 on develop
+
+Follow [implementation progress](V12-PROGRESS.md) for the six development phases. [New reviews](skills/web-style-system/references/owner-flow.md) use five owner phases. Independent checking is still under development and release stays blocked for those reviews.
+
 ## Available on main
 
 The [four-phase review](docs/README.md) includes a visual design guide, individual object tracking and automatic final results. [Try the Cedar Studio examples](README.md#see-what-you-get) or [install from main](docs/INSTALLATION.md).

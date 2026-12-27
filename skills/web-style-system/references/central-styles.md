@@ -170,7 +170,7 @@ Keep any unresolved or partial result visible.
 
 ## Continuous checks and limits
 
-At the accepted Phase 4 handoff, start [design protection](phase4-protection.md).
+At the authorized release handoff, start [design protection](phase4-protection.md).
 Show the owner any existing style instruction that could override the shared definition.
 Ask before replacing it. Keep declined and deferred rules unchanged. Preserve earlier design decisions.
 After each authorized change, [compare the affected views](visual-mismatch.md), including report and email previews.

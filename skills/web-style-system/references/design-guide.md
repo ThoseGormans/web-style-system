@@ -53,4 +53,4 @@ For Phase 3 compare every approved page, including outputs, with an independent 
 
 Each measurement follows the existing implementation evidence contract. Bind the actual image to the current source checkpoint, exact context, viewport, scroll and full imageBounds at rasterScale 1. Attach its project-relative path to visualEvidence. Inspect pixels and operations. Only genuine browser-rendering or dynamic-data variations may have a corresponding `reason` and plain-language `differences`. Correct other differences and recapture. Never reuse a Phase 1 file as a local implementation. Report blockers if a required view cannot be verified.
 
-Show approved and implemented pages together during local review. At Phase 4 include representative pairs by device in [Final results](final-results.md), separately from original versus updated comparisons. Keep the source history private and intact.
+Show approved and implemented pages together during local review. At release include representative pairs by device in [Final results](final-results.md), separately from original versus updated comparisons. Keep the source history private and intact.

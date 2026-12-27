@@ -13,6 +13,8 @@ If you ask how it works, the assistant only explains the process.
 
 ## What you will see
 
+These steps cover the published version. [V12 in development](README.md) keeps your earlier reviews as they are. New V12 reviews save your local approval and wait for a separate visual check. Release stays on hold.
+
 1. **[Choose your design](process/01-define.md).** Compare your pages in the HTML guide or PDF. Approve the whole design or ask for changes.
 2. **[Review the audit](process/02-audit.md).** Get one summary of differences and gaps. Your app stays unchanged. Choose which fixes to make.
 3. **[Compare the results](process/03-implement.md).** See the approved design beside the local changes. Accept them or ask for a correction.

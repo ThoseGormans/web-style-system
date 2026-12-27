@@ -25,15 +25,13 @@ A delivery updates the revision. Preserve the exact question, answer and message
 
 Use an ignored private path for `STATE`.
 Run `python -B scripts/guided.py start STATE --root PROJECT --owner NAME`.
-This creates a new review or opens a matching checkpoint without changing earlier approvals.
+This opens a matching checkpoint without changing earlier approvals. Use a new path only for a new review. Check the [workflow version](v12-foundation.md) before interpreting a phase number.
 
 Use `python -B scripts/guided.py next STATE` on each later turn.
 Follow the [next action](owner-flow.md#start-or-return) and respect active operations or stops.
 Use `python -B scripts/guided.py status STATE` for private details.
 
-The short view shows Phase 4 at the accepted handoff.
-Older records keep their Phase 3 number and original handoff step internally.
-The original `init` command still supports earlier workflows.
+New `start` and `init` records use V12. Phase 4 is the pending independent check. In legacy reviews the short view shows Phase 4 at the accepted release handoff. These records keep their Phase 3 number and original handoff step internally.
 
 Initialize the worksheet with the [Phase 1 project startup command](phase-one-source-and-visual.md#build-and-check-the-worksheet) and add `--guided`.
 Give each version its own manifest, pack folder and PDF inspection folder.
@@ -78,7 +76,7 @@ Use the real reply and a unique conversation reference (a local turn number is s
 | `ask` / `clarify` | In Phase 3 group all open factual questions once. Show the review. Record one `reply` with its `messageRef`. No change in authority. |
 | `finish` | Bind the entire inspected Phase 3 `bundle`. Resolve recoverable failures internally. Show the verified local result once at `implementation-review`. |
 | `correct` | Record the actual correction request in `reply` and `messageRef`. Supply only the requested approved `ids`. Use a fresh report and verify the complete selection. |
-| `accept` | Bind the actual `reply` and unique `messageRef` to the displayed local result. Immediately show the Phase 4 explanation and prompt. |
+| `accept` | Bind the actual `reply` and unique `messageRef` to the displayed local result. Show the next owner message once. V12 enters independent cross-validation. |
 | `recheck` | Supply a `reason` to repeat incomplete or stale verification within the approved scope. |
 
 ## Resume an earlier review
@@ -99,8 +97,8 @@ If current checks reject an earlier record, present a fresh version. This includ
 
 The checkpoint keeps earlier PDF receipts in `previousReports`. An explicit stop prevents rechecking. While stopped, status reads the saved checkpoint without launching verification. On resume, status checks the frozen approvals, active files and recorded source inputs. Changed evidence suppresses the question.
 
-`qa.reportComplete` records report completion. `qa.eligible` requires local acceptance and matching verification evidence.
-The saved `deployment-question` step is an invitation for a separate decision. It grants no permission.
+`qa.reportComplete` records report completion. `qa.eligible` requires local acceptance and matching verification evidence. Neither establishes independent cross-validation or authorizes delivery.
+A legacy `deployment-question` step is an invitation for a separate decision. It grants no permission.
 A previous approval remains valid only for the same tested result and scope. Keep earlier evidence when corrections reopen verification.
 
 ## Bind the artifacts
@@ -111,7 +109,7 @@ All paths below are project-relative. Bind only finished artifacts. Keep full ve
 | --- | --- | --- |
 | 1 | `manifest`, versioned `folder`, `inspection` and `guideInspection` for the visual guide | After combined approval run `python scripts/guided_packages.py seed STATE --phase 2 --out FRESH.json`. Use its frozen style and references, consume its audit prompt, and reconcile its newly uninspected inventory. |
 | 2 | `version`, `folder`, `inspection`, with a saved `plan` only for older reconciled packages | After explicit authorization, the helper stores the plan separately. The plan JSON has the same `version` and a `fixes` array with `id`, `scope`, `correction`, `verification`. Put any project-required ordered roles in `specialistSequence`. After combined approval, seed with `--phase 3`; use only the returned selected fixes and scopes. |
-| 3 | `version`, `folder`, `inspection`, `ledger`, `sourceCheckpoint`, `testResults`, `environment`, `releaseScope`, and the `testEvidence` and `visualEvidence` path lists | Record every selected finding in the ledger's `findings` array. For verified fixes link actual tests and comparisons, and give the reason for every unresolved status. Keep the detailed records private. Show the local comparison, get acceptance and then explain the separate Phase 4 request. |
+| 3 | `version`, `folder`, `inspection`, `ledger`, `sourceCheckpoint`, `testResults`, `environment`, `releaseScope`, and the `testEvidence` and `visualEvidence` path lists | Record every selected finding in the ledger's `findings` array. For verified fixes link actual tests and comparisons, and give the reason for every unresolved status. Keep the detailed records private. Show the local comparison, get acceptance and then explain the recorded next step. |
 
 In Phase 2 copy the seed's `style` into the audit record. In `inventoryReconciliation` map each inherited condition `id` to current `checkIds`; include a specific reason for empty or changed mappings. Keep new routes in the current inventory. Use the [page audit reference](page-audit.md) for findings and comparison metadata. In Phases 2 and 3 render the completed human PDF using `python scripts/guided_packages.py render-inspection PDF --out FRESH_DIR`. Inspect each resulting image, record the actual checks and reviewer in `inspection.json`, and correct and rebuild if necessary. To carry over identical pages, supply both `--previous-pdf` and `--previous-inspection`. Check every pending raster at readable scale. File identity supports the reviewer’s judgment about what is visible.
 
@@ -119,7 +117,7 @@ Apply both the individual choice's scope and the final approval's scope. If a ch
 
 For a Phase 2 finding, use `comparison.reference` and `comparison.current` for image paths relative to the audit record, list both in the finding's evidence and supply `comparison.context` from the matching approved specimen in the seed. Record the actual capture conditions. Explain a legitimate difference with `differences`. If either image or a comparable state is unavailable, use `{"comparison":{"gap":"<specific reason>"}}` and keep the missing check unverified.
 
-For Phase 3, use the [implementation evidence reference](implementation-evidence.md) to capture the final source, link current selectors and test real control states. Run the prepare step before authoring the report. Use its counts and artifact identities in the PDF and release handoff. Check separate release authority for this exact version, scope and environment. Ask only if missing.
+For Phase 3, use the [implementation evidence reference](implementation-evidence.md) to capture the final source, link current selectors and test real control states. Run the prepare step before authoring the report. Use its counts and artifact identities in the PDF and release handoff. Keep the release draft private. Ask for separate permission for this exact version, scope and environment only at an eligible release handoff.
 
 ## Recover the next action
 
@@ -135,11 +133,21 @@ Follow the [owner handoff](../templates/PHASE-COMPLETION.md) for each phase. Pha
 Use the combined Phase 2 or Phase 3 message without additional prompts. Confirm current permissions and evidence privately.
 A stop overrides the card. Restore stale evidence before relying on a decision. Standalone work follows the same owner experience.
 
-## Phase 4 result
+## V12 Phase 4
+
+The [V12 record guide](v12-foundation.md) defines the measurement, missed issue, regression and independent observation events. They change no approval or permission.
+
+After acceptance, read `next` and relay the pending-check message with `owner` once. The `cross-validation` step cannot authorize protection or delivery. See [Independent Cross-Validation](workflow.md#independent-cross-validation). Never submit release events, infer a pass or replace the checkpoint to continue.
+
+<a id="phase-4-result"></a>
+
+## Release and Protect
+
+V12 reserves Phase 5 for this work. Only earlier four-phase checkpoints can use the following release events in this version.
 
 Before Phase 3 acceptance, bind the [destination and required checks](release.md#private-verification-record) when known.
-After Phase 3 acceptance, follow the separate [release procedure](release.md). Record the actual Phase 4 outcome with a project-relative PDF.
-Use [Phase 4 startup and instruction decisions](phase4-protection.md) before delivery.
+After legacy Phase 3 acceptance, follow the separate [release procedure](release.md). Record the actual outcome with a project-relative PDF.
+Use [protection startup and instruction decisions](phase4-protection.md) before delivery.
 Record the matching `reply` and a unique `messageRef` in `start-phase4`. Use `protect` for separate instruction decisions.
 Use the [grouped comparison](owner-flow.md#review-instruction-conflicts-once) only for open rules.
 An empty `ownerReply` means the instructions need no new decision.
@@ -180,7 +188,7 @@ For `approve-guide`, let the helper derive the reviewed conditions. Never add ID
 
 Use this queue only for requested adjustments or individual review after showing the complete guide.
 
-Use `decisionQueue.summary`, `display` and `comparisonBatches` after each answer or resume. The new checkpoint uses reviewVersion 3. Older checkpoints retain their pace and historical evidence. Use a fresh version for renewed discovery. Do not rewrite approved artifacts. Group equivalent members before allocating stable IDs. Reconcile [occurrences](phase1-bulk.md) first.
+Use `decisionQueue.summary`, `display` and `comparisonBatches` after each answer or resume. The Phase 1 decision queue uses reviewVersion 3. This is separate from the workflow version. Older checkpoints retain their pace and historical evidence. Use a fresh version for renewed discovery. Do not rewrite approved artifacts. Group equivalent members before allocating stable IDs. Reconcile [occurrences](phase1-bulk.md) first.
 
 - Defaults are 100 decisions and 25 changed pages per set. For “12 at a time” record review-format with format batch and the original reply and messageRef. “8 pages” changes only comparison size. “One” sets single. A pace request is never approval.
 - Show only ready independent decisions. Use show for one, show-batch for several. Offer “Next” explicitly for the displayed choices only, setting nextMeansApprove on the show event, never on individual cards in a batch. If visuals fail, repair them before acceptance.

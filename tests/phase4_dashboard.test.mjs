@@ -38,6 +38,10 @@ test('the first view shows real scope, opt-outs and gaps without invented succes
   assert.match(render({...phase4,instructions:{status:'held',counts:{kept:1,installed:0,files:1,pending:0,deferred:0,replaced:0}}}).text,/kept 1/i);
   assert.match(render({...phase4,delivery:{result:'alert',customer:'changed'}}).text,/customer site changed/i);
 });
+test('the release banner retains the original phase in historical dashboards',()=>{
+  assert.match(render(phase4).text,/Phase 4 · Private dashboard/);
+  assert.match(render({...phase4,workflowVersion:12,releasePhase:5}).text,/Phase 5 · Private dashboard/);
+});
 test('show measured values, affected page and real evidence together on the overview',()=>{
   const root='runs/'+run+'/';
   const check={status:'Adjust',page:'Orders',rule:'heading',measured:true,component:'Table heading',

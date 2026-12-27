@@ -1,6 +1,6 @@
 # Optional enterprise review
 
-Use only an explicitly selected private [V9 registry](portfolio.md). Never discover neighboring checkouts, copy another application's decisions, change Verify preferences or install a service. The existing package commands and all four phases remain available without enrollment.
+Use only an explicitly selected private [V9 registry](portfolio.md). Never discover neighboring checkouts, copy another application's decisions, change Verify preferences or install a service. Enrollment is optional throughout the [owner workflow](owner-flow.md).
 
 ## Define
 

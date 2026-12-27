@@ -1,8 +1,9 @@
-"""Connect the private Phase 4 handoff to the existing read-only Verify dashboard."""
+"""Connect release handoffs to Verify. Keep legacy filenames and projection keys stable."""
 from datetime import datetime
 import json
 import subprocess
 
+import owner_workflow
 import phase3_review
 import phase4_review
 import phase4_protection
@@ -24,13 +25,20 @@ UNAVAILABLE = dict(available=False, reason="Check private dashboard storage and 
 def identity(state):
     report = state["final"]
     desc = report["descriptor"]
-    return digest([state["approvals"]["1"]["bundle"]["version"], report["sourceSha256"],
-                   desc["environment"], desc.get("reviewUrl"), desc["releaseScope"], state["approvals"]["2"]["ids"]])
+    fields = [state["approvals"]["1"]["bundle"]["version"], report["sourceSha256"],
+              desc["environment"], desc.get("reviewUrl"), desc["releaseScope"], state["approvals"]["2"]["ids"]]
+    version = owner_workflow.version(state)
+    if version == owner_workflow.CURRENT:
+        fields.append(version)
+    return digest(fields)
 
 
 def checkpoint(state):
     # Display acknowledgements and steering notes do not change the observed result.
-    fields = [phase3_review.candidate(state), state.get("releaseReport"), state.get("protection"), state.get("phase4Grant")]
+    fields = [phase3_review.candidate(state), state.get("releaseReport"), state.get("protection"),
+              state.get(owner_workflow.grant_key(state))]
+    if owner_workflow.version(state) == owner_workflow.CURRENT:
+        fields.extend([state.get("crossValidation"), state.get("handoffContext")])
     if state.get("tracking"):
         fields.append(state["tracking"])
     return digest(fields)
@@ -47,6 +55,7 @@ def refresh(path, state, root):
     """Register a set once, then rebuild with the same lock and receipts as an edit."""
     import guided
     from verify_dashboard import render
+    owner_workflow.require_release(state)
     require(path.absolute().is_relative_to(root) and path.resolve() == path.absolute(),
             "Keep the guided record inside the project.")
     relative = path.absolute().relative_to(root).as_posix()
@@ -55,7 +64,7 @@ def refresh(path, state, root):
         source = local(root, relative, must_exist=True)
         require(guided.load(source) == state and not state["stopped"] and not state["operations"]
                 and state["step"] in ("deployment-question", "release-recorded") and phase3_review.accepted(state),
-                "Refresh only the accepted Phase 4 handoff.")
+                "Refresh only the accepted release handoff.")
         index_file = local(home, INDEX)
         if index_file.exists():
             index = read_index(home)
@@ -94,6 +103,7 @@ def published(home, data):
 def available(root, state):
     """Only advertise a matching, intact local pair for this exact result."""
     try:
+        owner_workflow.require_release(state)
         home = local(root, PRIVATE)
         receipt = load(local(home, PUBLISHED))
         index = read_index(home)
@@ -120,6 +130,7 @@ def empty(home):
 
 def delivery(root, state):
     import guided
+    owner_workflow.require_release(state)
     result = dict(result="unverified", approvedChanges=len(state["approvals"]["2"]["ids"]),
                   available=None, open=None, ownerPending=None, customer="unknown")
     try:
@@ -128,10 +139,11 @@ def delivery(root, state):
             guided.verify_frozen(root, approval)
         guided.verify_evidence(root, state["final"])
         if state["step"] == "deployment-question":
-            if state.get("phase4Grant"):
+            grant = state.get(owner_workflow.grant_key(state))
+            if grant:
                 body, _ = phase3_review.handoff(state)
                 require(phase3_review.release_allowed(state) and
-                        state["phase4Grant"]["view"] == guided.delivery_id(state, body) == state["deliveredView"],
+                        grant["view"] == guided.delivery_id(state, body) == state["deliveredView"],
                         "Confirm the release scope before reporting authorization.")
                 return dict(result, result="authorized")
             return dict(result, result="prepared")
@@ -251,11 +263,16 @@ def snapshot(home, data):
     report = None
     review = None
     worksheet_hash = None
+    objects = {}
     try:
         state = guided.load(local(root, entry["checkpoint"], must_exist=True))
         require(guided.project(state, local(root, entry["checkpoint"])) == root and
                 identity(state) == index["active"] and checkpoint(state) == entry["result"],
                 "The monitored change set has changed.")
+        owner_workflow.require_release(state)
+        version = owner_workflow.version(state)
+        if version == owner_workflow.CURRENT:
+            objects.update(workflowVersion=version, releasePhase=owner_workflow.release_phase(state))
         review = state["final"]["coverage"].get("objectReview")
         if review is not None:
             original = guided.verify_frozen(root, state["approvals"]["1"])
@@ -279,7 +296,6 @@ def snapshot(home, data):
         from verify_review import surface_summary
         outputs = [r for r in surface_summary(home) if r["at"] is None or datetime.fromisoformat(r["at"]) >= since]
     metrics = executive(edits, data)
-    objects = {}
     if report:
         objects["finalResults"] = report
     if review is not None:

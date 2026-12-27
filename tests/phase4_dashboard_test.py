@@ -73,6 +73,26 @@ class Dashboard(unittest.TestCase):
             self.assertEqual(info["startedAt"],initial["startedAt"])
         self.assertEqual(sum(r["event"]["type"]=="release-report" for r in f.state()["journal"]),1)
 
+    def test_v12_cannot_reuse_an_accepted_legacy_handoff_or_publish_a_forged_pass(self):
+        import owner_workflow
+        import verify_phase4
+        f = self.start()
+        previous = self.file.read_bytes()
+        state = f.state()
+        original = verify_phase4.identity(state)
+        owner_workflow.initialize(state)
+        state.update(phase=4, crossValidation={"status":"pending"})
+        pending = verify_phase4.checkpoint(state)
+        state.update(phase=5, crossValidation={"status":"passed"})
+        self.assertNotEqual(verify_phase4.checkpoint(state), pending)
+        self.assertNotEqual(verify_phase4.identity(state), original)
+        self.assertFalse(verify_phase4.available(f.root, state)["available"])
+        with self.assertRaisesRegex(ValueError, "Independent"):
+            verify_phase4.delivery(f.root, state)
+        with self.assertRaisesRegex(ValueError, "Independent"):
+            verify_phase4.refresh(f.path, state, f.root)
+        self.assertEqual(self.file.read_bytes(), previous)
+
     def test_tampered_verification_or_dashboard_cannot_retain_current_success(self):
         f=self.start()
         self.flow.record()

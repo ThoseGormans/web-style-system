@@ -2,7 +2,7 @@
 
 ## Continuous design governance
 
-V5 adds an optional project record within the same four phases. Install or upgrade the whole skill using the existing installer, preserve the project instructions and run the existing setup with the same host, approved plan, driver and origin. Check doctor, the preference and actual client trust after an upgrade. Keep an opt-out in force. Never assume a changed hook is trusted. In an enabled verification project, with separate owner agreement to governance, run from the project root
+V5 adds an optional project record within the saved workflow. Install or upgrade the whole skill using the existing installer, preserve the project instructions and run the existing setup with the same host, approved plan, driver and origin. Check doctor, the preference and actual client trust after an upgrade. Keep an opt-out in force. Never assume a changed hook is trusted. In an enabled verification project, with separate owner agreement to governance, run from the project root
 
 ```sh
 python -B .agents/skills/web-style-system/scripts/governance_decisions.py enable
@@ -94,7 +94,7 @@ the driver uses its default browser and the ordinary window sizing procedure.
 
 ## Confirm execution
 
-Read `protection` in the local `doctor` or `self-test` result. The Phase 4 dashboard checks this status at refresh.
+Read `protection` in the local `doctor` or `self-test` result. The private dashboard checks this status at refresh.
 An opt-out takes priority. Respect the existing project settings during setup and updates.
 
 | Status | Evidence |

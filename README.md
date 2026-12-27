@@ -4,6 +4,8 @@
 
 **[Install the skill →](docs/INSTALLATION.md)** · [Watch the 60-second demo](docs/EXAMPLES.md#watch-the-process-in-60-seconds) · [Try it locally](#try-it-on-cedar-studio) · [☕ Send me a coffee or tea](#support-the-work)
 
+> **V12 development on `develop`.** New reviews retain your local approval and wait for a separate visual check before release. This check is still in development. Earlier reviews, the published instructions below and the Cedar Studio examples keep their four phases. [Five owner phases](skills/web-style-system/references/owner-flow.md) · [Six implementation phases](V12-PROGRESS.md)
+
 ## See what you get
 
 Explore **Cedar Studio**, a fictional project management app. Compare designs before you approve them, then see which of 61 changes passed review across five pages.

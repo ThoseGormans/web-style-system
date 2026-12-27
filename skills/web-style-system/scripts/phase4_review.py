@@ -1,6 +1,7 @@
 """Verify private destination observations and describe only what the owner can see."""
 
 import re
+import owner_workflow as workflow
 
 from implementation_evidence import checked_file, require
 from phase3_review import name, release_allowed
@@ -82,6 +83,7 @@ def observations(root, state):
 
 
 def attach(root, state, path):
+    workflow.require_release(state)
     receipt = state["releaseReport"]
     file = safe_local_path(root, path, {".json"})
     receipt["verification"] = dict(path=path, sha256=file_hash(file))
@@ -98,6 +100,7 @@ def changes(state):
 
 
 def outcome(root, state):
+    workflow.require_release(state)
     receipt = state["releaseReport"]
     if receipt["outcome"] in OTHER:
         return False, OTHER[receipt["outcome"]]

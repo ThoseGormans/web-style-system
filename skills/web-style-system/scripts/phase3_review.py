@@ -1,4 +1,4 @@
-"""Private Phase 3 evidence, a short owner review and a separate Phase 4 invitation."""
+"""Private Phase 3 evidence, local acceptance and the separate release invitation."""
 
 from html import escape
 from pathlib import Path
@@ -8,6 +8,7 @@ from urllib.parse import quote
 from implementation_evidence import checked_file, require
 from phase2_review import digest, plain
 from worksheet_io import read_json
+import owner_workflow as workflow
 
 ACCEPT = "I approve the Phase 3 result. Explain Phase 4 and wait for my separate permission."
 RECHECK = ("Resume the outstanding local checks. Correct only approved items and retest them. "
@@ -21,6 +22,11 @@ def prompt(words):
 
 
 def candidate(state):
+    if workflow.version(state) == workflow.CURRENT and state["phase"] >= 3:
+        # Local acceptance covers the reviewed work. Later restrictions can only tighten
+        # permissions and are checked live, independently of this visual decision.
+        return digest([workflow.CURRENT, state["owner"], state["approvals"], state["final"],
+                       state.get("correctionIds")])
     return digest([state["owner"], state["approvals"], state["final"], state.get("correctionIds"),
                    state.get("handoffContext"), state.get("discovery", {}).get("auditOnly")])
 
@@ -28,6 +34,16 @@ def candidate(state):
 def accepted(state):
     report = state["final"]
     saved = state.get("acceptedImplementation")
+    if workflow.version(state) == workflow.CURRENT and "acceptedImplementation" in state:
+        return (isinstance(saved, dict) and saved.get("candidate") == candidate(state)
+                and saved.get("status") == "accepted" and saved.get("by") == state["owner"]
+                and saved.get("sourceSha256") == report.get("sourceSha256")
+                and saved.get("scope") == report["descriptor"]["releaseScope"]
+                and saved.get("version") == report["version"]
+                and all(isinstance(saved.get(k), str) and saved[k].strip() for k in ("sourceSha256", "at", "messageRef"))
+                and any(r["phase"] == 3 and r["event"]["type"] == "accept"
+                        and r["event"]["messageRef"] == saved["messageRef"]
+                        and r["event"]["reply"].strip() == saved.get("reply") for r in state["journal"]))
     if saved:
         return saved["candidate"] == candidate(state)
     # Prior named acceptance is reusable only for its exact verified source and scope.
@@ -144,7 +160,7 @@ def object_summary(review):
 
 def summary(root, state, blockers):
     report = state["final"]
-    simple = state.get("plainReview")
+    simple = state.get("plainReview") or workflow.version(state) == workflow.CURRENT
     correction = state.get("correctionIds")
     ids = correction or state["approvals"]["2"]["ids"]
     rows = report["items"]
@@ -236,10 +252,14 @@ def summary(root, state, blockers):
         concerns = "Some views were unavailable during the audit. This review covers only the approved changes."
     if simple:
         concerns = concerns.replace("views were unavailable during the audit", "screens were unavailable in Phase 2")
+        following = ("Your changes will stay private while they wait for an independent check. "
+                     "This version can’t finish that check yet."
+                     if workflow.version(state) == workflow.CURRENT else
+                     "If you approve, I’ll explain how you can try the updates. I’ll ask before sharing them.")
         lines.extend(["", "**Concerns** — " + concerns, "",
                       "**Next** — Compare the corrections above." if correction else "**Next** — Compare the pictures above.",
-                      "If you approve, I’ll explain how you can try the updates. I’ll ask before sharing them."])
-        reply = "I accept the Phase 3 result." if state.get("ownerFlow") else ACCEPT
+                      following])
+        reply = "I accept the Phase 3 result." if state.get("ownerFlow") or workflow.version(state) == workflow.CURRENT else ACCEPT
         return "\n".join(lines) + prompt(reply), reply
     lines.extend(["", "**Concerns** — " + concerns,
                   "", "**Next** — Review these corrections." if correction else "**Next** — Review the local result.",
@@ -248,6 +268,8 @@ def summary(root, state, blockers):
 
 
 def release_allowed(state):
+    if not workflow.release_ready(state):
+        return False
     report = state["final"]
     desc = report["descriptor"]
     env = desc["environment"]
@@ -265,11 +287,13 @@ def release_allowed(state):
 
 
 def handoff(state):
+    workflow.require_release(state)
+    number = workflow.release_phase(state)
     report = state["final"]
     desc = report["descriptor"]
-    if state.get("plainReview"):
-        intro = ("**Phase 3 approved.** Your changes are still in the working copy.\n\n"
-                 "**Next — Phase 4** lets you try the updates. I’ll check that the right changes appear there.")
+    if state.get("plainReview") or workflow.version(state) == workflow.CURRENT:
+        intro = (f"**Phase {number - 1} approved.** Your changes are still in the working copy.\n\n"
+                 f"**Next — Phase {number}** lets you try the updates. I’ll check that the right changes appear there.")
         offer = state.get("protectionOffer", {})
         if offer:
             intro += "\n\nThe private dashboard tracks changes to pages, reports, PDFs and emails."
@@ -285,9 +309,9 @@ def handoff(state):
             protection = " Add the listed design instructions."
         if not release_allowed(state):
             if state.get("ownerFlow"):
-                request = "I approve Phase 4 preparation only." + protection
+                request = f"I approve Phase {number} preparation only." + protection
                 return intro + "\n\nI can only prepare this step. All changes stay private." + prompt(request), request
-            request = ("I approve Phase 4 preparation only. Check what remains and explain it to me. "
+            request = (f"I approve Phase {number} preparation only. Check what remains and explain it to me. "
                        "Keep all changes private.") + protection
             return intro + "\n\nFor now, I can only prepare for this step." + prompt(request), request
         version = report["version"]
@@ -297,9 +321,9 @@ def handoff(state):
         if state.get("ownerFlow"):
             intro += (f"\n\nI’ll show only {desc['releaseScope']} in {destination}. "
                       "Your customer website and saved project history stay unchanged.")
-            request = f"I approve Phase 4 for {which} in this test copy only." + protection
+            request = f"I approve Phase {number} for {which} in this test copy only." + protection
             return intro + prompt(request), request
-        request = (f"I approve Phase 4 for {which}. Show only these changes in {destination}. "
+        request = (f"I approve Phase {number} for {which}. Show only these changes in {destination}. "
                    f"Approved changes — {desc['releaseScope']}. Check the result and tell me about any problems. "
                    "Keep my customer website and saved project history unchanged.") + protection
         return intro + prompt(request), request

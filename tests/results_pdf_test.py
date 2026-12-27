@@ -54,6 +54,18 @@ def contents(reader):
 
 @unittest.skipUnless(PDF_DEPS, "Optional ReportLab, Pillow and pypdf are required.")
 class ResultsPdfTest(unittest.TestCase):
+    def test_release_duration_does_not_appear_under_independent_validation(self):
+        import owner_workflow
+        report = example_report()
+        legacy = contents(readers(report)[1])
+        self.assertIn("4. Protect and deliver", legacy)
+        self.assertNotIn("Cross-Validation", legacy)
+        report.update(workflowVersion=12, phaseLabels=owner_workflow.labels(12))
+        report["timing"].update(phase4=45, phase5=255)
+        detail = contents(readers(report)[1])
+        self.assertRegex(detail, r"4\. Independent Cross-Validation Unknown 45 sec 5\. Release and Protect .*4 min 15 sec")
+        self.assertNotIn("4. Protect and deliver", detail)
+
     def test_approved_previews_have_their_own_comparison_labels(self):
         picture = BytesIO()
         Image.new("RGB", (60, 80), "teal").save(picture, "PNG")

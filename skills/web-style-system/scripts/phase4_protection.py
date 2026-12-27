@@ -4,6 +4,7 @@ import re
 import subprocess
 
 from phase4_review import observations
+import owner_workflow as workflow
 from verify_state import HERE, require
 from worksheet_io import read_json, safe_local_path, scan_private
 
@@ -12,6 +13,8 @@ COUNTS = ("files", "installed", "pending", "replaced", "kept", "deferred")
 
 
 def allowed(root, state):
+    if not workflow.release_ready(state):
+        return False
     context = state.get("handoffContext", {})
     limits = context.get("restrictions", [])
     if (context.get("auditOnly") or state.get("discovery", {}).get("auditOnly")
@@ -26,6 +29,7 @@ def allowed(root, state):
 
 
 def inspect(root, state, action="preview", **options):
+    workflow.require_release(state)
     artifacts = state["approvals"]["1"]["bundle"]["artifacts"]
     request = dict(options, standard=artifacts["pdf"]["path"])
     if "css" in artifacts:

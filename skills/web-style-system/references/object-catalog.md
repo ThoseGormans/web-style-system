@@ -1,6 +1,6 @@
 # Object catalog and page consistency
 
-Use the catalog to record each object's role, measured variants and uses. In the [four-phase workflow](workflow.md), Phase 1 presents the design guide and shared stylesheet. Phase 2 checks the application without changing it. Phase 3 implements and tests approved changes locally. Phase 4 protects the design and [reports the outcome](final-results.md), including any separately authorized delivery. Use [consistency.md](consistency.md) for brand, table, header, footer and symmetry rules.
+Use the catalog to record each object's role, measured variants and uses. In the [owner workflow](workflow.md), Phase 1 presents the design guide and shared stylesheet. Phase 2 checks the application without changing it. Phase 3 implements and tests approved changes locally. V12 requires independent cross-validation before release. The release phase protects the design and [reports the outcome](final-results.md), including any separately authorized delivery. Use [consistency.md](consistency.md) for brand, table, header, footer and symmetry rules.
 
 ## Record every family, including unknowns
 

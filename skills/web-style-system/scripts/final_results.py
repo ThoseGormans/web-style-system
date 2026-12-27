@@ -4,6 +4,7 @@ from io import BytesIO
 import re
 
 import results_tracking
+import owner_workflow
 from phase2_review import plain
 from verify_metrics import safe
 from verify_state import PRIVATE, atomic, digest, file_hash, load, local, read_json, require, save
@@ -161,6 +162,7 @@ def _folder(key):
 
 def publish(home, state, checkpoint, delivery, protection):
     """Write the outcome once under the dashboard lock. Do not alter any approval or earlier review."""
+    owner_workflow.require_release(state)
     records = _history(home)
     previous = records.get(checkpoint)
     if previous and previous["files"]:

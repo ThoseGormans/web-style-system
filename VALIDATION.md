@@ -1,6 +1,6 @@
 # Package validation
 
-For current instructions, see the [four phases](docs/README.md) and [project status](STATUS.md). This record preserves the original test environments, results and limitations. Historical instructions and links describe those runs. GitHub security alerts may require maintainer access.
+For the development branch, see [V12 checks and gaps](V12-PROGRESS.md) and [project status](STATUS.md). This record preserves the original test environments, results and limitations. Historical instructions and links describe those runs. GitHub security alerts may require maintainer access.
 
 ## Release candidate checks
 

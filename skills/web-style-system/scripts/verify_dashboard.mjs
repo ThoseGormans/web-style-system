@@ -149,7 +149,8 @@ function nav(){
     if(data.styleHealth)classes.push('healthNav');
     document.getElementById('header').replaceChildren(div(classes.join(' '),
       h('nav','wrap row spread',button('logo',()=>go('Overview'),'Web Style System'),
-        div('menu',entries),span('eyebrow',data.phase4?'V11.3 LOCAL':data.styleHealth?'V11.2 LOCAL':hasPlatforms?'V8 LOCAL':hasUsability?'V7 LOCAL':'V6 LOCAL')),mobile));
+        div('menu',entries),span('eyebrow',data.phase4?.workflowVersion===12?'V12 LOCAL':
+          data.phase4?'V11.3 LOCAL':data.styleHealth?'V11.2 LOCAL':hasPlatforms?'V8 LOCAL':hasUsability?'V7 LOCAL':'V6 LOCAL')),mobile));
     return;
   }
   const toggle=button('mobile',()=>{menu.hidden=!menu.hidden;toggle.setAttribute('aria-expanded',String(!menu.hidden))},icon('menu',22));
@@ -683,7 +684,7 @@ function objectCoverage(review){
   return panel;
 }
 
-// Phase 4 is a projection of existing receipts. It cannot grant consent or write project files.
+// The release overview projects existing receipts and cannot grant consent or write project files.
 function designOverview(info){
   const d=info.delivery, status=info.instructions;
   const protection=info.protection||{status:'Manual',action:'Confirm the current setup.'};
@@ -711,7 +712,8 @@ function designOverview(info){
     div('',heading('Last release check'),p(labels[d.result]||labels.unverified),
       meta(count(d.approvedChanges,'approved change')+' · Open checks '+num(d.open)+
         (d.ownerPending?' · Owner review pending':'')+' · Customer impact '+(d.customer||'unknown'))));
-  const header=div('designBanner',div('wrap resultBanner',div('',span('eyebrow',data.fictional?'Phase 4 · Fictional data':'Phase 4 · Private dashboard'),
+  const phase=info.workflowVersion===12?info.releasePhase:4;
+  const header=div('designBanner',div('wrap resultBanner',div('',span('eyebrow','Phase '+phase+' · '+(data.fictional?'Fictional data':'Private dashboard')),
     h('h1','','Design changes'),p(info.edits?count(info.edits,'page edit')+' since setup · '+
       count(info.affected,'affected view')+' · '+count(info.shared,'shared change'):'No page edits recorded since setup.',
     !info.configured?' Set up a Verify plan to check pages.':''),
@@ -897,7 +899,8 @@ function resultsView(report){
       h('tbody','',surfaces.map(row=>h('tr','',h('td','',text(row.name)),h('td','',value(row.discovered)),h('td','',value(row.updated)))))),
     disclosure('Changes by area',facts(m,{pagesAffected:'Pages affected',componentsUpdated:'Shared components updated',sharedStyleUpdates:'Objects updated by shared styles',
       outputsUpdated:'Other outputs updated',accessibility:'Objects verified for accessibility improvements',responsive:'Objects verified for screen size improvements'})));
-  const phases=['Define styles','Review the app','Make changes','Protection and delivery'];
+  const phases=report.workflowVersion===12?(Array.isArray(report.phaseLabels)?report.phaseLabels.map(text):[]):
+    ['Define styles','Review the app','Make changes','Protection and delivery'];
   const phaseTimes=phases.map((_,i)=>times['phase'+(i+1)]);
   const longest=Math.max(...phaseTimes.map(s=>Number.isFinite(s)?s:0));
   const timing=panel('Elapsed time',meta('Includes time waiting for decisions and checks.'),

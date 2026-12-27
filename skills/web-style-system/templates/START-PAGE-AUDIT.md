@@ -1,6 +1,6 @@
 Use the web-style-system skill for Phase 2. Check the full application against the approved Phase 1 styles without changing it.
 
-Follow [four-phase tracking](../references/final-results.md). Preserve object identities and each affected occurrence behind one grouped decision. Record inaccessible objects and remaining gaps.
+Follow [object tracking](../references/final-results.md). Preserve object identities and each affected occurrence behind one grouped decision. Record inaccessible objects and remaining gaps.
 
 Load the complete skill using the current assistant's supported invocation or explicit file access. Follow its [assistant compatibility guidance](../references/assistant-compatibility.md), including the capability check and portable handoff rules.
 

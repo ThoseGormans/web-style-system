@@ -1,4 +1,6 @@
-# Phase 4 owner message
+# Release and Protect owner message
+
+Use this only for a permitted release outcome. A V12 review awaiting an independent check stays open.
 
 Include a link to the report's comparisons of approved pages with the local implementation. For an older review without those examples, explain the missing evidence in one sentence. Keep original versus updated measurements separate.
 

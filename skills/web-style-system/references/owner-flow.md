@@ -1,4 +1,6 @@
-# One review across 4 phases
+# One review from start to finish
+
+The [saved workflow](v12-foundation.md) determines the next step. Earlier reviews keep their original four phases, including release and protection in Phase 4. New V12 reviews follow the table below. Independent checking is still under development, so new reviews stay in Phase 4 after local acceptance.
 
 An owner can say “Check my application against its approved styles.”
 Start with the owner's agreed scope.
@@ -6,10 +8,11 @@ Keep earlier decisions, exceptions, opt-outs and limits.
 
 | Phase | What the owner sees | What the assistant does |
 | --- | --- | --- |
-| 1 · Choose styles | [Visual guide](design-guide.md), PDF and full-page comparisons | Offer a single approval or individual adjustments. Save the selected styles and exceptions. |
-| 2 · Check the application | 1 summary of differences and limits | Finish the available checks. Ask about local changes only when eligible. |
-| 3 · Make and check local changes | Approved previews beside the actual working pages, with test results | Apply the agreed fixes, compare each page, correct differences and retest. Get local acceptance. |
-| 4 · Protect the design | Proposed instruction changes, the private dashboard and [Final results](final-results.md) | Preserve exceptions. Ask separately about delivery. Include both PDFs and the dashboard automatically, even for a blocked or local outcome. |
+| 1 · Define Visual Standards | [Visual guide](design-guide.md), PDF and full-page comparisons | Offer a single approval or individual adjustments. Save the selected styles and exceptions. |
+| 2 · Audit Application | 1 summary of differences and limits | Finish the available checks. Ask about local changes only when eligible. |
+| 3 · Implement and Verify | Approved previews beside the actual working pages, with test results | Apply the agreed fixes, compare each page, correct differences and retest. Get local acceptance. |
+| 4 · Independent Cross-Validation | Local changes are saved and awaiting a separate visual check. | Explain the hold once. Preserve acceptance. Do not request release. |
+| 5 · Release and Protect | Proposed instruction changes, the private dashboard and [Final results](final-results.md) | Preserve exceptions. Ask separately about delivery. Include both PDFs and the dashboard automatically, even for a blocked or local outcome. |
 
 A request for help needs only an explanation.
 An audit-only request keeps the application unchanged. Approving the design alone saves it for later. Start Phase 2 only when the owner asks. For individual review, show [100 decisions and 25 page comparisons per set](phase1-bulk.md) by default. Remember changes to either size.
@@ -48,19 +51,20 @@ Keep the output private.
 | `wait`, `stopped` | Keep the displayed question open or honor the stop. Never infer consent. |
 | `recover`, `monitor`, `recheck` | Check the private status. Resolve evidence gaps or finish active checks within the existing scope. |
 | `record` | Record the actual outcome. A preparation request grants no delivery permission. |
-| `hold`, `done` | Keep the recorded result. Never repeat delivery or ask the same question again. |
+| `hold`, `done` | Respect any pending requirement. Keep the recorded result. Never repeat delivery or ask the same question again. |
 
 `openDecisions` counts open choices at this step.
 A summary can require 0 decisions.
 A pending review can contain several choices and 1 reply.
 
 Use `status` for full evidence and restrictions.
+When the owner asks for progress on V12, show the five milestone bars from `python -B scripts/guided.py progress STATE`. Explain any missing coverage separately. Use the [private record guide](v12-foundation.md) for measurements, missed issues and migration.
 Use `resume STATE --message TEXT` only after an explicit request to continue.
 The earlier `init` command and original permission prompts remain available.
 
 ## Review instruction conflicts once
 
-Read the [Phase 4 protection procedure](phase4-protection.md).
+Only at the release step, read the [protection procedure](phase4-protection.md).
 Show the comparison from `instructionReview.ownerReply` when the start event supplies it.
 Use `instructions` to recover a changed comparison or to review instructions independently.
 An empty `ownerReply` means no new question.
@@ -89,6 +93,6 @@ Keep protected, unclear or conditional text unchanged.
 Review it privately in its file.
 A retained or deferred rule holds its entire file and shared source.
 
-Only the exact Phase 4 invitation can authorize that step.
+Only the exact invitation for this step can authorize that step.
 Replacing existing rules requires a separate decision.
 An instruction choice never grants permission to release an application.

@@ -1,6 +1,6 @@
 Use the web-style-system skill for Phase 1. Show the owner how the proposed styles would look in this application.
 
-Begin [object tracking](../references/final-results.md) now. Record each page, view, output and object with durable IDs and current measurements. Retain this baseline through the automatic Phase 4 report.
+Begin [object tracking](../references/final-results.md) now. Record each page, view, output and object with durable IDs and current measurements. Keep this baseline through final reporting. Resume the saved [review version](../references/v12-foundation.md) unless the owner explicitly asks for a fresh review.
 
 Automatically generate the [Visual Design Standards Guide](../references/design-guide.md) in isolated HTML and PDF form. Show every style, real sample layouts and matching current and proposed pages across screen sizes. Verify them and offer one package decision or individual adjustments. Keep the application unchanged.
 

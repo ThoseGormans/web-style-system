@@ -1,6 +1,6 @@
 # Managing independent applications locally
 
-V9 is optional. No registration is needed for Define, Audit, Implement or Release. Keep each project’s original rules, Verify preference, client setup and release authorization. Registration has no authority to activate hooks, change a brand, copy decisions or permit repairs. Never register or inspect an unselected application.
+V9 is optional. No registration is needed for any review phase. Keep each project’s original rules, Verify preference, client setup and release authorization. Registration has no authority to activate hooks, change a brand, copy decisions or permit repairs. Never register or inspect an unselected application.
 
 ## Before switching
 

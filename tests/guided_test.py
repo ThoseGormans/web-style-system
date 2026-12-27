@@ -17,6 +17,15 @@ import implementation_evidence as evidence
 PIXEL = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aWQAAAAASUVORK5CYII=")
 
 
+def historical_checkpoint(path, root, owner, *, simple=False):
+    """Recreate the pre-V12 on-disk shape. No legacy creation switch in the skill."""
+    state = guided.init(path, root, owner, simple=simple)
+    state["schema"] = "guided/1"
+    del state["workflowVersion"], state["tracking"]["workflowVersion"]
+    guided.store(path, state)
+    return state
+
+
 class GuidedTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -24,7 +33,7 @@ class GuidedTests(unittest.TestCase):
         self.root = Path(temp.name)
         self.path = self.root / "review.json"
         self.bundles = {}
-        guided.init(self.path, self.root, "Fictional owner")
+        historical_checkpoint(self.path, self.root, "Fictional owner")
         receipt_reader = patch.object(guided, "inspect_bundle", side_effect=lambda r, p, d, *a: deepcopy(self.bundles[d["folder"]]))
         receipt_reader.start()
         self.addCleanup(receipt_reader.stop)

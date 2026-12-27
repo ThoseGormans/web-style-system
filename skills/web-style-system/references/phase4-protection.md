@@ -1,6 +1,8 @@
-# Phase 4 · Protect the approved design
+# Protect the approved design
 
-Give the owner a private dashboard at the Phase 4 handoff. Keep application navigation unchanged.
+This procedure belongs to Release and Protect. Only earlier four-phase reviews may use the Phase 4 startup events below. [V12](v12-foundation.md) reserves protection for Phase 5, which remains blocked until independent cross-validation is available and passes. Existing automatic checks continue under their saved permissions and opt-outs.
+
+Give the owner a private dashboard at the release handoff. Keep application navigation unchanged.
 Apply this process to new and updated pages, components, forms, dialogs, reports, PDFs, emails and templates.
 Keep [delivery](release.md), project instructions and permission to change source files separate.
 
@@ -32,7 +34,7 @@ python -B scripts/guided.py status STATE.json
 python -B scripts/guided.py event STATE.json owner-start.json
 ```
 
-With no conflicting rules, the new Phase 4 request names the instruction update explicitly.
+With no conflicting rules, the protection request names the instruction update explicitly.
 The helper adds [one managed section](../templates/DESIGN-PROTECTION.md) after the owner's matching approval.
 Existing invitations keep their original meaning. A prior permission that omitted instructions cannot authorize installation.
 Local preparation never permits delivery. A ready message still requires the [destination checks](release.md#private-verification-record).
@@ -142,4 +144,4 @@ Rebuild a missing snapshot with `python -B scripts/guided.py dashboard STATE.jso
 | Instructions | Files covered, pending rules, replacements, retained rules, deferred choices and disabled checks. |
 | Release | Approved change sets, latest outcome, open checks, owner review and observed customer impact. |
 
-Keep the dashboard private. At Phase 4 completion, automatically share [Final results](final-results.md) with the owner. Include the overview PDF, detailed PDF and local dashboard even when delivery was blocked or changes stayed local. Explain any missing report and retry only the local report. An unavailable dashboard never authorizes another delivery.
+Keep the dashboard private. At release phase completion, automatically share [Final results](final-results.md) with the owner. Include the overview PDF, detailed PDF and local dashboard even when delivery was blocked or changes stayed local. Explain any missing report and retry only the local report. An unavailable dashboard never authorizes another delivery.

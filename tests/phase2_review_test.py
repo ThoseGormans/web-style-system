@@ -264,7 +264,11 @@ class RealAuditTests(unittest.TestCase):
         view = self.event("present",bundle=self.desc,questions=[
             dict(question="Is the exhibit open to guests?",members=["f1"])])
         self.assertEqual(view["step"],"clarify")
-        self.assertIn("exhibit open",self.owner())
+        clarification = self.owner()
+        self.assertIn("exhibit open", clarification)
+        self.assertIn("1 [yes or no]", clarification)
+        with self.assertRaises(ValueError):
+            self.event("clarify", reply=clarification.split("~~~")[1], messageRef="missing")
         with self.assertRaises(ValueError):
             self.event("approve",reply="Approve Phase 3",messageRef="early",advance=True)
         self.event("clarify",reply="Yes",messageRef="answer")

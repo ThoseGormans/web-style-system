@@ -94,6 +94,8 @@ Follow the project’s sign-in process in each assistant. Keep passwords, cookie
 
 ## Continue with a different assistant
 
+These filenames describe the published four-phase review. For [V12](../skills/web-style-system/references/assistant-compatibility.md), continue from the saved review. The release file stays a draft while the independent visual check is pending. Changing assistants keeps that requirement in place.
+
 In a guided run, the assistant uses the handoff after you approve the transition. If you switch assistants, point the new one to the handoff for the phase you just finished. It can read either filename.
 
 | Completed phase | Handoff for the next phase | Accepted earlier name |

@@ -232,12 +232,17 @@ def details(report, examples):
         [142, 148, 120, 118]))
     parts += section(4, "Results by phase",
                      "Elapsed times include time spent waiting. They do not measure hours of active work.")
+    labels = ["Define", "Audit", "Implement", "Protect and deliver"]
+    outcomes = [f"Objects discovered · {count('discovered')}", f"Objects inspected · {count('inspected')}",
+                f"Updates verified · {count('verifiedUpdates')}"]
+    if report.get("workflowVersion") == 12:
+        labels = report["phaseLabels"]
+        outcomes.append(UNKNOWN)
+    outcomes.append(report.get("delivery"))
     parts.append(table(
         ["Phase", "Recorded result", "Elapsed time"],
-        [["1. Define", f"Objects discovered · {count('discovered')}", elapsed(timing.get("phase1"))],
-         ["2. Audit", f"Objects inspected · {count('inspected')}", elapsed(timing.get("phase2"))],
-         ["3. Implement", f"Updates verified · {count('verifiedUpdates')}", elapsed(timing.get("phase3"))],
-         ["4. Protect and deliver", report.get("delivery"), elapsed(timing.get("phase4"))]],
+        [[f"{n}. {label}", outcome, elapsed(timing.get(f"phase{n}"))]
+         for n, (label, outcome) in enumerate(zip(labels, outcomes, strict=True), 1)],
         [146, 231, 151]))
     parts.extend([
         copy(f"Review and implementation · {elapsed(timing.get('reviewAndImplementation'))}", spaceBefore=10),

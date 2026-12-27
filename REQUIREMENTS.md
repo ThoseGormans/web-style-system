@@ -1,6 +1,8 @@
 # Web Style System requirements
 
-[Start with the four phases](#outputs-for-the-4-phases) for what owners receive. Use the same [skill instructions](skills/web-style-system/SKILL.md) across assistants. Track individual objects from the first review through [final results](docs/FINAL-RESULTS.md).
+[Owner workflow](#owner-outputs) · [V12 implementation progress](V12-PROGRESS.md) · [Shared skill instructions](skills/web-style-system/SKILL.md)
+
+New V12 reviews require independent cross-validation before release and protection. The [foundation](skills/web-style-system/references/v12-foundation.md) holds them at that step until a verifier exists. Earlier reviews keep all four phases, including their original Phase 4 release procedure. Use the saved version in every assistant. Preserve decisions, evidence, permissions and opt-outs across recovery.
 
 ## How earlier requirements fit together
 
@@ -26,7 +28,7 @@ Keep missing evidence visible in [Style Health](docs/V11-2-KPI.md). See [verific
 
 [V6](docs/V6-CORRECTIONS.md) requires separate project, rule and file permission, an unambiguous measured source, original evidence and a fresh affected-scope review before retaining a patch. Failed reviews require safe recovery. Read-only verification remains available independently.
 
-[V5 continuous design governance](docs/V5-GOVERNANCE.md) is an explicit project choice within the existing four phases. Reuse scoped decisions after page edits, preserve raw results and keep developer corrections separate from owner choices. See the [disposable exercise](examples/verify-v5/README.md) and [verification record](VALIDATION.md).
+[V5 continuous design governance](docs/V5-GOVERNANCE.md) remains an explicit project choice within the saved workflow. Reuse scoped decisions after page edits, preserve raw results and keep developer corrections separate from owner choices. See the [disposable exercise](examples/verify-v5/README.md) and [verification record](VALIDATION.md).
 
 For [declared action pairs](examples/verify-v4/README.md), Verify must
 evaluate the settled group independently of either control. Report an
@@ -40,7 +42,7 @@ image budgets and requested accessibility checks. Preserve differences
 when evidence is missing elsewhere. Keep per-condition history, evidence
 hashes, producer identity, measurement gaps and human decisions distinct.
 
-Codex, Claude Code and other capable AI assistants share 1 workflow with 4 phases. The examples use a fictional application. The owner's real application and design remain private during development.
+Codex, Claude Code and other capable AI assistants share the same versioned workflow. The examples use a fictional application. The owner's real application and design remain private during development.
 
 ## Purpose
 
@@ -60,7 +62,7 @@ Broader component alignment may include named approved table, card, header/foote
 | Human instructions | Illustrated README and `docs/` process guides, fictional examples, approval responsibilities and troubleshooting |
 | Site inspection | Agent-operated through permitted browser/repository tools; explicit coverage records |
 | Structured records | Versioned inventory and validation helper |
-| Reports | Present the Phase 1 guide and Phase 4 results automatically. Keep technical records, handoffs and detailed Phase 2 and 3 reports private unless requested. |
+| Reports | Present the Phase 1 guide and final results automatically at their respective handoffs. Keep technical records and detailed reports private unless requested. |
 | Visual demonstration | Independently fictional local HTML pages, annotated brand/style examples, before/after comparisons and downloadable sample PDFs |
 | Consistency | Named typography, color/theme, button/link, table/chart/form/card, shared frame and responsive/symmetry rules with exact usage and exceptions |
 | Implementation | Guided presentation changes after decision/scope approval, shared-consumer impact and real local verification |
@@ -71,14 +73,17 @@ The package must not claim that initialized data is a completed audit, a fiction
 
 <a id="four-stage-outputs"></a>
 
-## Outputs for the 4 phases
+<a id="outputs-for-the-4-phases"></a>
+
+## Owner outputs
 
 | Phase | Human owner | Assistant and records |
 | --- | --- | --- |
-| 1. Define the visual standard | [Visual Design Standards Guide](skills/web-style-system/references/design-guide.md) in HTML and PDF with full pages, comparisons, exceptions and gaps. Offer one approval or specific adjustments. | Preserve the approved guide, shared stylesheet, version, decisions, object inventory, `STYLE-STANDARD.pdf` and `AI-AUDIT-PROMPT.md`. |
-| 2. Audit every in-scope page | One read-only summary with approved standards, verification limits and a decision only for eligible work | Private `PAGE-AUDIT.pdf`, `page-audit.json`, `AFFECTED-PAGES.md`/HTML and `AI-HANDOFF.md` |
-| 3. Implement and verify locally | One summary with measured changes, approved versus implemented images and local acceptance prompt | Private `IMPLEMENTATION-REVIEW.pdf`, plan, ledger, tests, security results and `AI-RELEASE-PROMPT.md` |
-| 4. Report and protect | Automatically show the overview, both PDFs and private dashboard, including local or blocked outcomes. Give a verified application link only after authorized delivery. | Private `RELEASE-HANDOFF.pdf`, actual destination when applicable, checks, exclusions and acceptance |
+| 1. Define Visual Standards | [Visual Design Standards Guide](skills/web-style-system/references/design-guide.md) in HTML and PDF with full pages, comparisons, exceptions and gaps. Offer one approval or specific adjustments. | Preserve the approved guide, shared stylesheet, version, decisions, object inventory, `STYLE-STANDARD.pdf` and `AI-AUDIT-PROMPT.md`. |
+| 2. Audit Application | One read-only summary of all in-scope pages with approved standards, verification limits and a decision only for eligible work | Private `PAGE-AUDIT.pdf`, `page-audit.json`, `AFFECTED-PAGES.md`/HTML and `AI-HANDOFF.md` |
+| 3. Implement and Verify | One summary with measured changes, approved versus implemented images and local acceptance prompt | Private `IMPLEMENTATION-REVIEW.pdf`, plan, ledger, tests, security results and `AI-RELEASE-PROMPT.md` |
+| 4. Independent Cross-Validation (V12 only) | Explain the hold once. Carry local acceptance forward. | Retain the accepted candidate and any independent observations. No delivery or protection setup while incomplete. |
+| 5. Release and Protect (legacy Phase 4) | Automatically show the overview, both PDFs and private dashboard, including local or blocked outcomes. Give a verified application link only after authorized delivery. | Private `RELEASE-HANDOFF.pdf`, actual destination when applicable, checks, exclusions and acceptance |
 
 Each phase completes only its requested operation. A handoff alone gives no permission to start the next phase. Every PDF embeds media/fonts for offline use, uses readable normal paper sizes, and must be rendered and visually inspected. Paper size is independent of browser viewport. A fictional release sample says **Simulated - not deployed** and invents no deployment ID, source version or production result.
 
@@ -120,9 +125,11 @@ Existing `CODEX-*` handoff names remain accepted aliases. The page-audit helper 
 - Show the verified local result once. After corrections, show only affected items. Require separate visual acceptance.
 - Explain Phase 4 immediately after local acceptance. Only separate authorization can permit release to the specified destination.
 
-## Phase 4 design protection
+<a id="phase-4-design-protection"></a>
 
-- Create the private dashboard at the accepted handoff. Keep the application home page unchanged.
+## Release and protection
+
+- Create the private results dashboard at the eligible release handoff. V12 requires completed independent cross-validation first. Keep the application home page unchanged.
 - Protect every new and updated page, component, report, PDF, email and template through approved project instructions.
 - Show the current and proposed instructions. Require specific consent before replacing an existing style rule.
 - Preserve opt-outs, approvals and unrelated rules. Recheck the files before writing. Prevent duplicate instructions.
@@ -153,7 +160,7 @@ reads the latest scoped receipt without creating an observation or starting a mo
 Withhold stale or ambiguous results. A lookup counts toward neither automatic delivery
 nor a new review, browser measurement, token sample or owner decision.
 
-The [V3 dashboard](docs/PAGE-VERIFICATION.md#open-the-v3-dashboard) extends the V2 journal and local commands within the same four phases.
+The [V3 dashboard](docs/PAGE-VERIFICATION.md#open-the-v3-dashboard) extends the V2 journal and local commands without advancing the saved review.
 Keep HTML and `dashboard/3` JSON in agreement. Show the active plan, including exclusions and never-reviewed contexts.
 Make each of the last ten eligible edits selectable. Preserve dated history, approval boundaries and access to older evidence.
 Count each required check, including missed measurements. Target 100% delivery, browser coverage and Match within approved scope, with zero silent misses and duplicates.

@@ -6,6 +6,8 @@ When the same table looks different on two pages, which one should the next page
 
 Open your project and say **Start Web Style System.** Your assistant finds shared styles or continues your saved review. [First review](BEGINNERS-GUIDE.md#start-the-guided-review) · [AI setup](AI-COMPATIBILITY.md) · [Examples](EXAMPLES.md)
 
+**Which review are you using?** The table describes the published workflow and existing four-phase reviews. [V12 in development](../skills/web-style-system/references/owner-flow.md) adds Independent Cross-Validation in Phase 4 and moves Release and Protect to Phase 5. New V12 reviews pause after local approval because the extra check is still in development. Your existing approvals and reports stay in place.
+
 | Phase | What you see | What your assistant checks |
 | --- | --- | --- |
 | [1. Define](process/01-define.md) | A complete Visual Design Standards Guide in HTML and PDF with current and proposed pages side by side | Your running app, shared styles, repeated objects, exceptions and coverage gaps |

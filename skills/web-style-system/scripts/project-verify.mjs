@@ -175,7 +175,7 @@ async function replace(project, file, expected, bytes) {
   }
 }
 
-// Verify and Phase 4 share locks, safe writes and rollback. Never roll back an independent edit.
+// Verify and design protection share locks, safe writes and rollback. Never roll back an independent edit.
 export async function writeInstructions(project,changes,confirm) {
   const locks = [], written = [];
   try {
