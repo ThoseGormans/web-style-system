@@ -38,7 +38,8 @@ def checkpoint(state):
     fields = [phase3_review.candidate(state), state.get("releaseReport"), state.get("protection"),
               state.get(owner_workflow.grant_key(state))]
     if owner_workflow.version(state) == owner_workflow.CURRENT:
-        fields.extend([state.get("crossValidation"), state.get("handoffContext")])
+        fields.extend([state.get("crossValidation"), state.get("handoffContext"),
+                       state.get("independentReview", {}).get("completion")])
     if state.get("tracking"):
         fields.append(state["tracking"])
     return digest(fields)
@@ -55,7 +56,7 @@ def refresh(path, state, root):
     """Register a set once, then rebuild with the same lock and receipts as an edit."""
     import guided
     from verify_dashboard import render
-    owner_workflow.require_release(state)
+    owner_workflow.require_release(state, root=root)
     require(path.absolute().is_relative_to(root) and path.resolve() == path.absolute(),
             "Keep the guided record inside the project.")
     relative = path.absolute().relative_to(root).as_posix()
@@ -103,7 +104,7 @@ def published(home, data):
 def available(root, state):
     """Only advertise a matching, intact local pair for this exact result."""
     try:
-        owner_workflow.require_release(state)
+        owner_workflow.require_release(state, root=root)
         home = local(root, PRIVATE)
         receipt = load(local(home, PUBLISHED))
         index = read_index(home)
@@ -130,7 +131,7 @@ def empty(home):
 
 def delivery(root, state):
     import guided
-    owner_workflow.require_release(state)
+    owner_workflow.require_release(state, root=root)
     result = dict(result="unverified", approvedChanges=len(state["approvals"]["2"]["ids"]),
                   available=None, open=None, ownerPending=None, customer="unknown")
     try:
@@ -140,10 +141,13 @@ def delivery(root, state):
         guided.verify_evidence(root, state["final"])
         if state["step"] == "deployment-question":
             grant = state.get(owner_workflow.grant_key(state))
+            preparation = state.get(owner_workflow.preparation_key(state))
+            if grant or preparation and owner_workflow.version(state) == owner_workflow.CURRENT:
+                body, request = phase3_review.handoff(state, root=root)
+                phase3_review.verify_permission(state, guided.delivery_id(state, body), request,
+                                                preparation=not grant)
             if grant:
-                body, _ = phase3_review.handoff(state)
-                require(phase3_review.release_allowed(state) and
-                        grant["view"] == guided.delivery_id(state, body) == state["deliveredView"],
+                require(phase3_review.release_allowed(state, root=root),
                         "Confirm the release scope before reporting authorization.")
                 return dict(result, result="authorized")
             return dict(result, result="prepared")
@@ -154,6 +158,7 @@ def delivery(root, state):
         if receipt["outcome"] in phase4_review.OTHER:
             return dict(result, result=receipt["outcome"])
         if not receipt.get("verification"):
+            phase4_review.verify_recorded_permission(root,state)
             return dict(result, receiptVerified=True)
         if receipt.get("verification"):
             checks = phase4_review.observations(root, state)
@@ -269,7 +274,7 @@ def snapshot(home, data):
         require(guided.project(state, local(root, entry["checkpoint"])) == root and
                 identity(state) == index["active"] and checkpoint(state) == entry["result"],
                 "The monitored change set has changed.")
-        owner_workflow.require_release(state)
+        owner_workflow.require_release(state, root=root)
         version = owner_workflow.version(state)
         if version == owner_workflow.CURRENT:
             objects.update(workflowVersion=version, releasePhase=owner_workflow.release_phase(state))

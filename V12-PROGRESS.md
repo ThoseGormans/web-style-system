@@ -1,8 +1,8 @@
 # V12 · Independent Visual Validation
 
-**Development progress** · `█████████████░░░░░░░` 4/6 · 66.7% by phase count on `develop`. Phases differ in size. No release has been published.
+**Development progress** · `████████████████░░░░` 5/6 · 83.3% by phase count on `develop`. Phases differ in size. No release has been published.
 
-**Where an owner stops today** · New reviews save local acceptance in owner Phase 3 and wait at owner Phase 4. The separate visual check is still in development. An earlier four-phase review can continue on its original terms.
+**Where an owner stops today** · A V12 review enters owner Phase 5 only with current independent evidence for the accepted candidate. Release and instruction changes require their applicable separate decisions. Earlier four-phase reviews follow their original terms.
 
 ## Six implementation phases
 
@@ -14,7 +14,7 @@ Update each row with its actual checks, findings and remaining work before movin
 | 2. Comprehensive visual design standards | `████████████████████` Complete · 100% | 1, shared CSS and frozen worksheet | Define reviewable rules for objects, relationships, geometry, states and responsive conditions. Preserve scoped approvals and exceptions. | Implemented. See the measured examples, approval tests and limits below. |
 | 3. Enhanced discovery and auditing | `████████████████████` 10/10 · 100% | 1–2, approved standards and authorized snapshots | Reconcile discovery, individual occurrences, shared styles, measured relationships and condition evidence. Keep unknowns visible and edits separate. | Implemented. See the browser comparisons, interruption tests, scoped decisions and remaining limits below. |
 | 4. Implementation verification and correction | `████████████████████` 10/10 · 100% | 1–3, selected changes | Verify approved versus implemented objects and affected consumers. Preserve scope during correction and retest. | Implemented. See evidence, scope limits, recovery and outstanding platform checks below. |
-| 5. Independent cross-validation | `░░░░░░░░░░░░░░░░░░░░` Pending · 0% | 1–4, accepted local candidate | Verify independent provenance, matching scope, complete coverage and resolution of discrepancies. Permit only eligible handoffs. | Unstarted. The gate stays closed. Test incomplete, reused, stale, conflicting and valid results. |
+| 5. Independent cross-validation | `████████████████████` 10/10 · 100% | 1–4, accepted local candidate | Verify independent provenance, matching scope, complete coverage and resolution of discrepancies. Permit only eligible handoffs. | Implemented. See independent browser evidence, replay and gate tests below. |
 | 6. Dashboard, reporting, documentation and release | `░░░░░░░░░░░░░░░░░░░░` Pending · 0% | 1–5 and separate release authority | Integrate the owner experience, reports, history and protected release process. Respect existing project policies. | Unstarted. Test accessibility, responsive views, historical comparisons, reporting and authorized release controls. |
 
 ## Five phases for application owners
@@ -30,6 +30,36 @@ These are the **owner** phases. No application review was started for this work.
 | 5. Release and Protect | `[░░░░░░░░░░]` | Locked |
 
 For the actual bars use [guided progress](skills/web-style-system/references/v12-foundation.md#owner-milestones). Use the [owner handoff](skills/web-style-system/references/owner-flow.md) and [explicit, reversible migration](skills/web-style-system/references/v12-foundation.md#reversible-migration). Existing reviews stay on their original version by default.
+
+## Implementation 5 · Independent cross-validation
+
+Started from `bec977840325b0e1c7a0182dd2aebccb8a54fbd3`. This implements **owner Phase 4**. The [operating procedure](skills/web-style-system/references/independent-cross-validation.md) covers assignment, exact candidate scope, discovery, fresh captures, measurements, reconciliation, correction, regression protection, release eligibility and recovery.
+
+- The coordinator gives a separate reviewer a brief with approved scope, references and source identity. The reviewer saves cumulative observations before seeing original results. The guided journal binds the reviewer, timestamps, candidate, observations and reconciliation. The coordinator remains responsible for genuine separation and source provenance.
+- Measured comparisons use exact view context, candidate inputs, approved values, retained appearances and visible occurrence identity. The report keeps observed differences, unavailable conditions and unresolved coverage. New routes or objects without an approved mapping remain open. Unknown totals stay unknown.
+- A confirmed discrepancy can return to Phase 3 within the exact original edit scope. The prior acceptance and independent evidence are archived. The correction requires the relevant regression receipt, a fresh owner acceptance and a new independent review. Material disagreements remain open when evidence cannot resolve them.
+- Owner Phase 5 eligibility requires live replay of the approved and independent evidence. The release decision is bound to the resulting candidate, displayed request and owner's reply. Historical reports and earlier four-phase checkpoints keep their original procedure. Earlier V12 packages without the measured handoff stay saved and cannot advance on an unstructured result.
+
+### Implementation 5 validation · December 27, 2026
+
+- Python discovered 1,355 distinct tests. After focused reruns, 1,351 passed, including 32 new cases. The full runs identified four transient source fingerprint or callback cases while the implementation was changing. They passed in the stable reruns. All 237 Node tests passed. All 300 Python sources parsed. The installer passed its syntax check and changed-document file links resolved.
+- A separate reviewer worked from the approved reference and candidate. Offline Chrome 159 at identical light, populated, 1× and scroll-zero conditions measured the mobile label-to-field gap at 3 CSS px versus the approved 8 CSS px (390 × 844). The earlier desktop-only review measured 8 CSS px at 900 × 700 and missed the mobile discrepancy. Field height (44 CSS px) and action spacing (12 CSS px) matched in both views. A separate browser regression detected an earlier false pass for a 13 CSS px label against an approved 16 CSS px.
+- The independent report renderer matched 16 of 16 historical audit and implementation screenshot pairs at four widths and two scroll positions. The new comparison was checked for responsive layout, zoom, keyboard interaction, focus return and local operation. The synthetic correction comparison matched its approved screenshot. David retains final visual and usability acceptance.
+- Windows denied symbolic link setup in `verify_state_test.py:203` and `verify_review_test.py:288` (WinError 1314). The link case in `style_standard_pdf_test.py:141` also skipped. The dedicated Chromium 151 driver case in `preference_compatibility_test.py:68` skipped. Local hard-link, traversal, stale-receipt and offline browser checks ran.
+- The document checker verified ten hashed pins and five direct requirements. Public PyPI release metadata confirmed the two open optional dependency advisories below. The npm audit reported zero advisories for 389 optional video dependencies. A limited local credential-pattern screen covered 831 candidate files and 2,656 historical blob and commit records. The only match was the existing rejection fixture in `tests/pack.test.mjs`. Independent review covered correctness, security, architecture and simplicity.
+- CodeQL, Gitleaks, ClamAV and pip-audit were unavailable locally. No live project, hosted security scan, authenticated session, physical device or screen reader was exercised. The blind assignment is operator-attested. Local evidence can verify identity, ordering, hashes and consistency, but cannot prove a person or separate agent generated an observation.
+
+### Implementation 5 findings review
+
+| Severity | Issue and impact | Resolution |
+| --- | --- | --- |
+| High | A saved release grant could be projected without the actual owner reply after independent completion. | Fixed in the guided release boundaries, Phase 3 release decision helper and archived delivery replay. Verified with synthetic acceptance and authorization history. |
+| High | A seal or later report could obscure earlier blind observations, allow an old session to count or omit a material discrepancy. | Fixed in the independent checkpoint replay. Saved observations and the exact seal are tied to their journal order. Prior material disagreements remain open. Replay and stale evidence tests passed. |
+| Moderate | Comparison HTML or a changed review scope could prevent recovery. Independent returns could also retain the previous edit-attempt limit. | Fixed in guided status, recovery and implementation scope. The HTML link is withheld on mismatch. Correction and recovery tests passed. |
+| Moderate | Missing control geometry or an unmatched structural occurrence could reduce independent coverage. | Fixed in the measurement engine. The control, exception, missing-condition and independent DOM tests passed. |
+| High upstream | Existing optional pypdf 7.1.1 advisory. | Open maintenance. Test a patched version at or above 7.2.0 in the lock environment. |
+| Moderate upstream | Existing optional Pillow 13.0.0 ImageMath advisory. | Open maintenance. The changed rendering path does not use ImageMath. |
+| Mixed upstream | GitHub previously reported two high and two moderate default-branch dependency alerts. | Open maintenance. Individual details and overlap with verified PyPI advisories remain unconfirmed. |
 
 ## Implementation 4 · Implementation verification and correction
 

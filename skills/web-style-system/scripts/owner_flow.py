@@ -68,6 +68,17 @@ def guide(state, view, displayed=False, plan=None):
     if step == "verification-needed":
         return action("recheck", "Resolve failed checks within the approved scope. Keep delivery on hold.")
     if step == workflow.CROSS_CHECK:
+        check = view.get("crossValidation", {})
+        next_action = check.get("nextAction")
+        tasks = {
+            "start": ("independent-start", "Prepare a private brief for a separate reviewer."),
+            "capture": ("independent-batch", "Resume independent discovery and capture within the saved scope."),
+            "reconcile": ("independent-seal", "Freeze the independent observations before reconciliation."),
+            "correct": ("independent-return", "Return confirmed, authorized differences to local correction."),
+            "ready": ("independent-complete", "Record the eligible result and show the separate release decision."),
+        }
+        if next_action in tasks:
+            return action(*tasks[next_action])
         return action("hold", workflow.HOLD) if displayed else owner(0)
 
     if step == "release-recorded" and not displayed:

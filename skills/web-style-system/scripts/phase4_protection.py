@@ -13,7 +13,7 @@ COUNTS = ("files", "installed", "pending", "replaced", "kept", "deferred")
 
 
 def allowed(root, state):
-    if not workflow.release_ready(state):
+    if not workflow.release_ready(state, root=root):
         return False
     context = state.get("handoffContext", {})
     limits = context.get("restrictions", [])
@@ -29,7 +29,9 @@ def allowed(root, state):
 
 
 def inspect(root, state, action="preview", **options):
-    workflow.require_release(state)
+    workflow.require_release(state, root=root)
+    if action == "install" and workflow.version(state) == workflow.CURRENT:
+        require(allowed(root, state), "Keep current instruction restrictions in force.")
     artifacts = state["approvals"]["1"]["bundle"]["artifacts"]
     request = dict(options, standard=artifacts["pdf"]["path"])
     if "css" in artifacts:
@@ -71,6 +73,14 @@ def install_clear(root, state):
     if not state.get("plainReview") or original.get("status") != "ready" or state.get("protection") != original:
         return
     try:
+        if workflow.version(state) == workflow.CURRENT:
+            from guided import delivery_id
+            from phase3_review import handoff, verify_permission
+            if state["step"] != "deployment-question":
+                return
+            body, request = handoff(state, root=root)
+            verify_permission(state, delivery_id(state,body), request,
+                              preparation=bool(state.get(workflow.preparation_key(state))))
         current = offer(root, state)
         if current == original:
             result = inspect(root, state, "install", reviewed=original["digest"], consent=True, decisions={})

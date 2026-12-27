@@ -2,7 +2,7 @@
 
 [Owner workflow](#owner-outputs) · [V12 implementation progress](V12-PROGRESS.md) · [Shared skill instructions](skills/web-style-system/SKILL.md)
 
-New V12 reviews require independent cross-validation before release and protection. The [foundation](skills/web-style-system/references/v12-foundation.md) holds them at that step until a verifier exists. Earlier reviews keep all four phases, including their original Phase 4 release procedure. Use the saved version in every assistant. Preserve decisions, evidence, permissions and opt-outs across recovery.
+New V12 reviews require [independent cross-validation](skills/web-style-system/references/independent-cross-validation.md) before release and protection. Earlier reviews keep their original four phases. Use the saved version in every assistant. Preserve decisions, evidence, permissions and opt-outs across recovery.
 
 ## How earlier requirements fit together
 
@@ -82,7 +82,7 @@ The package must not claim that initialized data is a completed audit, a fiction
 | 1. Define Visual Standards | [Visual Design Standards Guide](skills/web-style-system/references/design-guide.md) in HTML and PDF. Show current and proposed pages and individual objects side by side, with spacing, alignment, responsive and state comparisons where applicable. Explain exceptions and gaps. Offer one approval or specific adjustments. | Preserve the approved guide, shared stylesheet, version, decisions, object inventory, `STYLE-STANDARD.pdf` and `AI-AUDIT-PROMPT.md`. |
 | 2. Audit Application | One read-only summary of all in-scope pages with approved standards, verification limits and a decision only for eligible work | Private `PAGE-AUDIT.pdf`, `page-audit.json`, `AFFECTED-PAGES.md`/HTML and `AI-HANDOFF.md` |
 | 3. Implement and Verify | One summary with measured changes, approved versus implemented images and local acceptance prompt | Private `IMPLEMENTATION-REVIEW.pdf`, plan, ledger, tests, security results and `AI-RELEASE-PROMPT.md` |
-| 4. Independent Cross-Validation (V12 only) | Explain the hold once. Carry local acceptance forward. | Retain the accepted candidate and any independent observations. No delivery or protection setup while incomplete. |
+| 4. Independent Cross-Validation (V12 only) | Show the separate visual check, differences and remaining limits. Carry local acceptance forward for the same candidate. | Keep the blind assignment, sealed observations, approved references and replayed reconciliation private. |
 | 5. Release and Protect (legacy Phase 4) | Automatically show the overview, both PDFs and private dashboard, including local or blocked outcomes. Give a verified application link only after authorized delivery. | Private `RELEASE-HANDOFF.pdf`, actual destination when applicable, checks, exclusions and acceptance |
 
 Each phase completes only its requested operation. A handoff alone gives no permission to start the next phase. Every PDF embeds media/fonts for offline use, uses readable normal paper sizes, and must be rendered and visually inspected. Paper size is independent of browser viewport. A fictional release sample says **Simulated - not deployed** and invents no deployment ID, source version or production result.

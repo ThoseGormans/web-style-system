@@ -69,6 +69,8 @@ const managed=[
   'references/audit-discovery.md','references/visual-audit.md',
   'scripts/implementation_cycle.py','scripts/implementation_visual.py','scripts/implementation_scope.py',
   'scripts/implementation_examples.py','references/implementation-visual.md',
+  'scripts/independent_cycle.py','scripts/independent_measure.py','scripts/independent_review.py',
+  'references/independent-cross-validation.md',
   'scripts/owner_flow.py','references/owner-flow.md','scripts/verify_protection.py','scripts/verify_capture.py',
   'scripts/phase2_review.py','scripts/phase3_review.py','scripts/phase4_review.py','scripts/verify_reports.py',
   'scripts/correction_engine.py','scripts/correction_policy.py','scripts/correction_transaction.py','scripts/correction_metrics.py',

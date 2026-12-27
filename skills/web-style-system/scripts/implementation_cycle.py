@@ -30,7 +30,8 @@ def active_plan(root, state):
     seed = audit_seed(root, style)
     audit, _ = inputs(root, approval)
     ids = state.get("correctionIds", approval["ids"])
-    corrections = [r["event"]["ids"] for r in state.get("journal",[]) if r["event"]["type"] == "correct"]
+    corrections = [r["event"]["ids"] for r in state.get("journal",[])
+                   if r["event"]["type"] in ("correct","independent-correction-scope")]
     require(not corrections or ids == corrections[-1], "Restore the owner's latest correction scope.")
     attempts = current_attempts(state)
     if attempts:
@@ -147,7 +148,8 @@ def examples(root, descriptor, style, approval, model, *, create=False):
 
 
 def current_attempts(state):
-    revision = max((r["revision"] for r in state.get("journal",[]) if r["event"]["type"] == "correct"),default=0)
+    revision = max((r["revision"] for r in state.get("journal",[])
+                    if r["event"]["type"] in ("correct","independent-correction-scope")),default=0)
     return [a for a in state.get("implementationAttempts", []) if a["revision"] >= revision]
 
 

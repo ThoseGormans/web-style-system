@@ -20,7 +20,7 @@ Respect a stop or pause. On resume, verify the checkpoint and continue without r
 1. **Phase 1** — Show the [complete guide](../templates/DESIGN-GUIDE.md), current and proposed pages, detailed standard and stylesheet. Offer one decision or adjustments. Explain which pages the decision covers.
 2. **Phase 2** — Give the [single summary](phase2-summary.md). Keep detailed evidence private. An explicit audit-only restriction stays in force.
 3. **Phase 3** — Make and test only the approved local changes. Show [approved and implemented examples](phase3-summary.md). Wait for local acceptance. Explain the recorded next step.
-4. **Independent Cross-Validation (V12 only)** — Explain the pending independent check once. Keep changes local. Never ask the owner to approve a missing check.
+4. **Independent Cross-Validation (V12 only)** — Independently render and check the accepted changes. Show differences and gaps. Keep changes local until the separate release decision.
 5. **Release and Protect (legacy Phase 4)** — Start [design protection](phase4-protection.md). Automatically include [Final results](final-results.md) in the [completion message](../templates/PHASE-COMPLETION.md), even if work stays local or blocked. Only link the application when verified. Never repeat delivery on resume.
 
 If a requirement blocks progress, explain the effect and whether the owner needs to act. Do not call unfinished work ready.
@@ -34,7 +34,7 @@ Offer the full handoff when the owner requests a switch of assistant. Never expo
 | 1. Define Visual Standards | Visual Design Standards Guide in HTML and PDF, versioned `STYLE-STANDARD.md`/HTML/PDF, `proposed.css`, evidence and coverage, `AI-AUDIT-PROMPT.md` | Present the complete guide. Record the owner's explicit approval before using it as the standard. |
 | 2. Audit Application | `PAGE-AUDIT.pdf`, `AFFECTED-PAGES.md`/HTML, `page-audit.json`, `AI-HANDOFF.md` | Discovered routes/page families, roles and states reconciled with rendered coverage; findings and unknowns tied to the frozen style version |
 | 3. Implement and Verify | `IMPLEMENTATION-PLAN.md`, finding-status ledger, `IMPLEMENTATION-REVIEW.pdf`, local comparison evidence, `AI-RELEASE-PROMPT.md` | Authorized changes tested against the agreed standard, shared consumers and workflows checked, reference and actual application compared, owner acceptance recorded |
-| 4. Independent Cross-Validation | Accepted local version, scope, independent evidence and gaps | V12 requires a separate verified result. This version cannot complete that check. |
+| 4. Independent Cross-Validation | Accepted local version, scope, independent evidence and gaps | V12 requires a separately rendered, reconciled and replayable result. |
 | 5. Release and Protect | Private dashboard, overview PDF, detailed report PDF and private `RELEASE-HANDOFF.pdf` | Record the actual outcome, checks, gaps and acceptance. Verify any separately authorized delivery at its agreed destination. |
 
 Use [Phase 1 intake](../templates/START-STYLE-REVIEW.md), [Phase 2 audit](../templates/START-PAGE-AUDIT.md), [Phase 3 implementation](../templates/START-IMPLEMENTATION.md) and the private [release draft](../templates/START-RELEASE.md). Never use that draft as the V12 Phase 4 handoff. Populate project paths, exact style version, scope and approval decisions. An incomplete selection makes the next prompt a draft. A simulated example is never owner approval for a real application.
@@ -114,9 +114,7 @@ Branch creation, application edits, commit, push, Actions and deployment are sep
 
 ## Independent Cross-Validation
 
-V12 Phase 4 starts after local acceptance for the tested work. Read the checkpoint and relay the pending-check notice once. The independent check is under development. Leave the review here with its acceptance, source, evidence and gaps intact. Do not start protection, request release, record a simulated outcome or create a new review to get past this step. A lack of tooling or a change of assistant leaves the hold in place.
-
-For example, “I saved your approval. The changes are still on your computer. They need a separate visual check before release. That check isn’t available yet. You don’t need to do anything.”
+V12 Phase 4 starts after local acceptance for the tested work. Follow the [independent review procedure](independent-cross-validation.md). The separate reviewer receives the exact approved scope and candidate. They discover, render and save their own observations before reconciliation. Ask about release only after the evidence confirms eligibility. A reviewer or tool gap keeps the review here with acceptance and evidence intact.
 
 ## Learn from a missed issue
 
@@ -128,7 +126,7 @@ Record the affected view, state, object and rule with the actual comparison and 
 
 ## Release and Protect
 
-Use Phase 5 in V12 only after verified independent validation. The current foundation keeps this step closed. Earlier checkpoints use Phase 4 under their original rules.
+Use Phase 5 in V12 only after verified independent validation. Earlier checkpoints use Phase 4 under their original rules.
 
 Start [design protection](phase4-protection.md) from the accepted version. Show the verified private dashboard. Get permission for instruction changes and preserve opt-outs. Refresh the dashboard after checks.
 

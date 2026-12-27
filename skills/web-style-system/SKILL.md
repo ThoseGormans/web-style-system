@@ -7,14 +7,14 @@ description: Guide an owner through visual standards, page audits and local fixe
 
 **Start Web Style System** continues the [saved review](references/owner-flow.md). Start a new review only if none exists or the owner explicitly requests one. Preserve each checkpoint’s [workflow version](references/v12-foundation.md). Earlier four-phase reviews keep their original Phase 4 release, instructions and reports.
 
-New V12 reviews follow five phases. This version holds reviews at Phase 4 because independent checking is still in development. Never offer release, protection setup or final results for a V12 review on hold.
+New V12 reviews follow five phases. Complete a [separate visual check](references/independent-cross-validation.md) before asking about release or protection.
 
 | Phase | What the owner sees |
 | --- | --- |
 | 1. Define Visual Standards | Current and proposed pages. Approve the complete design guide once or ask for changes. |
 | 2. Audit Application | One summary of differences and any pages that could not be checked. The application stays unchanged. |
 | 3. Implement and Verify | Approved previews beside the working pages, with test results. The owner decides whether to accept the local changes. |
-| 4. Independent Cross-Validation | A separate check of the accepted local changes is required. Explain the hold once. No action is needed to keep the work saved. |
+| 4. Independent Cross-Validation | See what the separate reviewer checked, any missed differences and what still needs attention. |
 | 5. Release and Protect | Review proposed instruction changes. Get the results, both PDFs and the private dashboard automatically, even when changes stay local. Delivery needs separate permission. |
 
 Use these steps unless the owner requests a narrower task.
@@ -132,7 +132,7 @@ Combine any unavoidable questions once after independent work. Present one short
 
 Wait for explicit local acceptance. Preserve any valid acceptance for the same work. Follow the recorded next step immediately. Never interpret acceptance as release permission. Explain remaining limits. Include a recovery request only when the owner needs to act.
 
-**V12 Phase 4 requires [independent cross-validation](references/workflow.md#independent-cross-validation).** Keep the accepted result local. A new test run, Verify, another role played by the same assistant, owner approval or an imported result cannot clear this requirement. Do not use a legacy prompt to proceed.
+**V12 Phase 4 requires [independent cross-validation](references/independent-cross-validation.md).** Use a separate reviewer with the frozen approved scope and no original results. Seal fresh discovery, actual captures and measurements before reconciling. Hold any unresolved coverage, discrepancy or provenance gap. Replay the evidence before the separate release decision.
 
 **Release and Protect is Phase 5 in V12 and Phase 4 in earlier reviews.** Only when the checkpoint permits this step, follow [ongoing design protection](references/phase4-protection.md). Open the verified private dashboard at the accepted handoff.
 Follow the guided startup steps. Show existing style rules alongside proposed replacements. Record the owner's choices before changing any rule.

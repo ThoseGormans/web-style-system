@@ -303,9 +303,45 @@ def summary(root, state, blockers):
     return "\n".join(lines) + prompt(ACCEPT), ACCEPT
 
 
-def release_allowed(state):
-    if not workflow.release_ready(state):
-        return False
+def release_allowed(state, *, root=None):
+    return workflow.release_ready(state, root=root) and _destination_allowed(state)
+
+
+def phase5_events(state, view, kind):
+    """Read decisions after the exact independent completion and displayed owner request."""
+    completion = state["independentReview"]["completion"]
+    require(all(isinstance(completion.get(k),str) and completion[k] for k in ("session","sha256")),
+            "Restore the independent completion for this release decision.")
+    journal = state["journal"]
+    completed = [row["revision"] for row in journal if row["phase"] == 4
+                 and row["event"]["type"] == "independent-complete"
+                 and all(row["event"].get(k) == completion[k] for k in ("session","sha256"))]
+    require(len(completed) == 1, "Restore the independent completion for this release decision.")
+    shown = max((row["revision"] for row in journal if row["phase"] == 5 and row["revision"] > completed[0]
+                 and row["event"]["type"] == "owner-view" and row["event"].get("view") == "deployment-question"
+                 and row["event"].get("digest") == view), default=None)
+    return [row["event"] for row in journal if row["phase"] == 5 and shown is not None and row["revision"] > shown
+            and row["event"]["type"] == kind]
+
+
+def verify_permission(state, view, request, *, preparation=False, archived=False):
+    """Revalidate a saved decision for the current, separately displayed handoff."""
+    key = workflow.preparation_key(state) if preparation else workflow.grant_key(state)
+    decision = state.get(key)
+    require(isinstance(decision, dict) and decision.get("view") == view
+            and (archived or view == state.get("deliveredView")),
+            "Use only the authorization for this displayed result.")
+    if workflow.version(state) == workflow.LEGACY:
+        return
+    ref = decision.get("messageRef")
+    replies = [event for event in phase5_events(state,view,workflow.start_event(state))
+               if event.get("messageRef") == ref and str(event.get("reply", "")).strip() == request]
+    require(isinstance(ref,str) and ref.strip() and len(replies) == 1,
+            "Restore the separate owner decision for this independent result.")
+
+
+def _destination_allowed(state):
+    """Check owner acceptance, scope and project limits after checking the workflow gate."""
     report = state["final"]
     desc = report["descriptor"]
     env = desc["environment"]
@@ -322,13 +358,15 @@ def release_allowed(state):
                         for t in (env,report["version"],desc["releaseScope"])))
 
 
-def handoff(state):
-    workflow.require_release(state)
+def handoff(state, *, root=None):
+    workflow.require_release(state, root=root)
     number = workflow.release_phase(state)
     report = state["final"]
     desc = report["descriptor"]
     if state.get("plainReview") or workflow.version(state) == workflow.CURRENT:
-        intro = (f"**Phase {number - 1} approved.** Your changes are still in the working copy.\n\n"
+        milestone = ("Phase 4 independent checks are complete." if number == 5
+                     else f"Phase {number - 1} approved.")
+        intro = (f"**{milestone}** Your changes are still in the working copy.\n\n"
                  f"**Next — Phase {number}** lets you try the updates. I’ll check that the right changes appear there.")
         offer = state.get("protectionOffer", {})
         if offer:
@@ -343,7 +381,7 @@ def handoff(state):
             intro += ("\n\nI’ll add shared design instructions for new and updated pages, reports, PDFs and emails. "
                       "Existing style rules and verification settings stay unchanged.")
             protection = " Add the listed design instructions."
-        if not release_allowed(state):
+        if not _destination_allowed(state):
             if state.get("ownerFlow"):
                 request = f"I approve Phase {number} preparation only." + protection
                 return intro + "\n\nI can only prepare this step. All changes stay private." + prompt(request), request
@@ -367,7 +405,7 @@ def handoff(state):
     intro = ("**Phase 3 approved.** Your changes are still local.\n\n"
              "**Next — Phase 4** checks the approved version, prepares delivery and verifies the result. "
              "It needs separate permission.")
-    if not release_allowed(state):
+    if not _destination_allowed(state):
         return intro + "\n\nOnly preparation is available under the current limits." + prompt(PREPARE), PREPARE
     request = (f"I authorize Phase 4 for version {report['version']}. "
                f"Deploy only {desc['releaseScope']} to {desc['environment']}. "

@@ -25,14 +25,14 @@ Run `python -B scripts/guided.py progress STATE` for the five bars. `next` and `
 | Define Visual Standards | Proposal prepared | Scoped approval saved |
 | Audit Application | Audit prepared | Selected plan approved |
 | Implement and Verify | Verified result ready for review | Owner accepted the local work |
-| Independent Cross-Validation | Reserved | Requires the future independent verifier |
+| Independent Cross-Validation | Fresh observations sealed | Verified evidence reconciled and eligible |
 | Release and Protect | Reserved | Requires an eligible, documented outcome |
 
 Approving a phase and authorizing the next step are separate. Follow the actual `action` from `next`. An approved scope can remain held. A review with no eligible work may end without filling later bars. A fresh correction reopens implementation. `progress.elapsedSeconds` in `status` includes waits, sums repeat visits and leaves future or incomplete timelines unknown. It measures elapsed time, not labor.
 
 At local acceptance, including a matching existing acceptance receipt, V12 enters `cross-validation`. Explain the hold once with `owner`. The accepted source, approval set and report identify the candidate. Preserve them on pause or tighter restrictions. A requested correction or stale implementation recheck archives the earlier acceptance and independent observations in `previousReports`. Use a fresh report version and folder. Do not transfer a result to the new candidate.
 
-The independent verifier is still in development. No event, reported match, test pass, saved flag or owner reply can clear this gate. Phase 5 reserves `start-phase5`, `phase5Grant` and `phase5Preparation`. Release reporting, dashboard publication, instruction changes and even simulated release are unavailable in this workflow. Keep `AI-RELEASE-PROMPT.md` as a private draft bound to the existing Phase 3 report. Continue authorized page checks under the project's existing Verify settings.
+Use [independent cross-validation](independent-cross-validation.md) on the accepted local candidate. A sealed inspection and verified reconciliation for the exact candidate can advance to Phase 5. `start-phase5`, `phase5Grant` and `phase5Preparation` still require the applicable separate owner permission. Keep `AI-RELEASE-PROMPT.md` private. Continue authorized page checks under the project's existing Verify settings.
 
 ## Reversible migration
 

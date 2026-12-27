@@ -13,6 +13,7 @@ from worksheet_io import scan_private
 COUNTS = ("pages", "views", "states", "objects", "relationships", "measurements")
 AUDIT = {"current": "Current", "reference": "Approved reference"}
 IMPLEMENTATION = {"before": "Before", "reference": "Approved reference", "actual": "Implemented"}
+INDEPENDENT = {"reference": "Approved reference", "actual": "Independent capture", "before": "Earlier capture"}
 STYLE = """
 .meters{padding:var(--pad);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 32px}
 .meters b{color:var(--teal)}
@@ -33,6 +34,12 @@ IMPLEMENTATION_STYLE = """
 .detail td svg{display:block;color:var(--teal);margin-bottom:5px}
 .detail td:nth-child(4){font-weight:600;color:var(--teal)}
 @media(max-width:935px){.detail .pair{grid-template-columns:1fr}}
+"""
+INDEPENDENT_STYLE = """
+.detail figure:last-child{border-color:var(--line)}
+.detail figure:nth-child(2){border-color:var(--teal)}
+.detail td:nth-child(4){font-weight:400;color:var(--ink)}
+.detail td:nth-child(3){font-weight:600;color:var(--teal)}
 """
 
 
@@ -85,17 +92,20 @@ def _pictures(captures, description, styles, sides):
     return f'<div class="pair" id="{anchor}">{"".join(figures)}</div>'
 
 
-def _details(items, implementation):
+def _details(items, implementation, independent):
     if not items:
         return ""
     columns = {"label": "Detail", "actual": "Current", "expected": "Expected", "status": "Result"}
     if implementation:
         columns = {"label": "Detail", "before": "Before", "expected": "Approved",
                    "actual": "Implemented", "status": "Result"}
+    elif independent:
+        columns = {"label": "Detail", "expected": "Approved", "actual": "Independent",
+                   "before": "Earlier check", "status": "Result"}
     rows = []
     for item in items:
         row = [text(item[k]) for k in columns]
-        if implementation and item.get("axis") in AXES:
+        if (implementation or independent) and item.get("axis") in AXES:
             label, path = AXES[item["axis"]]
             row[0] = (f'<svg role="img" aria-label="{label}" viewBox="0 0 24 24" width="22" height="22" '
                       f'fill="none" stroke="currentColor" stroke-width="1.7"><path d="{path}"/></svg>') + row[0]
@@ -103,15 +113,16 @@ def _details(items, implementation):
     return table("Visual checks", list(columns.values()), rows)
 
 
-def _example(item, pixels, pages, styles, implementation):
+def _example(item, pixels, pages, styles, implementation, independent):
     label, context = item["label"], item["context"]
-    sides = IMPLEMENTATION if implementation else AUDIT
+    sides = INDEPENDENT if independent else IMPLEMENTATION if implementation else AUDIT
+    partial = implementation or independent
     keys = tuple(item[side] for side in sides) + (context,)
     link = ""
     available = [s for s in sides if item[s]]
-    pair = ('<p class="notice">No matching full pages are available.</p>' if implementation else
+    pair = ('<p class="notice">No matching full pages are available.</p>' if partial else
             '<p class="notice">A matching pair of full pages is unavailable.</p>')
-    if available and (implementation or len(available) == len(sides)):
+    if available and (partial or len(available) == len(sides)):
         sources = {side: pixels(item[side]) for side in available}
         if keys not in pages:
             full = _pictures({s: _png(image) for s, image in sources.items()}, f"Full page · {context}", styles, sides)
@@ -124,15 +135,15 @@ def _example(item, pixels, pages, styles, implementation):
             box = item[side + "Box"]
             if box is not None:
                 crops[side] = _crop(source, box, dict(x=0, y=0, width=source.width, height=source.height))
-        show = any(crops.values()) if implementation else all(crops.get(s) for s in sides)
+        show = any(crops.values()) if partial else all(crops.get(s) for s in sides)
         pair = (_pictures(crops, f"{label} · {context}", styles, sides) if show
                 else '<p class="notice">A matching close-up is unavailable. See the full pages.</p>')
-    details = _details(item["details"], implementation)
+    details = _details(item["details"], implementation, independent)
     return (f'<article class="sheet detail"><h4>{text(label)}</h4>'
             f'<div class="row"><p class="muted">{text(context)}</p>{link}</div>{pair}{details}</article>')
 
 
-def render(report, images, *, implementation=False) -> str:
+def render(report, images, *, implementation=False, independent=False) -> str:
     """Consume only checked report data and local PNG bytes. Never resolve paths or URLs."""
     scan_private(report)
 
@@ -144,14 +155,17 @@ def render(report, images, *, implementation=False) -> str:
         return _image(BytesIO(raw))  # static pixels only, with metadata removed
 
     styles, pages, findings = [STYLE], {}, []
-    if implementation:
+    if implementation or independent:
         styles.append(IMPLEMENTATION_STYLE)
+    if independent:
+        styles.append(INDEPENDENT_STYLE)
     meters = "".join(_meter(key, report["coverage"][key]) for key in COUNTS)
     limits = "".join(f"<li>{text(item)}</li>" for item in report["limits"])
     caveats = f'<aside class="notice"><b>What remains open</b><ul>{limits}</ul></aside>' if limits else ""
     for group in report["groups"]:
-        examples = "".join(_example(item, pixels, pages, styles, implementation) for item in group["examples"])
-        heading = "Result" if implementation else "Recommendation"
+        examples = "".join(_example(item, pixels, pages, styles, implementation, independent)
+                           for item in group["examples"])
+        heading = "Result" if implementation or independent else "Recommendation"
         findings.append(f'<div class="finding"><h3>{text(group["name"])}</h3><p>{text(group["impact"])}</p>'
                         f'<p><b>{heading}</b> · {text(group["recommendation"])}</p>{examples}</div>')
     if not findings:
@@ -167,12 +181,17 @@ def render(report, images, *, implementation=False) -> str:
              "Compare the current application with its approved design.")
     scope = ("The changes are still private. You decide whether to accept them." if implementation else
              "Recommendations only. No edits are authorized here.")
+    phase = 3 if implementation else 2
+    if independent:
+        phase, title = 4, "Independent visual check"
+        intro = "Compare the approved design with the fresh check and earlier verification."
+        scope = "Your earlier choices guide this check. Release requires a separate decision."
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'sha256-{js_hash}'; style-src 'sha256-{css_hash}'; form-action 'none'; base-uri 'none'">
 <title>{title} | Web Style System</title><style>{css}</style></head>
 <body><a class="skip" href="#examples">Skip to examples</a>
-<header id="summary"><div class="wrap hero"><div><div class="eyebrow">Web Style System · Phase {3 if implementation else 2}</div>
+<header id="summary"><div class="wrap hero"><div><div class="eyebrow">Web Style System · Phase {phase}</div>
 <h1>{title}</h1><p>{intro}</p></div>
 <div class="scope"><strong>Private review</strong><p>{scope}</p></div></div></header>
 <nav aria-label="Audit sections"><div class="wrap"><a href="#summary">Coverage</a>

@@ -162,14 +162,14 @@ def _folder(key):
 
 def publish(home, state, checkpoint, delivery, protection):
     """Write the outcome once under the dashboard lock. Do not alter any approval or earlier review."""
-    owner_workflow.require_release(state)
+    root = home.parents[2]
+    owner_workflow.require_release(state, root=root)
     records = _history(home)
     previous = records.get(checkpoint)
     if previous and previous["files"]:
         prior = projection(home, checkpoint)
         if prior["overviewPdf"] and prior["detailPdf"]:
             return
-    root = home.parents[2]
     pairs = examples(root, state) + approved_examples(root, state)
     report, scope = describe(root, state, delivery, protection, pairs)
     files = {}

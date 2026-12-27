@@ -494,7 +494,7 @@ def render_boundary(path, root, state, view, project_name):
     mode = card["mode"]
     if state["phase"] >= 3 and state.get("final"):
         if view["step"] == "deployment-question":
-            body, short = phase3.handoff(state)
+            body, short = phase3.handoff(state,root=root)
             if view.get("dashboard", {}).get("available"):
                 body += "\n\n" + design.LINK
         else:
@@ -542,7 +542,7 @@ def render_boundary(path, root, state, view, project_name):
     card["ownerReply"] = reply
 
 
-def summary(state, issue=None, frozen=False, audit_counts=None):
+def summary(state, issue=None, frozen=False, audit_counts=None, *, root=None):
     phase, step = state["phase"], state["step"]
     package = state["final"]
     view = {k:state[k] for k in ("revision", "phase", "step", "current", "stopped")}
@@ -555,7 +555,7 @@ def summary(state, issue=None, frozen=False, audit_counts=None):
         if not blockers and step == "deployment-question" and not phase3.accepted(state):
             view["step"] = step = "implementation-review"
         eligible = (not blockers and step == "deployment-question" and not state["stopped"]
-                    and phase3.release_allowed(state))
+                    and phase3.release_allowed(state,root=root))
         descriptor = package["descriptor"]
         view["qa"] = dict(blockers=blockers, reportComplete=not issue, eligible=eligible,
                           version=package["version"], scope=descriptor["releaseScope"], environment=descriptor["environment"])
@@ -628,6 +628,7 @@ def status(path, *, navigation=False):
         return summary(state)
     frozen, issue, counts = True, None, None
     result = None
+    independent = None
     project_name = state.get("handoffContext", {}).get("project")
     try:
         root = project(state, path)
@@ -675,6 +676,15 @@ def status(path, *, navigation=False):
                         and not qa_blockers(package, state["approvals"]["2"]["ids"]),
                         "Restore the accepted implementation and its original scope.")
                 visual_records.verify_independent(root, state)
+                if package.get("coverage",{}).get("implementationVisual"):
+                    from independent_cycle import status as independent_status
+                    independent = independent_status(root,state)
+            if state["phase"] == 5:
+                workflow.require_release(state,root=root)
+                prepare = state.get(workflow.preparation_key(state))
+                if state["step"] == "deployment-question" and (prepare or state.get(workflow.grant_key(state))):
+                    body, request = phase3.handoff(state,root=root)
+                    phase3.verify_permission(state,delivery_id(state,body),request,preparation=bool(prepare))
             if state["step"] == "release-recorded":
                 receipt = state["releaseReport"]
                 checked(file_hash(safe_local_path(root, receipt["path"], {".pdf"})) == receipt["sha256"],
@@ -689,10 +699,10 @@ def status(path, *, navigation=False):
                     "The displayed evidence changed. Show a verified replacement.")
     except ValueError as exc:
         issue = str(exc)
-    except (OSError, KeyError, TypeError):
+    except (OSError, KeyError, TypeError, IndexError):
         issue = "A required evidence file or receipt is unavailable."
     checked(load(path)["revision"] == state["revision"], "Checkpoint changed during verification. Read status again.")
-    view = summary(state, issue, frozen, counts)
+    view = summary(state, issue, frozen, counts, root=root if not issue else None)
     if not issue and state["step"] == "audit" and "auditBatch" in state:
         from guided_packages import batch_status
         view["auditBatch"] = batch_status(root,state["auditBatch"])
@@ -716,7 +726,17 @@ def status(path, *, navigation=False):
     if state["step"] in ("deployment-question", "release-recorded") and phase3.accepted(state):
         view["dashboard"] = design.available(project(state,path), state) if not issue else design.UNAVAILABLE.copy()
         view["protection"] = state.get("protection", dict(status="pending"))
-    if state["step"] == workflow.CROSS_CHECK and not issue:
+    if state["step"] == workflow.CROSS_CHECK and not issue and independent is not None:
+        from independent_review import summary as independent_summary, REPORT
+        from independent_cycle import inspected_examples
+        view["crossValidation"].update(independent)
+        try:
+            examples = inspected_examples(root,state,REPORT)
+        except (ValueError,OSError,KeyError,TypeError,IndexError):
+            examples = None
+            view["comparisonIssue"] = "Regenerate the independent visual comparison from the sealed evidence."
+        view["ownerReply"] = independent_summary(independent,report_path=examples)
+    elif state["step"] == workflow.CROSS_CHECK and not issue:
         view["ownerReply"] = ("**Phase 3 approved.** Your changes are still local.\n\n"
                               "**Phase 4 — Independent Cross-Validation** requires a separate check against "
                               "your approved examples. This version cannot finish that check yet. "
@@ -1402,7 +1422,8 @@ def delivery_id(state, body):
         body = body.removesuffix("\n\n" + design.LINK)
         if workflow.version(state) == workflow.CURRENT:
             return phase2.digest([state["step"], phase3.candidate(state), state.get("handoffContext"),
-                                  state.get("crossValidation"), state.get("acceptedImplementation"), body])
+                                  state.get("crossValidation"), state.get("acceptedImplementation"),
+                                  (state.get("independentReview") or {}).get("completion"), body])
     return phase2.digest([state["step"], phase3.candidate(state), state.get("clarification"),
                           state.get("acceptedImplementation"), state.get("releaseReport"), body])
 
@@ -1478,6 +1499,9 @@ def reopen_report(state):
         saved["acceptance"] = state.pop("acceptedImplementation")
     if "crossValidation" in state:
         saved["crossValidation"] = state.pop("crossValidation")
+    if "independentReview" in state:
+        saved["independentReview"] = state.pop("independentReview")
+    state.pop("independentUnavailable",None)
     state.setdefault("previousReports", []).append(saved)
     for field in ("deliveredView", "protection", "protectionOffer", workflow.grant_key(state),
                   workflow.preparation_key(state), "instructionPreview"):
@@ -1634,7 +1658,7 @@ def review_reply(state, event, root, path):
 
 
 def check_protection(state, root):
-    workflow.require_release(state)
+    workflow.require_release(state,root=root)
     checked(not state["stopped"] and not state["operations"] and state["step"] in
             ("deployment-question", "release-recorded") and phase3.accepted(state),
             "Use the approved release handoff.")
@@ -1667,14 +1691,15 @@ def instruction_review(path, *, reopen=False):
         return dict(plan, ownerReply=body, revision=state["revision"])
 
 
-def release_permission(state, event):
-    workflow.require_release(state)
-    body, request = phase3.handoff(state)
+def release_permission(state, event, root):
+    workflow.require_release(state,root=root)
+    body, request = phase3.handoff(state,root=root)
     view = delivery_id(state, body)
-    checked(phase3.release_allowed(state) and state.get("deliveredView") == view,
+    checked(phase3.release_allowed(state,root=root) and state.get("deliveredView") == view,
             "Show the current release request first.")
     grant = state.get(workflow.grant_key(state))
     if grant:
+        phase3.verify_permission(state,view,request)
         checked(grant["view"] == view and not {"reply", "messageRef"}.intersection(event),
                 "Use only the existing authorization for this result.")
     else:
@@ -1688,7 +1713,12 @@ def process(state, event, root, path=None, observed=None):
     if state["stopped"]:
         checked(action in ("checkpoint", "operation-end"), "Workflow stopped. Only checkpoint notes, safe cleanup and explicit resume are allowed.")
     if action in ("start-phase4", "start-phase5", "release-report", "release-checks", "protect"):
-        workflow.require_release(state)
+        workflow.require_release(state,root=root)
+    if action.startswith("independent-") and action != "independent-result":
+        import independent_cycle
+        checked(action in independent_cycle.EVENTS, "Unknown independent review event.")
+        independent_cycle.process(root,state,event,now())
+        return
     if action == "audit-batch":
         from guided_packages import audit_batch
         checked(phase == 2 and step == "audit" and workflow.version(state) == workflow.CURRENT,
@@ -1754,10 +1784,10 @@ def process(state, event, root, path=None, observed=None):
                 and set(event) == {"type","atRevision","reply","messageRef"},
                 "Start only the displayed release handoff once.")
         check_protection(state, root)
-        if phase3.release_allowed(state):
-            state[workflow.grant_key(state)] = dict(view=release_permission(state, event), messageRef=event["messageRef"])
+        if phase3.release_allowed(state,root=root):
+            state[workflow.grant_key(state)] = dict(view=release_permission(state,event,root), messageRef=event["messageRef"])
         else:
-            body, request = phase3.handoff(state)
+            body, request = phase3.handoff(state,root=root)
             checked(state.get("deliveredView") == delivery_id(state, body) and user_reply(state, event) == request,
                     "Confirm local preparation only.")
             state[workflow.preparation_key(state)] = dict(view=state["deliveredView"], messageRef=event["messageRef"])
@@ -1795,7 +1825,7 @@ def process(state, event, root, path=None, observed=None):
                 "Record the observed release outcome.")
         checked(phase3.accepted(state) and not review_report(state,root), "Local acceptance is required before release.")
         if event["outcome"] == "delivered":
-            release_permission(state, event)
+            release_permission(state,event,root)
         report = safe_local_path(root, text(event.get("path"), "release PDF"), {".pdf"})
         state["releaseReport"] = dict(path=event["path"], sha256=file_hash(report), outcome=event["outcome"])
         if "verification" in event:
@@ -2144,7 +2174,7 @@ def process(state, event, root, path=None, observed=None):
         go(state)
         return
     if action == "recheck":
-        checked(step == workflow.CROSS_CHECK or (phase == 3 and step in (
+        checked(step == workflow.CROSS_CHECK or (phase == 5 and step == "deployment-question") or (phase == 3 and step in (
             "verification-needed", "implementation-review", "deployment-question")), "Bind the report before rechecking.")
         text(event.get("reason"), "reason to repeat verification")
         for approval in state["approvals"].values():
@@ -2159,6 +2189,10 @@ def process(state, event, root, path=None, observed=None):
         except (OSError, ValueError):
             pass  # A stale report is itself a reason to recheck.
         else:
+            if state.get("independentReview"):
+                from independent_cycle import recover_review
+                if recover_review(root,state):
+                    return
             checked(qa_blockers(previous, state["approvals"]["2"]["ids"]),
                     "The report is current. Await the separate deployment decision."
                     if workflow.version(state) == workflow.LEGACY else "The report is current. Keep release on hold.")
@@ -2200,7 +2234,8 @@ def apply(path, event):
     root = project(state, path)
     observed = {}
     process(state, event, root, path, observed)
-    if previous != state["step"] and state["step"] == "deployment-question" and phase3.accepted(state):
+    if (previous != state["step"] and state["step"] == "deployment-question" and phase3.accepted(state)
+            and command != "independent-complete"):
         state["protection"] = protection.offer(root, state)
         state["protectionOffer"] = deepcopy(state["protection"])
     record(state, event)
@@ -2211,13 +2246,15 @@ def apply(path, event):
         checked(current["revision"] == revision and workflow.version(current) == workflow.version(state),
                 "Checkpoint changed during preparation. Read status; discard stale work.")
         workflow.validate(state)
+        if state["phase"] == 5 and command in ("independent-complete","start-phase5","release-report","release-checks","protect"):
+            workflow.require_release(state,root=root)
         if command == "protect":
             protection.decide(root, state, event, event["reply"])
         elif command == workflow.start_event(state) or (command == "release-report" and event["outcome"] == "delivered"
                                                        and not state.get(workflow.grant_key(state))):
             protection.install_clear(root, state)
         store(path, state)
-    if (state["step"] in ("deployment-question", "release-recorded") and
+    if (command != "independent-complete" and state["step"] in ("deployment-question", "release-recorded") and
             (previous != state["step"] or command in ("release-checks","protect",workflow.start_event(state)))):
         view = refresh_dashboard(path)
         requested = command == workflow.start_event(state) or (command == "release-report" and event["outcome"] == "delivered")
@@ -2236,7 +2273,7 @@ def apply(path, event):
 
 def refresh_dashboard(path):
     state = load(path)
-    workflow.require_release(state)
+    workflow.require_release(state,root=project(state,path))
     checked(not state["stopped"] and not state["operations"] and
             state["step"] in ("deployment-question","release-recorded") and phase3.accepted(state),
             "Use the accepted release review.")
@@ -2314,6 +2351,7 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     for name in ("start", "next", "init", "event", "status", "dashboard", "instructions", "owner", "decisions",
                  "migrate", "records", "progress", "standards", "implementation-handoff",
+                 "independent-brief", "independent-report",
                  "approval", "objects", "stop", "quit", "pause", "resume"):
         command = sub.add_parser(name)
         command.add_argument("state", type=Path)
@@ -2324,6 +2362,8 @@ def main():
                 command.add_argument("--mode", default="guided")
         elif name == "event":
             command.add_argument("input", type=Path)
+        elif name == "independent-report":
+            command.add_argument("--examples", help="Private project-relative output beside the observation batch.")
         elif name == "migrate":
             command.add_argument("--output", required=True, type=Path)
         elif name == "objects":
@@ -2348,6 +2388,14 @@ def main():
     elif args.command == "implementation-handoff":
         from implementation_cycle import handoff
         result = handoff(path)
+    elif args.command == "independent-brief":
+        from independent_cycle import brief
+        state = load(path)
+        result = brief(project(state,path),state)
+        checked(load(path) == state, "Checkpoint changed. Restore the current review.")
+    elif args.command == "independent-report":
+        from independent_cycle import export
+        result = export(path,args.examples)
     elif args.command == "records":
         state = load(path)
         root = project(state, path)

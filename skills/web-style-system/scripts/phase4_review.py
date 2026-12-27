@@ -4,7 +4,7 @@ import re
 import owner_workflow as workflow
 
 from implementation_evidence import checked_file, require
-from phase3_review import name, release_allowed
+from phase3_review import handoff, name, phase5_events, release_allowed, verify_permission
 from worksheet_io import file_hash, read_json, safe_local_path, scan_private
 
 BASE = {"availability", "identity"}
@@ -39,13 +39,38 @@ def validate_plan(descriptor):
             for k in ids) and len(set(ids)) == len(ids), "List the required destination checks once.")
 
 
+def verify_recorded_permission(root, state):
+    """Check delivery authorization from the journal after the owner sees the result."""
+    if (workflow.version(state) != workflow.CURRENT or state["step"] != "release-recorded"
+            or state["releaseReport"]["outcome"] != "delivered"):
+        return
+    from guided import delivery_id
+    receipt = state["releaseReport"]
+    earlier = dict(state,step="deployment-question")
+    require(release_allowed(earlier,root=root), "Recheck the authorized destination.")
+    body, request = handoff(earlier,root=root)
+    view = delivery_id(earlier,body)
+    events = [event for event in phase5_events(state,view,"release-report")
+              if event.get("path") == receipt["path"] and event.get("outcome") == "delivered"]
+    require(len(events) == 1, "Restore the original authorized release record.")
+    event = events[0]
+    if state.get(workflow.grant_key(state)):
+        verify_permission(state,view,request,archived=True)
+        require(not {"reply","messageRef"}.intersection(event), "Use the original separate release decision.")
+    else:
+        ref = event.get("messageRef")
+        require(isinstance(ref,str) and ref.strip() and str(event.get("reply","")).strip() == request,
+                "Restore the owner's separate release authorization.")
+
+
 def observations(root, state):
     report = state["final"]
     desc = report["descriptor"]
     receipt = state["releaseReport"]
     validate_plan(desc)
-    require(receipt["outcome"] == "delivered" and release_allowed(state) and desc.get("reviewUrl"),
+    require(receipt["outcome"] == "delivered" and release_allowed(state, root=root) and desc.get("reviewUrl"),
             "Only check a previously authorized destination for the exact approved result.")
+    verify_recorded_permission(root,state)
     record = read_json(checked_file(root, receipt["verification"]))
     scan_private(record)
     expected = dict(version=report["version"], sourceSha256=report["sourceSha256"],
@@ -83,7 +108,7 @@ def observations(root, state):
 
 
 def attach(root, state, path):
-    workflow.require_release(state)
+    workflow.require_release(state, root=root)
     receipt = state["releaseReport"]
     file = safe_local_path(root, path, {".json"})
     receipt["verification"] = dict(path=path, sha256=file_hash(file))
@@ -100,11 +125,12 @@ def changes(state):
 
 
 def outcome(root, state):
-    workflow.require_release(state)
+    workflow.require_release(state, root=root)
     receipt = state["releaseReport"]
     if receipt["outcome"] in OTHER:
         return False, OTHER[receipt["outcome"]]
     if not receipt.get("verification"):
+        verify_recorded_permission(root,state)
         return False, UNKNOWN
     results = observations(root, state)
     desc = state["final"]["descriptor"]
