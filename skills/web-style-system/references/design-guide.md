@@ -9,6 +9,12 @@ Generate this guide for every application before the final design decision. Work
 3. **Current and proposed.** Compare the same data, role, state, theme, viewport, engine and scroll position side by side on desktop, tablet and mobile. Provide short numbered observations about meaningful differences. Verify actions, navigation, icons, wording, wrapping, alignment, focus and behavior against the actual reference. Preserve explicit decisions. Label simulations and blocked interactions honestly.
 4. **Coverage.** Use the linked coverage register to visit each style, specimen and applicable sample. Check for missing or conflicting rules, unresolved views, approved exceptions and unrepresented page families. Capture extra examples until every selected style is shown. Keep outstanding decisions and inaccessible checks visible. Never count sample pages as inspected application objects.
 
+## Visual details
+
+New guided worksheets use `worksheet.standardVersion` set to `visual-standards/1`. Follow the [visual standards](visual-standards.md) to record each rule’s `visualStandards` entries. Preserve earlier guides, approvals and checkpoints in their original format. Never fill a missing target or tolerance from a screenshot, a common pattern or an unrelated project.
+
+Show **Current** and **Proposed** side by side at the same scale for both the page and its relevant details. Include both objects when explaining their spacing or alignment. Name the view, screen size and state. Explain what changes and why it matters. Keep unavailable comparisons and unverified details visible and outside the approval.
+
 ## Build automatically
 
 The assistant does this with the [worksheet procedure](phase-one-source-and-visual.md) and [capture instructions](design-capture.md). Use a fresh, ignored review directory and the existing authorized tools. Keep every earlier version. Never send screenshots, files or application data to external services. Review every snapshot for private data. Copy only synthetic content into the isolated renderer.
@@ -29,6 +35,7 @@ The guide uses the checked canonical CSS, measured boxes and actual pixels. The 
 
 - Inspect every raster in both inspection folders. In each inspection.json identify the reviewer and set each page's readability, clipping and imagesAndAnnotations to pass only after checking that page. Confirm that page splits preserve text and that captions and links are legible.
 - Open the HTML locally. Check layout and the embedded screenshots against the sources at 100%, desktop, tablet and mobile. Check filters, zoom, keyboard navigation, focus, links and the PDF download. Test the actual application interactions separately in an authorized isolated environment. Record limitations in the evidence.
+- When present, open **Visual details** (`#standards`) and check the corresponding PDF pages. Verify that the crops identify the right objects and that both sets of values, units, directions and any allowed variation agree with the underlying evidence. Repeat the page and detail checks after a revision.
 - In the guide inspection set only observed passes to true for html, accuracy, responsive, overflow, wrapping, alignment, preservation and pdfReadable. Keep the generated hashes and page IDs intact. Correct issues and repeat affected checks before presentation.
 
 ```sh
@@ -39,7 +46,7 @@ Add `guideInspection` to the Phase 1 bundle descriptor alongside `manifest`, `fo
 
 For an untouched proposal, record `approve-guide` with the current revision, actual reply, messageRef and advance. The command binds the exact delivered package, uses only the displayed scopes and accepts no narrower selection. “Approved” alone freezes the package and waits. Advance only on an explicit request to start Phase 2. Always respect an audit-only limit. If the owner wants individual adjustments, use the normal grouped decisions, reopening only affected choices. Reconcile decisions into a new version, refresh affected previews, check all artifacts and use the existing `final` and `approve` events. A narrower selection needs a rebuilt guide and stylesheet. Never change the frozen files to update their labels. The approval record makes the reviewed proposal official.
 
-The owner message links to **Where the styles apply**. This private record lists decision terms, scopes and reviewed uses, including pages beyond the samples. An approval of the original or revised guide requires delivery of that exact version. Never add IDs, alternative choices or scope overrides to `approve-guide`. After adjustments, present the revised scope with the guide once. “Approved” alone holds the package. An explicit request to start Phase 2 is required to advance.
+The owner message links to **Where the styles apply**. This private record lists decision terms, scopes and reviewed uses, including pages beyond the samples. An approval of the original or revised guide requires delivery of that exact version. Never add IDs, alternative choices or scope overrides to `approve-guide`. After adjustments, present the revised scope with the guide once. Keep the earlier approval and its exceptions. Show exactly which uses the amendment would change. Give one copyable reply when a decision is needed.
 
 ## Use the approved baseline
 
@@ -53,4 +60,4 @@ For Phase 3 compare every approved page, including outputs, with an independent 
 
 Each measurement follows the existing implementation evidence contract. Bind the actual image to the current source checkpoint, exact context, viewport, scroll and full imageBounds at rasterScale 1. Attach its project-relative path to visualEvidence. Inspect pixels and operations. Only genuine browser-rendering or dynamic-data variations may have a corresponding `reason` and plain-language `differences`. Correct other differences and recapture. Never reuse a Phase 1 file as a local implementation. Report blockers if a required view cannot be verified.
 
-Show approved and implemented pages together during local review. At Phase 4 include representative pairs by device in [Final results](final-results.md), separately from original versus updated comparisons. Keep the source history private and intact.
+Show approved and implemented pages together during local review. At release include representative pairs by device in [Final results](final-results.md), separately from original versus updated comparisons. Keep the source history private and intact.

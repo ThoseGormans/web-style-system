@@ -1,6 +1,6 @@
 # Project and technical guide
 
-[Web Style System](../README.md) · [Owner guide](BEGINNERS-GUIDE.md) · [4 phases](README.md) · [Examples](EXAMPLES.md) · [Installation](INSTALLATION.md)
+[Web Style System](../README.md) · [Owner guide](BEGINNERS-GUIDE.md) · [Review phases](README.md) · [Examples](EXAMPLES.md) · [Installation](INSTALLATION.md)
 
 [Features](#features-and-evidence) · [Testing](#develop-and-validate) · [Security](#contributing-and-security) · [Credits](#inspiration-and-credits) · [License](#license-and-citation)
 
@@ -13,7 +13,9 @@ I built this because I kept fixing the same details on different pages. I'd get 
 Use [main](https://github.com/ThoseGormans/web-style-system/tree/main) for installation. Development features can differ from the published version.
 Check the [validation record](../VALIDATION.md) for the scope of each result.
 
-[Phase 4 design protection](../skills/web-style-system/references/phase4-protection.md) starts a private dashboard, reviews existing project rules and records authorized choices.
+V12 adds a separate visual review in Phase 4 and moves release and protection to Phase 5. Fresh captures can reveal issues the first pass missed. The assistant repairs and rechecks issues covered by the owner’s existing approval in the same review. The private dashboard shows the next action and keeps release permission separate. Earlier reviews keep their original steps. [V12 owner workflow](README.md#the-five-v12-review-phases) · [Validation record](../V12-PROGRESS.md)
+
+In earlier reviews [Phase 4 design protection](../skills/web-style-system/references/phase4-protection.md) starts a private dashboard, reviews existing project rules and records authorized choices.
 [See an example](process/04-release.md#see-the-exact-difference) of a visible heading difference.
 
 Say “Start Web Style System” to resume the selected project. The [design guide](../skills/web-style-system/references/design-guide.md) records the approved design. [Final results](FINAL-RESULTS.md) compare it with the local implementation, including any gaps. See [downloadable examples](../README.md#see-what-you-get).
@@ -37,7 +39,7 @@ The assistant first shows the proposed standard, affected pages and open decisio
 
 [V6 correction trials](V6-CORRECTIONS.md) add scoped preview and automatic CSS repair. Installation leaves source writes off. See [correction metrics](V6-METRICS.md).
 
-[V5 continuous design governance](V5-GOVERNANCE.md) is an explicit project choice within the existing four phases. Reuse scoped decisions after page edits, preserve raw results and keep developer corrections separate from owner choices. See the [disposable exercise](../examples/verify-v5/README.md) and [verification record](../VALIDATION.md).
+[V5 continuous design governance](V5-GOVERNANCE.md) is an explicit project choice within the saved workflow. Reuse scoped decisions after page edits, preserve raw results and keep developer corrections separate from owner choices. See the [disposable exercise](../examples/verify-v5/README.md) and [verification record](../VALIDATION.md).
 
 [V4 verification](V4-VERIFICATION.md) adds approved action pairs,
 highlighted image differences and scoped accessibility observations.

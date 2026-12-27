@@ -1,6 +1,6 @@
 # Cross-platform review for one product
 
-Keep the same four phases. Enable only on a disposable, authorized project. Without a `platforms` member the V7 path still runs. Native tools are unnecessary for local review. Never treat an import, a generated prompt or a visual decision as permission to write an application.
+Keep the saved workflow and its approval requirements. Enable only on a disposable, authorized project. Without a `platforms` member the V7 path still runs. Native tools are unnecessary for local review. Never treat an import, a generated prompt or a visual decision as permission to write an application.
 
 ## Define
 

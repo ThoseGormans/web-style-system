@@ -253,6 +253,8 @@ def build(data, *, root=None, legacy=False):
         if row['disposition'] != 'reviewed':
             gaps.append(f"{cid}: condition is {row['disposition']}.")
         context = {k:deepcopy(row[k]) for k in CONTEXT if k in row}
+        if "standardVersion" in ws:
+            context.update({k:deepcopy(row[k]) for k in ("viewId", "visualContext") if k in row})
         page_id = row.get('pageId', _key('page', row.get('system'), row['page']))
         _require(_text(page_id), 'Invalid page ID.')
         for oid, obj in objects.items():

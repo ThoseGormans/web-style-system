@@ -27,6 +27,7 @@ const demo=data.example==='demo';
 const byId=new Map(data.rows.map(r=>[r.id,r]));
 const state={page:'Overview',window:'10',from:'',to:'',trigger:'',filters:false,index:0};
 const finalResults=data.phase4?.finalResults;
+const ownerReview=data.ownerReview?.workflowVersion===12?data.ownerReview:null;
 const pages=['Overview','Pages','Issues','Trends','Performance','Findings'];
 const corrections=data.corrections;
 if(data.styleHealth)pages.splice(1,0,'Style Health');
@@ -149,7 +150,8 @@ function nav(){
     if(data.styleHealth)classes.push('healthNav');
     document.getElementById('header').replaceChildren(div(classes.join(' '),
       h('nav','wrap row spread',button('logo',()=>go('Overview'),'Web Style System'),
-        div('menu',entries),span('eyebrow',data.phase4?'V11.3 LOCAL':data.styleHealth?'V11.2 LOCAL':hasPlatforms?'V8 LOCAL':hasUsability?'V7 LOCAL':'V6 LOCAL')),mobile));
+        div('menu',entries),span('eyebrow',ownerReview||data.phase4?.workflowVersion===12?'V12 LOCAL':
+          data.phase4?'V11.3 LOCAL':data.styleHealth?'V11.2 LOCAL':hasPlatforms?'V8 LOCAL':hasUsability?'V7 LOCAL':'V6 LOCAL')),mobile));
     return;
   }
   const toggle=button('mobile',()=>{menu.hidden=!menu.hidden;toggle.setAttribute('aria-expanded',String(!menu.hidden))},icon('menu',22));
@@ -683,7 +685,7 @@ function objectCoverage(review){
   return panel;
 }
 
-// Phase 4 is a projection of existing receipts. It cannot grant consent or write project files.
+// The release overview projects existing receipts and cannot grant consent or write project files.
 function designOverview(info){
   const d=info.delivery, status=info.instructions;
   const protection=info.protection||{status:'Manual',action:'Confirm the current setup.'};
@@ -711,7 +713,8 @@ function designOverview(info){
     div('',heading('Last release check'),p(labels[d.result]||labels.unverified),
       meta(count(d.approvedChanges,'approved change')+' · Open checks '+num(d.open)+
         (d.ownerPending?' · Owner review pending':'')+' · Customer impact '+(d.customer||'unknown'))));
-  const header=div('designBanner',div('wrap resultBanner',div('',span('eyebrow',data.fictional?'Phase 4 · Fictional data':'Phase 4 · Private dashboard'),
+  const phase=info.workflowVersion===12?info.releasePhase:4;
+  const header=div('designBanner',div('wrap resultBanner',div('',span('eyebrow','Phase '+phase+' · '+(data.fictional?'Fictional data':'Private dashboard')),
     h('h1','','Design changes'),p(info.edits?count(info.edits,'page edit')+' since setup · '+
       count(info.affected,'affected view')+' · '+count(info.shared,'shared change'):'No page edits recorded since setup.',
     !info.configured?' Set up a Verify plan to check pages.':''),
@@ -792,6 +795,152 @@ function designOverview(info){
   return [header,content];
 }
 
+function duration(s){
+  if(!Number.isFinite(s)||s<0)return 'Unknown';
+  const ms=Math.round(s*1000);
+  const hours=Math.floor(ms/3600000),minutes=Math.floor(ms%3600000/60000);
+  return [hours&&hours+' h',minutes&&minutes+' min',ms%60000/1000+' s'].filter(Boolean).join(' ');
+}
+
+const reviewPhases=['Define Visual Standards','Audit Application','Implement and Verify',
+  'Independent Cross-Validation','Release and Protect'];
+const coverageLabels={pages:'Pages',views:'Views',states:'States',objects:'Objects',
+  relationships:'Relationships',measurements:'Measurements'};
+const ownerText=(value,fallback='Unknown')=>typeof value==='string'&&value.trim()?value:fallback;
+const ownerCount=value=>Number.isSafeInteger(value)&&value>=0?value:null;
+const ownerList=xs=>Array.isArray(xs)?xs:[];
+
+function ownerMilestones(review){
+  const labels={complete:'Complete',waiting:'Waiting','in progress':'In progress',paused:'Paused',
+    'on hold':'On hold','needs recheck':'Needs recheck','evidence unavailable':'Evidence unavailable',
+    'evidence open':'Evidence unavailable','outcome recorded':'Outcome recorded'};
+  return h('section','sheet pad ownerPanel',heading('Review milestones'),
+    meta('Tracks decisions and evidence handoffs.'),
+    h('ol','ownerPhases',reviewPhases.map((name,i)=>{
+      const phase=i+1;
+      const step=ownerList(review.milestones).find(row=>row?.phase===phase);
+      const status=ownerText(step?.status,'').toLowerCase();
+      const label=Object.hasOwn(labels,status)?labels[status]:'Unknown';
+      const count=ownerCount(step?.milestones);
+      const meter=count!==null&&count<=2?h('progress','',count+' of 2 milestones'):null;
+      if(meter){
+        meter.max=2;
+        meter.value=count;
+        meter.setAttribute('aria-label',name+' milestones');
+      }
+      const current=phase===review.phase;
+      const card=h('li',current?'ownerCurrent':'',span('ownerPhaseNumber','Phase '+phase),
+        h('h3','',name),meta(label),meter);
+      if(current)card.setAttribute('aria-current','step');
+      return card;
+    })));
+}
+
+function measuredCoverage(name,stage){
+  const limits=ownerList(stage?.limits).filter(s=>ownerText(s,''));
+  const findings=ownerList(stage?.findings).filter(item=>ownerText(item?.label,''));
+  return h('section','sheet pad ownerPanel',heading(name),meta(ownerText(stage?.status,'Measurements pending')),
+    h('dl','ownerCoverage',Object.entries(coverageLabels).map(([key,label])=>{
+      const checked=ownerCount(stage?.coverage?.[key]?.checked);
+      const total=ownerCount(stage?.coverage?.[key]?.total);
+      let count='Unknown';
+      if(checked!==null){
+        if(total===null)count=checked+' checked · Total unknown';
+        else if(checked<=total)count=total?checked+' of '+total+' checked':'None in scope';
+      }
+      return div('',h('dt','',label),h('dd','',count));
+    })),
+    limits.length>0&&div('ownerLimits',h('h3','','Remaining limits'),h('ul','',limits.map(note=>h('li','',note)))),
+    findings.length>0&&disclosure('Findings · '+findings.length,
+      h('ul','ownerFindings',findings.map(item=>h('li','',b(item.label),item.note&&p(ownerText(item.note,'')))))));
+}
+
+function ownerPrompt(prompt){
+  const value=ownerText(prompt,'');
+  if(!value)return null;
+  const field=h('textarea','ownerPrompt');
+  field.value=value;
+  field.readOnly=true;
+  field.id='owner-prompt';
+  field.rows=Math.min(6,Math.max(3,Math.ceil(value.length/85)));
+  const feedback=meta();
+  feedback.setAttribute('role','status');
+  const copy=button('button',async()=>{
+    try{
+      await navigator.clipboard.writeText(value);
+      feedback.textContent='Prompt copied.';
+    }catch{
+      field.focus();
+      field.select();
+      feedback.textContent='Prompt selected. Use your device’s copy command.';
+    }
+  },'Copy prompt');
+  const label=h('label','','Suggested reply');
+  label.htmlFor=field.id;
+  return div('ownerPromptArea',label,field,div('row',copy,feedback));
+}
+
+function ownerDocuments(links){
+  const pairs=[
+    [['overviewPdf','Overview PDF','overview.pdf'],['detailPdf','Full report PDF','report.pdf']],
+    [['visualPdf','Visual review PDF','visual-review.pdf'],['comparison','Visual comparison','comparison.html']],
+  ];
+  const documents=pairs.flatMap(pair=>{
+    const records=pair.flatMap(([key,label,file])=>{
+      const path=links?.[key];
+      if(typeof path!=='string')return [];
+      const match=/^final-results\/((?:[0-9a-f]{32}){1,2})\/([a-z.-]+)$/.exec(path);
+      return match?.[2]===file?[{label,path,folder:match[1]}]:[];
+    });
+    // The outcome and visual packages have separate identities. Each pair keeps its own folder.
+    if(new Set(records.map(item=>item.folder)).size>1)return [];
+    return records.map(({label,path})=>fileLink(label,path));
+  });
+  return documents.length?div('ownerDocuments row',documents):null;
+}
+
+function ownerReviewView(review){
+  const phase=reviewPhases[review.phase-1];
+  const releases={none:'No release permission recorded',preparation:'Preparation only',delivery:'Delivery authorized'};
+  const release=review.release||{};
+  const permission=Object.hasOwn(releases,release.permission)?releases[release.permission]:'Permission unverified';
+  const eligibility=release.eligible!==true?'Release eligibility on hold':
+    release.deliveryEligible===false?'Eligible for local preparation':'Eligible for the release step';
+  const scope=ownerText(review.scope,'Approved scope unavailable');
+  const captured=typeof review.observedAt==='string'?Date.parse(review.observedAt):NaN;
+  const refreshed=Number.isFinite(captured)?new Date(captured).toLocaleString('en-GB',{
+    dateStyle:'medium',timeStyle:'short',timeZone:'UTC',
+  })+' UTC':null;
+  const identity=(label,value)=>div('',h('dt','',label),h('dd','',
+    typeof value==='string'&&/^[0-9a-f]{64}$/.test(value)?h('code','',value):'Unknown'));
+  const header=div('designBanner',div('wrap resultBanner',div('',
+    span('eyebrow',review.fictional||data.fictional?'Fictional data · Private dashboard':'Private dashboard'),
+    h('h1','',ownerText(review.app,'Visual review')),
+    p(phase?'Phase '+review.phase+' · '+phase:'Review phase unknown'),
+    refreshed&&meta('Snapshot · '+refreshed)),
+    finalResults&&button('resultAction',()=>go('Final results'),'Final results',icon('right',18))));
+  const next=div('sheet pad ownerPanel ownerNext',heading('What happens next'),
+    p(ownerText(review.next?.text,'Check the saved review for the next step.')),ownerPrompt(review.next?.prompt));
+  const authority=div('sheet pad ownerPanel',heading('Release and permissions'),b(eligibility),
+    p(permission),ownerText(release.outcome,'')&&meta(release.outcome));
+  const choices=ownerList(review.choices?.details).filter(item=>ownerText(item?.label,''));
+  const approved=div('sheet pad ownerPanel',heading('Approved scope'),p(scope),
+    div('ownerChoices',span('', 'Retained choices · '+num(ownerCount(review.choices?.retained))),
+      span('', 'Approved exceptions · '+num(ownerCount(review.choices?.exceptions)))),
+    choices.length>0&&disclosure('Retained choices and approved exceptions',
+      h('ul','ownerFindings',choices.map(item=>h('li','',b(item.label),item.note&&p(ownerText(item.note,'')))))),
+    ownerDocuments(review.links),disclosure('Candidate and source',
+      h('dl','ownerIdentity',identity('Accepted candidate',review.candidate),identity('Source checkpoint',review.source))));
+  const times=reviewPhases.map((name,i)=>div('',h('dt','',name),h('dd','',duration(review.timing?.['phase'+(i+1)]))));
+  const time=div('sheet pad ownerPanel',heading('Elapsed time'),meta('Includes time waiting for decisions and checks.'),
+    h('dl','ownerCoverage',times),b('Total · '+duration(review.timing?.total)));
+  const body=div('wrap designBody ownerReview',ownerMilestones(review),div('ownerGrid',next,authority),
+    div('ownerGrid',measuredCoverage('Implementation checks',review.implementation),
+      measuredCoverage('Independent checks',review.independent)),div('ownerGrid',approved,time),
+    review.audit&&measuredCoverage('Application audit',review.audit));
+  return [header,body];
+}
+
 // Final results describe one completed review. Edit-history filters must not change its totals.
 function resultsView(report){
   const m=report.metrics||{}, times=report.timing||{}, styles=report.styles||{};
@@ -807,12 +956,6 @@ function resultsView(report){
   function date(iso){
     const time=typeof iso==='string'?Date.parse(iso):NaN;
     return Number.isFinite(time)?new Date(time).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'})+' UTC':'Unknown';
-  }
-  function duration(s){
-    if(!Number.isFinite(s)||s<0)return 'Unknown';
-    const ms=Math.round(s*1000);
-    const hours=Math.floor(ms/3600000),minutes=Math.floor(ms%3600000/60000);
-    return [hours&&hours+' h',minutes&&minutes+' min',ms%60000/1000+' s'].filter(Boolean).join(' ');
   }
   function documents(){
     const {overviewPdf,detailPdf}=report;
@@ -897,7 +1040,8 @@ function resultsView(report){
       h('tbody','',surfaces.map(row=>h('tr','',h('td','',text(row.name)),h('td','',value(row.discovered)),h('td','',value(row.updated)))))),
     disclosure('Changes by area',facts(m,{pagesAffected:'Pages affected',componentsUpdated:'Shared components updated',sharedStyleUpdates:'Objects updated by shared styles',
       outputsUpdated:'Other outputs updated',accessibility:'Objects verified for accessibility improvements',responsive:'Objects verified for screen size improvements'})));
-  const phases=['Define styles','Review the app','Make changes','Protection and delivery'];
+  const phases=report.workflowVersion===12?(Array.isArray(report.phaseLabels)?report.phaseLabels.map(text):[]):
+    ['Define styles','Review the app','Make changes','Protection and delivery'];
   const phaseTimes=phases.map((_,i)=>times['phase'+(i+1)]);
   const longest=Math.max(...phaseTimes.map(s=>Number.isFinite(s)?s:0));
   const timing=panel('Elapsed time',meta('Includes time waiting for decisions and checks.'),
@@ -961,7 +1105,16 @@ function paint(focus){
         p('Verified automatic repairs / attempts · '+ratio(k.verified,k.attempts))));
     }
     if(data.requiredFields!==undefined)body.append(requiredFieldsView(data.requiredFields));
-    if(data.phase4){
+    if(ownerReview){
+      const panels=ownerReviewView(ownerReview);
+      if(data.phase4){
+        const [,review]=designOverview(data.phase4);
+        const technical=data.phase4.configured?[...(governance?governanceView(governance):hero()),body]:[];
+        panels.push(div('wrap designDiagnostics ownerDiagnostics',disclosure('Project protection and verification history',
+          review,...technical)));
+      }
+      view.replaceChildren(...panels);
+    }else if(data.phase4){
       const history=data.phase4.configured?[...(governance?governanceView(governance):hero()),body]:[];
       const panels=designOverview(data.phase4);
       if(history.length){

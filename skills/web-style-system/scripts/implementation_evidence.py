@@ -234,6 +234,12 @@ def report_summary(coverage):
         count = coverage[key]
         lines.append(f"{prefix} {key} verified: {count['verified']} of {count['selected']}")
     tests = coverage["automatedTests"]
+    if "implementationVisual" in coverage:
+        report = coverage["implementationVisual"]
+        counts = report["coverage"]["measurements"]
+        total = counts["total"] if counts["total"] is not None else "unknown"
+        lines.append(f"Visual measurements checked: {counts['checked']} of {total}")
+        lines.append("Selected visual checks: " + ("ready for review" if report["ready"] else "open"))
     if "objectReview" in coverage:
         review = coverage["objectReview"]
         lines.append(f"Buttons verified: {review['buttonsVerified']} of {review['buttons']}")
@@ -372,6 +378,9 @@ def main():
             print(json.dumps(finished, indent=2))
         else:
             model, _ = implementation_inputs(*inputs, {})
+            if "implementationVisual" in model["coverage"]:
+                from implementation_cycle import examples
+                examples(*inputs, model, create=True)
             write_json(args.out, model)
             print("\n".join(model["reportSummary"]))
             print(report_identity(model))
@@ -379,9 +388,13 @@ def main():
     from guided import active_approval, load, lock
     state = load(args.state)
     root, approval = active_approval(args.state, 2)
-    inputs, _ = implementation_inputs(root, read_json(args.descriptor), state["approvals"]["1"], approval, {})
+    descriptor = read_json(args.descriptor)
+    inputs, _ = implementation_inputs(root, descriptor, state["approvals"]["1"], approval, {})
     with lock(args.state):
         require(load(args.state)["revision"] == state["revision"], "Review changed; check stop status before continuing.")
+        if "implementationVisual" in inputs["coverage"]:
+            from implementation_cycle import examples
+            examples(root, descriptor, state["approvals"]["1"], approval, inputs, create=True)
         write_json(args.out, inputs)
     print("\n".join(inputs["reportSummary"]))
     print(report_identity(inputs))

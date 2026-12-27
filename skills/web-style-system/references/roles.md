@@ -34,6 +34,8 @@ Use permitted automated checks plus direct inspection where available. Record te
 
 ## Independent QA and visual reviewer
 
+These local reviews support implementation. Even a separate Phase 3 reviewer cannot satisfy the later [V12 independent check](workflow.md#independent-cross-validation).
+
 Review the actual implementation against the supplied or latest approved reference, approved decisions, and baseline. Check comparable viewport, state, theme, and scroll conditions. Inspect relevant interactions and transitions as well as settled screenshots.
 
 Report observable mismatches, regressions, coverage gaps, and check results with evidence. Ask engineering to fix unresolved mismatches, then recapture and verify. Show clearly labeled reference and implementation together. Do not turn an unavailable reference into a match or describe a generated example as the actual application.

@@ -70,4 +70,4 @@ In `IMPLEMENTATION-REVIEW.pdf` and the ledger, report separate counts for approv
 
 Record local edits and checks internally. Resolve routine issues automatically. Keep the application local even after every check passes.
 
-Keep a private `AI-RELEASE-PROMPT.md` using [the release template](../templates/START-RELEASE.md). Bind the exact version, environment, complete scope, exclusions and project rules. Follow the [Phase 3 summary](phase3-summary.md). Explain Phase 4 upon local acceptance and give the ready-to-copy authorization prompt. A prepared handoff grants no release permission.
+Keep a private `AI-RELEASE-PROMPT.md` using [the release template](../templates/START-RELEASE.md). Bind the exact version, environment, complete scope, exclusions and project rules. Follow the [Phase 3 summary](phase3-summary.md). On local acceptance follow the checkpoint. V12 requires [independent cross-validation](workflow.md#independent-cross-validation) before any release invitation. A prepared handoff grants no release permission.

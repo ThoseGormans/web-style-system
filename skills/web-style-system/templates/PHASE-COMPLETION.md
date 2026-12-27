@@ -6,11 +6,12 @@ Give one copyable reply only when the owner needs to decide or act. Leave it out
 
 - **Phase 1** — Present the [visual design guide](DESIGN-GUIDE.md). Say the application is unchanged. Offer one approval or adjustments.
 - **Phase 2** — Give the [single summary](../references/phase2-summary.md). Ask once about confirmed fixes when permitted.
-- **Phase 3** — Give the [comparison](../references/phase3-summary.md). Say the changes are in a private working copy. Show only corrections after feedback. On acceptance, explain Phase 4 and request separate permission.
-- **Phase 4** — Start [design protection](../references/phase4-protection.md) at the handoff. Follow the [availability checks](../references/release.md). Use the message below only when all required checks pass.
+- **Phase 3** — Give the [comparison](../references/phase3-summary.md). Say the changes are in a private working copy. Show only corrections after feedback. On acceptance, explain the saved next step.
+- **Phase 4 in V12** — Follow [Independent Cross-Validation](../references/workflow.md#independent-cross-validation). Explain the pending check once. Keep the result local. No release invitation or final report.
+- **Release and Protect (Phase 5 in V12, Phase 4 in older reviews)** — Start [design protection](../references/phase4-protection.md) at the handoff. Follow the [availability checks](../references/release.md). Use the message below only when all required checks pass.
 
 Keep the earlier approvals, exceptions, limits and stop requests. Continue work the owner already approved.
-At Phase 4 completion, automatically include [Final results](FINAL-RESULTS.md) with links to the overview PDF, detailed PDF and private dashboard. Include these for local, blocked and simulated outcomes. Explain missing files. Keep `RELEASE-HANDOFF.pdf` private unless requested. Keep raw measurements, revision numbers and detailed test receipts in the private records.
+At the end of the release phase, automatically include [Final results](FINAL-RESULTS.md) with links to the overview PDF, detailed PDF and private dashboard. Include these for local, blocked and simulated outcomes. Explain missing files. Keep `RELEASE-HANDOFF.pdf` private unless requested. Keep raw measurements, revision numbers and detailed test receipts in the private records.
 Never add this card after another summary. See the [owner handoff](../references/workflow.md#owner-handoff).
 
 ## When the approved changes are available

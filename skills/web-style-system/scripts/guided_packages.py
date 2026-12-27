@@ -9,12 +9,16 @@ import subprocess
 import tempfile
 
 import design_guide
+import visual_standards
 import phase1_review
 import implementation_evidence as implementation
 import object_audit
+import audit_capture
+import visual_audit
 import object_review
 from specialist_reviews import ordered_roles, review_specialists
 import stage1
+from verify_state import digest
 from worksheet_evidence import _image_receipt, audit_capture_check
 import phase1_inventory as discovery
 from worksheet_io import file_hash, read_json, safe_local_path, scan_private, write_json
@@ -90,15 +94,16 @@ def inspect_style(root, descriptor, folder, files):
                 "Phase 1 object worksheet changed.")
     logical = {"STYLE-STANDARD.pdf": "pdf", "proposed.css": "css", "AI-AUDIT-PROMPT.md": "handoff",
                "DECISION-REGISTER.json": "register"}
-    for name, digest in build["artifacts"].items():
+    for name, expected_hash in build["artifacts"].items():
         record = artifact(root, path_in(root, folder, name))
-        require(record["sha256"] == digest, f"Build hash mismatch for {name}.")
+        require(record["sha256"] == expected_hash, f"Build hash mismatch for {name}.")
         files[logical.get(name, name)] = record
     require(set(logical.values()) <= files.keys(), "Rebuild the guided pack with the decision register and handoff.")
     register = read_json(path_in(root, root, files["register"]["path"]))
     worksheet = data["worksheet"]
     require(worksheet.get("reviewMode") == "guided", "Build a fresh guided worksheet covering the guided topics.")
-    require(register == stage1.decision_register(data, files["css"]["sha256"], files["pdf"]["sha256"]),
+    expected = stage1.decision_register(data, files["css"]["sha256"], files["pdf"]["sha256"])
+    require(digest(register) == digest(expected),
             "Register differs from the actual rules, evidence, decisions, CSS or PDF.")
     rules = indexed(worksheet["rules"], "worksheet rules")
     specimens = []
@@ -143,10 +148,16 @@ def bind_selection(bundle, ids, scope):
 
 def verify_evidence(root, bundle):
     """Check saved receipts and live source files without rendering or amending the report."""
+    measured = "implementationVisual" in bundle.get("coverage",{})
     for receipt in bundle["artifacts"].values():
+        if measured:
+            audit_capture.evidence_path(root,receipt["path"])
         implementation.checked_file(root, receipt)
     if "sourceSha256" in bundle:
         source = read_json(safe_local_path(root, bundle["descriptor"]["sourceCheckpoint"], {".json"}))
+        if measured:
+            for name in source["files"]:
+                audit_capture.evidence_path(root,name)
         require(source["sha256"] == bundle["sourceSha256"] and
                 source == implementation.source_checkpoint(root, list(source["files"])),
                 "Source checkpoint changed. Refresh affected tests and captures.")
@@ -161,6 +172,15 @@ def recover_test_counts(root, report):
     cases = implementation.inspect_tests(root, descriptor, {"sha256": report["sourceSha256"]}, set())
     counts["tests"] = implementation.test_counts(cases)
     counts["requiredChecks"] = implementation.required_checks(cases)
+
+
+def audit_binding(approval):
+    """Keep the displayed choice and any narrower selection bound to the inspected files."""
+    files = approval["bundle"]["artifacts"]
+    return digest([visual_audit.VERSION, files["audit"], files["plan"], files["visualExamples"],
+                   approval["by"], approval["at"], approval["ids"], approval["selection"],
+                   approval["scope"], approval["decisionScopes"], approval["reply"], approval["messageRef"],
+                   approval["reviewDigest"], approval["summarySha256"]])
 
 
 def verify_frozen(root, approval):
@@ -189,8 +209,13 @@ def verify_frozen(root, approval):
             guide = design_guide.baseline(root, root / files["manifest"]["path"],
                                           (root / files["build"]["path"]).parent, build, frozen,
                                           bundle["descriptor"].get("guideInspection"))
-            require(guide == bundle.get("designGuide") and all(files.get(k) == v for k,v in frozen.items()),
+            require(digest(guide) == digest(bundle.get("designGuide")) and all(files.get(k) == v for k,v in frozen.items()),
                     "Frozen design guide or approved page references changed.")
+            if "visualStandards" in guide:
+                require(guide["inspected"] and guide["pages"] and approval.get("standardsSha256") and
+                        approval["standardsSha256"] == visual_standards.binding(approval),
+                        "Restore the exact scoped visual approval and evidence.")
+                visual_standards.approved(approval)
             if guide["pages"]:
                 plans = read_json(root / files["manifest"]["path"])["worksheet"].get("proposalReview")
                 if plans:
@@ -212,6 +237,8 @@ def verify_frozen(root, approval):
                 and build["artifacts"]["STYLE-STANDARD.pdf"] == files["pdf"]["sha256"],
                 "Approval and build record disagree on the final PDF or stylesheet hash.")
         register = read_json(path_in(root, root, files["register"]["path"]))
+        require(("standardVersion" in register) == ("visualStandards" in bundle.get("designGuide", {}))
+                == ("standardsSha256" in approval), "Restore the original visual standard version.")
         if "objectWorksheet" in files:
             history = register.get("decisionHistory")
             choices = history["items"] if isinstance(history, dict) else []
@@ -220,12 +247,23 @@ def verify_frozen(root, approval):
                     "Keep current must match the frozen owner's decisions and cannot authorize a change.")
         require(register["owner"] == approval["by"] and register["version"] == bundle["version"]
                 and register["tokens"] == bundle["tokens"] and register["coverage"]["rows"] == bundle["inventory"]
-                and {d["id"]: d["rule"] for d in register["decisions"]} == bundle["items"],
+                and digest({d["id"]: d["rule"] for d in register["decisions"]}) == digest(bundle["items"]),
                 "Frozen owner, version, rule values or condition inventory differs from its decision register.")
     elif bundle["phase"] == 2:
         files = bundle["artifacts"]
         plan = read_json(path_in(root, root, files["plan"]["path"]))
         audit = read_json(path_in(root, root, files["audit"]["path"]))
+        if "visualAudit" in audit or "visualAudit" in bundle.get("coverage",{}):
+            report = audit["visualAudit"]
+            require(approval.get("auditSha256") == audit_binding(approval)
+                    and approval["decisionScopes"].keys() == approval["selection"].keys()
+                    and digest(report) == digest(bundle["coverage"].get("visualAudit"))
+                    and not set(approval["ids"]).intersection(bundle["coverage"]["objectHolds"])
+                    and all(visual_audit.eligible(report, bundle["items"][key]) for key in approval["ids"]),
+                    "Restore the exact measured audit and eligible selection.")
+            folder = (root / files["audit"]["path"]).parent
+            require(all(file_hash(audit_capture.evidence_path(folder,p)) == sha for p,sha in report["evidence"].items()),
+                    "Restore the measured audit receipts.")
         require(plan["version"] == bundle["version"] and indexed(plan["fixes"], "frozen plan") == bundle["fixes"]
                 and indexed(audit["findings"], "frozen findings") == bundle["items"],
                 "Frozen implementation choices differ from the selected plan or audit.")
@@ -276,7 +314,7 @@ def object_sheet(root, bundle):
     worksheet = read_json(safe_local_path(root, record["path"], {".json"}))
     conditions = []
     for row in bundle["inventory"]:
-        context = {key:row[key] for key in object_review.CONTEXT if key in row}
+        context = {key:row[key] for key in (*object_review.CONTEXT,"viewId","visualContext") if key in row}
         conditions.append(dict(context, id=row["id"], pageId=row.get("pageId", "Page"),
                                disposition=row["disposition"], enumerated="objects" in row))
     return dict(worksheet, sha256=record["sha256"], conditions=conditions,
@@ -288,6 +326,8 @@ def audit_seed(root, approval):
     bundle = approval["bundle"]
     info = bundle["coverage"].get("inventory")
     conditions = ("id", "system", "page", "component", "state", "role", "fixture", "viewport")
+    if "standardsSha256" in approval:
+        conditions += ("pageId", "viewId", "visualContext", "theme", "scroll")
     inventory = []
     for row in bundle["inventory"]:
         item = {k:row[k] for k in conditions if k in row}
@@ -305,8 +345,11 @@ def audit_seed(root, approval):
         for prior in info["priorRules"]:
             key = prior["id"]
             require(key not in references, "Resolve conflicting approved IDs explicitly. Preserve both versions.")
+            remaining = visual_standards.remaining_conditions(prior, approval)
+            if not remaining:
+                continue
             style["rules"].append(dict(id=key, description=prior["decision"], expected=prior["expected"],
-                conditions=prior["conditions"], scope=prior["scope"], exceptions=prior["exceptions"],
+                conditions=remaining, scope=prior["scope"], exceptions=prior["exceptions"],
                 version=prior["version"], rule={"useWhen":prior["scope"]}, priorApproval=prior))
             references[key] = []
     coverage = dict(discovery=info, status="reconciled" if info else "legacy, independent inventory unverified",
@@ -317,6 +360,22 @@ def audit_seed(root, approval):
                              "owner exclusions and exceptions. Empty applicability grants nothing. Audit only.")
     if bundle.get("designGuide", {}).get("pages"):
         result["approvedPages"] = bundle["designGuide"]["pages"]
+    if "standardsSha256" in approval:
+        result["visualStandards"] = visual_standards.approved(approval)
+        result["visualOrigins"] = [
+            dict(conditionId=r["id"],objectId=o["objectId"],componentId=o.get("componentId",r.get("componentId")),
+                 sharedStyles=o.get("sharedStyles",{}))
+            for r in bundle["inventory"] for o in r.get("objects",[])]
+        pages = {p["id"]:p for p in result["approvedPages"]}
+        for record in result["visualStandards"]["records"]:
+            if record["status"] == "approved":
+                page = pages[record["previewId"]]
+                refs = references[record["ruleId"]]
+                ref = dict(image=page["proposed"],context=page["context"])
+                if ref not in refs:
+                    refs.append(ref)
+        result["instructions"] += (" Follow references/visual-audit.md and references/audit-discovery.md. "
+                                   "Apply only approved measurements in scope. Preserve exceptions and gaps.")
     if "objectWorksheet" in bundle["artifacts"]:
         result["objectWorksheet"] = object_review.plan(object_sheet(root, bundle), approval, style)
         result["instructions"] += (" Include the complete DOM sample, current image receipt and approved images in "
@@ -348,15 +407,24 @@ def compare_rasters(base, reference, current, context, references, differences):
             "Comparison reference or capture conditions differ from the frozen approved specimen.")
 
 
-def validate_audit(root, path, seed, *, with_counts=False, archived=False):
+def validate_audit(root, path, seed, *, with_counts=False, archived=False, historical=False):
+    enhanced = "visualStandards" in seed and not historical
+    if enhanced:
+        path = audit_capture.evidence_path(root,path.relative_to(root).as_posix())
+        original = file_hash(path)
+    audit = read_json(path)
+    if enhanced:
+        scan_private(audit)
+        hashes = audit_capture.files(path.parent,audit)
+    else:
+        require("visualAudit" not in audit, "Use the original package or the matching approved visual standards.")
     node = shutil.which("node")
     require(node, "Node.js is required for the existing offline page audit validator.")
     result = subprocess.run([node, str(Path(__file__).with_name("page-audit.mjs")), "summary", str(path)],
                             capture_output=True, text=True, encoding="utf-8")
     require(not result.returncode, result.stderr.strip() or "Invalid audit or missing evidence.")
-    audit = read_json(path)
     require(audit["run"]["kind"] == "audit-results", "A prepared brief cannot serve as the audit results.")
-    require(audit["style"] == seed["style"], "Audit rules, values, hashes or approval scope differ from the frozen style.")
+    require(digest(audit["style"]) == digest(seed["style"]), "Audit rules, values, hashes or approval scope differ from the frozen style.")
     reconcile_inventory(audit, seed["inventory"])
     if seed.get("phase1", {}).get("discovery"):
         by_id = {r["id"]:set(r["conditions"]) for r in seed["style"]["rules"]}
@@ -391,9 +459,70 @@ def validate_audit(root, path, seed, *, with_counts=False, archived=False):
                         pair.get("differences"))
         audit_capture_check(audit, finding, pair, path.parent)
     counts = json.loads(result.stdout)
-    if not archived:
+    if enhanced:
+        report = visual_audit.assess(path.parent,audit,seed,hashes)
+        counts.update(object_audit.inspect(path.parent, audit, seed, report))
+        if "visualAudit" in audit:
+            require(digest(audit["visualAudit"]) == digest(report), "Stale visual audit. Refresh the affected checks.")
+            require(audit["run"]["status"] != "complete" or report["complete"],
+                    "Unverified visual coverage cannot be complete.")
+        counts["visualAudit"] = report
+        counts["discoveryComplete"] &= report["discovery"]["known"]
+        counts["objectPending"] = [f for f in counts.get("objectPending",[]) if visual_audit.eligible(report,f)]
+        holds = set(counts.get("objectHolds",[]))
+        holds.update(f["id"] for f in audit["findings"] if not visual_audit.eligible(report,f))
+        counts["objectHolds"] = sorted(holds)
+        require(original == file_hash(path) and hashes == audit_capture.files(path.parent,audit),
+                "The evidence changed during inspection.")
+    elif not archived:
         counts.update(object_audit.inspect(path.parent, audit, seed))
     return (audit, counts) if with_counts else audit
+
+
+def audit_batch(root, state, name):
+    """Save a private index of reusable evidence, never a new approval or a trusted result cache."""
+    seed = audit_seed(root,state["approvals"]["1"])
+    require("visualStandards" in seed, "Continue older packages using the original audit procedure.")
+    path = audit_capture.evidence_path(root,name)
+    require(path.suffix == ".json", "Supply a private audit draft.")
+    before = file_hash(path)
+    audit, counts = validate_audit(root,path,seed,with_counts=True)
+    require(before == file_hash(path), "The audit draft changed during preparation.")
+    report = counts["visualAudit"]
+    previous = state.get("auditBatch",{}).get("checks",{})
+    checks = {}
+    for page in audit["pages"]:
+        for check in page["checks"]:
+            key = check["id"]
+            view = report["checks"][key]
+            files = {i["path"] for i in view.get("inputs",[])}
+            files.update(e["path"] for e in check["evidence"] if "path" in e)
+            receipts = {p:report["evidence"][p] for p in sorted(files)}
+            checks[key] = dict(status=view["status"], receipts=receipts,
+                               identity=digest([report["approvalSha256"],page["route"],check,receipts]))
+    unchanged = [key for key,v in checks.items() if v["status"]=="measured" and v==previous.get(key)]
+    discovery = {p:report["evidence"][p] for p in report["discovery"]["files"]}
+    return dict(draft=name,sha256=before,checks=checks,unchanged=unchanged,removed=sorted(previous.keys()-checks.keys()),
+                discovery=discovery,
+                coverage=report["coverage"],editAuthorized=False)
+
+
+def batch_status(root, batch):
+    folder = (root/batch["draft"]).parent
+    def fresh(name, expected):
+        try:
+            return file_hash(audit_capture.evidence_path(root,name)) == expected
+        except (OSError,ValueError):
+            return False
+    pending, reusable = [], []
+    for key, check in batch["checks"].items():
+        valid = check["status"] == "measured" and all(
+            fresh((folder/name).relative_to(root).as_posix(),sha) for name,sha in check["receipts"].items())
+        (reusable if valid else pending).append(key)
+    current = fresh(batch["draft"],batch["sha256"]) and all(
+        fresh((folder/name).relative_to(root).as_posix(),sha) for name,sha in batch["discovery"].items())
+    return dict(draft=batch["draft"], draftCurrent=current, reusableCaptures=reusable, outstanding=pending,
+                previousCoverage=batch["coverage"], editAuthorized=False)
 
 
 def reconcile_draft(checkpoint, draft):
@@ -402,6 +531,9 @@ def reconcile_draft(checkpoint, draft):
     revision = load(checkpoint)["revision"]
     root, approval = active_approval(checkpoint, 1)
     seed = audit_seed(root, approval)
+    if "visualStandards" in seed:
+        require(draft.absolute() == draft.resolve(strict=True) and draft.stat().st_nlink == 1,
+                "Use an unlinked private draft.")
     draft = draft.resolve(strict=True)
     require(draft.is_relative_to(root) and draft.suffix == ".json",
             "Use a private audit draft inside the review project.")
@@ -409,6 +541,11 @@ def reconcile_draft(checkpoint, draft):
     path = draft.with_name("page-audit.json")
     require(not path.exists(), "Use a new audit folder. Preserve the earlier report.")
     prepared = object_audit.complete(audit, counts)
+    if "visualAudit" in counts:
+        prepared["visualAudit"] = report = counts["visualAudit"]
+        if prepared["run"]["status"] == "complete" and not report["complete"]:
+            prepared["run"]["status"] = "complete-with-gaps"
+        examples = visual_audit.examples(root, draft.parent, seed, report).encode("utf-8")
     # Validate generated pairs and all cross-references before publishing a new audit.
     with tempfile.NamedTemporaryFile(dir=draft.parent, suffix=".json", delete=False) as tmp:
         transient = Path(tmp.name)
@@ -419,10 +556,13 @@ def reconcile_draft(checkpoint, draft):
         with lock(checkpoint):
             require(load(checkpoint)["revision"] == revision, "Checkpoint changed during preparation. Check stop status.")
             active_approval(checkpoint, 1)
+            if "visualAudit" in checked:
+                visual_audit.save_examples(draft.parent, examples)
             write_json(path, prepared)
     finally:
         transient.unlink(missing_ok=True)
     return dict(added=len(counts.get("objectPending", [])), held=len(checked.get("objectHolds", [])),
+                **({"visualCoverage":report["coverage"]} if "visualAudit" in checked else {}),
                 objectReview=checked.get("objectReview"), editAuthorized=False)
 
 
@@ -467,6 +607,9 @@ def audit_coverage(counts, seed, audit):
     if "objectReview" in counts:
         for key in ("objectReview", "objectResults", "objectWorksheetSha256", "objectHolds"):
             coverage[key] = counts[key]
+    if "visualAudit" in counts:
+        coverage["visualAudit"] = counts["visualAudit"]
+        coverage["objectHolds"] = counts["objectHolds"]
     return coverage
 
 
@@ -487,7 +630,17 @@ def inspect_audit(root, descriptor, folder, files, approval, recorded=None):
     files["handoff"] = artifact(root, alias(root, folder, "AI-HANDOFF.md"))
     previous = recorded is not None and "objectReview" not in recorded["coverage"]
     audit, counts = validate_audit(root, path_in(root, folder, "page-audit.json"), seed,
-                                   with_counts=True, archived=previous)
+                                   with_counts=True, archived=previous,
+                                   historical=recorded is not None and "visualAudit" not in recorded["coverage"])
+    if "visualAudit" in counts:
+        require("visualAudit" in audit, "Reconcile the measured audit before presenting it.")
+        report = counts["visualAudit"]
+        examples = audit_capture.evidence_path(folder,visual_audit.REPORT)
+        if recorded is None:
+            require(examples.read_bytes() == visual_audit.examples(root,folder,seed,report).encode("utf-8"),
+                    "Restore the measured visual examples.")
+        files["visualExamples"] = artifact(root,examples)
+        capture_paths(root, (audit_capture.evidence_path(folder,name) for name in report["evidence"]),files)
     if recorded is None:
         require(not counts.get("objectPending"),
                 "The worksheet found missing repairs. Reconcile the draft before rendering the audit.")
@@ -516,7 +669,7 @@ def inspect_audit(root, descriptor, folder, files, approval, recorded=None):
                 ids = fix["checkIds"]
                 require(isinstance(ids, list) and ids and len(set(ids)) == len(ids) and set(ids) <= set(finding["checkIds"]),
                         f"Plan for {key} must identify distinct checks within the finding's observed scope.")
-        if recorded is None and (seed.get("phase1", {}).get("discovery") or
+        if recorded is None and ("visualAudit" in counts or seed.get("phase1", {}).get("discovery") or
                                  seed.get("objectWorksheet", {}).get("application")):
             require(not set(fixes).intersection(coverage.get("objectHolds", [])),
                     "Plan includes a protected or unverified worksheet occurrence.")
@@ -560,7 +713,8 @@ def comparison_rows(item, check_ids):
     return pairs
 
 
-def implementation_inputs(root, descriptor, style_approval, approval, files, *, progress=None, archived=False, observed=None):
+def implementation_inputs(root, descriptor, style_approval, approval, files, *, progress=None, archived=False,
+                          observed=None, historical=False):
     """Collect the same verified inputs before report authoring and again at final inspection."""
     scan_private(descriptor)
     seed = implementation_seed(root, approval)
@@ -572,6 +726,13 @@ def implementation_inputs(root, descriptor, style_approval, approval, files, *, 
     references = style_seed["references"]
     approved_rules = {r["id"]:r for r in style_seed["style"]["rules"]}
     audit = read_json(path_in(root, root, approval["bundle"]["artifacts"]["audit"]["path"]))
+    import implementation_cycle as cycle
+    measured = cycle.enabled(approval) and not historical
+    if measured:
+        require(approval.get("advance") is True, "Restore the explicit implementation approval.")
+        plan = cycle.implementation_scope.plan(audit, style_seed, approval, approval["ids"])
+        for name in (descriptor["ledger"], descriptor["sourceCheckpoint"], *descriptor["visualEvidence"]):
+            audit_capture.evidence_path(root, name)
     checks = {c["id"]: (p["route"], c) for p in audit["pages"] for c in p["checks"]}
     ledger = path_in(root, root, descriptor["ledger"])
     files["ledger"] = artifact(root, ledger)
@@ -588,8 +749,18 @@ def implementation_inputs(root, descriptor, style_approval, approval, files, *, 
     require(data.get("sourceSha256") == source["sha256"], "Ledger belongs to another source checkpoint.")
     reviewer_paths = review_specialists(root, seed["specialistSequence"], data, source["sha256"])
     inputs = {source_path, *(safe_local_path(root, p) for p in reviewer_paths)}
-    cases = implementation.inspect_tests(root, descriptor, source, inputs)
+    if measured:
+        subsets = cycle.sources(root, source, audit["visualAudit"], plan)
+        cases = cycle.check_tests(root, descriptor, source)
+        inputs.add(audit_capture.evidence_path(root, descriptor["testResults"]))
+        for row in data.get("guideComparisons", []):
+            audit_capture.evidence_path(root, row["measurement"])
+            require(root/row["measurement"] not in {root/p for p in descriptor["testEvidence"]},
+                    "Keep guide measurements separate from test results.")
+    else:
+        cases = implementation.inspect_tests(root, descriptor, source, inputs)
     owner = implementation.owner_status(data.get("ownerAcceptance"), source["sha256"])
+    require(not measured or owner["status"] == "pending", "Wait for owner acceptance of the inspected result.")
     blockers = data.get("qaBlockers", [])
     require(isinstance(blockers, list) and all(nonempty(b) for b in blockers),
             "List the outstanding project QA requirements as nonempty reasons.")
@@ -640,11 +811,21 @@ def implementation_inputs(root, descriptor, style_approval, approval, files, *, 
                         "Verified comparison belongs to a different page or check.")
                 compare_rasters(root, ref, actual, context, references[selected["finding"]["ruleId"]], pair.get("differences"))
                 _, size = _image_receipt(root, pair["actual"], {})
-                caption = implementation.measure_pair(root, pair, finding["expected"].get("styles", {}), source,
+                binding = source
+                if measured:
+                    receipt = cycle.read(root, pair["measurement"])
+                    binding = cycle.bound_source(source, subsets, pair["checkId"], receipt)
+                    edit = next(e for e in plan["edits"] if e["findingId"] == item["id"])
+                    row = next(r for r in audit["visualAudit"]["results"] if r["rowId"] == edit["rowId"])
+                    require(file_hash(ref) == row["referenceSha256"] and receipt["binding"]["path"] == edit["path"],
+                            "Use the exact approved reference and the selected implementation source.")
+                # The V12 comparison below uses the rendered target, units and root size from the census.
+                styles = {} if measured else finding["expected"].get("styles", {})
+                caption = implementation.measure_pair(root, pair, styles, binding,
                                                       inputs, size, finding["selector"])
                 if "objectWorksheet" in style_seed:
                     measurements.append(dict(checkId=pair["checkId"], selector=pair["selector"],
-                                             historical=finding["selector"],
+                                             historical=finding["selector"], measurement=pair["measurement"],
                                              capture=read_json(safe_local_path(root, pair["measurement"]))))
                 if caption["changedControl"] and not control:
                     implementation.control_results(item, pair["checkId"], cases, True, True, approved_rules)
@@ -663,18 +844,19 @@ def implementation_inputs(root, descriptor, style_approval, approval, files, *, 
             require(isinstance(check, dict) and set(check) == {"checkId", "measurement"}
                     and check["checkId"] in checks, "Use an existing audit check for each additional observation.")
             measurement = safe_local_path(root, check["measurement"], {".json"})
-            capture = read_json(measurement)
+            capture = cycle.read(root,check["measurement"]) if measured else read_json(measurement)
             scan_private(capture)
             image = capture["image"]
             require(image["path"] in descriptor["visualEvidence"], "Attach the additional object evidence.")
             _, size = _image_receipt(root, image["path"], {})
-            implementation.check_measurement(root, capture, source, size)
+            binding = cycle.bound_source(source, subsets, check["checkId"], capture) if measured else source
+            implementation.check_measurement(root, capture, binding, size)
             route, condition = checks[check["checkId"]]
             context = capture["context"]
             require(context["page"] == route and all(context[k] == condition[k] for k in ("viewport","role","state")),
                     "Additional object evidence belongs to another page or state.")
             inputs.add(measurement)
-            measurements.append(dict(checkId=check["checkId"], capture=capture))
+            measurements.append(dict(checkId=check["checkId"], capture=capture, measurement=check["measurement"]))
     pairs = design_guide.compare(root, style_approval["bundle"].get("designGuide", {}), data, source,
                                  descriptor["visualEvidence"], inputs)
     capture_paths(root, inputs, files)
@@ -686,10 +868,35 @@ def implementation_inputs(root, descriptor, style_approval, approval, files, *, 
         coverage["guideComparisons"] = pairs
     worksheet = read_json(safe_local_path(root, style_approval["bundle"]["descriptor"]["manifest"]))["worksheet"]
     coverage["evidenceMode"] = worksheet["evidenceMode"]
+    context_fields = object_review.CONTEXT
+    if measured:
+        report = cycle.assess(root, audit, style_seed, approval, source, measurements, plan, subsets,
+                              data.get("visualChanges", []), cases)
+        applied = {e["findingId"] for e in report["edits"]}
+        require(applied == {k for k,item in findings.items() if item["status"] in ("verified","implemented-unverified")
+                            or item.get("implemented") is True}, "Trace every applied correction in the ledger.")
+        verified = {k for k,item in findings.items() if item["status"] == "verified"}
+        require(verified <= applied and all(c["status"] == "verified" for c in report["changes"]
+                if c["findingId"] in verified), "Do not mark unresolved measurements verified.")
+        aliases = {r["rowId"]:r["selector"] for r in report["results"] if r.get("selector")}
+        sheet = dict(sheet,rows=[dict(r,selector=aliases.get(r["id"],r["selector"])) for r in sheet["rows"]])
+        context_fields = (*context_fields,"viewId","visualContext")
+        actuals = {p["id"]:p["actual"] for p in pairs}
+        for row in report["results"]:
+            check = report["checks"].get(row["checkId"],{})
+            if check.get("image") and row.get("previewId") in actuals:
+                require(actuals[row["previewId"]] == check["image"],
+                        "Use the same implementation image for the guide and its measured objects.")
+        coverage["implementationVisual"] = report
     results = None
     if sheet and (coverage["evidenceMode"] == "application" or any(c["enumerated"] for c in sheet["conditions"])):
         coverage["objectReview"], results = object_review.reconcile(
-            sheet, audit, measurements, archived=archived, observed=observed)
+            sheet, audit, measurements, archived=archived, observed=observed, context_fields=context_fields)
+        if measured:
+            selected = {e["rowId"] for e in plan["edits"]}
+            if not selected <= {r["id"] for r in results if r["status"] == "verified"}:
+                report["blockers"].append("Recheck the selected worksheet objects and control geometry.")
+                report["ready"] = False
     model = dict(schema="implementation-report/1", version=descriptor["version"], sourceSha256=source["sha256"],
                  environment=descriptor["environment"], releaseScope=descriptor["releaseScope"],
                  styleVersion=style_seed["style"]["version"], approvedCssSha256=style_seed["style"]["cssSha256"],
@@ -712,10 +919,15 @@ def inspect_implementation(root, descriptor, folder, files, style_approval, appr
     progress = {}
     if recorded is not None:
         verify_evidence(root, recorded)
-    model, findings = implementation_inputs(root, descriptor, style_approval, approval, files,
-                                             progress=progress, archived=recorded is not None, observed=observed)
+    historical = recorded is not None and "implementationVisual" not in recorded["coverage"]
+    model, findings = implementation_inputs(root, descriptor, style_approval, approval, files, progress=progress,
+        archived=historical and "openRows" not in recorded["coverage"].get("objectReview", {}),
+        observed=observed, historical=historical)
     build = path_in(root, folder, "implementation-inputs.json")
     require(model == read_json(build), "Final report inputs changed; regenerate the report and inspection.")
+    if "implementationVisual" in model["coverage"]:
+        from implementation_cycle import examples
+        files["visualExamples"] = artifact(root, examples(root, descriptor, style_approval, approval, model))
     pdf = path_in(root, folder, "IMPLEMENTATION-REVIEW.pdf")
     handoff = alias(root, folder, "AI-RELEASE-PROMPT.md")
     pdf_checks = implementation.validate_report(root, model, pdf, handoff, read_json(path_in(root, root, descriptor["inspection"])))
@@ -752,6 +964,9 @@ def inspect_bundle(root, phase, descriptor, style_approval=None, implementation_
     require(nonempty(bundle["version"]), "Name the version presented to the owner.")
     pdf = path_in(root, root, files["pdf"]["path"])
     count = check_inspection(root, pdf, inspection, files, bundle.get("pageCount"))
+    if "implementationVisual" in bundle.get("coverage",{}):
+        for receipt in files.values():
+            audit_capture.evidence_path(root, receipt["path"])
     if phase == 3:
         bundle["coverage"]["reportPdfPages"] = dict(inspected=count, total=count)
     result = dict(**{**bundle, "pageCount": count}, phase=phase, descriptor=descriptor, artifacts=files,
@@ -829,6 +1044,12 @@ def main():
                 payload["objectWorksheet"] = audit_seed(root, original)["objectWorksheet"]
                 payload["instructions"] += " Check all object rows. Preserve kept styles and exceptions."
             payload["editIds"] = load(args.checkpoint).get("correctionIds", approval["ids"])
+            if "visualAudit" in approval["bundle"]["coverage"]:
+                from implementation_cycle import active_plan
+                payload["visualScope"] = active_plan(root, load(args.checkpoint))
+                edits = payload["visualScope"]["edits"]
+                payload["editIds"] = sorted({e["findingId"] for e in edits}
+                                            - {e["findingId"] for e in edits if not e["path"]})
             payload["instructions"] += " Only edit editIds. Recheck all selected fixes and shared consumers."
         with lock(args.checkpoint):
             require(load(args.checkpoint)["revision"] == revision, "Checkpoint changed during preparation; check stop status.")

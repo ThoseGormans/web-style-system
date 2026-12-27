@@ -28,6 +28,26 @@ class ReviewTests(unittest.TestCase):
     def build(self, **options):
         return review.prepare(self.audit, self.counts, self.style, **options)
 
+    def test_numbered_choices_distinguish_scroll_and_scaling_and_bind_order(self):
+        ctx = dict(viewport=dict(width=390,height=844),viewId="Details",scroll=dict(x=0,y=0))
+        self.finding["object"]="Save"
+        self.audit["findings"].append(dict(self.finding,id="two",checkIds=["second"]))
+        self.audit["pages"][0]["checks"].append(dict(id="second",disposition="reviewed"))
+        self.counts["visualAudit"]=dict(limits=[],findings=[],
+            coverage=dict(measurements=dict(checked=2,total=2)),
+            checks=dict(c=dict(context=ctx),second=dict(context=dict(ctx,scroll=dict(x=0,y=700)))))
+        result=self.build()
+        self.assertNotEqual(result["locations"]["one"],result["locations"]["two"])
+        self.assertIn("Scroll position 0 × 700",review.message(result))
+        state=dict(step="audit-summary",approvals={"1":self.style},initial={},decisions={},auditReview=result)
+        original=guided.review_digest(state)
+        result["fixes"]=dict(reversed(list(result["fixes"].items())))
+        self.assertNotEqual(original,guided.review_digest(state))
+        ctx["visualContext"]={"zoom":125,"textScale":150}
+        body=review.message(self.build())
+        self.assertIn("Zoom 125%",body)
+        self.assertIn("Text size 150%",body)
+
     def test_complete_and_private(self):
         result = self.build()
         self.assertEqual(list(result["fixes"]), ["one"])
@@ -264,7 +284,11 @@ class RealAuditTests(unittest.TestCase):
         view = self.event("present",bundle=self.desc,questions=[
             dict(question="Is the exhibit open to guests?",members=["f1"])])
         self.assertEqual(view["step"],"clarify")
-        self.assertIn("exhibit open",self.owner())
+        clarification = self.owner()
+        self.assertIn("exhibit open", clarification)
+        self.assertIn("1 [yes or no]", clarification)
+        with self.assertRaises(ValueError):
+            self.event("clarify", reply=clarification.split("~~~")[1], messageRef="missing")
         with self.assertRaises(ValueError):
             self.event("approve",reply="Approve Phase 3",messageRef="early",advance=True)
         self.event("clarify",reply="Yes",messageRef="answer")

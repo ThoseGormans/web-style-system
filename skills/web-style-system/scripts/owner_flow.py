@@ -1,11 +1,15 @@
 """One next action for the assistant. This view cannot grant or consume permission."""
 
+import owner_workflow as workflow
+
 
 def guide(state, view, displayed=False, plan=None):
     step = view["step"]
-    phase = 4 if step in ("deployment-question", "release-recorded") else state["phase"]
+    phase = workflow.owner_phase(state, step)
 
     def action(name, words, count=0, **extra):
+        if "phaseProgress" in view:
+            extra.update(workflowVersion=view["workflowVersion"], phaseProgress=view["phaseProgress"])
         return dict(phase=phase, step=step, revision=state["revision"], action=name, nextAction=words,
                     openDecisions=count, **extra)
 
@@ -56,11 +60,26 @@ def guide(state, view, displayed=False, plan=None):
         review = state["auditReview"]
         return owner(int(bool(review["fixes"]) and not review["auditOnly"]))
     if step == "implement":
+        if view["continuation"]["mode"] == "review":
+            return action("hold", "Keep this review read-only. No local edits are authorized.")
         return action("implement", "Make and test only the approved local changes.")
     if step == "implementation-clarify":
         return owner(len(state["clarification"]))
     if step == "verification-needed":
         return action("recheck", "Resolve failed checks within the approved scope. Keep delivery on hold.")
+    if step == workflow.CROSS_CHECK:
+        check = view.get("crossValidation", {})
+        next_action = check.get("nextAction")
+        tasks = {
+            "start": ("independent-start", "Prepare a private brief for a separate reviewer."),
+            "capture": ("independent-batch", "Resume independent discovery and capture within the saved scope."),
+            "reconcile": ("independent-seal", "Freeze the independent observations before reconciliation."),
+            "correct": ("independent-return", "Return confirmed, authorized differences to local correction."),
+            "ready": ("independent-complete", "Record the eligible result and show the separate release decision."),
+        }
+        if next_action in tasks:
+            return action(*tasks[next_action])
+        return action("hold", workflow.HOLD) if displayed else owner(0)
 
     if step == "release-recorded" and not displayed:
         return owner(0)
@@ -70,12 +89,19 @@ def guide(state, view, displayed=False, plan=None):
             return action("wait", "Wait for the displayed instruction choices.", count)
         return action("instructions", "Show the current instruction comparison once.", count)
     if step == "deployment-question":
-        if not (state.get("phase4Grant") or state.get("phase4Preparation")):
+        if not (state.get(workflow.grant_key(state)) or state.get(workflow.preparation_key(state))):
             return owner(1)
-        if state.get("phase4Preparation"):
+        if state.get(workflow.preparation_key(state)):
             return action("record", "Record the local preparation outcome. Keep all changes private.")
         return action("record", "Record the actual outcome once. Never repeat delivery.")
     if step == "release-recorded":
+        if phase == 5:
+            if view.get("releaseNext") == "release-checks":
+                return action("release-checks", view["nextAction"])
+            if view.get("releaseNext") == "owner-review":
+                return action("wait", view["nextAction"], 1)
+            if view.get("releaseNext") == "customer-alert":
+                return action("hold", view["nextAction"])
         if not view.get("ready"):
             return action("hold", "Keep the recorded result. Never repeat delivery.")
         return owner(0)

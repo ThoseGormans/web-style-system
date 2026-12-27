@@ -84,7 +84,14 @@ def limitations(audit, counts):
         gaps.append(f"I could not check all views of {names}." if names else "Some views were unavailable or incomplete.")
     if counts.get("excludedChecks"):
         gaps.append("The audit excludes the areas you left out.")
-    objects = counts.get("objectReview")
+    visual = counts.get("visualAudit")
+    if visual:
+        if visual["limits"]:
+            gaps.append("Some views or individual details still need evidence. See the comparison for the limits.")
+        if visual["findings"]:
+            changes = sum(len(f["occurrences"]) for f in visual["findings"])
+            gaps.append(f"Measurements outside the approved standard · {changes}.")
+    objects = counts.get("objectReview") if not visual else None
     if objects and (objects["open"] or not objects["scopeKnown"]):
         if objects["total"]:
             gaps.append(f'{objects["verified"]} of {objects["total"]} recorded objects matched.')
@@ -167,6 +174,30 @@ def prepare(audit, counts, style, *, previous=(), questions=None, audit_only=Fal
                   held=held, priority=priority, questions=questions, auditOnly=audit_only, answered=False)
     if "objectReview" in counts:
         review["styleGroups"] = {f["id"]: f["ruleId"] for f in audit["findings"] if f["id"] in fixes}
+    if "visualAudit" in counts:
+        from visual_audit import progress
+        review["visualProgress"] = progress(counts["visualAudit"]["coverage"]["measurements"])
+        names = {p["id"]:plain(p["name"],"Reviewed page") for p in audit["pages"]}
+        locations = review["locations"] = {}
+        visual = counts["visualAudit"]
+        for finding in audit["findings"]:
+            if finding["id"] not in fixes:
+                continue
+            cid = finding["checkIds"][0]
+            ctx = visual["checks"][cid]["context"]
+            size = ctx["viewport"]
+            fields = [names[finding["pageIds"][0]], plain(finding["object"],"reviewed item"),
+                      f'{size["width"]} × {size["height"]}']
+            fields.extend(plain(ctx.get(k)) for k in ("system","viewId","state","role","theme","fixture"))
+            for key,value in ctx.get("visualContext",{}).items():
+                label = {"zoom":"Zoom","textScale":"Text size"}.get(key,key.capitalize())
+                suffix = "%" if key in ("zoom","textScale") else ""
+                fields.append(plain(f"{label} {value}{suffix}"))
+            scroll = ctx["scroll"]
+            if scroll["x"] or scroll["y"]:
+                fields.append(f'Scroll position {scroll["x"]} × {scroll["y"]}')
+            fields.extend(plain(key.replace("-"," ")) for key in finding["expected"]["styles"])
+            locations[finding["id"]] = " · ".join(filter(None,fields))
     return review
 
 
@@ -232,6 +263,16 @@ def message(review):
     lines = ["## Phase 2 summary", "", intro,
              "", "| Design area | Approved standard |", "| --- | --- |"]
     lines.extend(f"| {label} | {value} |" for label,value in review["standards"])
+    if review.get("visualProgress"):
+        lines.extend(["","**Approved measurements checked**",review["visualProgress"]])
+        if review.get("visualExamples"):
+            lines.append(f"[Compare the current and approved views]({review['visualExamples']})")
+        if review["fixes"] and not review["auditOnly"]:
+            lines.extend(["","**Proposed changes**"])
+            for number, key in enumerate(review["fixes"],1):
+                lines.append(f"{number}. {review['affected'][key]} · {review['locations'][key]}")
+            lines.extend(["To narrow the list, replace the number with your choices. This approves nothing.",
+                          "~~~","Leave out 1.","~~~"])
     concerns = list(gaps)
     priority = [key for key in review["priority"] if key in review["fixes"]]
     if priority:

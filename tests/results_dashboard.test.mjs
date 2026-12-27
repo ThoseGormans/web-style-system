@@ -44,6 +44,15 @@ function open(sample){
   view.first('button','Final results').onclick();
   return view;
 }
+test('four-phase delivery keeps its label while V12 separates both durations',()=>{
+  assert.match(open(report).text,/4 · Protection and delivery 1 s/);
+  const sample={...report,workflowVersion:12,timing:{...report.timing,phase5:42},
+    phaseLabels:['Define Visual Standards','Audit Application','Implement and Verify',
+      'Independent Cross-Validation','Release and Protect']};
+  const view=open(sample);
+  assert.match(view.text,/4 · Independent Cross-Validation 1 s.*5 · Release and Protect 42 s/s);
+  assert.doesNotMatch(view.text,/Protection and delivery/);
+});
 test('the results view preserves the existing dashboard and distinguishes coverage from matched objects',()=>{
   assert.equal(overview().first('button','Final results'),undefined);
   const view=open(report);

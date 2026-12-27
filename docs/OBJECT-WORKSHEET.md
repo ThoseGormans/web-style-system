@@ -22,12 +22,13 @@ It explains the difference and proposes only the verified change. Cancel and Hel
 The private worksheet groups rows by style ID. Each row shows 1 property, its original value, target and result.
 It shows the file, line and local override when the source is known. Unknown locations stay visible.
 
-## How 1 decision travels through all 4 phases
+## How 1 decision travels through a review
 
 1. **Define.** Your assistant records every observed page, object, style and state. It checks current measurements before recording your decisions.
 2. **Audit.** It compares each occurrence with the approved worksheet. You get one summary. If a fix needs your approval, the assistant asks once.
 3. **Implement.** It changes only the fixes you approve. It also checks other controls on the affected pages.
-4. **Report and protect.** You receive the [final results](FINAL-RESULTS.md) and a private dashboard, even if the changes stay local. Later edits get automatic checks only when verification is active.
+4. **Independent check in [V12](README.md#the-five-v12-review-phases) only.** A separate reviewer uses the approved values in the worksheet to check the accepted pages with fresh evidence. Your assistant fixes and rechecks differences already covered by your approval.
+5. **Release and protect (Phase 4 in earlier reviews).** You receive the [final results](FINAL-RESULTS.md) and a private dashboard, even if the changes stay local. Later edits get automatic checks only when verification is active.
 
 The approved worksheet stays unchanged. The assistant stores each review separately.
 The worksheet cannot approve an edit. A conflict with a kept value or exception stays open.

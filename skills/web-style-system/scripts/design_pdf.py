@@ -12,7 +12,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
-    CondPageBreak, Image, KeepTogether, LongTable, PageBreak, Paragraph, SimpleDocTemplate, Table,
+    CondPageBreak, Flowable, Image, KeepTogether, LongTable, PageBreak, Paragraph, SimpleDocTemplate, Table,
 )
 
 from results_pdf import (
@@ -67,7 +67,7 @@ def _links(items, *, prefix="", stacked=False, before=0):
 
 
 def _rows(labels, rows, widths, *, repeat=1):
-    header = [copy(label, bold=True, color=TEAL) for label in labels]
+    header = [copy(label, bold=True, color=TEAL) if label is not None else "" for label in labels]
     return LongTable([header, *rows], colWidths=widths, repeatRows=repeat, splitInRow=1, style=[
         *BASE,
         ("BACKGROUND", (0, 0), (-1, 0), HexColor(MINT)),
@@ -101,6 +101,8 @@ def _summary(guide, comparisons):
     yield copy(guide["summary"], size=11, spaceAfter=12)
     contents = [("styles", "Styles"), ("samples", "Sample pages"), ("comparisons", "Comparisons"),
                 ("register", "Coverage register"), ("decisions", "Decisions and gaps")]
+    if guide.get("visualStandards"):
+        contents.insert(1, ("standards", "Visual details"))
     if guide.get("inventory"):
         contents.append(("inventory", "Inventory"))
     yield _heading("In this guide", size=15, color=INK, before=5)
@@ -166,6 +168,76 @@ def _catalog(styles, page_codes, images):
         yield KeepTogether([title, card, references])
 
 
+class _Direction(Flowable):
+    """Draw the dimension symbol directly. Embedded guide fonts lack arrow glyphs."""
+    def __init__(self, axis):
+        super().__init__()
+        self.axis = axis
+        self.width = self.height = 14
+
+    def draw(self):
+        c = self.canv
+        c.setStrokeColor(HexColor(TEAL))
+        if self.axis == "alignment":
+            c.line(1, 0, 1, 14)
+            c.rect(4, 8, 9, 4)
+            c.rect(4, 2, 6, 4)
+        else:
+            if self.axis == "vertical":
+                c.translate(14, 0)
+                c.rotate(90)
+            c.lines([(1, 2, 1, 12), (13, 2, 13, 12), (3, 7, 11, 7),
+                     (3, 7, 5, 9), (3, 7, 5, 5), (11, 7, 9, 9), (11, 7, 9, 5)])
+
+
+def _sheet(labels, pictures, *, align="TOP"):
+    return Table([[copy(label, color=WHITE, bold=True) for label in labels], pictures],
+                 colWidths=[WIDTH / len(labels)] * len(labels), style=[
+        *BASE,
+        ("BACKGROUND", (0, 0), (-1, 0), HexColor(TEAL)),
+        ("BACKGROUND", (0, 0), (0, 0), HexColor(INK if len(labels) == 2 else TEAL)),
+        ("ALIGN", (0, 1), (-1, 1), "CENTER"),
+        ("VALIGN", (0, 1), (-1, 1), align),
+        ("GRID", (0, 1), (-1, 1), 0.5, HexColor(RULE)),
+    ])
+
+
+def _detail_pair(example, images):
+    if not (example.get("current") and example.get("proposed")):
+        return copy("No matching pair of images is available.", color=MUTED)
+    with (Pixels.open(BytesIO(images[example["current"]]), formats=("PNG", "JPEG")) as current,
+          Pixels.open(BytesIO(images[example["proposed"]]), formats=("PNG", "JPEG")) as proposed):
+        scale = min(0.75, 248 / max(current.width, proposed.width), 200 / max(current.height, proposed.height))
+        pictures = [_picture(source, source.width * scale) for source in (current, proposed)]
+    return _sheet(["Current", "Proposed"], pictures, align="MIDDLE")
+
+
+def _standards(groups, images):
+    if not groups:
+        return
+    yield PageBreak()
+    yield _heading("Visual details", "standards")
+    for group in groups:
+        heading = [_heading(group["name"], size=15, color=INK, before=14),
+                   copy(group["use"], keepWithNext=True)]
+        for example in group["examples"]:
+            parts = [*heading, _heading(example["label"], size=12, before=14),
+                     copy(example["context"], color=MUTED, spaceAfter=7, keepWithNext=True),
+                     _detail_pair(example, images)]
+            heading = []
+            rows = []
+            for item in example["measures"]:
+                icon = _Direction(item["axis"]) if item.get("axis") else ""
+                proposal = [copy(item["proposed"], bold=True, color=TEAL)]
+                if item["tolerance"]:
+                    proposal.append(copy(item["tolerance"], size=9, color=MUTED))
+                rows.append([icon, copy(item["name"], bold=True), copy(item["current"]), proposal])
+            if rows:
+                parts.append(_rows([None, "Detail", "Current", "Proposed"], rows, [26, 168, 146, 188]))
+            parts.extend(copy(note, color=AMBER, spaceBefore=6) for note in example["notes"])
+            yield KeepTogether(parts)
+
+
 def _breaks(sources, total, parts):
     """Prefer a quiet horizontal band on both pages over a cut through a line of text."""
     radius = min(48, total // (parts * 6))
@@ -205,14 +277,7 @@ def _sheets(sources, width, height):
         labels = ["Current", "Proposed"] if len(sources) == 2 else ["Proposed"]
         if parts > 1:
             labels = [f"{label}   ·   Part {index + 1} of {parts}" for label in labels]
-        yield Table([[copy(label, color=WHITE, bold=True) for label in labels], pictures],
-                    colWidths=[frame] * len(sources), style=[
-            *BASE,
-            ("BACKGROUND", (0, 0), (-1, 0), HexColor(TEAL)),
-            ("BACKGROUND", (0, 0), (0, 0), HexColor(INK if len(sources) == 2 else TEAL)),
-            ("ALIGN", (0, 1), (-1, 1), "CENTER"),
-            ("GRID", (0, 1), (-1, 1), 0.5, HexColor(RULE)),
-        ])
+        yield _sheet(labels, pictures)
 
 
 def _pages(records, styles, images, *, compare):
@@ -278,6 +343,7 @@ def render(guide, images) -> bytes:
     story = [
         *_summary(guide, pairs),
         *_catalog(styles, {key: item[0] for key, item in page_links.items()}, images),
+        *_standards(guide.get("visualStandards"), images),
         *_pages(pages, style_links, images, compare=False),
         *_pages(pairs, style_links, images, compare=True),
         *_register(styles, page_links, pair_links),

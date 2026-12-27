@@ -87,10 +87,25 @@ def validate(data):
     return index
 
 
+def _terms(rule):
+    """Equivalent instances may share a decision. Each keeps its own evidence."""
+    cases = set()
+    for case in rule.get("visualStandards", []):
+        measures = [{k:v for k,v in m.items() if k != "to"} for m in case.get("measures", [])]
+        cases.add(json.dumps([case["conditionId"], case["kind"], measures, case.get("gap")], sort_keys=True))
+    return sorted(cases), rule.get("amends"), rule.get("media") if cases else None
+
+
 def group(specs, bundle):
     """Only merge within the same declared semantic family and permission boundary."""
     plans = bundle.get("proposalReview")
     if plans is None:
+        if "visualStandards" in bundle.get("designGuide", {}):
+            for spec in specs:
+                terms = set()
+                for key in spec["members"]:
+                    terms.add(json.dumps(_terms(bundle["items"][key]), sort_keys=True))
+                require(len(terms) == 1, "Separate different visual standards.")
         return specs
     groups, aliases, result = {}, {}, []
     for source in specs:
@@ -103,7 +118,7 @@ def group(specs, bundle):
             rule = bundle["items"][key]
             signatures.add(json.dumps([plan["family"], plan["purpose"], plan.get("variant"),
                                        plan.get("approval"), rule.get("styles"), rule.get("exception"), rule.get("interaction"), rule.get("binding"),
-                                       plan.get("intent")], sort_keys=True))
+                                       plan.get("intent"), _terms(rule)], sort_keys=True))
         require(len(signatures) == 1, "Separate different purposes, responsive variants or exceptions.")
         deps = [aliases.get(d, d) for d in item.get("dependsOn", [])]
         item["dependsOn"] = list(dict.fromkeys(deps))

@@ -4,9 +4,11 @@ from io import BytesIO
 import math
 import re
 
+import object_inventory
+import visual_standards
 from object_inventory import saved_choice
 from phase1_review import applicable
-from verify_state import local, require
+from verify_state import digest as record_digest, local, require
 from worksheet_evidence import CHANNELS, CONTEXT_KEYS, _image_receipt
 from worksheet_io import file_hash, read_json, scan_private, write_json
 from worksheet_rules import _normalized, _resolve
@@ -130,12 +132,13 @@ def _example(style, image, box, frame, images, source, origins):
     return True
 
 
-def _validate_page(page, ids, rows):
+def _validate_page(page, ids, rows, *, standards=False):
     key, ctx = page["id"], page["context"]
     require(_text(key) and key not in ids and _text(page["title"]) and all(_text(ctx.get(k)) for k in (*CONTEXT_KEYS, "state"))
             and isinstance(page.get("notes", []), list) and isinstance(page.get("specimens"), list) and page["specimens"]
             and all(_text(n) for n in page.get("notes", [])), "Identify each unique sample, state and comparison.")
-    require(any(all(row.get(k, ctx[k]) == ctx[k] for k in ("system","page","state","role","fixture","theme"))
+    require(any((not standards or row.get("viewId") == ctx.get("viewId")) and
+                all(row.get(k, ctx[k]) == ctx[k] for k in ("system","page","state","role","fixture","theme"))
                 for row in rows), "Add the sample page and state to the worksheet inventory first.")
     width, height = (ctx["viewport"][k] for k in ("width", "height"))
     require(all(type(v) is int and v > 0 for v in (width, height)) and ctx["scroll"] == {"x":0, "y":0},
@@ -157,7 +160,7 @@ def _validate_page(page, ids, rows):
                 state=ctx["state"], notes=page.get("notes", []), styleIds=[])
 
 
-def _previews(ws, base, guide, styles, images, origins):
+def _previews(ws, base, guide, styles, images, origins, previews):
     record = ws.get("designPreviews")
     if record is None:
         return []
@@ -170,8 +173,9 @@ def _previews(ws, base, guide, styles, images, origins):
     rules = {r["id"]:r for r in ws["rules"]}
     refs = {}
     for page in preview["pages"]:
-        entry = _validate_page(page, refs, ws["coverage"]["rows"])
+        entry = _validate_page(page, refs, ws["coverage"]["rows"], standards="standardVersion" in ws)
         key = entry["id"]
+        previews[key] = page
         require(page["current"]["path"] != page["proposed"]["path"], "Capture the current and proposed pages independently.")
         for side in ("current", "proposed"):
             file = _input(path.parent, page[side])
@@ -224,7 +228,7 @@ def _preserved(ws, styles):
             exception="Keep the current appearance.")
 
 
-def project(base, data, css_hash):
+def project(base, data, css_hash, objects=None):
     """Use measured objects, never render CSS declarations as if they were application evidence."""
     ws = data["worksheet"]
     styles, pending, exceptions = _styles(ws)
@@ -232,8 +236,8 @@ def project(base, data, css_hash):
                  status="Proposed", fictional=ws["evidenceMode"] == "fictional",
                  palette=_palette(ws, styles), inventory=_inventory(ws), pages=[], exceptions=exceptions,
                  decisions=pending, gaps=[])
-    images, origins = {}, {}
-    refs = _previews(ws, base, guide, styles, images, origins)
+    images, origins, previews = {}, {}, {}
+    refs = _previews(ws, base, guide, styles, images, origins, previews)
     _preserved(ws, styles)
     guide["styles"] = list(styles.values())
     # Validated worksheet sheets may be cropped, zoomed or dedicated state specimens.
@@ -271,6 +275,8 @@ def project(base, data, css_hash):
     for page in refs:
         if page["device"] != "Output":
             family = tuple(page["context"][k] for k in ("system","page","role","fixture","theme","state"))
+            if "standardVersion" in ws and (view := page["context"].get("viewId")):
+                family = (*family[:-1], f"{view} · {family[-1]}")
             families.setdefault(family, set()).add(page["device"])
     for family, present in families.items():
         absent.extend(f"{family[1]} ({family[-1]}) on {d}" for d in DEVICES if d not in present and d in devices)
@@ -281,16 +287,47 @@ def project(base, data, css_hash):
         gaps.append(f"{len(incomplete)} views have limits or unfinished checks. See the page inventory.")
     for topic, reason in sorted(ws.get("topicGaps", {}).items()):
         gaps.append(f"{topic.replace('-', ' ').capitalize()} — {reason}")
+    standards = None
+    if visual_standards.enabled(ws):
+        objects = objects or object_inventory.build(data, root=base)
+        standards = visual_standards.project(ws, objects, previews)
+        guide["visualStandards"] = visual_standards.owner_groups(ws, standards, _cropper(guide["pages"], images))
+        unknown = len(standards["unverifiedRows"]) + sum("gap" in r for r in standards["records"])
+        partial = sum("gap" in m for r in standards["records"] for m in r["measures"])
+        if unknown or partial:
+            gaps.append(f"{unknown} object entries and {partial} individual details have no verified standard. "
+                        "Those additional measurements stay outside this approval.")
     guide["summary"] = (f"{len(origins)} of {len(styles)} styles have visual examples. "
                         f"Compare {len(refs)} full-page previews with the current design." if refs else
                         f"{len(origins)} of {len(styles)} styles have visual examples. Full-page comparisons are still needed.")
     register = dict(schema="design-coverage/1", version=data["version"], cssSha256=css_hash,
+                    **({"visualStandards": standards} if standards is not None else {}),
                     summary=guide["summary"], inventory=guide["inventory"], exceptions=exceptions,
                     decisions=pending, gaps=gaps, missingStyles=missing, missingSamples=absent,
                     pages=[dict(page, anchor=f"#page-{i}") for i, page in enumerate(refs)],
                     styles=[dict(style, anchor=f"#style-{i}", evidence=origins.get(style["id"]))
                             for i, style in enumerate(styles.values())])
     return guide, images, register
+
+
+def _cropper(pages, images):
+    """Use the real bounds on each side, including the reference objects."""
+    from functools import lru_cache
+    from PIL import Image
+    keys = {page["id"]: page for page in pages}
+
+    @lru_cache(maxsize=2)
+    def pixels(key):
+        return Image.open(BytesIO(images[key]))
+
+    def crop(page, side, box):
+        source = pixels(keys[page][side])
+        image = _crop(source, box, dict(x=0, y=0, width=source.width, height=source.height))
+        require(image, "Keep the entire object and its references inside both captures.")
+        key = f"detail-{len(images)}"
+        images[key] = image
+        return key
+    return crop
 
 
 def inspect_pdf(path):
@@ -324,10 +361,10 @@ def inspect_pdf(path):
         return len(doc)
 
 
-def build(folder, base, data, css_hash):
+def build(folder, base, data, css_hash, objects=None):
     import design_html
     import design_pdf
-    guide, images, register = project(base, data, css_hash)
+    guide, images, register = project(base, data, css_hash, objects)
     (folder / FILES["guideHtml"]).write_bytes(design_html.render(guide, images).encode("utf-8"))
     pdf = folder / FILES["guidePdf"]
     pdf.write_bytes(design_pdf.render(guide, images))
@@ -336,10 +373,11 @@ def build(folder, base, data, css_hash):
     return {name:file_hash(folder / name) for name in FILES.values()}
 
 
-def verify(folder, base, data, css_hash, receipt):
+def verify(folder, base, data, css_hash, receipt, objects=None):
     hashes = receipt.get("designGuide")
     if hashes is None:
-        require("designPreviews" not in data["worksheet"] and not any((folder/name).exists() for name in FILES.values()),
+        require("standardVersion" not in data["worksheet"] and "designPreviews" not in data["worksheet"]
+                and not any((folder/name).exists() for name in FILES.values()),
                 "The design guide is missing from the build receipt.")
         return None  # Historical package, with no fabricated page evidence.
     require(set(hashes) == set(FILES.values()), "Incomplete design guide receipt.")
@@ -347,8 +385,8 @@ def verify(folder, base, data, css_hash, receipt):
         path = local(folder.resolve(), name, must_exist=True)
         require(path.stat().st_nlink == 1 and file_hash(path) == digest, "Design guide changed. Rebuild a fresh version.")
     register = read_json(folder / FILES["guideRegister"])
-    expected = project(base, data, css_hash)[2]
-    require(register == dict(expected, renderedPdfPages=register["renderedPdfPages"]),
+    expected = project(base, data, css_hash, objects)[2]
+    require(record_digest(register) == record_digest(dict(expected, renderedPdfPages=register["renderedPdfPages"])),
             "Style coverage differs from the captured design baseline.")
     return register
 
@@ -393,6 +431,7 @@ def baseline(root, manifest, folder, build, files, inspection=None):
         pin("guideInspection", path, file_hash(path))
         checked = True
     return dict(summary=register["summary"], pages=register["pages"], missingStyles=register["missingStyles"],
+                **({"visualStandards": register["visualStandards"]} if "visualStandards" in register else {}),
                 missingSamples=register["missingSamples"], exceptions=register["exceptions"],
                 decisions=register["decisions"], gaps=register["gaps"], inspected=checked,
                 styleIds=[s["id"] for s in register["styles"] if s["status"] != "Keep current"],
@@ -401,7 +440,7 @@ def baseline(root, manifest, folder, build, files, inspection=None):
 
 def require_ready(bundle):
     guide = bundle.get("designGuide")
-    if guide and (guide["pages"] or not guide["fictional"]):
+    if guide and (guide["pages"] or not guide["fictional"] or guide.get("visualStandards")):
         require(guide["inspected"] and not guide["missingStyles"] and not guide["missingSamples"]
                 and guide["pages"], "Finish the design guide, responsive samples and visual inspection first.")
 
@@ -450,6 +489,18 @@ def scope_text(bundle, decisions):
     plans = bundle.get("proposalReview", {})
     lines = ["Where the styles apply", f"Design version {bundle['version']}",
              "The examples illustrate these uses. All recorded exceptions still apply."]
+    details = bundle.get("designGuide", {}).get("visualStandards")
+    if details:
+        lines.append("Unverified measurements stay open. Only the following examples and conditions apply.")
+        for item in details["records"]:
+            lines.append(f"  {item['ruleId']} · {item['label']} · {item['contextLabel']}")
+            if item.get("gap"):
+                lines.append("    Unverified — " + item["gap"])
+            if item.get("disposition"):
+                lines.append("    Excluded from changes — " + item["disposition"].replace("-", " "))
+            for value in item["measures"]:
+                display = visual_standards.owner_measure(value)
+                lines.append(f"    {display['name']} — {display['proposed']} {display['tolerance']}".rstrip())
     for item in decisions:
         if item["choice"] not in ("pending", "approved", "retained"):
             continue
@@ -457,6 +508,10 @@ def scope_text(bundle, decisions):
         for key in item["members"]:
             rule = bundle["items"][key]
             lines.append(f"  {rule['name']} ({key})  {rule['useWhen']}")
+            if details and (link := rule.get("amends")):
+                prior = next(p for p in bundle["coverage"]["inventory"]["priorRules"] if p["id"] == link["id"])
+                lines.append(f"    Earlier decision ({prior['version']}) — {prior['decision']} · {prior['scope']}")
+                lines.append("    Change only the uses below — " + link["reason"])
             if key in plans:
                 for cid in sorted(applicable(plans[key])):
                     row = rows[cid]
@@ -486,6 +541,9 @@ def owner_summary(root, bundle, scope, *, offer=False):
              f"[Where the styles apply]({image_link(root / scope['path'])}) · [Review notes]({html}#review)",
              "", f"{len(guide['exceptions'])} exceptions · "
              f"{len(guide['decisions'])} deferred decisions · {len(guide['gaps'])} coverage notes."]
+    if guide.get("visualStandards", {}).get("records"):
+        lines.extend(["", f"[Compare individual objects and spacing]({html}#standards)",
+                      "Only the shown details in their listed uses are included. Unverified details stay open."])
     for values in (guide["exceptions"], guide["decisions"], guide["gaps"]):
         if values and (note := plain(values[0], limit=160)):
             lines.append("- " + note)

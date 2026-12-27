@@ -1,4 +1,4 @@
-# Track objects through the four phases
+# Track objects across the review
 
 Include representative [approved page comparisons](design-guide.md#use-the-approved-baseline) automatically in the final PDF, with one example per available device or output format. Label these Approved and Implemented. Use Before and After for the separately verified original and updated pairs. Report missing historical evidence plainly.
 
@@ -51,13 +51,17 @@ Use a full measurement for every affected condition and attach additional object
 
 Use `guided.py objects CHECKPOINT` privately to inspect the current individual records, grouped decisions, verified changes and remaining gaps. No names, paths or object lists need to enter the owner message. A recheck replaces the current implementation measurement while preserving the original baseline.
 
-## 4. Deliver the owner summary automatically
+## 4. Preserve the independent check in V12
+
+Keep the accepted evidence and outstanding gaps for [Independent Cross-Validation](workflow.md#independent-cross-validation). Use the [private dashboard](owner-dashboard.md) to show independent coverage and the illustrated comparison when available. Existing four-phase reviews proceed directly from local acceptance to their original release step.
+
+## 5. Deliver the owner summary automatically at release
 
 Record the separately authorized outcome using the [existing release procedure](release.md). The release handoff remains the underlying receipt. On release-report and release-checks, the controller creates the owner overview and detailed report, retains private history and updates the interactive dashboard. This includes preparation-only, blocked and simulated outcomes. The owner never needs to ask for a report.
 
 Run the usual `guided.py owner CHECKPOINT` step once. Present the [owner message](../templates/FINAL-RESULTS.md) with working local links. Inspect both PDFs, check image pairs and labels, and open the dashboard on phone and desktop. A failed or missing check stays open. If generation fails, check the existing PDF runtime, private storage and receipts, then use `guided.py dashboard CHECKPOINT`. Retry only the local report. Never repeat delivery. With no guided runtime, produce the same owner outputs from authorized evidence or disclose missing capabilities.
 
-The private folder is `.local/web-style-system/v2/`. Keep dashboard.html and the final-results directory together. Each report has its own overview.pdf, report.pdf, summary.json and private evidence.json appendix. Preserve historical packages, including original screenshots. Refreshes do not create new observations. A changed receipt invalidates success. History is limited to other completed reviews of this project and the same real or fictional data mode.
+The private folder is `.local/web-style-system/v2/`. Keep dashboard.html and the final-results directory together. Each release result has its own overview.pdf, report.pdf, summary.json and private evidence.json appendix. V12 independent visuals add `comparison.html` and `visual-review.pdf` with a separate receipt. Preserve historical packages, including original screenshots. Refreshes do not create new observations. A changed receipt invalidates success. History is limited to other completed reviews of this project and the same real or fictional data mode.
 
 ## Counting and limits
 
@@ -65,5 +69,5 @@ The private folder is `.local/web-style-system/v2/`. Keep dashboard.html and the
 - Findings are the individual audit records excluding intentional exceptions. Resolved means a confirmed finding passed every original check. All others remain open. One finding can span categories. The exception measure counts distinct objects with a retained exception.
 - The baseline is Phase 1. The compliance comparison uses the same objects assessed against approved standards in both Phase 2 and Phase 3. Verification coverage is the share of discovered objects successfully verified after implementation, including unchanged objects. A missing denominator gives Unknown.
 - Report known changes only. Unavailable checks, partial populations, unsupported files and unknown counts stay visible. Keep blocked tests separate from failed, skipped and passed tests. Do not mix estimates into measurements. If an owner requests an estimate, label its method and uncertainty separately. Never infer changes from approvals, CSS rules, selectors, screenshots or time saved.
-- Phase durations use checkpoint transitions in UTC, including waiting time. Review and implementation covers Phases 1 through 3. Total elapsed time includes Phase 4. Missing or inconsistent timestamps give Unknown.
+- Phase durations use checkpoint transitions in UTC, including waiting time. Review and implementation covers Phases 1 through 3. The legacy total includes Phase 4 release. Keep [V12 timing](v12-foundation.md) separate. Never assign an independent check or duration to a historical review. Missing or inconsistent timestamps give Unknown.
 - Earlier checkpoints and frozen approvals remain usable. If individual IDs or original measurements are unavailable, preserve the known findings, tests and delivery facts. State the counting limitation. Do not ask for already settled decisions again.

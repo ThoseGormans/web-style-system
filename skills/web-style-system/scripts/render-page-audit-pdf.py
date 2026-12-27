@@ -217,7 +217,7 @@ def owner_summary(data, summary, root, styles, cell, available, banner):
         story.append(paragraph("Zero recorded findings means the audit has not collected findings; "
                                "it is not a clean-site result."))
     else:
-        if not data["findings"]:
+        if not data["findings"] and "visual" not in summary:
             story.append(paragraph("This audit has no recorded findings. Check coverage before drawing conclusions.", "Impact"))
         pending = [f for f in data["findings"] if f.get("recommendationStatus", "pending") == "pending"]
         if pending:
@@ -324,10 +324,15 @@ def render_pdf(data: dict, root: Path, page_size="a4", *, summary: dict) -> tupl
         ("Runtime route/screen entries", summary["runtimePageEntries"]),
         ("Reviewed pages", summary["reviewedPages"]),
         ("Reviewed checks", summary["reviewedChecks"]),
-        ("Recorded findings", summary["findings"]),
+        ("Page findings" if "visual" in summary else "Recorded findings", summary["findings"]),
         ("Discovery settled", "yes" if summary["discoveryComplete"] else "no"),
     ]:
         story.append(P(label + ": " + str(value)))
+    visual = summary.get("visual", {})
+    if visual:
+        story.append(P(visual["note"], "Action"))
+        for limit in data["visualAudit"]["limits"]:
+            story.append(P(limit))
     if "inventoryReconciliation" in data:
         total_checks = summary["expectedChecks"]
         story.append(P(f"Local checks reviewed: {summary['reviewedChecks']} of {total_checks} expected."))
@@ -355,7 +360,11 @@ def render_pdf(data: dict, root: Path, page_size="a4", *, summary: dict) -> tupl
     story.append(P("Coverage by page", "Heading1"))
     story.append(P("A source entry alone does not count as a rendered inspection. The table lists planned and inspected states and roles."))
     rows=[[C(v,True) for v in ["Page / route or source key","Status / reason","Expected states / roles"]]]
-    for p in data["pages"]:rows.append([C(p["id"]+" - "+p["name"]+"\n"+p["route"]),C(p["disposition"]+("\n"+p["reason"] if p.get("reason") else "")),C("States: "+", ".join(p["expectedStates"])+"\nRoles: "+", ".join(p["roles"]))])
+    for p in data["pages"]:
+        disposition = "Visual differences recorded" if p["id"] in visual.get("affected", []) else p["disposition"]
+        rows.append([C(p["id"]+" - "+p["name"]+"\n"+p["route"]),
+                     C(disposition+("\n"+p["reason"] if p.get("reason") else "")),
+                     C("States: "+", ".join(p["expectedStates"])+"\nRoles: "+", ".join(p["roles"]))])
     if len(rows)==1:story.append(P("No pages are recorded yet. Discovery remains open."))
     else:
         table = LongTable(rows, colWidths=[available*.35, available*.3, available*.35], repeatRows=1,
@@ -382,11 +391,20 @@ def render_pdf(data: dict, root: Path, page_size="a4", *, summary: dict) -> tupl
                 story.append(P(status + (" - " + c["reason"] if c.get("reason") else "")))
                 for group in ("text","controls","scroll"):
                     cov=c["coverage"][group];counts="counts not enumerated" if cov["status"]=="not-inspected" and cov["discovered"]==0 else str(cov["inspected"])+"/"+str(cov["discovered"]);story.append(P(group+": "+cov["status"]+" "+counts+( " - "+cov["reason"] if cov.get("reason") else "")))
-                story.append(P("Findings: "+(", ".join(c["findingIds"]) or "none recorded")))
+                names = list(c["findingIds"])
+                if c["id"] in visual.get("checks", []):
+                    names.append("Visual differences recorded")
+                story.append(P("Findings: "+(", ".join(names) or "none recorded")))
                 for e in c["evidence"]:story.append(Paragraph(escape(e["note"]+(" | "+e["path"] if e.get("path") else "")),caption))
     story.append(PageBreak());story.append(P("Findings and recommended adjustments","Heading1"))
     story.append(P("Recommendation approval defaults to pending. Confirmed evidence records the observed appearance. This read-only audit does not implement or verify fixes."))
-    if not data["findings"]:story.append(P("No findings have been collected. Execute the audit before reaching conclusions." if brief else "No findings are recorded. Interpret this only alongside the coverage ledger and uninspected or blocked states."))
+    if visual:
+        story.append(P(visual["note"], "Action"))
+        for group in data["visualAudit"]["findings"]:
+            story.append(P(group["impact"] + " " + group["recommendation"]))
+    elif not data["findings"]:
+        story.append(P("No findings have been collected. Execute the audit before reaching conclusions." if brief else
+                       "No findings are recorded. Interpret this only alongside the coverage ledger and uninspected or blocked states."))
     decisions = data.get("decisionHistory", {})
     if isinstance(decisions, dict) and decisions.get("items"):
         story.append(P("Choices reviewed with the owner", "Heading2"))

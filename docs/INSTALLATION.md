@@ -36,7 +36,7 @@ Open a fresh assistant session in the application. Say **Start Web Style System.
 For a read-only first look, say “Show me the proposed design on my pages. Leave my application and project instructions unchanged. Stop after Phase 1.”
 
 The assistant checks the project and resumes your saved review.
-It asks about unresolved choices together. [See the 4 phases](BEGINNERS-GUIDE.md#what-you-will-see).
+It asks about unresolved choices together. [See what to expect during a review](BEGINNERS-GUIDE.md#what-you-will-see).
 
 ## Update a project copy
 

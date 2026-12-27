@@ -1,6 +1,8 @@
-# Phase 4 owner message
+# Release and Protect owner message
 
-Include a link to the report's comparisons of approved pages with the local implementation. For an older review without those examples, explain the missing evidence in one sentence. Keep original versus updated measurements separate.
+Use this only for a permitted release outcome. A V12 review awaiting an independent check stays open.
+
+Include links to the verified V12 comparison HTML and visual PDF when available. Show approved pages, implementation and independent renders under matching conditions. For an older review without those examples, explain the missing evidence in one sentence. Keep original, implementation and independent measurements separate.
 
 Include this automatically with the actual outcome, once. Cover local, blocked and simulated outcomes too. Use the generated numbers and local links. Leave the technical handoff private. Keep a delivery warning first. Never equate the existence of a report with a successful release.
 

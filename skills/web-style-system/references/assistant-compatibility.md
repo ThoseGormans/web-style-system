@@ -1,6 +1,6 @@
 # Assistant compatibility and portable handoffs
 
-Use one shared skill, stylesheet, approval record and evidence ledger across assistants. [The four phases](owner-flow.md) stay the same in every client. Confirm which tools actually work before promising to inspect an application, run checks or produce reports.
+Use one shared skill, stylesheet, approval record and evidence ledger across assistants. Keep the [saved workflow](owner-flow.md) in every client. A switch of assistant cannot remove the V12 independent check. Confirm which tools actually work before promising to inspect an application, run checks or produce reports.
 
 ## Load the complete skill
 
@@ -17,7 +17,7 @@ For a complete review, ask the assistant to load the [guided workflow](guided.md
 
 ```text
 Read <ACTUAL_SKILL_FOLDER>/SKILL.md and its assistant-compatibility reference.
-Use Web Style System for Phase <1_2_3_OR_4> in <PROJECT_PATH>.
+Use Web Style System for <PERMITTED_PHASE_FROM_SAVED_REVIEW> in <PROJECT_PATH>.
 Load the relevant references and phase template from that folder.
 Read this project's current instructions and record available tools first.
 Use <SELECTED_STYLE_AND_APPROVAL_PATHS> when this phase requires them.
@@ -41,7 +41,7 @@ Record which assistant and version are running, which skill copy is loaded, the 
 | Local command execution | The bundled Node.js 22+ record/report helpers and the project's local checks | Prepare a precise handoff with commands and inputs. Do not claim helpers or checks ran. |
 | PDF creation and inspection | The visual guide, private reports and both final PDFs | Use another permitted tool if available. Explain missing reports or checks. Keep unfinished checks open. |
 | Source editing and local application runtime | Authorized Phase 3 implementation and verification | Finish independent planning/evidence work; do not report changes implemented or verified. |
-| Authorized delivery tools | Separately authorized Phase 4 release and identity checks | Report the local or blocked outcome. Include [Final results](final-results.md) automatically. Never call it deployed. |
+| Authorized delivery tools | Separately authorized delivery and identity checks at the release step | Report the local or blocked outcome. Include [Final results](final-results.md) automatically. Never call it deployed. |
 
 Use whichever browser, document and delegation tools the active environment permits. The skill provides no model API, account, browser connector or tool permission. Do not install a plugin, weaken a sandbox, expand access or change models merely to make a capability available. A single assistant can perform role passes; it must not claim those passes were independent agents.
 
@@ -49,12 +49,13 @@ Use whichever browser, document and delegation tools the active environment perm
 
 New runs use assistant-neutral filenames:
 
-| Phase completed | Prompt for the next task | Legacy equivalent accepted |
+| Phase completed | Private handoff | Legacy equivalent accepted |
 | --- | --- | --- |
 | 1 · Define | `AI-AUDIT-PROMPT.md` | `CODEX-AUDIT-PROMPT.md` |
 | 2 · Audit | `AI-HANDOFF.md` | `CODEX-HANDOFF.md` |
-| 3 · Implement | `AI-RELEASE-PROMPT.md` | `CODEX-RELEASE-PROMPT.md` |
-| 4 · Protect and report | `AI-CONTINUATION-PROMPT.md` only for requested follow-up work | `CODEX-CONTINUATION-PROMPT.md` |
+| 3 · Implement | `AI-RELEASE-PROMPT.md` remains a draft until the release step | `CODEX-RELEASE-PROMPT.md` |
+| 4 · Independent Cross-Validation (V12 only) | Preserve the pending checkpoint. No release prompt. | No earlier equivalent |
+| 5 · Release and Protect (legacy Phase 4) | `AI-CONTINUATION-PROMPT.md` only for requested follow-up work | `CODEX-CONTINUATION-PROMPT.md` |
 
 Existing `CODEX-*` artifacts remain usable. Do not rewrite historical PDFs or break their links simply to rename a handoff. The page-audit renderer writes both `AI-HANDOFF.md` and a byte-identical `CODEX-HANDOFF.md` compatibility copy; its existing CLI remains valid. If a project keeps another pair of aliases, generate them from one authoritative prompt and keep them identical.
 

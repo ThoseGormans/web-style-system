@@ -87,7 +87,7 @@ Use the [local runtime](verify-runtime.md#required-fields) for measured cases. T
 - [ ] **RF-28 · Phase 2** Freeze the approved version. Inventory every in-scope route, role, action, field, state, variant and condition including hidden or unavailable controls. Compare labels, markers and grouping with the authoritative rules. Preserve each consumer and the original layout. Retain existing [coverage rules](page-audit.md#count-the-work-once).
 - [ ] For each condition record the RF ID, rule source, synthetic inputs, matched reference and actual views, viewport, theme, zoom, scroll and revision. Check the [state matrix](#state-matrix), reading order, visible focus, associated help, typography, colors, borders, spacing and narrow wrapping. Record differences, evidence and coverage gaps even on shared variants.
 - [ ] **RF-29 · Phase 3** Bind each finding and affected state to the permitted files and CSS properties. List prohibited changes. Require separate scoped permissions for copy, markup, accessibility semantics, focus, event handling, validation, server and queue behavior. Name the owner of each behavior gap and give a reproducible case. Follow the [handoff](apply.md#required-field-handoff).
-- [ ] **RF-33 · All phases** Preserve the four phases, approved versions, exceptions, opt-outs, correction limits and owner acceptance. Implementation permission grants no Phase 4 release authority.
+- [ ] **RF-33 · All phases** Preserve the saved workflow, approved versions, exceptions, opt-outs, correction limits and owner acceptance. Implementation permission grants no release authority.
 
 ### Finding example
 

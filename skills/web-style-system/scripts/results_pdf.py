@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from html import escape
 from io import BytesIO
 from pathlib import Path
+from functools import lru_cache
 
 import reportlab
 from reportlab.lib.colors import HexColor
@@ -73,21 +74,23 @@ def short_label(value, width, size):
     return value + "…"
 
 
-def frame(c, page, report):
+def frame(c, page, report, *, document=TITLE, heading=None):
     c.setFillColor(HexColor(TEAL))
     c.roundRect(LEFT, 741, 24, 24, 5, stroke=0, fill=1)
     c.setFillColor(HexColor("#ffffff"))
     for x, y, w, h in ((48, 755, 12, 4), (48, 747, 4, 8), (56, 747, 4, 4)):
         c.rect(x, y, w, h, stroke=0, fill=1)
     line(c, 76, 749, "Web Style System", 13, TEAL, bold=True)
-    if page == 1:
+    if heading:
+        line(c, RIGHT, 749, heading, 10, MUTED, bold=True, right=True)
+    elif page == 1:
         line(c, RIGHT, 749, "01    /    Executive overview", 10, MUTED, bold=True, right=True)
     else:
         line(c, RIGHT, 749, short_label(report.get("app"), 310, 10), 10, MUTED, bold=True, right=True)
     c.setStrokeColor(HexColor(RULE))
     c.line(LEFT, 729, RIGHT, 729)
     c.line(LEFT, 48, RIGHT, 48)
-    note = "Fictional demonstration - Simulated - not deployed" if report.get("fictional") else TITLE
+    note = "Fictional demonstration - Simulated - not deployed" if report.get("fictional") else document
     line(c, LEFT, 29, note, 9, MUTED)
     line(c, RIGHT, 29, f"Page {page}", 9, MUTED, right=True)
 
@@ -232,12 +235,19 @@ def details(report, examples):
         [142, 148, 120, 118]))
     parts += section(4, "Results by phase",
                      "Elapsed times include time spent waiting. They do not measure hours of active work.")
+    labels = ["Define", "Audit", "Implement", "Protect and deliver"]
+    outcomes = [f"Objects discovered · {count('discovered')}", f"Objects inspected · {count('inspected')}",
+                f"Updates verified · {count('verifiedUpdates')}"]
+    if report.get("workflowVersion") == 12:
+        labels = report["phaseLabels"]
+        review = report.get("ownerReview") or {}
+        independent = review.get("independent") or {}
+        outcomes.append(independent.get("status") or UNKNOWN)
+    outcomes.append(report.get("delivery"))
     parts.append(table(
         ["Phase", "Recorded result", "Elapsed time"],
-        [["1. Define", f"Objects discovered · {count('discovered')}", elapsed(timing.get("phase1"))],
-         ["2. Audit", f"Objects inspected · {count('inspected')}", elapsed(timing.get("phase2"))],
-         ["3. Implement", f"Updates verified · {count('verifiedUpdates')}", elapsed(timing.get("phase3"))],
-         ["4. Protect and deliver", report.get("delivery"), elapsed(timing.get("phase4"))]],
+        [[f"{n}. {label}", outcome, elapsed(timing.get(f"phase{n}"))]
+         for n, (label, outcome) in enumerate(zip(labels, outcomes, strict=True), 1)],
         [146, 231, 151]))
     parts.extend([
         copy(f"Review and implementation · {elapsed(timing.get('reviewAndImplementation'))}", spaceBefore=10),
@@ -315,14 +325,16 @@ def details(report, examples):
     steps = report.get("nextSteps") or ["No next step recorded."]
     parts += section(13, "Next steps", steps[0])
     parts.extend(copy(item, spaceAfter=6) for item in steps[1:])
+    if report.get("workflowVersion") == 12 and review.get("candidate"):
+        parts += section(14, "Reviewed candidate", "The private visual review contains the exact rendering conditions.")
+        parts.extend([copy("Candidate SHA-256 · " + review["candidate"]),
+                      copy("Source SHA-256 · " + text(review.get("source")))])
     return parts
 
 
 def render(report, examples) -> tuple[bytes, bytes]:
     """Return a standalone executive overview and the full report, both in memory."""
-    fonts = Path(reportlab.__file__).parent / "fonts"
-    pdfmetrics.registerFont(TTFont(REGULAR, str(fonts / "Vera.ttf")))
-    pdfmetrics.registerFont(TTFont(BOLD, str(fonts / "VeraBd.ttf")))
+    register_fonts()
 
     def draw_page(canvas, doc):
         frame(canvas, doc.page, report)
@@ -338,3 +350,160 @@ def render(report, examples) -> tuple[bytes, bytes]:
         return output.getvalue()
 
     return build([]), build(details(report, examples))
+
+
+def register_fonts():
+    fonts = Path(reportlab.__file__).parent / "fonts"
+    pdfmetrics.registerFont(TTFont(REGULAR, str(fonts / "Vera.ttf")))
+    pdfmetrics.registerFont(TTFont(BOLD, str(fonts / "VeraBd.ttf")))
+
+
+VISUAL_TITLE = "Independent Visual Review"
+VISUAL_SIDES = {"reference": "Approved reference", "before": "Implemented capture", "actual": "Independent capture"}
+FINDING_NAMES = {
+    "incorrect-original-pass": "Difference missed earlier",
+    "confirmed-difference": "Confirmed difference",
+    "conflicting-measurements": "Measurements disagree",
+    "coverage-gap": "Measurement coverage gap",
+    "missing-standard": "Approved standard unavailable",
+    "newly-checked": "Newly checked",
+    "approved-variation": "Within approved variation",
+    "inventory-disagreement": "Object inventory disagrees",
+    "independent-observation": "Independent observation",
+}
+
+
+def visual_pair(data, *, max_height, heading):
+    """Keep the available panels at one scale, with explicit labels for missing evidence."""
+    pictures = [Image(BytesIO(data[side])) if data.get(side) else None for side in VISUAL_SIDES]
+    visible = [picture for picture in pictures if picture is not None]
+    if not visible:
+        return KeepTogether([*heading, copy("Matching images unavailable.", color=MUTED)])
+    scale = min(164 / max(p.imageWidth for p in visible), max_height / max(p.imageHeight for p in visible))
+    for picture in visible:
+        picture.drawWidth = picture.imageWidth * scale
+        picture.drawHeight = picture.imageHeight * scale
+    return KeepTogether([*heading, Table(
+        [[copy(label, bold=True, color=TEAL) for label in VISUAL_SIDES.values()],
+         [p if p is not None else copy("Matching image unavailable.", color=MUTED) for p in pictures]],
+        colWidths=[176] * 3, style=[
+            ("BACKGROUND", (0, 0), (-1, 0), HexColor(MINT)),
+            ("ALIGN", (0, 1), (-1, 1), "CENTER"),
+            ("VALIGN", (0, 1), (-1, 1), "TOP"),
+            ("TOPPADDING", (0, 0), (-1, -1), 6),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+        ])])
+
+
+def representative_images(comparison, images):
+    """Select distinct full views and prioritize close-ups with open findings."""
+    from design_guide import _crop, _image
+
+    @lru_cache(maxsize=3)
+    def pixels(key):
+        return _image(BytesIO(images[key]))
+
+    examples = [item for group in comparison["groups"] for item in group["examples"]]
+    preferred = {"Difference missed earlier", "Newly measured difference", "Checks disagree", "Different"}
+    examples.sort(key=lambda ex: not any(detail["status"] in preferred for detail in ex["details"]))
+    shown, keep = set(), []
+    for item in examples:
+        key = tuple(item[side] for side in VISUAL_SIDES)
+        if not any(key) or key in shown:
+            continue
+        shown.add(key)
+        keep.append(item)
+        if len(keep) == 6:
+            break
+    for item in keep:
+        full = {side: images[item[side]] for side in VISUAL_SIDES if item[side]}
+        closeups = {}
+        for side in full:
+            if item[side + "Box"] is not None:
+                source = pixels(item[side])
+                frame = dict(x=0, y=0, width=source.width, height=source.height)
+                crop = _crop(source, item[side + "Box"], frame)
+                if crop:
+                    closeups[side] = crop
+        yield item, full, closeups
+
+
+def render_independent(root, style_seed, original, report, *, folder=None, candidate, source_sha256,
+                       approved_scope, disposition="local", fictional=False):
+    """Generate the owner PDF from live, reconciled observations and the frozen implementation."""
+    from independent_review import comparisons, identity
+    from verify_metrics import safe
+    from verify_state import require
+
+    metadata = identity(original, report, candidate, source_sha256, approved_scope, disposition, fictional)
+    comparison, images = comparisons(root, style_seed, original, report, folder=folder)
+    safe(dict(coverage=comparison["coverage"], limits=comparison["limits"],
+              groups=[dict(name=g["name"], impact=g["impact"], examples=[
+                  {k:v for k,v in ex.items() if k not in VISUAL_SIDES} for ex in g["examples"]])
+                      for g in comparison["groups"]], findings=report.get("discrepancies", [])))
+    register_fonts()
+    parts = [
+        copy(VISUAL_TITLE, size=24, bold=True, spaceAfter=10),
+        copy("Approved design, implemented appearance and independent observations", size=13, color=TEAL),
+        copy("Fictional demonstration · Simulated - not deployed" if metadata["fictional"]
+             else "Private review", color=AMBER if metadata["fictional"] else MUTED, spaceBefore=7),
+        copy(metadata["disposition"], bold=True, spaceBefore=9),
+        copy("Approved scope · " + metadata["approvedScope"], spaceBefore=7),
+        copy("Candidate SHA-256 · " + metadata["candidate"], spaceBefore=7),
+        copy("Source SHA-256 · " + metadata["source"], spaceBefore=5),
+    ]
+    parts += section(1, "Coverage", "Checked counts include differences from the approved design.", with_table=True)
+    counts = []
+    for name, coverage in comparison["coverage"].items():
+        checked, known, total = (coverage[k] for k in ("checked", "known", "total"))
+        require(type(checked) is int and type(known) is int and 0 <= checked <= known
+                and (total is None or type(total) is int and known <= total), "Check the independent coverage counts.")
+        counts.append([name.capitalize(), number(checked), number(known), number(total)])
+    parts.append(table(["Coverage", "Checked", "Known", "Total"], counts, [210, 106, 106, 106]))
+    parts += section(2, "Review limits", "Outstanding work remains visible in the current review.")
+    parts.extend(copy(limit, spaceAfter=5) for limit in comparison["limits"] or ["No limits recorded."])
+    findings = report.get("discrepancies", [])
+    parts += section(3, "Independent findings", "Open findings and recorded differences are listed separately.",
+                     with_table=True)
+    labels = {row["rowId"]: row["label"] for row in report["results"]}
+    parts.append(table(["Finding", "Observation", "Review status"], [
+        [FINDING_NAMES.get(item["kind"], "Independent finding"),
+         item.get("summary") or labels.get(item.get("rowId"), "Reviewed view"),
+         "Open" if item.get("status") == "open" else "Recorded"]
+        for item in findings], [178, 250, 100]))
+    visuals = section(4, "Visual comparisons",
+                      "Representative views and object close-ups use the same scale in each comparison.")
+    for index, (item, full, closeups) in enumerate(representative_images(comparison, images)):
+        heading = [
+            *(visuals if index == 0 else []),
+            copy(item["label"], bold=True, size=13, spaceBefore=11, spaceAfter=4, keepWithNext=True),
+            copy(item["context"], color=MUTED, spaceAfter=3, keepWithNext=True),
+        ]
+        if item.get("renderConditions"):
+            heading.append(copy(item["renderConditions"], color=MUTED, spaceAfter=6, keepWithNext=True))
+        parts.append(visual_pair(full, max_height=270, heading=heading))
+        if closeups:
+            parts.append(visual_pair(closeups, max_height=145, heading=[
+                copy("Object close-up", bold=True, spaceBefore=7, spaceAfter=4, keepWithNext=True)]))
+    if not images:
+        parts.extend([*visuals, copy("Matching images unavailable.", color=MUTED)])
+    parts += section(5, "Measurements and decisions",
+                     "Earlier verification remains separate from independent observations.")
+    for group in comparison["groups"]:
+        parts.extend([copy(group["name"], bold=True, size=13, color=TEAL, spaceBefore=10, keepWithNext=True),
+                      copy(group["impact"], spaceAfter=6, keepWithNext=True)])
+        for item in group["examples"]:
+            parts.append(copy(f"{item['label']} · {item['context']}", bold=True, spaceBefore=6,
+                              spaceAfter=4, keepWithNext=True))
+            parts.append(table(["Detail", "Approved", "Earlier check", "Independent", "Result"],
+                               [[d["label"], d["expected"], d["before"], d["actual"], d["status"]]
+                                for d in item["details"]], [130, 99, 95, 99, 105]))
+    def draw_page(canvas, doc):
+        frame(canvas, doc.page, metadata, document=VISUAL_TITLE, heading="Owner Phase 4")
+
+    output = BytesIO()
+    doc = SimpleDocTemplate(output, pagesize=letter, leftMargin=36, rightMargin=36,
+                            topMargin=75, bottomMargin=55, title=VISUAL_TITLE, author="Web Style System",
+                            initialFontName=REGULAR, invariant=True, lang="en")
+    doc.build(parts, onFirstPage=draw_page, onLaterPages=draw_page)
+    return output.getvalue()

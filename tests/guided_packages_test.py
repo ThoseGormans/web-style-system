@@ -371,7 +371,8 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(gp.read_json(new_input), gp.read_json(impl/"implementation-inputs.json"))
         # Exercise the real checkpoint, measured pair, PDF inspection and missing security evidence.
         path = self.root/"review-state.json"
-        state = guided.init(path,self.root,self.style["by"])
+        from guided_test import historical_checkpoint
+        state = historical_checkpoint(path,self.root,self.style["by"])
         state.update(phase=3,step="implement",approvals={"1":self.style,"2":audit_approval})
         guided.store(path,state)
         def event(kind, **values):
@@ -395,6 +396,19 @@ class PackageTests(unittest.TestCase):
                               result="Fictional test case",evidence=receipt))
         gp.write_json(impl/"tests.json",results)
         report()
+        # The same real inspected report must lead to different handoffs by workflow.
+        migrated = self.root/"v12-review.json"
+        guided.migrate(path, migrated)
+        def record_v12(kind, **values):
+            return guided.apply(migrated, dict(type=kind, atRevision=guided.load(migrated)["revision"], **values))
+        record_v12("finish", bundle=desc3)
+        local = guided.owner_message(migrated).split("~~~")[1].strip()
+        held = record_v12("accept", reply=local, messageRef="approved-locally")
+        self.assertEqual((held["phase"], held["step"]), (4, "cross-validation"))
+        self.assertFalse(held["qa"]["eligible"])
+        self.assertEqual(guided.load(migrated)["approvals"], state["approvals"])
+        with self.assertRaises(ValueError):
+            record_v12("release-report",path="checked/IMPLEMENTATION-REVIEW.pdf",outcome="simulated")
         ready = event("finish",bundle=desc3)
         self.assertEqual(ready["step"],"implementation-review")
         self.assertFalse(ready["qa"]["eligible"])

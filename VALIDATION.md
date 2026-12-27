@@ -1,6 +1,12 @@
 # Package validation
 
-For current instructions, see the [four phases](docs/README.md) and [project status](STATUS.md). This record preserves the original test environments, results and limitations. Historical instructions and links describe those runs. GitHub security alerts may require maintainer access.
+For the development branch, see [V12 checks and gaps](V12-PROGRESS.md) and [project status](STATUS.md). This record preserves the original test environments, results and limitations. Historical instructions and links describe those runs. GitHub security alerts may require maintainer access.
+
+## V12 Phase 6 local validation
+
+Use `owner_results_test.py`, `phase5_handoff_test.py`, `independent_pdf_test.py`, and `owner_dashboard.test.mjs` with the existing workflow, installer, Verify and reporting suites. Use disposable synthetic projects and the locally available Chrome channel. Exercise interrupted or stale evidence, the independent gate, actual reply binding, retained receipts, exact testing addresses, preparation and a separately approved instruction change. No hosted destination is needed for these tests.
+
+Compare historical and current outputs at matching viewport, state and scroll. Inspect retained legacy PDFs and the V12 visual comparison PDF. Check that stale observations and simulated outcomes remain precisely labeled. See [Phase 6 results](V12-PROGRESS.md#implementation-6--dashboard-reporting-documentation-and-release) for observed results and environment gaps. The historical release candidate checks below remain separate.
 
 ## Release candidate checks
 

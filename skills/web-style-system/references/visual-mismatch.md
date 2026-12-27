@@ -62,7 +62,7 @@ Use `email`, `print` or `generated-pdf` for `system`. Set `fictional` to true fo
 
 Repeat for each affected view. Set `current` to `null` when the render is unavailable.
 The helper stores the pair and pixel comparison under `.local/web-style-system/v2/output-reviews/`.
-It refreshes the configured local dashboard. Phase 4 shows these reviews separately from page edits.
+It refreshes the configured local dashboard. The dashboard shows these reviews separately from page edits.
 
 **Adjust** means pixels differ. Inspect the highlighted area before attributing the change to a style rule.
 **Match** covers only the pixels in this view. Check behavior and accessibility separately.

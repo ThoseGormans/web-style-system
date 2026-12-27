@@ -1,12 +1,14 @@
 # What changed in my application?
 
-At the end of Phase 4 your assistant gives you a summary, a one-page PDF, a detailed PDF and the private dashboard. You do not need to ask for them. The report explains what changed, how much was verified and what needs attention.
+In four-phase reviews, at the end of Phase 4 your assistant gives you a summary, a one-page PDF, a detailed PDF and the private dashboard. You do not need to ask for them. The report explains what changed, how much was verified and what needs attention.
 
 **See a sample from Cedar Studio.** Open the [one-page overview](examples/cedar-studio/showcase/overview.pdf), [full report](examples/cedar-studio/showcase/final-report.pdf) or [interactive dashboard](examples/cedar-studio/README.md#explore-the-design-guide-and-results). The fictional review shows why 58 of 61 changes passed. Three still need attention.
 
 **One button is one object.** Changing its color and text size and checking it on a phone and a computer counts as one update. If two pages use the same Save button, you can see both changed objects and the single shared definition behind them.
 
 **Open Final results on the dashboard** to see before and after comparisons, explore categories, compare earlier reviews and open the PDFs. Coverage means the share of recorded objects that passed verification. Compliance compares the same objects checked both times. A high score can coexist with coverage gaps. Look for any missing checks before deciding what to do next.
+
+In V12, final results belong to Phase 5. A review waiting for an independent check stays open. Historical reports keep their original numbers and evidence. [Five V12 review phases](README.md#the-five-v12-review-phases)
 
 **Unknown means the evidence is missing.** Older reviews may tell you what you approved without showing how many objects actually changed. Your approvals stay in place. A blocked release still gets a report explaining the limit.
 

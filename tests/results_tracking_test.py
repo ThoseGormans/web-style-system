@@ -8,6 +8,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"skills/web-style-system/scripts"))
 import final_results
+import owner_workflow
 import results_objects as objects
 import results_styles
 import results_tracking as tracking
@@ -76,6 +77,50 @@ class Tracking(unittest.TestCase):
         self.addCleanup(work.cleanup)
         self.root = Path(work.name).resolve()
         self.state = scenario(self.root)
+
+    def test_live_times_count_return_visits_without_reclassifying_the_independent_check(self):
+        state = self.state
+        owner_workflow.initialize(state)
+        track = state["tracking"]
+        del track["completed"]
+        self.assertEqual(tracking.elapsed(track, "2026-06-01T10:05:00Z"),
+                         dict(phase1=60, phase2=60, phase3=60, phase4=60, phase5=None,
+                              total=240, reviewAndImplementation=180))
+        state.update(journal=[dict(at="2026-06-01T10:05:00Z")], phase=3, step="implement")
+        tracking.advance(self.root, state, 4, "cross-validation", "correct", {})
+        state.update(journal=[dict(at="2026-06-01T10:07:00Z")], phase=4, step="cross-validation")
+        tracking.advance(self.root, state, 3, "implementation-review", "accept", {})
+        restored = json.loads(json.dumps(track))
+        self.assertEqual(tracking.elapsed(restored, "2026-06-01T10:09:00Z"),
+                         dict(phase1=60, phase2=60, phase3=180, phase4=180, phase5=None,
+                              total=480, reviewAndImplementation=300))
+        self.assertTrue(all(t is None for t in tracking.elapsed(restored, "2026-06-01T10:06:00Z").values()))
+
+    def test_timing_neither_infers_completion_nor_relabels_historical_delivery(self):
+        track = self.state["tracking"]
+        original = tracking.summarize(self.state)
+        self.assertNotIn("phaseLabels", original)
+        self.assertNotIn("phase5", original["timing"])
+        self.assertEqual(original["timing"]["phase4"], 60)
+        owner_workflow.initialize(self.state)
+        self.assertTrue(all(t is None for t in tracking.elapsed(track).values()))
+        track["starts"]["5"] = "2026-06-01T10:04:15Z"
+        report = tracking.summarize(self.state)
+        self.assertEqual(report["phaseLabels"][-2:], ["Independent Cross-Validation", "Release and Protect"])
+        self.assertEqual(report["timing"], dict(phase1=60, phase2=60, phase3=60, phase4=15,
+                                                 phase5=45, total=240, reviewAndImplementation=180))
+        self.assertEqual(report["timing"], tracking.elapsed(track, "2026-06-01T11:00:00Z"))
+        del track["starts"]["3"]
+        self.assertTrue(all(t is None for t in tracking.elapsed(track).values()))
+
+    def test_returning_to_implementation_with_missing_history_keeps_timing_unknown(self):
+        state = self.state
+        state.update(tracking={}, journal=[dict(at="2026-06-01T10:04:00Z")], phase=3, step="implement")
+        owner_workflow.initialize(state)
+        tracking.advance(self.root, state, 4, "cross-validation", "recheck", {})
+        restored = state["tracking"]
+        self.assertEqual(restored["starts"], {"3":"2026-06-01T10:04:00Z"})
+        self.assertTrue(all(t is None for t in tracking.elapsed(restored, "2026-06-01T10:06:00Z").values()))
 
     def test_owner_correction_invalidates_previous_verification_until_new_measurements(self):
         self.state.update(journal=[dict(at="2026-06-01T10:06:00Z")],phase=3,step="implement")

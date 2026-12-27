@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Project-scoped Phase 4 instructions. No hooks, application edits or release operations. */
+/** Project-scoped design protection. No hooks, application edits or release operations. */
 import {execFile} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {lstat, readFile, readdir, realpath} from 'node:fs/promises';

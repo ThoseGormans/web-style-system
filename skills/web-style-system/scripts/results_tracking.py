@@ -1,7 +1,8 @@
 """Private phase measurements. No decisions, application edits or delivery permissions."""
 from collections import Counter, defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta
 
+import owner_workflow
 import results_objects as objects
 import results_styles
 from verify_state import require
@@ -47,6 +48,17 @@ def second(root, state, bundle):
     results = counts.get("objectResults", [])
     if results:
         require(counts["objectWorksheetSha256"] == base["worksheet"], "Restore the original object baseline.")
+    if "visualAudit" in counts:
+        # Resolve verified current paths without changing the frozen worksheet or authorizing a repair.
+        visual = {item["rowId"]:item for item in counts["visualAudit"]["results"]}
+        sheet = dict(sheet, rows=[dict(r,selector=visual[r["id"]]["selector"]) for r in sheet["rows"]])
+        results = [dict(r) for r in results]
+        for row in results:
+            item = visual.get(row["id"])
+            if item and item["status"] not in ("checked","difference"):
+                row["status"] = "unverified"
+            elif item and item["status"] == "difference" and row["status"] == "verified":
+                row["status"] = "geometry changed"
     detail = objects.finding_groups(base, sheet, audit)
     detail["bySeverity"] = dict(Counter(f["severity"] for f in detail["findings"].values()))
     detail["byType"] = dict(Counter(base["objects"][oid]["category"]
@@ -95,34 +107,58 @@ def advance(root, state, phase, previous, event, observed):
     if not track:
         return  # A historical checkpoint has no trustworthy start or original source snapshot.
     at = state["journal"][-1]["at"]
-    if phase == 1 and "1" in state["approvals"] and "baseline" not in track:
+    legacy = owner_workflow.version(state) == owner_workflow.LEGACY
+    starts = track.setdefault("starts", {})
+    approving = event in ("approve", "approve-guide")
+    if approving and phase == 1 and "1" in state["approvals"] and "baseline" not in track:
         track["baseline"] = first(root, state)
-    if phase == 2 and "2" in state["approvals"] and "audit" not in track and "baseline" in track:
+    if approving and phase == 2 and "2" in state["approvals"] and "audit" not in track and "baseline" in track:
         track["audit"] = second(root, state, state["approvals"]["2"]["bundle"])
     if event == "finish" and "baseline" in track:
         track["implementation"] = third(root, state, observed)
     elif event in ("recheck", "correct"):
         track.pop("implementation", None)
-        track["starts"].pop("4", None)
+        if legacy:
+            starts.pop("4", None)
     if phase != state["phase"]:
-        track["starts"][str(state["phase"])] = at
-    if state["step"] == "deployment-question" and previous != state["step"]:
-        track["starts"]["4"] = at
+        # Retain each visit once a correction sends the review back to implementation.
+        if not legacy and state["phase"] < phase and "visits" not in track:
+            track["visits"] = [[n, starts.get(str(n))] for n in range(1, phase + 1)]
+        if not legacy and "visits" in track:
+            track["visits"].append([state["phase"], at])
+        starts[str(state["phase"])] = at
+    if legacy and state["step"] == "deployment-question" and previous != state["step"]:
+        starts["4"] = at
     if event in ("release-report", "release-checks"):
         track["completed"] = at
 
 
-def elapsed(track):
-    times = dict.fromkeys(["phase1","phase2","phase3","phase4","total","reviewAndImplementation"])
+def elapsed(track, as_of=None):
+    """Count elapsed time including waits. Only live V12 progress may use a partial timeline."""
+    version = track.get("workflowVersion", owner_workflow.LEGACY)
+    count = len(owner_workflow.labels(version))
+    times = dict.fromkeys([f"phase{n+1}" for n in range(count)] + ["total", "reviewAndImplementation"])
     try:
-        values = [datetime.fromisoformat(track["starts"][str(n)]) for n in range(1,5)]
-        values.append(datetime.fromisoformat(track["completed"]))
+        live = version == owner_workflow.CURRENT and as_of is not None and "completed" not in track
+        reached = len(track["starts"]) if live else count
+        if not 1 <= reached <= count:
+            return times
+        starts = [[n, track["starts"][str(n)]] for n in range(1, reached + 1)]
+        visits = track.get("visits", starts) if version == owner_workflow.CURRENT else starts
+        values = [datetime.fromisoformat(at) for _, at in visits]
+        values.append(datetime.fromisoformat(as_of if live else track["completed"]))
         if any(not d.tzinfo for d in values) or values != sorted(values):
             return times
-        def seconds(a, b):
-            return round((values[b] - values[a]).total_seconds(), 3)
-        return dict({f"phase{i+1}":seconds(i, i+1) for i in range(4)},
-                    reviewAndImplementation=seconds(0,3), total=seconds(0,4))
+        durations = defaultdict(timedelta)
+        for (n, _), begin, end in zip(visits, values, values[1:]):
+            durations[n] += end - begin
+        if list(durations) != list(range(1, reached + 1)) or dict(visits) != dict(starts):
+            return times
+        times.update({f"phase{n}":round(t.total_seconds(), 3) for n,t in durations.items()})
+        review = sum((t for n, t in durations.items() if n <= 3), timedelta())
+        times.update(reviewAndImplementation=round(review.total_seconds(), 3),
+                     total=round((values[-1] - values[0]).total_seconds(), 3))
+        return times
     except (KeyError, TypeError, ValueError):
         return times
 
@@ -152,6 +188,9 @@ def summarize(state):
     stats = dict(metrics=metrics, styles=styles, timing=elapsed(track), categories=[], severity=[], surfaces=[],
                  tests=[dict(name=k.title(), count=v) for k,v in final["coverage"].get("tests", {}).items()],
                  limitations=issues)
+    version = owner_workflow.version(state)
+    if version == owner_workflow.CURRENT:
+        stats.update(workflowVersion=version, phaseLabels=list(owner_workflow.labels(version)))
     original = state["approvals"]["1"]
     confirmed = state["approvals"]["2"]["bundle"]
     findings = audit.get("findings")

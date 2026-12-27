@@ -433,6 +433,10 @@ def validate_evidence(data, root, css_hash):
         context = row
         if disposition == "reviewed":
             _, context = _current_for_row(row, currents)
+            if "standardVersion" in worksheet:
+                for field in ("viewId", "visualContext"):
+                    if field in context and context[field] != row.get(field):
+                        raise ValueError(f"Coverage {field} differs from the current capture.")
             obj = (context["imageSha256"], row["component"])
             if inventory and obj in used_current_objects:
                 _text(row.get("equivalence"), "equivalence basis for shared consumer evidence")
@@ -457,6 +461,9 @@ def validate_evidence(data, root, css_hash):
                      context.get("fixtureRevision"), context.get("rendererRevision"))
         if inventory:
             condition += (row["consumer"],)
+        if "standardVersion" in worksheet:
+            from visual_standards import variant
+            condition += (row.get("viewId"), tuple(sorted(variant(row).items())))
         if condition in conditions:
             raise ValueError("Duplicate coverage condition; list each page/component/state and context once")
         conditions.add(condition)

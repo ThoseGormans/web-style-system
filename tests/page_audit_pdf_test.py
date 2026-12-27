@@ -26,6 +26,26 @@ def prepared():
 
 @unittest.skipUnless(PDF_DEPS and shutil.which('node'),'Optional ReportLab/Pillow/pypdf and Node are required.')
 class PageAuditPdfTest(unittest.TestCase):
+    def test_read_only_differences_are_visible_even_without_proposed_edits(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            data = self.decision_example(folder)
+            data["findings"] = []
+            data["pages"][0]["checks"][0]["findingIds"] = []
+            data["visualAudit"] = dict(schema="visual-audit/1", editAuthorized=False, complete=False,
+                coverage={k: dict(checked=1, known=1, total=None) for k in
+                          ("pages","views","states","objects","relationships","measurements")},
+                discovery=dict(known=False), limits=["Focused state missing."],
+                findings=[dict(impact="Spacing differs.", recommendation="Review the gap.",
+                               occurrences=[dict(id="measure-1", checkId="C1")])])
+            result, out = self.run_pdf(folder, data)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            text = " ".join(" ".join(p.extract_text() for p in PdfReader(out).pages).split())
+            for label in ("1 difference", "VISUAL-AUDIT.html", "total unknown", "Focused state missing.",
+                          "Spacing differs.", "Visual differences recorded"):
+                self.assertIn(label, text)
+            self.assertNotIn("no recorded findings", text)
+
     def assert_full_warning(self, warning, text):
         self.assertIn(warning, " ".join(text.split()))
 

@@ -129,8 +129,12 @@ def render(home, data=None, attempt=None):
     if (home / 'required-fields').exists() or (home / 'required-fields').is_symlink():
         from required_fields import snapshot
         data['requiredFields'] = snapshot(home)
+    data.pop('ownerReview',None)
     if phase4:
         data['phase4']=verify_phase4.snapshot(home, data)
+        owner = data['phase4'].pop('ownerReview',None)
+        if owner:
+            data['ownerReview'] = owner
     def resource(name):
         return (HERE/name).read_text(encoding='utf8')
     css=resource('verify_dashboard.css')

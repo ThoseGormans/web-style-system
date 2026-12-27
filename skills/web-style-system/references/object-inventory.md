@@ -2,7 +2,7 @@
 
 A new Phase 1 build creates a private `OBJECT-WORKSHEET.json`.
 Keep this file with its versioned build.
-Follow [four-phase measurement](final-results.md) for durable IDs, named views, outputs, shared sources and individual change counts. The worksheet keeps every observation. The final report counts each distinct object once.
+Follow [object tracking](final-results.md) for durable IDs, named views, outputs, shared sources and individual change counts. The worksheet keeps every observation. The final report counts each distinct object once.
 An illustrated example cannot establish how many buttons a page contains.
 
 ## Record each occurrence
@@ -65,6 +65,10 @@ An unmapped object has a null style ID.
 The same button can have several style rows.
 An inferred row has `enumerated: false`. Preserve the gap until each occurrence has evidence.
 
+For [visual standards](visual-standards.md), use the worksheet IDs to match each rule to the precise object and condition.
+For a gap or alignment, identify both distinct objects in the same view and state. Two style rows for one button still describe one object.
+Keep current measurements, proposed targets and approved values separate. A shared selector alone cannot extend a decision to another occurrence.
+
 **Keep current** preserves the measured baseline without granting an edit.
 The worksheet cannot grant approval or replace an exception.
 
@@ -103,7 +107,7 @@ For a private HTML copy, use a new filename in the private folder. The example r
 python -B guided.py objects /path/to/private/checkpoint.json --html > /path/to/private/worksheet-review.html
 ```
 
-Select **Show only open rows** to isolate unresolved objects. Use the Phase 4 dashboard for later checks.
+Select **Show only open rows** to isolate unresolved objects. Use the private dashboard for later checks.
 A stale source or changed receipt requires new evidence. Keep prior approvals intact.
 
 ## Prepare the Phase 2 audit

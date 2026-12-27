@@ -162,7 +162,7 @@ def _matched(condition, check_ids, evidence, cache, archived):
     return views, changes
 
 
-def reconcile(sheet, audit, evidence, *, archived=False, observed=None):
+def reconcile(sheet, audit, evidence, *, archived=False, observed=None, context_fields=CONTEXT):
     """Compare each style. Count a button once per condition, only after all its styles pass."""
     checks = {row["id"]:set(row["checkIds"]) for row in audit["inventoryReconciliation"]}
     groups = defaultdict(list)
@@ -175,7 +175,7 @@ def reconcile(sheet, audit, evidence, *, archived=False, observed=None):
     pages = defaultdict(list)
     for cid, condition in conditions.items():
         if condition["disposition"] != "excluded":
-            view_id = json.dumps({k:condition.get(k) for k in CONTEXT}, sort_keys=True)
+            view_id = json.dumps({k:condition.get(k) for k in context_fields}, sort_keys=True)
             pages[view_id].append(cid)
     known = bool(pages)
     controls, examples, results, cache = {}, [], [], {}

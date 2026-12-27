@@ -1,19 +1,21 @@
 # Authorized release and human handoff
 
-This is Phase 4. The skill describes evidence and checks; it does not install a hosting integration or grant release permission. Start delivery only on the owner's later authorization of the identified environment and release scope. The [guided process](guided.md) keeps release authority separate. Finish with the [owner handoff](workflow.md#owner-handoff) even for a blocked or simulated release. Follow the target project's current instructions and the user's actual authorization. A prior release instruction is not standing permission for later work when the project requires each release separately.
+Release and Protect is Phase 5 for [V12](v12-foundation.md) and Phase 4 for older reviews. Use the [independent review procedure](independent-cross-validation.md) before the V12 release handoff. Keep release drafts private. A V12 owner dashboard or independent visual report can show work in progress while release or protection is on hold.
+
+The skill describes evidence and checks. It cannot install a hosting integration or grant release permission. Start delivery only on the owner's later authorization of the identified environment and release scope. The [guided process](guided.md) keeps release authority separate. Finish with the [owner handoff](workflow.md#owner-handoff) even for a blocked or simulated release. Follow the target project's current instructions and the user's actual authorization. A prior release instruction is not standing permission for later work when the project requires each release separately.
 
 Carry the approved [component and formatting decisions](component-standard.md), candidate-bound test evidence, affected consumers and open checks into the private record. Identify which results came from local tests and which were observed at the authorized destination.
 
 ## Dashboard and project instructions
 
-Follow [Phase 4 design protection](phase4-protection.md) at startup. Share the verified dashboard link during the handoff.
+Follow [design protection](phase4-protection.md) at startup. Share the verified dashboard link during the handoff.
 Review existing instructions before changing them. Preserve project settings and explicit opt-outs.
 Show [paired evidence](visual-mismatch.md) for future design differences. Keep the application link and final availability result separate.
 
 ## Owner authorization
 
-After Phase 3 acceptance, explain what Phase 4 will do. Provide one ready-to-copy prompt using the exact tested version, approved scope and named testing destination.
-Honor restrictions and existing approvals. If release is unavailable, provide a preparation-only prompt.
+At an eligible release handoff, explain what release and protection will do. Provide one ready-to-copy prompt using the exact tested version, approved scope and named testing destination.
+Honor restrictions and existing approvals. If delivery is unavailable after independent completion, provide a preparation-only prompt. Keep instruction changes in a separate decision.
 The owner must separately authorize delivery. The local acceptance reply cannot double as release permission.
 
 ## Before delivery
@@ -57,6 +59,10 @@ Before Phase 3 acceptance, add both fields to the descriptor for a known review 
 - `requiredReviewChecks` lists every additional required check ID. Use an empty list only when the project has no additional checks. Include `ownerReview` only if a separate hands-on decision is required. Never create an extra approval for a settled decision.
 
 Use the actual authorization for this address, version and scope. Never infer a site from its name.
+
+V12 uses the decision from the current `start-phase5` exchange. When an earlier V12 package lacks an exact approved testing address, offer local preparation. New V12 release records bind the PDF and any destination observations to the journal. Supplemental observations stay linked to the original authorized delivery and preserve the earlier checks. Refreshing reports never repeats delivery.
+
+When the accepted descriptor explicitly requires `ownerReview`, keep that check pending through the initial release report. Once the other required checks pass, show the current test-copy review request. Record the owner's actual matching `reply` and unique `messageRef` with the subsequent `release-checks` event and its new verification receipt. Earlier V12 results without this separate owner decision remain open for hands-on review. The legacy four-phase receipt keeps its original contract.
 Keep earlier approvals without these fields. A bare delivery record cannot establish availability.
 If proof is incomplete, report the limit and finish only permitted checks. Never repeat delivery to get evidence.
 

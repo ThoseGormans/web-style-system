@@ -84,11 +84,11 @@ You get one summary with a small table and a few pictures side by side.
 If you ask for corrections, the assistant checks everything affected. You see only the corrected items.
 You can request the full reports at any time.
 
-Approving the pictures keeps the changes private. The assistant explains how to try them and asks for separate permission.
+Approving the pictures accepts the local result. In V12, Phase 4 starts a separate visual check. Your assistant handles repairs you already approved and asks first if a repair needs a new decision. Phase 5 opens after the required independent checks pass. [See the five V12 review phases](README.md#the-five-v12-review-phases)
 
 <a id="phase-4--try-your-updates"></a>
 
-### Phase 4 · See your results
+### Phase 4 in earlier reviews · See your results
 
 Open the [one-page overview and full report](FINAL-RESULTS.md). You’ll see what changed, how much was verified and what remains open. The [private dashboard](process/04-release.md) shows which future checks are working. The assistant asks before replacing a project rule. Approved instructions cover edited and new pages, reports, emails and other outputs.
 
@@ -148,5 +148,5 @@ The examples below are separate requests. Use your own project, version and scop
 | --- | --- |
 | Audit an approved style | “Resume Phase 2 from my saved review. Keep earlier approvals and exceptions. Check every available page. Leave the application unchanged. Give me one summary.” |
 | Implement selected fixes | “I approve implementing **[finding IDs and pages]** locally under **[reviewed plan and version]**. Use `AI-HANDOFF.md`, test the selected changes, and show me the comparison PDF. Stop before deployment.” |
-| Finish locally | “Complete Phase 4 with the final results and private dashboard. Do not publish or deploy.” |
-| Release a reviewed version | “Deploy **[exact reviewed version]** with **[complete authorized scope]** to **[named testing environment]** under this project's release rules. Verify the version and destination and give me the release report.” |
+| Finish locally in a four-phase review | “Complete Phase 4 with the final results and private dashboard. Do not publish or deploy.” |
+| Release a reviewed version after all required checks | “Deploy **[exact reviewed version]** with **[complete authorized scope]** to **[named testing environment]** under this project's release rules. Verify the version and destination and give me the release report.” |

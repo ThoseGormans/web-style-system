@@ -4,6 +4,7 @@ from io import BytesIO
 import re
 
 import results_tracking
+import owner_workflow
 from phase2_review import plain
 from verify_metrics import safe
 from verify_state import PRIVATE, atomic, digest, file_hash, load, local, read_json, require, save
@@ -159,17 +160,20 @@ def _folder(key):
     return "final-results/" + key[:32] + "/"
 
 
-def publish(home, state, checkpoint, delivery, protection):
+def publish(home, state, checkpoint, delivery, protection, *, owner_review=None):
     """Write the outcome once under the dashboard lock. Do not alter any approval or earlier review."""
+    root = home.parents[2]
+    owner_workflow.require_release(state, root=root)
     records = _history(home)
     previous = records.get(checkpoint)
     if previous and previous["files"]:
         prior = projection(home, checkpoint)
         if prior["overviewPdf"] and prior["detailPdf"]:
             return
-    root = home.parents[2]
     pairs = examples(root, state) + approved_examples(root, state)
     report, scope = describe(root, state, delivery, protection, pairs)
+    if owner_workflow.version(state) == owner_workflow.CURRENT and owner_review:
+        report["ownerReview"] = owner_review
     files = {}
     try:
         import results_pdf
@@ -225,6 +229,90 @@ def projection(home, checkpoint):
     return safe(dict(report, history=sorted(history.values(), key=lambda r:r["completed"]), **links))
 
 
+VISUALS = {"comparison":"comparison.html","visualPdf":"visual-review.pdf"}
+
+
+def visual_scope(state, owner, sealed, delivery):
+    """Key the private export to the reconciled report and actual outcome."""
+    return dict(candidate=owner["candidate"],source=owner["source"],review=digest(sealed),
+                scope=owner["scope"],fictional=owner["fictional"],
+                disposition=delivery.get("result","local") if state["step"]=="release-recorded" else "local")
+
+
+def visual_bytes(root, state, identity, sealed, field):
+    """Reproduce an export from current sealed evidence."""
+    from audit_capture import evidence_path
+    from guided_packages import audit_seed
+    import independent_review
+
+    seed = audit_seed(root,state["approvals"]["1"])
+    original = state["final"]["coverage"]["implementationVisual"]
+    path = state["independentReview"]["batches"][-1]["path"]
+    folder = evidence_path(root,path).parent
+    metadata = dict(candidate=identity["candidate"],source_sha256=identity["source"],
+                    approved_scope=identity["scope"],disposition=identity["disposition"],fictional=identity["fictional"])
+    if field == "comparison":
+        return independent_review.render(root,seed,original,sealed,folder=folder,**metadata).encode("utf-8")
+    import results_pdf
+    return results_pdf.render_independent(root,seed,original,sealed,folder=folder,**metadata)
+
+
+def visual_links(home, state, owner, sealed, delivery):
+    from audit_capture import evidence_path
+
+    identity = visual_scope(state,owner,sealed,delivery)
+    folder = _folder(digest(identity))
+    links = {}
+    try:
+        receipt = load(evidence_path(home,folder+"visual-receipt.json"))
+        require(receipt["scope"] == identity, "Restore this candidate's visual report.")
+        for field, name in VISUALS.items():
+            try:
+                sha = receipt["files"].get(name)
+                if (file_hash(evidence_path(home,folder+name)) == sha and
+                        sha256(visual_bytes(home.parents[2],state,identity,sealed,field)).hexdigest() == sha):
+                    links[field] = folder+name
+            except ERRORS:
+                continue
+    except ERRORS:
+        pass
+    return links
+
+
+def publish_visual(home, state, owner, sealed, delivery):
+    """Keep complete outputs immutable and let missing optional tools recover on refresh."""
+    from audit_capture import evidence_path
+
+    root = home.parents[2]
+    identity = visual_scope(state,owner,sealed,delivery)
+    require(identity["candidate"] == sealed["candidate"] and identity["source"] == sealed["sourceSha256"],
+            "Use the exact accepted candidate and independent evidence.")
+    directory = _folder(digest(identity))
+    local(home,directory[:-1]).mkdir(mode=0o700,parents=True,exist_ok=True)
+    ref = local(home,directory+"visual-receipt.json")
+    receipt = load(evidence_path(home,directory+"visual-receipt.json")) if ref.exists() else {
+        "scope":identity,"files":{}}
+    require(receipt["scope"] == identity, "Restore the original visual comparison receipt.")
+    for field, name in VISUALS.items():
+        path = local(home,directory+name)
+        recorded = receipt["files"].get(name)
+        if recorded and path.exists():
+            continue
+        try:
+            data = visual_bytes(root,state,identity,sealed,field)
+        except ERRORS:
+            continue
+        sha = sha256(data).hexdigest()
+        require(recorded in (None,sha),"Restore the original visual report bytes.")
+        if path.exists():
+            require(file_hash(evidence_path(home,directory+name)) == sha,
+                    "Preserve the existing visual report and restore its receipt.")
+        else:
+            atomic(path,data)
+        receipt["files"][name] = sha
+        save(ref,receipt)
+
+
 def present(root, key, view):
     """Place the plain-language overview in the existing one-time owner message."""
     try:
@@ -258,7 +346,7 @@ def present(root, key, view):
              (("overviewPdf","One-page overview"), ("detailPdf","Detailed report")) if report[k]]
     if len(links) < 2:
         lines.append("A PDF is unavailable. Refresh the local report without repeating delivery.")
-    if view["dashboard"].get("available"):
+    if view.get("dashboard",{}).get("available"):
         links.append(f'[Design dashboard]({PRIVATE}/dashboard.html)')
     else:
         lines.append("The dashboard needs a local refresh.")

@@ -50,5 +50,5 @@ Explain that the changes are in the working copy. Show up to 2 verified pairs la
 On correction, make the authorized changes, verify the full scope and show only the corrected items.
 
 Before acceptance, record the agreed address and required checks under [release.md](../references/release.md).
-After acceptance, immediately explain Phase 4 in plain language. Provide one ready-to-copy prompt for the exact permitted next step.
+After acceptance, explain the next step in plain language. V12 enters [Independent Cross-Validation](../references/workflow.md#independent-cross-validation). Keep the release draft private. Provide one ready-to-copy reply only if the owner needs to act.
 Keep release authority separate. Never publish changes during Phase 3.
