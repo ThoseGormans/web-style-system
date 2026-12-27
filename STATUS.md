@@ -1,12 +1,12 @@
 # Web Style System development status
 
-## V12 on develop
+## V12 · Independent Visual Validation
 
 Follow [implementation progress](V12-PROGRESS.md) for the six development phases. [New reviews](skills/web-style-system/references/owner-flow.md) use five owner phases and a [private dashboard](skills/web-style-system/references/owner-dashboard.md). Independent replay establishes eligibility for the separate owner release decision.
 
-## Available on main
+## Earlier four-phase releases
 
-The [four-phase review](docs/README.md) includes a visual design guide, individual object tracking and automatic final results. [Try the Cedar Studio examples](README.md#see-what-you-get) or [install from main](docs/INSTALLATION.md).
+Earlier four-phase reviews include a visual design guide, individual object tracking and automatic final results. [Four-phase workflow](docs/README.md#earlier-four-phase-reviews) · [Cedar Studio examples](README.md#see-what-you-get)
 
 The design guide and reporting changes reached `main` in [PR #20](https://github.com/ThoseGormans/web-style-system/pull/20). [PR #21](https://github.com/ThoseGormans/web-style-system/pull/21) added downloadable examples. Both changes were reconciled with `develop`. Existing installations can follow the [update instructions](docs/INSTALLATION.md#update-a-project-copy).
 

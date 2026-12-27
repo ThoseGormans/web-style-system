@@ -2,14 +2,14 @@
 
 **Fix shared styles once. Catch visual mistakes before release.** Web Style System helps Codex, Claude Code and other assistants reuse your approved styles, check the rendered result and remember your decisions.
 
-**[See the independent audit](#what-v12-adds)** · [Install the published skill](docs/INSTALLATION.md) · [Watch the 60-second demo](docs/EXAMPLES.md#watch-the-process-in-60-seconds)
+**[See the independent audit](#what-v12-adds)** · [Install the skill](docs/INSTALLATION.md) · [Watch the 60-second demo](docs/EXAMPLES.md#watch-the-process-in-60-seconds)
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/assets/v12-visual-review-mobile.webp">
   <img src="docs/assets/v12-visual-review.webp" alt="Web Style System V12. The fictional Cedar Workshop dashboard shows all five owner phases, the next action and whether release is eligible or permitted.">
 </picture>
 
-**V12 preview on `develop`.** New reviews add Independent Cross-Validation as Phase 4, with a separate release decision in Phase 5. The published installer and downloadable Cedar Studio showcase follow the four-phase workflow. [V12 owner guide](docs/README.md#the-five-v12-review-phases)
+**New in V12.** Independent Cross-Validation gives new reviews a second visual audit in Phase 4. In Phase 5, you decide whether to release. Earlier reviews keep their original four-phase workflow. [V12 owner guide](docs/README.md#the-five-v12-review-phases)
 
 ## What V12 adds
 
@@ -44,7 +44,7 @@ In this synthetic booking test, a simulated first check reported a match. The in
 
 ## See what you get
 
-Explore the **Cedar Studio** showcase, a fictional project management app with downloadable examples from the published four-phase workflow. Compare designs before you approve them, then see which of 61 changes passed review across five pages.
+Explore the **Cedar Studio** showcase, a fictional project management app with downloadable examples from the earlier four-phase workflow. Compare designs before you approve them, then see which of 61 changes passed review across five pages.
 
 <p align="center">
   <a href="docs/examples/cedar-studio/showcase/visual-guide.pdf"><img src="docs/assets/cedar-guide.png" width="368" alt="Phase 1 · Open the Visual Design Standards Guide PDF. See 16 styles and six page comparisons."></a>

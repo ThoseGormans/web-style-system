@@ -8,7 +8,7 @@ In four-phase reviews, at the end of Phase 4 your assistant gives you a summary,
 
 **Open Final results on the dashboard** to see before and after comparisons, explore categories, compare earlier reviews and open the PDFs. Coverage means the share of recorded objects that passed verification. Compliance compares the same objects checked both times. A high score can coexist with coverage gaps. Look for any missing checks before deciding what to do next.
 
-[V12 in development](README.md) reserves final results for Phase 5. A review waiting for an independent check stays open. Historical reports keep their original numbers and evidence.
+In V12, final results belong to Phase 5. A review waiting for an independent check stays open. Historical reports keep their original numbers and evidence. [Five V12 review phases](README.md#the-five-v12-review-phases)
 
 **Unknown means the evidence is missing.** Older reviews may tell you what you approved without showing how many objects actually changed. Your approvals stay in place. A blocked release still gets a report explaining the limit.
 

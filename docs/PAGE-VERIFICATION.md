@@ -6,7 +6,7 @@ Use this after you approve the design in Phase 1. The assistant checks the page 
 
 ## Phase 4 dashboard
 
-In the published four-phase workflow, [Phase 4](process/04-release.md) creates the private dashboard at the handoff, even before you configure page checks. In [V12](README.md), protection moves to Phase 5. Existing page checks continue under your saved settings.
+In earlier four-phase reviews, Phase 4 creates the private dashboard at the handoff, even before you configure page checks. In V12, protection moves to Phase 5. Existing page checks continue under your saved settings. [Earlier release guide](process/04-release.md) · [V12 review phases](README.md#the-five-v12-review-phases)
 Open **[Final results](FINAL-RESULTS.md)** for the one-page summary, detailed report and remaining findings. To check later edits, see the [protection status](TROUBLESHOOTING.md) and the suggested action.
 The overview counts complete page comparisons separately from attempted checks.
 Open **How we counted** to see timing and rollback evidence.

@@ -8,7 +8,7 @@ Open your project and say **Start Web Style System.** Your assistant finds share
 
 ## The five V12 review phases
 
-V12 is available for preview on the `develop` branch. Independent Cross-Validation gives your accepted work a second visual review before you decide whether to release. Your existing approvals, saved reviews and reports stay in place. [Development roadmap and validation](../V12-PROGRESS.md)
+Independent Cross-Validation gives your accepted work a second visual review before you decide whether to release. Your existing approvals, saved reviews and reports stay in place. [Development roadmap and validation](../V12-PROGRESS.md)
 
 | Phase | What you get |
 | --- | --- |
@@ -24,9 +24,9 @@ The reviewer starts with your approved design and checks the actual pages at the
 
 If the findings point to a fix you already approved, your assistant makes the repair and rechecks the affected pages. A repair outside that approval comes back to you first with a copyable request. If the repair changes the candidate, you review the new result before it gets a fresh independent check. Your dashboard shows what is verified, what is still open and the next action. Required gaps keep release on hold, and clearing them leaves the release decision with you. [Independent review procedure](../skills/web-style-system/references/independent-cross-validation.md) · [Private dashboard guide](../skills/web-style-system/references/owner-dashboard.md)
 
-## The published four-phase workflow
+## Earlier four-phase reviews
 
-The current published version, earlier four-phase reviews and the Cedar Studio examples follow this path.
+Reviews started under the four-phase workflow and the Cedar Studio showcase follow this path.
 
 | Phase | What you see | What your assistant checks |
 | --- | --- | --- |

@@ -52,7 +52,7 @@ The report stays available even when work cannot move to quality assurance (QA).
 >
 > The approved example for keyboard focus is missing. The link stays open until I can compare its focused state with that reference.
 
-In [V12 development](../README.md), accepting the local result saves your work for an independent visual check. Release stays on hold until this check is available and passes.
+In V12, accepting the local result saves your work for an independent visual check. Release stays on hold until the required checks pass. [V12 owner workflow](../README.md#the-five-v12-review-phases)
 
 In four-phase reviews, when you accept the local result, you receive the private dashboard link and a Phase 4 request tailored to your tested version and scope. If delivery is unavailable, the request covers preparation only. Local acceptance grants no release permission.
 
