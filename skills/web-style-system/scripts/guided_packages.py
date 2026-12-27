@@ -9,12 +9,14 @@ import subprocess
 import tempfile
 
 import design_guide
+import visual_standards
 import phase1_review
 import implementation_evidence as implementation
 import object_audit
 import object_review
 from specialist_reviews import ordered_roles, review_specialists
 import stage1
+from verify_state import digest
 from worksheet_evidence import _image_receipt, audit_capture_check
 import phase1_inventory as discovery
 from worksheet_io import file_hash, read_json, safe_local_path, scan_private, write_json
@@ -90,15 +92,16 @@ def inspect_style(root, descriptor, folder, files):
                 "Phase 1 object worksheet changed.")
     logical = {"STYLE-STANDARD.pdf": "pdf", "proposed.css": "css", "AI-AUDIT-PROMPT.md": "handoff",
                "DECISION-REGISTER.json": "register"}
-    for name, digest in build["artifacts"].items():
+    for name, expected_hash in build["artifacts"].items():
         record = artifact(root, path_in(root, folder, name))
-        require(record["sha256"] == digest, f"Build hash mismatch for {name}.")
+        require(record["sha256"] == expected_hash, f"Build hash mismatch for {name}.")
         files[logical.get(name, name)] = record
     require(set(logical.values()) <= files.keys(), "Rebuild the guided pack with the decision register and handoff.")
     register = read_json(path_in(root, root, files["register"]["path"]))
     worksheet = data["worksheet"]
     require(worksheet.get("reviewMode") == "guided", "Build a fresh guided worksheet covering the guided topics.")
-    require(register == stage1.decision_register(data, files["css"]["sha256"], files["pdf"]["sha256"]),
+    expected = stage1.decision_register(data, files["css"]["sha256"], files["pdf"]["sha256"])
+    require(digest(register) == digest(expected),
             "Register differs from the actual rules, evidence, decisions, CSS or PDF.")
     rules = indexed(worksheet["rules"], "worksheet rules")
     specimens = []
@@ -189,8 +192,13 @@ def verify_frozen(root, approval):
             guide = design_guide.baseline(root, root / files["manifest"]["path"],
                                           (root / files["build"]["path"]).parent, build, frozen,
                                           bundle["descriptor"].get("guideInspection"))
-            require(guide == bundle.get("designGuide") and all(files.get(k) == v for k,v in frozen.items()),
+            require(digest(guide) == digest(bundle.get("designGuide")) and all(files.get(k) == v for k,v in frozen.items()),
                     "Frozen design guide or approved page references changed.")
+            if "visualStandards" in guide:
+                require(guide["inspected"] and guide["pages"] and approval.get("standardsSha256") and
+                        approval["standardsSha256"] == visual_standards.binding(approval),
+                        "Restore the exact scoped visual approval and evidence.")
+                visual_standards.approved(approval)
             if guide["pages"]:
                 plans = read_json(root / files["manifest"]["path"])["worksheet"].get("proposalReview")
                 if plans:
@@ -212,6 +220,8 @@ def verify_frozen(root, approval):
                 and build["artifacts"]["STYLE-STANDARD.pdf"] == files["pdf"]["sha256"],
                 "Approval and build record disagree on the final PDF or stylesheet hash.")
         register = read_json(path_in(root, root, files["register"]["path"]))
+        require(("standardVersion" in register) == ("visualStandards" in bundle.get("designGuide", {}))
+                == ("standardsSha256" in approval), "Restore the original visual standard version.")
         if "objectWorksheet" in files:
             history = register.get("decisionHistory")
             choices = history["items"] if isinstance(history, dict) else []
@@ -220,7 +230,7 @@ def verify_frozen(root, approval):
                     "Keep current must match the frozen owner's decisions and cannot authorize a change.")
         require(register["owner"] == approval["by"] and register["version"] == bundle["version"]
                 and register["tokens"] == bundle["tokens"] and register["coverage"]["rows"] == bundle["inventory"]
-                and {d["id"]: d["rule"] for d in register["decisions"]} == bundle["items"],
+                and digest({d["id"]: d["rule"] for d in register["decisions"]}) == digest(bundle["items"]),
                 "Frozen owner, version, rule values or condition inventory differs from its decision register.")
     elif bundle["phase"] == 2:
         files = bundle["artifacts"]
@@ -288,6 +298,8 @@ def audit_seed(root, approval):
     bundle = approval["bundle"]
     info = bundle["coverage"].get("inventory")
     conditions = ("id", "system", "page", "component", "state", "role", "fixture", "viewport")
+    if "standardsSha256" in approval:
+        conditions += ("pageId", "viewId", "visualContext", "theme", "scroll")
     inventory = []
     for row in bundle["inventory"]:
         item = {k:row[k] for k in conditions if k in row}
@@ -305,8 +317,11 @@ def audit_seed(root, approval):
         for prior in info["priorRules"]:
             key = prior["id"]
             require(key not in references, "Resolve conflicting approved IDs explicitly. Preserve both versions.")
+            remaining = visual_standards.remaining_conditions(prior, approval)
+            if not remaining:
+                continue
             style["rules"].append(dict(id=key, description=prior["decision"], expected=prior["expected"],
-                conditions=prior["conditions"], scope=prior["scope"], exceptions=prior["exceptions"],
+                conditions=remaining, scope=prior["scope"], exceptions=prior["exceptions"],
                 version=prior["version"], rule={"useWhen":prior["scope"]}, priorApproval=prior))
             references[key] = []
     coverage = dict(discovery=info, status="reconciled" if info else "legacy, independent inventory unverified",
@@ -317,6 +332,10 @@ def audit_seed(root, approval):
                              "owner exclusions and exceptions. Empty applicability grants nothing. Audit only.")
     if bundle.get("designGuide", {}).get("pages"):
         result["approvedPages"] = bundle["designGuide"]["pages"]
+    if "standardsSha256" in approval:
+        result["visualStandards"] = visual_standards.approved(approval)
+        result["instructions"] += (" Apply only approved measurements in their listed scope. Preserve prior exceptions. "
+                                   "All gaps and missing rows remain unverified.")
     if "objectWorksheet" in bundle["artifacts"]:
         result["objectWorksheet"] = object_review.plan(object_sheet(root, bundle), approval, style)
         result["instructions"] += (" Include the complete DOM sample, current image receipt and approved images in "

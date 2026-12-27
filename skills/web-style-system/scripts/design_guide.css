@@ -174,3 +174,31 @@ body:has(dialog[open]){overflow:hidden}
   tr[hidden]{display:table-row!important}
   header,thead,.palette svg{print-color-adjust:exact}
 }
+/* Visual standards */
+#standards .groups{margin:0}
+#standards h3{margin:24px 0 4px}
+.detail{padding:var(--pad);margin-top:16px}
+.detail h4{margin:0 0 4px}
+.detail .pair,.detail .measures,.detail>p+p{margin-top:16px}
+.detail .image{margin-inline:auto;background:white;border:none}
+.detail figure{padding:12px;border:1px solid var(--line);border-radius:8px}
+.detail figure+figure{border-color:#75a99d}
+.detail .notice{padding-left:32px}
+.measures tbody th div{display:flex;align-items:center;gap:12px}
+.measures svg{color:var(--teal);flex:none}
+.measures td:last-child{color:var(--teal)}
+.measures td span{display:block;font-size:14px;text-wrap:balance}
+@media(max-width:640px){
+  .detail .pair{grid-template-columns:1fr}
+  .detail figure{padding:8px}
+  .detail figcaption{flex-direction:row}
+  .detail button{padding-inline:10px}
+  .measures thead{position:static;width:auto;height:auto;clip-path:none}
+  .measures tr{display:table-row}
+  .measures td,.measures th{display:table-cell;padding:10px 6px;font-size:14px}
+  .measures td::before{display:none}
+  .measures tbody tr+tr>*{border-top:1px solid var(--line)}
+  .measures tbody th div{display:block}
+  .measures svg{display:block;margin-bottom:4px}
+}
+@media(max-width:355px){nav{position:static}}

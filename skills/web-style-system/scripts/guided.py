@@ -18,6 +18,7 @@ import design_guide
 import owner_flow
 import owner_workflow as workflow
 import visual_records
+import visual_standards
 import phase1_inventory as discovery
 import stage1
 import phase1_review as review
@@ -1046,6 +1047,9 @@ def inspect(root, state, descriptor, observed=None):
     bundle = inspect_bundle(root, package_phase, descriptor, approvals.get("1"), approvals.get("2"), recorded,
                             observed)
     if state["phase"] == 1:
+        if has_standards(bundle):
+            checked(workflow.version(state) == workflow.CURRENT, "Use a V12 review for a new visual standard.")
+            design_guide.require_ready(bundle)
         if state.get("discovery") or "discovery" in bundle["artifacts"]:
             checked(state.get("discovery", {}).get("receipt") == bundle["artifacts"].get("discovery"),
                     "Bind the same independent inventory in the checkpoint before presenting.")
@@ -1058,12 +1062,34 @@ def inspect(root, state, descriptor, observed=None):
     return bundle
 
 
-def check_object_bindings(initial, candidate):
+def has_standards(bundle):
+    return "visualStandards" in bundle.get("designGuide", {})
+
+
+def check_object_bindings(initial, candidate, *, extending=False):
+    prior = {r["id"]: {o["objectId"] for o in r["objects"]}
+             for r in initial.get("inventory", []) if "objects" in r} if extending else {}
+
     def observations(package):
-        return {r["id"]: {k:r.get(k) for k in ("objects", "pageId", "page", "state", "role", "viewport",
-                                                "system", "theme", "fixture", "scroll", "disposition",
-                                                "viewId", "surfaceType", "componentId", "componentSource")}
-                for r in package.get("inventory", []) if "objects" in r}
+        fields = ("pageId", "page", "state", "role", "viewport", "system", "theme", "fixture", "scroll",
+                  "disposition", "viewId", "surfaceType", "componentId", "componentSource")
+        if has_standards(initial):
+            fields += ("visualContext", "engine", "renderer", "fixtureRevision", "rendererRevision", "component")
+        result = {}
+        for row in package.get("inventory", []):
+            if "objects" not in row:
+                continue
+            objects = row["objects"]
+            if extending:
+                objects = [dict(o, styleIds=[k for k in o["styleIds"] if k in initial["items"]]) for o in objects]
+                original = prior.get(row["id"], set())
+                objects = [o for o in objects if o["objectId"] in original or o["styleIds"]]
+                if row["id"] not in prior and not objects:
+                    continue
+            result[row["id"]] = (objects, [row.get(k) for k in fields])
+        return result
+    if has_standards(initial):
+        checked(has_standards(candidate), "Keep the visual standard version.")
     checked(observations(initial) == observations(candidate),
             "Reconcile changed page objects and measurements before final approval.")
 
@@ -1077,6 +1103,11 @@ def rules_for_final(state, bundle):
     checked(bundle.get("decisionHistory") == decision_export(state), "The revised package must include the current decision register and history.")
     if state["phase"] == 1:
         check_object_bindings(state["initial"], bundle)
+        if has_standards(state["initial"]):
+            checked(all(bundle["items"][m].get(field) == expected.get(field)
+                        for item in state["decisions"].values() for m, expected in item["expected"].items()
+                        for field in ("visualStandards", "amends")),
+                    "Preserve reviewed conditions, measurements, amendments and exclusions.")
     checked(state["phase"] != 2 or bundle["descriptor"].get("plan"), "The reconciled audit needs its implementation plan.")
     if "proposalReview" in bundle:
         review.final_check(state, bundle)
@@ -1122,7 +1153,7 @@ def decision_card(root, state, event):
     checked(all(state["decisions"][dep]["choice"] in ("approved", "retained", "deferred", "rejected") for dep in item["dependsOn"]),
             "Resolve the prerequisite decision first.")
     specimen = inspect(root, state, event["bundle"]) if event.get("bundle") else state["initial"]
-    if item.get("revised") and not state["initial"].get("proposalReview"):
+    if item.get("revised") and not state["initial"].get("proposalReview") and not has_standards(state["initial"]):
         checked(specimen["version"] != state["initial"]["version"], "Present the revised visual in a fresh working package.")
     checked(all(specimen["items"].get(m) == v for m, v in item["expected"].items()),
             "The shown package must reflect this decision's exact current terms.")
@@ -1362,6 +1393,9 @@ def check_guide_reply(state, root, event, package, whole):
     fields = {"type", "atRevision", "reply", "messageRef", "advance"}
     if not whole:
         fields.update(("ids", "scope", "conditions"))
+        if has_standards(package):
+            checked(event.get("scope", design_guide.PACKAGE_SCOPE) == design_guide.PACKAGE_SCOPE,
+                    "Use only the reviewed guide scope.")
     checked(set(event) <= fields, "Use only the displayed design package. Review adjustments separately.")
     design_guide.verify_scope(root, state["guideScope"], package, state["decisions"].values())
     body = design_guide.owner_summary(root, package, state["guideScope"], offer=whole)
@@ -1771,6 +1805,8 @@ def process(state, event, root, path=None, observed=None):
         old = state["initial"]
         verify_evidence(root, old)
         bundle = inspect(root, state, event["bundle"])
+        if has_standards(old):
+            check_object_bindings(old, bundle, extending=True)
         checked(bundle["version"] != old["version"] and bundle["descriptor"]["folder"] != old["descriptor"]["folder"],
                 "Keep the earlier proposal intact.")
         items = review_items(event["items"], bundle)
@@ -1899,13 +1935,14 @@ def process(state, event, root, path=None, observed=None):
                 checked(isinstance(tokens, dict), "Revised tokens must map token names to exact values.")
                 item["tokens"] = token_bindings(expected.values(), tokens)
             item.update(expected=expected, terms=text(event.get("terms"), "revised terms"), scope=text(event.get("scope"), "revised scope"), choice="pending")
-            if phase == 1 and state["initial"].get("proposalReview"):
+            if phase == 1 and (state["initial"].get("proposalReview") or has_standards(state["initial"])):
                 checked(event.get("bundle"), "Revalidate the full revised candidate before showing the adjustment.")
                 updated = inspect(root, state, event["bundle"])
                 checked(updated["version"] != state["initial"]["version"] and
                         updated["descriptor"]["folder"] != state["initial"]["descriptor"]["folder"],
                         "Rebuild in a fresh version.")
-                review.check_bindings(state, updated)
+                if state["initial"].get("proposalReview"):
+                    review.check_bindings(state, updated)
                 check_object_bindings(state["initial"], updated)
                 for other in state["decisions"].values():
                     checked(all(updated["items"].get(k) == v for k,v in other["expected"].items()),
@@ -1985,7 +2022,7 @@ def process(state, event, root, path=None, observed=None):
         checked(ids and set(ids) <= set(accepted), "Final approval can only select individually approved members.")
         if not guide_backed:
             check_named_selection(reply, state["decisions"], ids)
-        scope = (design_guide.PACKAGE_SCOPE if whole else
+        scope = (design_guide.PACKAGE_SCOPE if whole or has_standards(package) else
                  text(event.get("scope"), "owner's exact approved scope"))
         selection = bind_selection(state["final"], ids, scope)
         state["approvals"][str(phase)] = dict(phase=phase, by=state["owner"], at=now(), ids=ids, scope=scope,
@@ -2017,6 +2054,10 @@ def process(state, event, root, path=None, observed=None):
                     and all(isinstance(v,list) and v and len(set(v)) == len(v) and set(v) <= eligible_rows
                             for v in conditions.values()), "Name reviewed condition IDs for each approved rule.")
             state["approvals"]["1"]["conditions"] = conditions
+        if phase == 1 and has_standards(package):
+            approval = state["approvals"]["1"]
+            approval["standardsSha256"] = visual_standards.binding(approval)
+            verify_frozen(root, approval)
         if advance:
             go(state)
         else:
@@ -2194,7 +2235,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     for name in ("start", "next", "init", "event", "status", "dashboard", "instructions", "owner", "decisions",
-                 "migrate", "records", "progress",
+                 "migrate", "records", "progress", "standards",
                  "approval", "objects", "stop", "quit", "pause", "resume"):
         command = sub.add_parser(name)
         command.add_argument("state", type=Path)
@@ -2232,6 +2273,12 @@ def main():
         for approval in state["approvals"].values():
             verify_frozen(root, approval)
         result = visual_records.export(root, state)
+    elif args.command == "standards":
+        state = load(path)
+        approval = state["approvals"].get("1")
+        checked(approval and "standardsSha256" in approval, "No approved object standards. Preserve the saved review.")
+        verify_frozen(project(state, path), approval)
+        result = visual_standards.approved(approval)
     elif args.command == "progress":
         view = status(path, navigation=True)
         checked("phaseProgress" in view, "Use status for historical reviews.")

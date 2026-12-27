@@ -82,6 +82,26 @@ test('refuses traversal, scripts as assets, and obvious private input before sta
   assert.equal(existsSync(file('captured')),false);
 });
 
+test('object IDs, device scopes and measured properties are checked before launching a browser', async t => {
+  const {file,plan,save} = await fixture(t);
+  const page = plan.pages[0];
+  const run = async () => { await save(); return capture(file('plan.json')); };
+  const title = {objectId:'title',selector:'h1',properties:['font-size']};
+  page.viewId = '../detail';
+  await assert.rejects(run(),/view ID/);
+  page.viewId = 'detail';
+  for (const bad of [null, {}, [null], [{...title,objectId:'<title>'}], [{...title,selector:'h1; body'}],
+    [{...title,devices:['Phone']}], [{...title,devices:[]}], [{...title,properties:undefined}],
+    [{...title,properties:['color','color']}], [{...title,value:'private'}],
+    [title,{...title,objectId:'TITLE',selector:'button',devices:['Mobile']}],
+    [title,{...title,objectId:'other',devices:['Tablet']}],
+    ...['content','--private','cursor','background','background-image','not-a-style'].map(k => [{...title,properties:[k]}])]) {
+    page.objects = bad;
+    await assert.rejects(run(),/object|device/i);
+  }
+  assert.equal(existsSync(file('captured')),false);
+});
+
 test('stops if an input changes while its contents are being read', async t => {
   const { file } = await fixture(t);
   const plan = file('plan.json');
@@ -129,6 +149,8 @@ test('offline capture retains script-free states, measured bounds, computed CSS 
     assert.equal(index.cssSha256,hash(css));
     assert.deepEqual(index.pages.map(p => p.context.viewport.width),[1440,1024,390]);
     for (const p of index.pages) {
+      assert.equal('objects' in p,false);
+      assert.equal('viewId' in p.context,false);
       assert.deepEqual(p.notes,['Compare the size and color of the title.']);
       assert.deepEqual(p.checks,{overflow:true,wrapping:true,alignment:true,preservation:true});
       assert.deepEqual(p.receipt.current,p.receipt.proposed);
@@ -154,6 +176,88 @@ test('offline capture retains script-free states, measured bounds, computed CSS 
     assert.equal(await readFile(file('proposed.css'),'utf8'),css);
     await assert.rejects(capture(file('plan.json'),{channel}),/new writable/);
     assert.equal(await readFile(file('captured/preview.json'),'utf8'),raw);
+  });
+
+test('each requested object retains exact geometry and safe styles from both renders, scoped by device and view',
+  {skip,timeout:60000},async t => {
+    const {file,plan,save} = await fixture(t);
+    const first = '.row > span:first-child';
+    const peer = {objectId:'peer',selector:'.row > span:last-child',properties:[]};
+    const layout = ('position top right bottom left inset inset-inline inset-block inset-block-start inset-block-end ' +
+      'inset-inline-start inset-inline-end z-index aspect-ratio overflow overflow-x overflow-y').split(' ');
+    plan.pages[0].viewId = 'details';
+    plan.pages[0].objects = [
+      {objectId:'title',selector:'h1',properties:['font-size','color']},
+      {objectId:'item',selector:first,properties:['margin-left','width']},
+      {objectId:'container',selector:'.row',properties:layout},
+      {...peer,devices:['Tablet','Desktop']},
+      {...peer,devices:['Mobile'],selector:'.row > span + span'},
+      {objectId:'action',selector:'button',properties:['padding'],devices:['Mobile']}
+    ];
+    await save();
+    await appendFile(file('base.css'),'h1{font-size:28px;color:rgb(20,30,40)}.row{position:relative;inset:0;z-index:1}'+
+      first+'{margin-left:.25px;width:52.5px}');
+    await appendFile(file('proposed.css'),'html{font-size:18px}.row{z-index:2}'+first+'{margin-left:5.5px;width:68.75px}');
+    const index = await capture(file('plan.json'),{channel});
+    const raw = await readFile(file('captured/preview.json'),'utf8');
+    assert.deepEqual(JSON.parse(raw),index);
+    assert.doesNotMatch(raw,/Private synthetic copy|>One<|>Two<|data-state|onload/);
+    for (const page of index.pages) {
+      const mobile = page.device === 'Mobile';
+      assert.equal(page.context.viewId,'details');
+      assert.deepEqual(page.objects.map(o=>o.objectId),['title','item','container','peer',...(mobile?['action']:[])]);
+      const [title,item,container,neighbor] = page.objects;
+      assert.deepEqual(title.current.styles,{'font-size':'28px',color:'rgb(20, 30, 40)'});
+      assert.deepEqual(title.proposed.styles,page.specimens[0].styles);
+      assert.deepEqual(Object.keys(item).sort(),['current','objectId','proposed','selector']);
+      assert.equal(item.selector,first);
+      assert.equal(neighbor.selector,mobile?'.row > span + span':peer.selector);
+      for (const side of ['current','proposed']) {
+        const {box,styles} = item[side];
+        assert.deepEqual(Object.keys(item[side]).sort(),['box','rootFontSizePx','styles']);
+        for (const obj of page.objects) assert.equal(obj[side].rootFontSizePx,side==='current'?16:18);
+        assert.deepEqual(Object.keys(container[side].styles),layout);
+        assert.equal(container[side].styles['z-index'],side==='current'?'1':'2');
+        assert.equal(box.x,side==='current'?8.25:13.5);
+        assert.equal(box.width,side==='current'?52.5:68.75);
+        assert.deepEqual(styles,{'margin-left':box.x-8+'px',width:box.width+'px'});
+        assert.deepEqual(neighbor[side].styles,{});
+        assert.equal(neighbor[side].box.x-box.x-box.width,8);
+        assert.equal(neighbor[side].box.y,box.y);
+      }
+    }
+  });
+
+test('missing, ambiguous, aliased or clipped objects and unsafe computed values prevent publication',
+  {skip,timeout:90000},async t => {
+    const {file,plan,save} = await fixture(t);
+    const first = {objectId:'item',selector:'.row > span:first-child',properties:[]};
+    const cases = [
+      [[{...first,selector:'.missing'}],'',/missing, hidden or ambiguous/],
+      [[{...first,selector:'.row span'}],'',/missing, hidden or ambiguous/],
+      [[first,{...first,objectId:'again',selector:'.row span:nth-child(1)'}],'',/duplicate/],
+      [[first],'.row{overflow:hidden}.row span:first-child{transform:translateX(-5px)}',/clipped/],
+      [[first],'.row{clip-path:inset(100%)}',/clipped/],
+      [[first],'.row{filter:opacity(0)}',/hidden/],
+      [[{...first,selector:'p:last-of-type'}],'p:last-of-type{opacity:0}',/missing, hidden or ambiguous/],
+      [[{...first,properties:['fill']}],'.row{fill:url(#private)}',/computed object style/],
+      [[{...first,selector:'html:not(:has(head style)) h1,html:has(head style) button'}],'',/changed targets/]
+    ];
+    for (const [i,[objects,extra,expected]] of cases.entries()) {
+      plan.pages[0].objects = objects;
+      await save();
+      await writeFile(file('proposed.css'),css+extra);
+      const out = 'bad-'+i;
+      await assert.rejects(capture(file('plan.json'),{channel,out}),expected);
+      assert.equal(existsSync(file(out+'/preview.json')),false);
+    }
+    // A proposed rule that reveals a previously hidden neighbor cannot supply the missing original.
+    plan.pages[0].objects = [first];
+    await save();
+    await appendFile(file('base.css'),'.row{filter:opacity(0)}');
+    await writeFile(file('proposed.css'),css+'.row{filter:none}');
+    await assert.rejects(capture(file('plan.json'),{channel}),/hidden/);
+    assert.equal(existsSync(file('captured/preview.json')),false);
   });
 
 test('a faulty rendering cannot produce a passing preview index', {skip,timeout:90000}, async t => {

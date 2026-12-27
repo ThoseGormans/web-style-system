@@ -12,6 +12,10 @@ For forms use the [required-field state matrix](required-fields.md#state-matrix)
 
 Start with two actual pages that serve different data through the same kind of component. For a shared table, capture the whole frame through the paginator. Record the existing differences, propose the best-supported theme, and show how it would look on both pages. Include a narrow viewport and enough data to see a page change. If the app has just one consumer, use it and label any additional demonstration as a fixture. Give a distinct report or print variant its own name and reason.
 
+Use the [visual standards](visual-standards.md) to describe each applicable detail. For example, show the space between pager buttons on a wide screen and between rows when they stack. Mark the measured edges and compare both layouts with their proposals. Record horizontal and vertical gaps separately, along with dimensions, position and alignment. Include relevant states such as focus and selection. Give each measurement its units and use only a documented tolerance.
+
+Group related choices once when their purpose, values and scope agree. Name the affected views and explain any exceptions. Keep shared definitions in the [shared stylesheet](central-styles.md). Recording a layout standard cannot expand a format-only review or authorize an edit.
+
 The owner should be able to approve the table's appearance, the pager's behavior and the value formats individually. For each, record the version, rule ID, decision, shared implementation, applicable consumers and exceptions. Include the reference view, synthetic input, expected output and the conditions that would change it. Keep the readable CSS with the style pack and put behavior and storage decisions alongside it. The [site decision template](../templates/COMPONENT-DECISIONS.md) fits inside an existing site standard. Fill it with the target project's values.
 
 | Owner decision | What the designer shows | What QA can establish |

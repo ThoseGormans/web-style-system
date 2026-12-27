@@ -2,6 +2,7 @@
 from base64 import b64encode
 from hashlib import sha256
 from html import escape
+from io import BytesIO
 from pathlib import Path
 import re
 
@@ -10,8 +11,13 @@ def text(value):
     return escape(str(value))
 
 
-def asset(name):
+def asset(name, dimensions=None):
     source = Path(__file__).with_name(name).read_text(encoding="utf-8")
+    if name == "design_guide.css":
+        if dimensions is None:
+            source = source.partition("/* Visual standards */")[0]
+        else:
+            source += "".join(dimensions)
     return source, b64encode(sha256(source.encode()).digest()).decode("ascii")
 
 
@@ -95,6 +101,71 @@ def style_groups(guide, images, styles, pages):
     return "".join(output)
 
 
+AXES = {
+    "horizontal": ("Horizontal spacing", "M3 4v16M21 4v16M6 12h12M9 9l-3 3 3 3M15 9l3 3-3 3"),
+    "vertical": ("Vertical spacing", "M4 3h16M4 21h16M12 6v12M9 9l3-3 3 3M9 15l3 3 3-3"),
+    "alignment": ("Alignment", "M4 3v18M8 6h12v4H8zM8 14h8v4H8z"),
+}
+
+
+def measurements(items):
+    rows = []
+    for item in items:
+        icon = ""
+        if item.get("axis"):
+            label, path = AXES[item["axis"]]
+            icon = (f'<svg role="img" aria-label="{label}" viewBox="0 0 24 24" width="24" height="24" '
+                    f'fill="none" stroke="currentColor" stroke-width="1.7"><path d="{path}"/></svg>')
+        tolerance = (f'<span class="muted">{text(item["tolerance"])}</span>'
+                     if item["tolerance"] else "")
+        rows.append(f'<tr><th scope="row"><div>{icon}{text(item["name"])}</div></th>'
+                    f'<td>{text(item["current"])}</td><td><strong>{text(item["proposed"])}</strong>{tolerance}</td></tr>')
+    if not rows:
+        return ""
+    return ('<table class="measures"><thead><tr><th scope="col">Detail</th><th scope="col">Current</th>'
+            '<th scope="col">Proposed</th></tr></thead><tbody>' + "".join(rows) + '</tbody></table>')
+
+
+def detail_pair(example, images, dimensions):
+    """Keep the two captures at the same responsive scale, including when an object changes size."""
+    if not (example.get("current") and example.get("proposed")):
+        return '<p class="muted">No matching pair of images is available.</p>'
+    from PIL import Image
+    description = f'{example["label"]} · {example["context"]}'
+    figures, sizes = [], []
+    for key, label in (("current", "Current"), ("proposed", "Proposed")):
+        image = example[key]
+        figures.append(picture(images, image, label, description))
+        with Image.open(BytesIO(images[image]), formats=("PNG", "JPEG")) as source:
+            sizes.append(source.size)
+    width, height = map(max, zip(*sizes))
+    anchor = f"pair-{len(dimensions)}"
+    # Only generated IDs and raster dimensions enter the hashed stylesheet.
+    dimensions.append(f"#{anchor} .image{{max-width:{min(width, 360 * width / height):g}px;"
+                      f"aspect-ratio:{width}/{height}}}"
+                      + "".join(f"#{anchor} figure:nth-child({n}) img{{width:{w / width:.5%}}}"
+                                for n, (w, _) in enumerate(sizes, 1)))
+    return f'<div class="pair" id="{anchor}">{"".join(figures)}</div>'
+
+
+def standards(groups, images, dimensions):
+    if not groups:
+        return ""
+    parts = ['<section id="standards"><h2><span>02</span>Visual details</h2>']
+    if len(groups) > 1:
+        parts.append('<div class="groups">' + " · ".join(
+            f'<a href="#detail-{i}">{text(g["name"])}</a>' for i, g in enumerate(groups)) + "</div>")
+    for i, group in enumerate(groups):
+        parts.append(f'<h3 id="detail-{i}">{text(group["name"])}</h3><p>{text(group["use"])}</p>')
+        for example in group["examples"]:
+            notes = "".join(f'<li>{text(note)}</li>' for note in example["notes"])
+            parts.append(f'<article class="sheet detail"><h4>{text(example["label"])}</h4>'
+                         f'<p class="muted">{text(example["context"])}</p>'
+                         + detail_pair(example, images, dimensions) + measurements(example["measures"])
+                         + (f'<ul class="notice">{notes}</ul>' if notes else "") + "</article>")
+    return "".join(parts) + "</section>"
+
+
 def comparisons(images, styles, pages):
     if not pages:
         return '<p class="muted">No page examples available.</p>'
@@ -163,7 +234,12 @@ def inventory(rows):
 
 
 def render(guide, images) -> str:
-    css, css_hash = asset("design_guide.css")
+    groups = guide.get("visualStandards")
+    dimensions = []
+    details = standards(groups, images, dimensions)
+    extra_link = '<a href="#standards">Details</a>' if groups else ""
+    offset = int(bool(groups))
+    css, css_hash = asset("design_guide.css", dimensions if groups else None)
     js, js_hash = asset("design_guide.js")
     styles = {s["id"]: (f"style-{i}", s["name"]) for i, s in enumerate(guide["styles"])}
     pages = {p["id"]: (f"page-{i}", p) for i, p in enumerate(guide["pages"])}
@@ -189,13 +265,13 @@ def render(guide, images) -> str:
 <a href="#styles"><b>{len(styles):,}</b>Styles</a><a href="#pages"><b>{len(pages):,}</b>Page examples</a>
 <a href="#review"><b>{len(guide["gaps"]):,}</b>Gaps</a></div></div></div></header>
 <nav aria-label="Guide sections"><div class="wrap"><a href="#summary">Summary</a>
-<a href="#styles">Styles</a><a href="#pages">Pages</a><a href="#coverage">Coverage</a><a href="#review">Notes</a></div></nav>
+<a href="#styles">Styles</a>{extra_link}<a href="#pages">Pages</a><a href="#coverage">Coverage</a><a href="#review">Notes</a></div></nav>
 <main class="wrap">
 <section id="styles"><h2><span>01</span>Brand and styles</h2>
 <h3>Brand colors</h3>{palette(guide["palette"])}{style_groups(guide, images, styles, pages)}</section>
-<section id="pages"><h2><span>02</span>Representative pages</h2>{comparisons(images, styles, pages)}</section>
-<section id="coverage"><h2><span>03</span>Style coverage</h2>{coverage(guide, styles, pages)}</section>
-<section id="review"><h2><span>04</span>Review notes</h2>{review(guide)}{inventory(guide.get("inventory"))}</section>
+{details}<section id="pages"><h2><span>0{2+offset}</span>Representative pages</h2>{comparisons(images, styles, pages)}</section>
+<section id="coverage"><h2><span>0{3+offset}</span>Style coverage</h2>{coverage(guide, styles, pages)}</section>
+<section id="review"><h2><span>0{4+offset}</span>Review notes</h2>{review(guide)}{inventory(guide.get("inventory"))}</section>
 </main><footer class="wrap row"><span>Stylesheet SHA-256 · <code>{text(guide["cssSha256"])}</code></span>
 <a href="#summary">Back to summary</a></footer>
 <dialog aria-labelledby="caption"><div class="row"><h2 id="caption"></h2><div class="controls">

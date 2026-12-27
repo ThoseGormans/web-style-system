@@ -14,6 +14,25 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const identifier = v => typeof v === 'string' && /^[a-z0-9][a-z0-9_.-]{0,79}$/i.test(v);
 const label = v => typeof v === 'string' && v.trim() && v.length <= 160 && !/[<>@?#:\\\x00-\x1f]/.test(v);
 const selector = v => typeof v === 'string' && /^[\w*.#\-:\[\]=~|^$() +>,'"/]{1,320}$/.test(v) && !v.includes('/*');
+// Keep object_capture.STYLES as the contract for measured object properties.
+const objectProperties = new Set(`
+  color background-color font-family font-size font-weight font-style font-variant-numeric letter-spacing line-height
+  text-align vertical-align text-transform text-decoration text-overflow white-space overflow-wrap word-break
+  width min-width max-width height min-height max-height display gap column-gap row-gap aspect-ratio
+  position top right bottom left inset inset-inline inset-block inset-block-start inset-block-end
+  inset-inline-start inset-inline-end z-index overflow overflow-x overflow-y
+  justify-content justify-items justify-self align-items align-content align-self
+  flex-direction flex-wrap flex-basis grid-template-columns grid-template-rows
+  border border-top border-right border-bottom border-left border-width border-style border-color
+  border-radius border-collapse border-spacing border-inline-start border-inline-end
+  opacity outline outline-offset outline-color outline-style outline-width
+  table-layout box-sizing object-fit object-position fill stroke stroke-width box-shadow
+`.trim().split(/\s+/));
+for (const side of ['', '-top', '-right', '-bottom', '-left', '-block', '-inline',
+                    '-block-start', '-block-end', '-inline-start', '-inline-end']) {
+  objectProperties.add('margin'+side);
+  objectProperties.add('padding'+side);
+}
 const secret = /\b(?:password|passwd|access[_-]?token|refresh[_-]?token|id[_-]?token|secret|api[_-]?key|cookie|authorization|storageState)["']?\s*[:=]|\bBearer\s+\S{8,}|https?:\/\/[^\s/]+:[^\s/@]+@|\bauth0\||-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:gh[pousr]|github_pat)_[a-z0-9_]{20,}/i;
 const decode = bytes => new TextDecoder('utf-8', { fatal: true }).decode(bytes);
 class CaptureError extends Error {}
@@ -64,6 +83,27 @@ async function local(root, name) {
   return bytes;
 }
 
+function validateObjects(objects) {
+  check(Array.isArray(objects), 'Supply a list of objects.');
+  const ids = new Set(), selectors = new Set();
+  for (const item of objects) {
+    check(typeof item?.objectId === 'string' && /^[a-z0-9][a-z0-9_.:-]{0,127}$/i.test(item.objectId) &&
+      Object.keys(item).every(key => ['objectId','selector','properties','devices'].includes(key)) &&
+      selector(item.selector) && item.selector.trim() && Array.isArray(item.properties) &&
+      item.properties.every(k => objectProperties.has(k)) && new Set(item.properties).size === item.properties.length,
+    'Specify each object ID, selector and safe CSS properties. Use an empty list for geometry alone.');
+    const widths = item.devices === undefined ? Object.keys(devices) : item.devices;
+    check(Array.isArray(widths) && widths.length && widths.every(d => typeof d === 'string' && Object.hasOwn(devices,d)),
+      'Use supported device names.');
+    for (const device of widths) {
+      const id = device + '/' + item.objectId.toLowerCase(), query = device + '/' + item.selector.trim();
+      check(!ids.has(id) && !selectors.has(query), 'Use unique object IDs and selectors per device.');
+      ids.add(id);
+      selectors.add(query);
+    }
+  }
+}
+
 async function inputs(planPath) {
   check(typeof planPath === 'string' && planPath.endsWith('.json') && !/^(?:[\\/]{2}|\w+:\/\/)/.test(planPath),
     'Supply a local JSON plan.');
@@ -83,6 +123,8 @@ async function inputs(planPath) {
     const { id, title, context, file, specimens } = entry;
     check(identifier(id) && !ids.has(id.toLowerCase()) && file?.endsWith('.html'), 'Use unique page IDs and local HTML.');
     ids.add(id.toLowerCase());
+    check(entry.viewId === undefined || identifier(entry.viewId), 'Specify a safe view ID.');
+    if (entry.objects !== undefined) validateObjects(entry.objects);
     check([title, ...['system','page','role','state','theme','fixture'].map(k => context?.[k])].every(label) &&
       ['public','authentication','signed-in'].includes(context.system) &&
       ['light','dark'].includes(context.theme) && /^\/(?!\/)/.test(context.page), 'Supply plain synthetic page context.');
@@ -105,7 +147,7 @@ async function inputs(planPath) {
 }
 
 // Runs inside the isolated document. Only measurements, fingerprints and counts leave it.
-async function inspect({ specimens, align, preserveColors, proposed }) {
+async function inspect({ specimens, objects, align, preserveColors, proposed }) {
   const issue = message => { throw new Error('capture/' + message + '/end'); };
   const all = query => [...document.querySelectorAll(query)];
   const visible = n => n.checkVisibility({ opacityProperty:true, visibilityProperty:true }) &&
@@ -130,9 +172,11 @@ async function inspect({ specimens, align, preserveColors, proposed }) {
   for (const q of preserveColors) if (!all(q).some(visible)) issue('missing semantic color target');
   const signature = [document.body.outerHTML];
   const wraps = [], scrollAreas = [], controls = new Map();
+  const positions = new Map();
   let overflow = document.documentElement.scrollWidth > innerWidth, semantic = 0, icons = 0;
   for (const [i,n] of all('body,body *').entries()) {
     if (!visible(n)) continue;
+    if (objects.length) positions.set(n,i);
     const s = getComputedStyle(n), b = n.getBoundingClientRect();
     const icon = n.matches('svg,svg *,img,[role="img"]');
     const protectedColor = Boolean(n.closest(special));
@@ -171,6 +215,40 @@ async function inspect({ specimens, align, preserveColors, proposed }) {
     return { selector, edge, deviation:Math.max(...values) - Math.min(...values) };
   });
   const result = { wraps, scrollAreas, overflow, preservation, groups, height };
+  function checkBounds(n, b, object=false) {
+    if (b.x < 0 || b.y < 0 || b.right > innerWidth || b.bottom > height) issue('specimen outside the capture');
+    for (let p=object ? n : n.parentElement; p; p=p.parentElement) {
+      const s=getComputedStyle(p);
+      if (object && (p.hidden || s.contentVisibility === 'hidden' || s.clip !== 'auto' ||
+          s.clipPath !== 'none' || s.maskImage !== 'none' || s.filter.includes('opacity(0)')))
+        issue('hidden or clipped object');
+      if (p === n) continue;
+      const rect=p.getBoundingClientRect();
+      const left=rect.left+p.clientLeft, top=rect.top+p.clientTop;
+      if (s.overflowX !== 'visible' && (b.left < left-.5 || b.right > left+p.clientWidth+.5) ||
+          s.overflowY !== 'visible' && (b.top < top-.5 || b.bottom > top+p.clientHeight+.5)) issue('clipped specimen');
+    }
+  }
+  // Before the temporary declaration probes, measure the same nodes on both sides.
+  const rootFontSizePx = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  if (objects.length && !(rootFontSizePx > 0 && Number.isFinite(rootFontSizePx))) issue('invalid root font size');
+  result.objects = objects.map(({selector, properties}) => {
+    const n = single(selector);
+    const position = positions.get(n);
+    if (!positions.delete(n)) issue('duplicate or unsupported object');
+    const rect = n.getBoundingClientRect();
+    checkBounds(n,rect,true);
+    const style = getComputedStyle(n);
+    const styles = Object.fromEntries(properties.map(k => {
+      const value = style.getPropertyValue(k);
+      if (!value.trim() || value.length > 1024 || !/^[\p{L}\p{N}\p{M} _.,'"#%()+*\/-]+$/u.test(value) ||
+          value.replace(/ \/ (?=[0-9.])/g,' ').includes('/') || /(?:url|attr|expression|image-set|var)\s*\(/i.test(value))
+        issue('unsupported computed object style');
+      return [k,value];
+    }));
+    const {x,y,width,height} = rect;
+    return {position, measured:{box:{x,y,width,height},styles,rootFontSizePx}};
+  });
   if (!proposed) return result;
   const active = rules => [...rules].flatMap(r => r instanceof CSSMediaRule ?
     (matchMedia(r.conditionText).matches ? active(r.cssRules) : []) : [r]);
@@ -182,14 +260,8 @@ async function inspect({ specimens, align, preserveColors, proposed }) {
     const canonical = new CSSStyleSheet();
     canonical.replaceSync(ruleSelector + '{}');
     const matching = rules.filter(r => r.selectorText === canonical.cssRules[0]?.selectorText);
+    checkBounds(n,b);
     const x = Math.floor(b.x), y = Math.floor(b.y);
-    if (x < 0 || y < 0 || b.right > innerWidth || b.bottom > height) issue('specimen outside the capture');
-    for (let p=n.parentElement; p; p=p.parentElement) {
-      const s=getComputedStyle(p), rect=p.getBoundingClientRect();
-      const left=rect.left+p.clientLeft, top=rect.top+p.clientTop;
-      if (s.overflowX !== 'visible' && (b.left < left-.5 || b.right > left+p.clientWidth+.5) ||
-          s.overflowY !== 'visible' && (b.top < top-.5 || b.bottom > top+p.clientHeight+.5)) issue('clipped specimen');
-    }
     const box = {x,y,width:Math.ceil(b.right)-x,height:Math.ceil(b.bottom)-y};
     const styles = Object.fromEntries(properties.map(k => [k,getComputedStyle(n).getPropertyValue(k)]));
     // Resolve variables, units and shorthands in the same box, then restore the exact static snapshot.
@@ -258,6 +330,7 @@ async function render(browser, entry, viewport, scope, inputs, proposed) {
     // Only the installed collector and this module supply executable code. Pass all plan data separately.
     await page.evaluate(inputs.measure);
     const data = await page.evaluate(inspect, {...scope,proposed});
+    check(!secret.test(JSON.stringify(data.objects)), 'Remove credential material from object measurements.');
     const png = await page.screenshot({ type:'png', fullPage:true, scale:'css', animations:'disabled' });
     check(!blocked && loaded && page.url() === url, 'Blocked resource, navigation or browser error.');
     check(png.readUInt32BE(16) === viewport.width && png.readUInt32BE(20) === data.height,
@@ -276,10 +349,15 @@ async function pair(browser, entry, device, input, output) {
   const id = entry.id + '-' + device.toLowerCase();
   const enabled = s => !s.devices || s.devices.includes(device);
   const scope = { specimens:entry.specimens.filter(enabled), align:(entry.align ?? []).filter(enabled),
-    preserveColors:entry.preserveColors ?? [] };
+    objects:(entry.objects ?? []).filter(enabled), preserveColors:entry.preserveColors ?? [] };
   check(scope.specimens.length, 'Missing device specimens.');
   const current = await render(browser,entry,viewport,scope,input,false);
   const proposed = await render(browser,entry,viewport,scope,input,true);
+  const objects = scope.objects.map(({objectId,selector},i) => {
+    const before = current.objects[i], after = proposed.objects[i];
+    check(before.position === after.position, 'Object selector changed targets between captures.');
+    return {objectId,selector,current:before.measured,proposed:after.measured};
+  });
   const wraps = proposed.wraps.flatMap((n,i) => n > Math.max(1,current.wraps[i] ?? 0) ? [i] : []);
   const checks = {
     overflow: !proposed.overflow && proposed.scrollAreas.every(i => current.scrollAreas.includes(i)),
@@ -297,8 +375,9 @@ async function pair(browser, entry, device, input, output) {
   const notes = entry.notes?.length ? [...entry.notes] : ['Static synthetic data. Interactions require separate testing.'];
   if (proposed.scrollAreas.length) notes.push('Existing horizontal scroll areas show their starting position.');
   return { id,title,device,context:{system,page,role,state,theme,fixture,viewport,scroll:{x:0,y:0},
-    engine:'Chromium ' + browser.version(),renderer:'Offline static HTML'},
+    engine:'Chromium ' + browser.version(),renderer:'Offline static HTML',...(entry.viewId ? {viewId:entry.viewId} : {})},
     current:await save('current',current.png), proposed:await save('proposed',proposed.png),
+    ...(entry.objects ? {objects} : {}),
     specimens:proposed.specimens, checks, notes,
     receipt:{current:current.preservation,proposed:proposed.preservation,alignment:proposed.groups,
       buttons:proposed.buttons.length, wrapRegressions:wraps.length, currentOverflow:current.overflow,

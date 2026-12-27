@@ -33,6 +33,8 @@ COMPONENT_PROPERTIES = set("""
     border-radius border-collapse border-spacing border-inline-start border-inline-end
     background-color opacity outline outline-offset outline-color outline-style outline-width
     table-layout box-sizing object-fit object-position fill stroke stroke-width box-shadow
+    position top right bottom left inset inset-inline inset-block inset-block-start inset-block-end
+    inset-inline-start inset-inline-end z-index aspect-ratio overflow overflow-x overflow-y
 """.split()) | {base + suffix for base in ("margin", "padding") for suffix in
                 ("", "-top", "-right", "-bottom", "-left", "-block", "-inline",
                  "-block-start", "-block-end", "-inline-start", "-inline-end")}

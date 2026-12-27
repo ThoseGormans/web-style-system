@@ -1,6 +1,6 @@
 # V12 · Independent Visual Validation
 
-**Development progress** · `[█░░░░░]` 1 of 6 implementation phases complete on `develop`. Each block means one finished phase. Phases differ in size. No release has been published.
+**Development progress** · `[██░░░░]` 2 of 6 implementation phases complete on `develop` (33% by phase count). Each block means one finished phase. Phases differ in size. No release has been published.
 
 **Where an owner stops today** · New reviews save local acceptance in owner Phase 3 and wait at owner Phase 4. The separate visual check is still in development. An earlier four-phase review can continue on its original terms.
 
@@ -11,7 +11,7 @@ Update each row with its actual checks, findings and remaining work before movin
 | Development phase | Progress | Depends on | Completion criteria | Validation and open work |
 | --- | --- | --- | --- | --- |
 | 1. Foundation and workflow architecture | `[██████████]` Complete | Existing four-phase contract and evidence | Versioned transitions, persistent records, owner guidance, safe migration, progress and a closed release gate | Implemented. See the tests, resolved defects and environment limits below. |
-| 2. Comprehensive visual design standards | `[░░░░░░░░░░]` Pending | 1, shared CSS and frozen worksheet | Define reviewable rules for objects, relationships, geometry, states and responsive conditions. Preserve scoped approvals and exceptions. | Unstarted. Validate examples, rule coverage, overrides, unknowns and earlier packs. |
+| 2. Comprehensive visual design standards | `[██████████]` Complete | 1, shared CSS and frozen worksheet | Define reviewable rules for objects, relationships, geometry, states and responsive conditions. Preserve scoped approvals and exceptions. | Implemented. See the measured examples, approval tests and limits below. |
 | 3. Enhanced discovery and auditing | `[░░░░░░░░░░]` Pending | 1–2, approved standards | Reconcile conditions, objects and relationships with rendered checks. Retain unverified scope. | Unstarted. Test equivalent occurrences, unavailable views and interrupted batches. |
 | 4. Implementation verification and correction | `[░░░░░░░░░░]` Pending | 1–3, selected changes | Verify approved versus implemented objects and affected consumers. Preserve scope during correction and retest. | Unstarted. Test evidence freshness, missed cases, recovery and regressions. |
 | 5. Independent cross-validation | `[░░░░░░░░░░]` Pending | 1–4, accepted local candidate | Verify independent provenance, matching scope, complete coverage and resolution of discrepancies. Permit only eligible handoffs. | Unstarted. The gate stays closed. Test incomplete, reused, stale, conflicting and valid results. |
@@ -30,6 +30,37 @@ These are the **owner** phases. No application review was started for this work.
 | 5. Release and Protect | `[░░░░░░░░░░]` | Locked |
 
 For the actual bars use [guided progress](skills/web-style-system/references/v12-foundation.md#owner-milestones). Use the [owner handoff](skills/web-style-system/references/owner-flow.md) and [explicit, reversible migration](skills/web-style-system/references/v12-foundation.md#reversible-migration). Existing reviews stay on their original version by default.
+
+## Implementation 2 · Comprehensive visual design standards
+
+Started from `ecee3dd406ca364b8d2b56d94d5827b56c8c524b`. This implements **owner Phase 1**. The next development phase will use the frozen [visual standards](skills/web-style-system/references/visual-standards.md), object worksheet, condition IDs, coverage gaps and read-only handoff.
+
+- New guided worksheets support `visual-standards/1`. An occurrence connects the shared rule, token, source or override, measured example and reference objects to one view and condition. A numeric target needs units and a specified tolerance or an explicit bound. Unsupported measurements stay open.
+- The local [capture helper](skills/web-style-system/references/design-capture.md) measures paired static examples. HTML and PDF [guides](skills/web-style-system/references/design-guide.md) show full pages, related object crops, current and proposed details, exceptions and gaps. The technician keeps the evidence register separately. Owners can approve the displayed package or request adjustments.
+- The controller verifies the version, inspection, scope and decision receipts before exporting approved records through `guided.py standards STATE` or the audit handoff. A named amendment can replace complete, checked CSS properties on selected conditions. Partial replacements and ambiguous previous exceptions stay on hold. The prior decision and all remaining scope survive.
+- Older packages retain their original behavior. No review is restarted or migrated automatically. No new discovery engine, implementation verifier, independent verdict or release authorization is included. Application instructions, shared styling, automatic verification and opt-outs remain in force.
+
+### Implementation 2 validation · December 27, 2026
+
+- Python 3.12 passed 1,252 of 1,256 distinct tests across the broad run and focused reruns, using the latest result per test. Two setup errors and two skips remain below. All 222 checks in the final affected suites passed, including the 15 standards tests, four guide rendering tests, historical approval, migration, pause, recovery and closed-gate checks. The first isolated installer test ran before the new reference was present. Two subsequent runs passed with the completed package.
+- Local checks parsed 277 Python files and three changed JavaScript modules. Relative file link validation excludes the eight fill-in links in the owner message template. A limited credential pattern check across 803 candidate files and 2,571 blobs and commit records from the preceding 255 commits skipped binary contents. Only synthetic refusal cases in seven unchanged test files matched. No credential exposure was confirmed.
+- Node 26 with installed Playwright and Chrome 159 passed all 232 checks. Synthetic fixtures covered repeated elements, safe selectors, exact computed properties, local-only inputs, changed files and unavailable objects. A separate Python test carried a nested layout through three Chrome widths, guide build, measurement and package verification.
+- Offline Chrome compared the same fictional Cedar Studio guide against `ecee3dd` at 1440 × 960, 390 × 844 and 320 × 640. All six historical overview and page capture pairs matched byte for byte at matching scroll positions. The existing five-page PDF and page rasters matched. Reviewed the new seven-page PDF, narrow layouts, details links, keyboard inspector, 200% magnification and Escape. The new details section has no earlier visual reference. David retains final visual and usability acceptance.
+- The prior Windows limitations remain. Two tests stopped during symbolic link setup in `verify_state_test.py:203` and `verify_review_test.py:288` (WinError 1314). The file link check in `style_standard_pdf_test.py:141` skipped. The dedicated Chromium 151 driver for `preference_compatibility_test.py:68` was unavailable. Chrome 159 exercised the separate offline checks. Local PDF library versions remain those listed for implementation 1. No live client, real account, physical device or screen reader was used.
+- The lock check passed for all ten hashed packages and five direct requirements. The existing video project’s pnpm audit reported zero advisories for 389 dependencies. Public PyPI metadata for ten document and four audio pins still reports the two optional library advisories below. CodeQL, Gitleaks, ClamAV and pip-audit were unavailable locally. Managed CodeQL excludes fork pull requests. No hosted scan, Actions run, new scanner, external project installation or dependency change was requested or performed. No separate root build, type-check or lint script is configured.
+
+### Implementation 2 findings review
+
+Independent reviews covered correctness, security, architecture, compatibility and simplicity. Rechecks included the original failure cases.
+
+| Severity | Finding and impact | Status and verification |
+| --- | --- | --- |
+| High | New `visual_standards.py` and `guided_packages.py` initially allowed layout targets in formatting-only work and incomplete amendments to displace prior scope. | Fixed. Require component authorization, prior receipt and full replacement coverage. Rejected, missing and exception cases preserve previous terms. Regression checks passed. |
+| High upstream | Existing pypdf 7.1.1 font map advisory in the optional document lock. | Open maintenance. No untrusted text extraction in this change. Test and refresh to 7.2.0 or later in the lock environment. |
+| Moderate upstream | Existing Pillow 13.0.0 ImageMath advisory. | Open maintenance. The changed rendering path does not use ImageMath. Monitor the upstream fix. |
+| Medium | New guide bindings could mix subviews, rely on an unrelated sample, round exact measurements, accept a boolean in place of a number or disagree with a retained exception. | Fixed in the measurement, guide and frozen approval checks. Exact context, active selector, explicit limits, type checks and baseline preservation passed. |
+| Medium | New `guided.py` extension checks could reject a new mapping or lose unchanged blocked rows. | Fixed. Only additive mappings are allowed on extension. Existing observations stay pinned. Independent recheck passed. |
+| Low | Narrow comparisons, long PDF groups and unverified labels could make changes hard to read. | Fixed by stacking small-screen examples, keeping headings with content, repeating table headers and labeling measurement status. Rechecked in Chrome and PDF. |
 
 ## Implementation 1 · dependency review
 

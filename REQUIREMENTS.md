@@ -79,7 +79,7 @@ The package must not claim that initialized data is a completed audit, a fiction
 
 | Phase | Human owner | Assistant and records |
 | --- | --- | --- |
-| 1. Define Visual Standards | [Visual Design Standards Guide](skills/web-style-system/references/design-guide.md) in HTML and PDF with full pages, comparisons, exceptions and gaps. Offer one approval or specific adjustments. | Preserve the approved guide, shared stylesheet, version, decisions, object inventory, `STYLE-STANDARD.pdf` and `AI-AUDIT-PROMPT.md`. |
+| 1. Define Visual Standards | [Visual Design Standards Guide](skills/web-style-system/references/design-guide.md) in HTML and PDF. Show current and proposed pages and individual objects side by side, with spacing, alignment, responsive and state comparisons where applicable. Explain exceptions and gaps. Offer one approval or specific adjustments. | Preserve the approved guide, shared stylesheet, version, decisions, object inventory, `STYLE-STANDARD.pdf` and `AI-AUDIT-PROMPT.md`. |
 | 2. Audit Application | One read-only summary of all in-scope pages with approved standards, verification limits and a decision only for eligible work | Private `PAGE-AUDIT.pdf`, `page-audit.json`, `AFFECTED-PAGES.md`/HTML and `AI-HANDOFF.md` |
 | 3. Implement and Verify | One summary with measured changes, approved versus implemented images and local acceptance prompt | Private `IMPLEMENTATION-REVIEW.pdf`, plan, ledger, tests, security results and `AI-RELEASE-PROMPT.md` |
 | 4. Independent Cross-Validation (V12 only) | Explain the hold once. Carry local acceptance forward. | Retain the accepted candidate and any independent observations. No delivery or protection setup while incomplete. |
@@ -147,6 +147,8 @@ Existing `CODEX-*` handoff names remain accepted aliases. The page-audit helper 
    Define site-chosen H1/H2/H3/body roles. Ordinary body/table/chart/form/help/status/navigation/button labels share one body-size token unless the owner accepts a named exception. Table density, semantic emphasis and geometry are separate from font size. Record approved standard/report/compact table variants and shared header/footer consumers rather than per-page style forks.
 6. Preserve the site's existing workflow and action order in any full-page demonstration.
 7. Render proposed styles locally for review. Apply only authorized approved decisions to application source.
+8. For new guided worksheets, follow the [visual standards](skills/web-style-system/references/visual-standards.md). Bind each applicable measurement to the object or relationship, view, screen size, state, rule version and evidence. Specify horizontal and vertical spacing, dimensions, position and alignment with units and any documented tolerance. Leave unsupported details unverified.
+9. Explain which uses each grouped decision affects. Amend an approved standard only by explicit decision for the changed scope. Preserve earlier versions, evidence, exceptions, unaffected approvals and guides without the extension. Keep the owner's final visual and usability acceptance separate.
 
 ## Verification requirements
 

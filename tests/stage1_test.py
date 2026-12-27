@@ -277,6 +277,10 @@ class Stage1Tests(unittest.TestCase):
         self.assertEqual(self.command(*args[:-1], guided, "--guided").returncode, 0)
         guided_worksheet = json.loads(guided.read_text())["worksheet"]
         self.assertEqual(guided_worksheet["reviewMode"], "guided")
+        self.assertEqual(guided_worksheet["standardVersion"], "visual-standards/1")
+        historical = self.root / "historical.json"
+        self.assertEqual(self.command(*args[:-1], historical, "--guided", "--historical").returncode, 0)
+        self.assertNotIn("standardVersion", json.loads(historical.read_text())["worksheet"])
         self.assertEqual(set(guided_worksheet["topicGaps"]), set(REQUIRED_TOPICS) | set(GUIDED_TOPICS))
         self.assertEqual(len(blank["worksheet"]["coverage"]["systems"]), 6)
         css = self.root / "preview.css"

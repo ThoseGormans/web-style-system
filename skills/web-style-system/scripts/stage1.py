@@ -18,6 +18,7 @@ import design_guide
 import object_inventory
 import phase1_inventory as discovery
 import phase1_review
+import visual_standards
 from worksheet_evidence import SYSTEMS, mark_inspection_raster, validate_evidence
 from worksheet_io import file_hash, read_json, safe_local_path, scan_private, write_json
 from worksheet_rules import GUIDED_TOPICS, REQUIRED_TOPICS, build_stylesheet, measured_topics, validate_rules
@@ -71,6 +72,8 @@ def initialize(args):
         ws["proposalReview"] = {}
     if args.guided:
         ws["reviewMode"] = "guided"
+        if not args.historical:
+            ws["standardVersion"] = visual_standards.VERSION
     ws["coverage"]["scope"] = args.scope
     ws["coverage"]["systems"] = {key: {"inventory": "unknown", "basis": "Discovery pending."} for key in SYSTEMS}
     topics = (*REQUIRED_TOPICS, *GUIDED_TOPICS) if args.guided else REQUIRED_TOPICS
@@ -128,6 +131,8 @@ def _checked_data(manifest, data, *, legacy):
     validate_rules(data, legacy=legacy)
     stats = validate_evidence(data, manifest.parent, digest)
     ws = data["worksheet"]
+    if visual_standards.enabled(ws):
+        visual_standards.amendments(ws, stats["inventory"])
     if any(reason == "Evidence pending." for reason in ws["topicGaps"].values()) or any(
             system["basis"] == "Discovery pending." for system in ws["coverage"]["systems"].values()):
         raise ValueError("Replace starter placeholders with demonstrated topics or specific gaps and inventory bases.")
@@ -175,6 +180,7 @@ def decision_register(data, css_digest, pdf_digest):
             evidence[callout["ruleId"]].append({"sheetId": sheet["id"], "calloutId": callout["id"]})
     return {
         "schemaVersion": "stage1-decisions/1", "version": data["version"], "owner": ws["owner"],
+        **({"standardVersion": ws["standardVersion"]} if "standardVersion" in ws else {}),
         "cssSha256": css_digest, "pdfSha256": pdf_digest, "coverage": ws["coverage"],
         "tokens": ws["tokens"], "decisionHistory": ws.get("decisionHistory", []),
         "decisions": [{"id": rule["id"], "name": rule["name"], "rule": rule, "evidence": evidence[rule["id"]]}
@@ -374,6 +380,9 @@ def write_companions(folder, data, stats):
             '</header><main>']
     choice, details, _ = stats.get("ownerChoice") or next_choice(data, stats)
     sections = [(choice, details), ("Scope and gaps", stats.get("reviewSummary") or review_summary(ws, stats))]
+    if "standardVersion" in ws:
+        sections.append(("Visual details", [("Compare both versions",
+            "Open the Visual Design Standards Guide for measured examples, allowed variation and missing checks.")]))
     if stats.get("decisionSummary"):
         sections.append(("Your choices for this version",
                          [(title, " · ".join(details)) for title, details in stats["decisionSummary"]]))
@@ -517,7 +526,7 @@ def build(manifest, parent):
         write_json(stage / REGISTER, decision_register(data, stats["cssSha256"], file_hash(stage / FILES[0])))
         write_json(stage / OBJECT_WORKSHEET, objects)
         write_companions(stage, data, stats)
-        design = design_guide.build(stage, manifest.parent, data, stats["cssSha256"])
+        design = design_guide.build(stage, manifest.parent, data, stats["cssSha256"], objects)
         write_json(stage / "build.json", {
             "designGuide": design,
             "schemaVersion": "stage1-build/4", "version": data["version"], "manifestSha256": file_hash(manifest),
@@ -548,6 +557,7 @@ def verify_pack(manifest, parent):
         raise ValueError("Delivered CSS differs from the canonical worksheet rules.")
     # Keep older packages untouched. The private inventory is separate from the owner-facing file list.
     worksheet = folder / OBJECT_WORKSHEET
+    expected = None
     if (receipt.get("schemaVersion") == "stage1-build/4" or "objectWorksheetSha256" in receipt or "baselineVersion" in receipt
             or worksheet.exists() or worksheet.is_symlink()):
         if (worksheet.is_symlink() or not worksheet.is_file() or worksheet.stat().st_nlink != 1
@@ -559,7 +569,9 @@ def verify_pack(manifest, parent):
         expected = object_inventory.build(data, root=manifest.parent, legacy="baselineVersion" not in receipt)
         if json.dumps(read_json(worksheet), sort_keys=True) != json.dumps(expected, sort_keys=True):
             raise ValueError("Object worksheet differs from the original condition inventory.")
-    design_guide.verify(folder, manifest.parent, data, stats["cssSha256"], receipt)
+    if "standardVersion" in data["worksheet"] and not receipt.get("objectWorksheetSha256"):
+        raise ValueError("A visual standard needs the complete object worksheet.")
+    design_guide.verify(folder, manifest.parent, data, stats["cssSha256"], receipt, expected)
     return folder, receipt, data, stats
 
 
@@ -746,6 +758,7 @@ def main():
     start.add_argument("--access", choices=("repository","url-only","source-unavailable"), default="repository")
     start.add_argument("--audit-only", action="store_true", help="Keep application and project instructions read-only")
     start.add_argument("--guided", action="store_true", help="Include the complete guided review's additional topics")
+    start.add_argument("--historical", action="store_true", help="Prepare a blank worksheet for an existing older review")
     start.add_argument("--scope", choices=("full", "scoped"), default="full")
     start.add_argument("--out", type=Path, required=True)
     inventory = commands.add_parser("inventory", help="Bind discovery and resume into a fresh worksheet")
