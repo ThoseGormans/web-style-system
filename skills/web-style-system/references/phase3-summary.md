@@ -78,7 +78,7 @@ When prior owner acceptance already covers the exact source and scope, preserve 
 
 Before seeking acceptance, bind the agreed review address and required checks when known as described in [release.md](release.md). On acceptance, run `python scripts/guided.py owner STATE` immediately. Relay only the new message for the saved workflow.
 
-- V12 enters [Independent Cross-Validation](workflow.md#independent-cross-validation). Explain the hold once. Keep the release draft private.
+- V12 enters [Independent Cross-Validation](workflow.md#independent-cross-validation). Start the separate review within existing permissions. Explain any missing access or evidence that puts the review on hold. Keep the release draft private.
 - Earlier reviews keep the Phase 4 release invitation. Include the verified private dashboard link and the exact prompt. Use preparation only if the destination, access or release rules limit delivery. Follow [protection startup](phase4-protection.md) for instruction decisions.
 
 Never treat Phase 3 approval as release authority. Follow the [release procedure](release.md) only within separate permission.

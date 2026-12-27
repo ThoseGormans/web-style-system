@@ -1,10 +1,20 @@
 # Web Style System
 
-**Stop fixing the same button on every page.** This skill helps Codex, Claude Code and [other AI assistants](docs/AI-COMPATIBILITY.md) turn your approved design into one shared stylesheet and check the results in a browser.
+**Fix shared styles once. Catch visual mistakes before release.** Web Style System helps Codex, Claude Code and other AI assistants turn your approved design into reusable styles and check how they actually look in a browser. Spend less time repeating the same fixes and more time choosing how your product should look. [Supported assistants](docs/AI-COMPATIBILITY.md)
 
 **[Install the skill →](docs/INSTALLATION.md)** · [Watch the 60-second demo](docs/EXAMPLES.md#watch-the-process-in-60-seconds) · [Try it locally](#try-it-on-cedar-studio) · [☕ Send me a coffee or tea](#support-the-work)
 
-> **V12 on `develop`.** New reviews use a private five-phase dashboard, independent visual checks and a separate release decision. Earlier reviews, the published instructions below and the Cedar Studio examples keep their four phases. [Five owner phases](skills/web-style-system/references/owner-flow.md) · [Six implementation phases](V12-PROGRESS.md)
+> **V12 preview on `develop`.** New reviews add a second, independent visual audit and a private dashboard that shows what passed, what is open and who acts next. The install link and Cedar Studio examples cover the published four-phase workflow. [Explore the five V12 phases](docs/README.md#the-five-v12-review-phases)
+
+## What V12 adds
+
+**A fresh pair of eyes before release.** In Phase 4, a separate reviewer opens the version you accepted locally, starts with your approved design, and captures new evidence before seeing the first review’s findings. That gives the reviewer a chance to catch a cramped mobile form, a missed page state or a shared style that looks different on one screen. [How the independent audit works](skills/web-style-system/references/independent-cross-validation.md)
+
+- **Fewer approval interruptions.** If the audit finds an issue already covered by your approval, your assistant repairs it and runs the affected checks again. You get a clear request when a fix needs a new decision or reaches beyond what you approved. You still review and accept a changed result before its new independent check.
+- **Less time hunting for differences.** Compare the approved design, implemented page and fresh independent capture under the same conditions. The private dashboard groups findings and shows which checks remain open, including screens or states that could not be checked.
+- **Less work to pick up where you left off.** Saved decisions, exceptions and valid evidence let you resume a review without starting over. Once the required independent checks pass, you decide separately whether to release.
+
+In a synthetic test, a form matched the approved 8 px label spacing on desktop. The independent reviewer checked the phone layout and found the same gap had shrunk to 3 px. Catching that before release gives you a chance to fix it in the current review instead of reopening the work later. [See the test evidence](V12-PROGRESS.md#implementation-5-validation--december-27-2026)
 
 ## See what you get
 
@@ -90,6 +100,8 @@ npm run demo:site
 Open the [original dashboard](http://127.0.0.1:4369/examples/cedar-studio/before/overview.html) and the [updated dashboard](http://127.0.0.1:4369/examples/cedar-studio/after/overview.html). Visit **Settings** on both and narrow the browser to phone width.
 
 ## What you get at each step
+
+The published workflow and the Cedar Studio examples follow these four steps. [See the five-step V12 preview](docs/README.md#the-five-v12-review-phases).
 
 1. **[Choose your design](docs/examples/cedar-studio/showcase/visual-guide.pdf).** See your pages side by side. Approve the guide and shared stylesheet or ask for changes.
 2. **[Review the audit](docs/process/02-audit.md).** Get one summary of differences and gaps across all accessible pages. Your app stays unchanged.

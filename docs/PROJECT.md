@@ -13,7 +13,7 @@ I built this because I kept fixing the same details on different pages. I'd get 
 Use [main](https://github.com/ThoseGormans/web-style-system/tree/main) for installation. Development features can differ from the published version.
 Check the [validation record](../VALIDATION.md) for the scope of each result.
 
-[V12 development](../V12-PROGRESS.md) moves release and protection to Phase 5. New reviews wait in Phase 4 for independent cross-validation. Earlier reviews keep their original steps.
+V12 adds a separate visual review in Phase 4 and moves release and protection to Phase 5. Fresh captures can reveal issues the first pass missed. The assistant repairs and rechecks issues covered by the owner’s existing approval in the same review. The private dashboard shows the next action and keeps release permission separate. Earlier reviews keep their original steps. [V12 owner workflow](README.md#the-five-v12-review-phases) · [Validation record](../V12-PROGRESS.md)
 
 In earlier reviews [Phase 4 design protection](../skills/web-style-system/references/phase4-protection.md) starts a private dashboard, reviews existing project rules and records authorized choices.
 [See an example](process/04-release.md#see-the-exact-difference) of a visible heading difference.

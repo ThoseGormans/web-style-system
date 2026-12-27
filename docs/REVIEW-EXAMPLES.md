@@ -84,7 +84,7 @@ You get one summary with a small table and a few pictures side by side.
 If you ask for corrections, the assistant checks everything affected. You see only the corrected items.
 You can request the full reports at any time.
 
-Approving the pictures keeps the changes private. In [V12 in development](README.md), Phase 4 is a separate visual check. This check is still pending, so release and protection in Phase 5 stay on hold.
+Approving the pictures accepts the local result. In the V12 preview, Phase 4 starts a separate visual check. Your assistant handles repairs you already approved and asks first if a repair needs a new decision. Phase 5 opens after the required independent checks pass. [See the five V12 review phases](README.md#the-five-v12-review-phases)
 
 <a id="phase-4--try-your-updates"></a>
 

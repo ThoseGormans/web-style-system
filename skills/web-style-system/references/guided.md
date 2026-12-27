@@ -66,7 +66,7 @@ After feedback, show only corrected items. Ask for local acceptance once.
 On acceptance, explain the next step for this review's saved version.
 If verification is incomplete, recover the missing evidence before offering any release.
 
-**Phase 4 in V12.** Follow [Independent Cross-Validation](workflow.md#independent-cross-validation). Preserve the accepted changes and explain the hold once. No release or protection request is available.
+**Phase 4 in V12.** Follow [Independent Cross-Validation](workflow.md#independent-cross-validation). Start the separate review after local acceptance. Continue with repairs and rechecks within the existing approval. Explain any hold and ask before a repair that needs a new decision or broader scope. Keep release and protection requests for Phase 5 after the required checks pass.
 
 **Release and Protect (Phase 5 in V12, Phase 4 in older reviews).** Only when permitted by the checkpoint, supply the exact authorization prompt. Start [design protection](phase4-protection.md). Present any required instruction review separately from the release result.
 Follow [release.md](release.md). Record the actual outcome once. Include [Final results](final-results.md) in the [completion message](../templates/PHASE-COMPLETION.md) automatically, even for a local, simulated or blocked outcome. Link the overview PDF, detailed PDF and private dashboard. Explain any missing report or check. Keep the technical handoff private unless requested. On restart check the record before considering any delivery. Omit a prompt when the owner has nothing to do.

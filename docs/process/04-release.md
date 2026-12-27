@@ -2,7 +2,7 @@
 
 # 04 - Release and protect your design
 
-This guide covers the published four-phase review. [V12 in development](../README.md) reserves release and protection for Phase 5. Its Phase 4 independent check is still pending, so the steps below remain unavailable in new V12 reviews.
+This guide covers the published four-phase review. V12 puts Release and Protect in Phase 5, after the required independent checks pass for the accepted version. Release and changes to project instructions still require their own approvals. [V12 release procedure](../../skills/web-style-system/references/release.md)
 
 After you accept the local changes, your assistant prepares a **private dashboard**. You choose which project instructions to update and whether to publish. You can keep everything on your computer.
 

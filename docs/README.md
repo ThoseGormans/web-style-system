@@ -2,11 +2,31 @@
 
 [Install or update](INSTALLATION.md) · [Owner guide](BEGINNERS-GUIDE.md) · [Troubleshooting](TROUBLESHOOTING.md) · [Developer guide](PROJECT.md)
 
-When the same table looks different on two pages, which one should the next page use? Pick the example you prefer. Your assistant checks each accessible use of the table and applies only the fixes you approve.
+Choose how a shared table, button or form should look once. Your assistant carries that choice to the pages in scope, checks what actually renders, and applies the fixes you authorize. You spend less time explaining the same design choices on every screen.
 
 Open your project and say **Start Web Style System.** Your assistant finds shared styles or continues your saved review. [First review](BEGINNERS-GUIDE.md#start-the-guided-review) · [AI setup](AI-COMPATIBILITY.md) · [Examples](EXAMPLES.md)
 
-**Which review are you using?** The table describes the published workflow and existing four-phase reviews. [V12 in development](../skills/web-style-system/references/owner-flow.md) adds Independent Cross-Validation in Phase 4 and moves Release and Protect to Phase 5. New V12 reviews pause after local approval because the extra check is still in development. Your existing approvals and reports stay in place.
+## The five V12 review phases
+
+V12 is available for preview on the `develop` branch. Independent Cross-Validation gives your accepted work a second visual review before you decide whether to release. Your existing approvals, saved reviews and reports stay in place. [Development roadmap and validation](../V12-PROGRESS.md)
+
+| Phase | What you get |
+| --- | --- |
+| 1. Define Visual Standards | Compare current and proposed designs side by side. Approve the look you want and save any exceptions. |
+| 2. Audit Application | See one read-only review of what differs, which checks are open and which fixes you can choose. |
+| 3. Implement and Verify | Compare approved designs with the actual pages. Review the authorized fixes in your local copy. |
+| 4. Independent Cross-Validation | A separate reviewer captures fresh evidence from the version you accepted. See what matched, what the first check missed and what still needs attention. |
+| 5. Release and Protect | See what is ready in the private dashboard and HTML or PDF reports. Decide separately whether to release or update project instructions. |
+
+### How the second audit saves time
+
+The reviewer starts with your approved design and checks the actual pages at the relevant screen sizes and states. They save what they found before comparing notes with the first reviewer. You can see the approved design, implemented page and independent capture together where evidence is available. That makes a small difference easier to spot without opening the same pages yourself.
+
+If the findings point to a fix you already approved, your assistant makes the repair and rechecks the affected pages. A repair outside that approval comes back to you first with a copyable request. If the repair changes the candidate, you review the new result before it gets a fresh independent check. Your dashboard shows what is verified, what is still open and the next action. Required gaps keep release on hold, and clearing them leaves the release decision with you. [Independent review procedure](../skills/web-style-system/references/independent-cross-validation.md) · [Private dashboard guide](../skills/web-style-system/references/owner-dashboard.md)
+
+## The published four-phase workflow
+
+The current published version, earlier four-phase reviews and the Cedar Studio examples follow this path.
 
 | Phase | What you see | What your assistant checks |
 | --- | --- | --- |

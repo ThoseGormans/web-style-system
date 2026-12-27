@@ -11,7 +11,7 @@ Keep earlier decisions, exceptions, opt-outs and limits.
 | 1 · Define Visual Standards | [Visual guide](design-guide.md), PDF and full-page comparisons | Offer a single approval or individual adjustments. Save the selected styles and exceptions. |
 | 2 · Audit Application | 1 summary of differences and limits | Finish the available checks. Ask about local changes only when eligible. |
 | 3 · Implement and Verify | Approved previews beside the actual working pages, with test results | Apply the agreed fixes, compare each page, correct differences and retest. Get local acceptance. |
-| 4 · Independent Cross-Validation | Local changes are saved and awaiting a separate visual check. | Explain the hold once. Preserve acceptance. Do not request release. |
+| 4 · Independent Cross-Validation | Fresh comparisons, confirmed differences and remaining gaps | Run the [independent review](independent-cross-validation.md). Repair and recheck work already authorized. Ask first when a repair needs a new decision or broader scope. Preserve prior acceptance as history when the candidate changes. |
 | 5 · Release and Protect | Proposed instruction changes, the private dashboard and [Final results](final-results.md) | Preserve exceptions. Ask separately about delivery and instruction changes. Include available PDFs and the dashboard automatically, even for a blocked or local outcome. |
 
 A request for help needs only an explanation.
