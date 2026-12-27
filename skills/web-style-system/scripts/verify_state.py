@@ -214,6 +214,17 @@ def context(plan,page):
     return {**plan.get("context",{}),**page.get("context",{}),"page":page["route"]}
 
 
+def correction_tokens(rule, measured):
+    """Keep the original decision intact. Reuse only direct, approved variable bindings."""
+    tokens = dict(rule.get("correctionTokens", {}))
+    if measured:
+        from worksheet_rules import VAR
+        for prop, value in rule.get("styles", {}).items():
+            if match := VAR.fullmatch(value):
+                tokens.setdefault(prop, match[1])
+    return tokens
+
+
 def standard(root,plan):
     """Resolve existing guided records through their validator. Never upgrade or edit them."""
     ref=plan["standard"]
@@ -235,6 +246,10 @@ def standard(root,plan):
         require(approval,"No applicable Phase 1 approval.")
         style,images=approved_style(root,approval)
         model=dict(style=style,references=images)
+        if "standardsSha256" in approval:
+            # A detached design approval remains useful for verification only.
+            model["measuredStandard"] = dict(sha256=approval["standardsSha256"],
+                                            checkpoint=ref["file"] if ref["kind"] == "checkpoint" else None)
         if "objectWorksheet" in approval["bundle"]["artifacts"]:
             from guided_packages import object_sheet
             from object_review import plan as object_plan

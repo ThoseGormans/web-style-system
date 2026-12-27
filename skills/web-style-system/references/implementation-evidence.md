@@ -4,6 +4,8 @@ Use these records when preparing a guided Phase 3 package. The owner sees the il
 
 ## Identify the tested source
 
+For a measured V12 audit also use [implementation verification](implementation-visual.md). Its exact occurrence, visual census, source, test and pending acceptance requirements apply to the records below. An older report retains its original contract.
+
 Use the Phase 3 seed and [object worksheet](object-inventory.md) together.
 The worksheet defines checks. Only the approved correction IDs authorize changes.
 Use the same worksheet digest as the Phase 2 observations. Retain complete button and component inventories in the measurement.

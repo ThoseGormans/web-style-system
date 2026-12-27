@@ -16,6 +16,8 @@ Use the original project, approver and private path. `start` does not resume a p
 
 ## Owner milestones
 
+For owner Phase 3 after a measured audit, [check the implementation](implementation-visual.md). The measurement bar describes checked properties. Keep the milestone bars separate. The read-only candidate handoff carries the approved scope, coverage and evidence into the hold.
+
 Run `python -B scripts/guided.py progress STATE` for the five bars. `next` and `status` expose the same rows under `phaseProgress`. The bars describe the review steps. Report counts, unresolved findings and unverified coverage separately.
 
 | Phase | Half bar | Full bar |

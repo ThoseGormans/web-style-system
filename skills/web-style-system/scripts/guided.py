@@ -222,8 +222,10 @@ def progress(state, audit_counts=None):
     result = {key:checks.get(key) for key in ("reviewedChecks", "blockedChecks", "partialChecks",
               "uninspectedChecks", "excludedChecks", "discoveryComplete")}
     result["requiredChecks"] = checks.get("expectedChecks")
-    if "visualAudit" in checks:
+    if phase == 2 and "visualAudit" in checks:
         result["visualCoverage"] = checks["visualAudit"]["coverage"]
+    if phase == 3 and "implementationVisual" in package.get("coverage",{}):
+        result["visualCoverage"] = package["coverage"]["implementationVisual"]["coverage"]
     if workflow.version(state) == workflow.CURRENT:
         result["elapsedSeconds"] = results_tracking.elapsed(state["tracking"], as_of=now())
     if phase == 1:
@@ -286,7 +288,10 @@ def qa_blockers(bundle, selected):
     if not selected or counts.get("verified") != len(selected) or counts.get("total") != len(selected) or set(bundle["items"]) != set(selected):
         blockers.append("Verify each selected fix with passing tests and matching visual evidence.")
     review = counts.get("objectReview")
-    if review is not None and (review.get("open") != 0 or review.get("scopeKnown") is not True):
+    visual = counts.get("implementationVisual")
+    if visual is not None and not visual["ready"]:
+        blockers.extend(visual["blockers"] or ["Recheck affected objects."])
+    if visual is None and review is not None and (review.get("open") != 0 or review.get("scopeKnown") is not True):
         blockers.append("Recheck the Phase 1 worksheet. Resolve missing objects and style differences before acceptance.")
     for name in ("pages", "consumers", "states"):
         scope = counts.get(name)
@@ -662,6 +667,9 @@ def status(path, *, navigation=False):
                 rules_for_final(state, package)
             if state["phase"] >= 3:
                 recover_test_counts(root, package)
+                if "implementationVisual" in package.get("coverage",{}):
+                    from implementation_cycle import validate_misses
+                    validate_misses(root,state,package)
             if state["step"] == workflow.CROSS_CHECK:
                 checked(phase3.accepted(state) and state["crossValidation"]["candidate"] == phase3.candidate(state)
                         and not qa_blockers(package, state["approvals"]["2"]["ids"]),
@@ -688,6 +696,10 @@ def status(path, *, navigation=False):
     if not issue and state["step"] == "audit" and "auditBatch" in state:
         from guided_packages import batch_status
         view["auditBatch"] = batch_status(root,state["auditBatch"])
+    if not issue and state["step"] == "implement" and state.get("implementationAttempts"):
+        import implementation_cycle as cycle
+        if cycle.current_attempts(state):
+            view["implementationBatch"] = cycle.batch_status(root,state)
     if not issue and state["phase"] == 1 and state["step"] in ("review", "final"):
         bundle = state["final"] or state["initial"]
         if bundle.get("designGuide", {}).get("inspected") and (state["step"] == "final" or guide_offer(state)):
@@ -1049,7 +1061,8 @@ def inspect(root, state, descriptor, observed=None):
     package_phase = min(state["phase"], 3)
     if package_phase == 3 and saved and saved.get("phase") == 3 and saved["descriptor"] == descriptor:
         original = saved.get("coverage", {}).get("objectReview")
-        if original and "openRows" not in original:
+        if (original and "openRows" not in original or "visualAudit" in approvals["2"]["bundle"].get("coverage",{})
+                and "implementationVisual" not in saved.get("coverage",{})):
             # Only the exact, previously presented report may use its original comparison method.
             recorded = saved
     bundle = inspect_bundle(root, package_phase, descriptor, approvals.get("1"), approvals.get("2"), recorded,
@@ -1447,12 +1460,20 @@ def review_report(state, root):
     verify_evidence(root,package)
     recover_test_counts(root,package)
     checked(inspect(root,state,package["descriptor"]) == package, "Restore the reviewed implementation package.")
+    if "implementationVisual" in package.get("coverage",{}):
+        from implementation_cycle import validate_misses
+        validate_misses(root,state,package)
     return qa_blockers(package,state["approvals"]["2"]["ids"])
 
 
 def reopen_report(state):
     previous = state["final"]
     saved = dict(version=previous["version"], folder=previous["descriptor"]["folder"], pdf=previous["artifacts"]["pdf"])
+    if "implementationVisual" in previous.get("coverage",{}):
+        saved["visualChecks"] = previous["coverage"]["implementationVisual"]["checks"]
+        saved["reviewedSheets"] = {e["path"]:e["sourceSha256After"]
+                                   for e in previous["coverage"]["implementationVisual"]["edits"]}
+        saved["build"] = previous["artifacts"]["build"]
     if state.get("acceptedImplementation"):
         saved["acceptance"] = state.pop("acceptedImplementation")
     if "crossValidation" in state:
@@ -1485,7 +1506,9 @@ def implementation_decision(state, event, root):
             "Complete local implementation and verification before review.")
     reply = user_reply(state,event)
     if action == "correct":
-        if step == workflow.CROSS_CHECK:
+        checked(not audit_only(state) and "[item and page]" not in reply.lower(),
+                "Request a specific change within the current permission.")
+        if step == workflow.CROSS_CHECK or "implementationVisual" in state["final"].get("coverage",{}):
             checked(not audit_only(state) and re.match(
                 r"^(?:please\s+)?(?:fix|correct|change|align|adjust|match|move|resize|increase|decrease|"
                 r"reduce|restore|update|replace|make|remove|add)\s+\S", reply, re.I),
@@ -1672,6 +1695,13 @@ def process(state, event, root, path=None, observed=None):
                 "Save measured checks only during the active read-only audit.")
         state["auditBatch"] = audit_batch(root, state, event["draft"])
         return
+    if action == "implementation-batch":
+        import implementation_cycle as cycle
+        checked(phase == 3 and step == "implement" and workflow.version(state) == workflow.CURRENT
+                and not state["operations"] and not audit_only(state) and cycle.enabled(state["approvals"]["2"])
+                and set(event) == {"type","atRevision","draft"}, "Checkpoint only active measured implementation work.")
+        cycle.batch(root,state,event["draft"])
+        return
     if action in visual_records.EVENTS:
         for approval in state["approvals"].values():
             verify_frozen(root, approval)
@@ -1824,6 +1854,9 @@ def process(state, event, root, path=None, observed=None):
             if kind == "edit" and state.get("correctionIds"):
                 checked(set(ids) <= set(state["correctionIds"]), "Edit only the requested corrections.")
             checked(ids and set(ids) <= set(state["approvals"]["2"]["ids"]), "Work must stay within selected findings.")
+            if kind == "edit" and "visualAudit" in state["approvals"]["2"]["bundle"].get("coverage",{}):
+                from implementation_cycle import check_edits
+                check_edits(root,state,ids)
         state["operations"][key] = {"description": text(event.get("description"), "operation description"), "ids": event.get("ids", [])}
         return
     if action in ("choose", "choose-batch") and step == "review":
@@ -2120,6 +2153,9 @@ def process(state, event, root, path=None, observed=None):
         try:
             verify_evidence(root, previous)
             recover_test_counts(root, previous)
+            if "implementationVisual" in previous.get("coverage",{}):
+                from implementation_cycle import validate_misses
+                validate_misses(root,state,previous)
         except (OSError, ValueError):
             pass  # A stale report is itself a reason to recheck.
         else:
@@ -2129,12 +2165,18 @@ def process(state, event, root, path=None, observed=None):
         reopen_report(state)
         return
     if action == "finish":
-        checked(phase == 3 and step == "implement" and not state["operations"], "Finish local implementation and verification first.")
+        checked(phase == 3 and step == "implement" and not state["operations"] and not audit_only(state),
+                "Finish authorized local implementation and verification first.")
         report = inspect(root, state, event["bundle"], observed)
         phase4.validate_plan(report["descriptor"])
         checked(all(report["version"] != row["version"] and report["descriptor"]["folder"] != row["folder"]
                     for row in state.get("previousReports", [])), "Use a new version and a fresh report folder.")
         blockers = qa_blockers(report, state["approvals"]["2"]["ids"])
+        if "implementationVisual" in report.get("coverage",{}):
+            from implementation_cycle import check_captures, validate_misses
+            check_captures(state,report["coverage"]["implementationVisual"])
+            if not blockers:
+                validate_misses(root,state,report)
         checked(set(report["items"]) == set(state["approvals"]["2"]["ids"]),
                 "Retest the complete approved scope even for a single correction.")
         state.update(final=report, plainReview=True, step="verification-needed" if blockers else "implementation-review")
@@ -2271,7 +2313,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     for name in ("start", "next", "init", "event", "status", "dashboard", "instructions", "owner", "decisions",
-                 "migrate", "records", "progress", "standards",
+                 "migrate", "records", "progress", "standards", "implementation-handoff",
                  "approval", "objects", "stop", "quit", "pause", "resume"):
         command = sub.add_parser(name)
         command.add_argument("state", type=Path)
@@ -2303,6 +2345,9 @@ def main():
         result = start(path, args.root, args.owner)
     elif args.command == "migrate":
         result = migrate(path, args.output)
+    elif args.command == "implementation-handoff":
+        from implementation_cycle import handoff
+        result = handoff(path)
     elif args.command == "records":
         state = load(path)
         root = project(state, path)

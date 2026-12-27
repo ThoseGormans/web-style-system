@@ -38,6 +38,8 @@ Continue independent work. Never use remote publication to obtain a local check.
 
 ## Guided events
 
+When the selected audit includes `visualAudit`, use the [measured correction procedure](implementation-visual.md) throughout. Include the private comparison link and a specific adjustment option. Never supply acceptance in the ledger.
+
 Run commands from the installed skill. Use the actual current revision for each [event](guided-records.md).
 Keep command output internal. Use the current approval for work. Never take permission from a saved prompt.
 

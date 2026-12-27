@@ -5,13 +5,14 @@ from io import BytesIO
 import re
 
 from design_guide import _crop, _image, _png
-from design_html import asset, picture, table
+from design_html import AXES, asset, picture, table
 from verify_state import require
 from worksheet_io import scan_private
 
 
 COUNTS = ("pages", "views", "states", "objects", "relationships", "measurements")
-SIDES = ("current", "reference")
+AUDIT = {"current": "Current", "reference": "Approved reference"}
+IMPLEMENTATION = {"before": "Before", "reference": "Approved reference", "actual": "Implemented"}
 STYLE = """
 .meters{padding:var(--pad);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 32px}
 .meters b{color:var(--teal)}
@@ -25,6 +26,13 @@ progress{accent-color:var(--teal);display:block;width:100%;height:16px;margin-to
 .detail h3{margin-bottom:4px}
 @media(max-width:900px){.meters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.meters{grid-template-columns:1fr;gap:14px}.detail tr{padding-inline:0}}
+"""
+IMPLEMENTATION_STYLE = """
+.detail .pair{grid-template-columns:repeat(3,minmax(0,1fr))}
+.detail figure:last-child{border-color:var(--teal)}
+.detail td svg{display:block;color:var(--teal);margin-bottom:5px}
+.detail td:nth-child(4){font-weight:600;color:var(--teal)}
+@media(max-width:935px){.detail .pair{grid-template-columns:1fr}}
 """
 
 
@@ -57,31 +65,56 @@ def _meter(name, counts):
     return f'<div><div class="row"><b>{label}</b><span>{value}</span></div>{bar}</div>'
 
 
-def _pair(captures, description, styles):
+def _pictures(captures, description, styles, sides):
     """Use a single pixel scale so a change in size remains visible."""
     from PIL import Image
-    widths = []
+    widths = {}
     figures = []
-    for side, label in zip(SIDES, ("Current", "Approved reference")):
+    for i, (side, label) in enumerate(sides.items(), 1):
+        if not captures.get(side):
+            figures.append(f'<figure><figcaption><strong>{label}</strong></figcaption>'
+                           '<p class="muted">No matching image is available.</p></figure>')
+            continue
         with Image.open(BytesIO(captures[side]), formats=["PNG"]) as image:
-            widths.append(image.width)
+            widths[i] = image.width
         figures.append(picture(captures, side, label, description))
-    width = max(widths)
+    width = max(widths.values())
     anchor = f"pair-{len(styles)}"
     styles.append(f"#{anchor} .image{{max-width:{width}px}}" + "".join(
-        f"#{anchor} figure:nth-child({i}) img{{width:{w / width:.5%}}}" for i, w in enumerate(widths, 1)))
+        f"#{anchor} figure:nth-child({i}) img{{width:{w / width:.5%}}}" for i, w in widths.items()))
     return f'<div class="pair" id="{anchor}">{"".join(figures)}</div>'
 
 
-def _example(item, pixels, pages, styles):
+def _details(items, implementation):
+    if not items:
+        return ""
+    columns = {"label": "Detail", "actual": "Current", "expected": "Expected", "status": "Result"}
+    if implementation:
+        columns = {"label": "Detail", "before": "Before", "expected": "Approved",
+                   "actual": "Implemented", "status": "Result"}
+    rows = []
+    for item in items:
+        row = [text(item[k]) for k in columns]
+        if implementation and item.get("axis") in AXES:
+            label, path = AXES[item["axis"]]
+            row[0] = (f'<svg role="img" aria-label="{label}" viewBox="0 0 24 24" width="22" height="22" '
+                      f'fill="none" stroke="currentColor" stroke-width="1.7"><path d="{path}"/></svg>') + row[0]
+        rows.append(row)
+    return table("Visual checks", list(columns.values()), rows)
+
+
+def _example(item, pixels, pages, styles, implementation):
     label, context = item["label"], item["context"]
-    keys = (item["current"], item["reference"], context)
+    sides = IMPLEMENTATION if implementation else AUDIT
+    keys = tuple(item[side] for side in sides) + (context,)
     link = ""
-    pair = '<p class="notice">A matching pair of full pages is unavailable.</p>'
-    if item["current"] and item["reference"]:
-        sources = {side: pixels(item[side]) for side in SIDES}
+    available = [s for s in sides if item[s]]
+    pair = ('<p class="notice">No matching full pages are available.</p>' if implementation else
+            '<p class="notice">A matching pair of full pages is unavailable.</p>')
+    if available and (implementation or len(available) == len(sides)):
+        sources = {side: pixels(item[side]) for side in available}
         if keys not in pages:
-            full = _pair({s: _png(image) for s, image in sources.items()}, f"Full page · {context}", styles)
+            full = _pictures({s: _png(image) for s, image in sources.items()}, f"Full page · {context}", styles, sides)
             pages[keys] = (len(pages) + 1, context, full)
         number = pages[keys][0]
         target = "pages" if number == 1 else f"page-{number}"
@@ -91,15 +124,15 @@ def _example(item, pixels, pages, styles):
             box = item[side + "Box"]
             if box is not None:
                 crops[side] = _crop(source, box, dict(x=0, y=0, width=source.width, height=source.height))
-        pair = (_pair(crops, f"{label} · {context}", styles) if all(crops.get(s) for s in SIDES)
+        show = any(crops.values()) if implementation else all(crops.get(s) for s in sides)
+        pair = (_pictures(crops, f"{label} · {context}", styles, sides) if show
                 else '<p class="notice">A matching close-up is unavailable. See the full pages.</p>')
-    rows = [[text(row[k]) for k in ("label", "actual", "expected", "status")] for row in item["details"]]
-    details = table("Visual checks", ["Detail", "Current", "Expected", "Result"], rows) if rows else ""
+    details = _details(item["details"], implementation)
     return (f'<article class="sheet detail"><h4>{text(label)}</h4>'
             f'<div class="row"><p class="muted">{text(context)}</p>{link}</div>{pair}{details}</article>')
 
 
-def render(report, images) -> str:
+def render(report, images, *, implementation=False) -> str:
     """Consume only checked report data and local PNG bytes. Never resolve paths or URLs."""
     scan_private(report)
 
@@ -111,13 +144,16 @@ def render(report, images) -> str:
         return _image(BytesIO(raw))  # static pixels only, with metadata removed
 
     styles, pages, findings = [STYLE], {}, []
+    if implementation:
+        styles.append(IMPLEMENTATION_STYLE)
     meters = "".join(_meter(key, report["coverage"][key]) for key in COUNTS)
     limits = "".join(f"<li>{text(item)}</li>" for item in report["limits"])
     caveats = f'<aside class="notice"><b>What remains open</b><ul>{limits}</ul></aside>' if limits else ""
     for group in report["groups"]:
-        examples = "".join(_example(item, pixels, pages, styles) for item in group["examples"])
+        examples = "".join(_example(item, pixels, pages, styles, implementation) for item in group["examples"])
+        heading = "Result" if implementation else "Recommendation"
         findings.append(f'<div class="finding"><h3>{text(group["name"])}</h3><p>{text(group["impact"])}</p>'
-                        f'<p><b>Recommendation</b> · {text(group["recommendation"])}</p>{examples}</div>')
+                        f'<p><b>{heading}</b> · {text(group["recommendation"])}</p>{examples}</div>')
     if not findings:
         findings.append('<p>No examples recorded. Check the coverage above for limits.</p>')
     full = "".join(f'<article class="sheet detail" id="page-{n}" tabindex="-1"><h3>{text(context)}</h3>'
@@ -126,14 +162,19 @@ def render(report, images) -> str:
     page_section = f'<section id="pages"><h2>Full pages</h2>{full}</section>' if pages else ""
     css, css_hash = asset("design_guide.css", styles)
     js, js_hash = asset("design_guide.js")
+    title = "Implementation review" if implementation else "Visual audit"
+    intro = ("Compare the original, approved and implemented views." if implementation else
+             "Compare the current application with its approved design.")
+    scope = ("The changes are still private. You decide whether to accept them." if implementation else
+             "Recommendations only. No edits are authorized here.")
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'sha256-{js_hash}'; style-src 'sha256-{css_hash}'; form-action 'none'; base-uri 'none'">
-<title>Visual audit | Web Style System</title><style>{css}</style></head>
+<title>{title} | Web Style System</title><style>{css}</style></head>
 <body><a class="skip" href="#examples">Skip to examples</a>
-<header id="summary"><div class="wrap hero"><div><div class="eyebrow">Web Style System · Phase 2</div>
-<h1>Visual audit</h1><p>Compare the current application with its approved design.</p></div>
-<div class="scope"><strong>Private review</strong><p>Recommendations only. No edits are authorized here.</p></div></div></header>
+<header id="summary"><div class="wrap hero"><div><div class="eyebrow">Web Style System · Phase {3 if implementation else 2}</div>
+<h1>{title}</h1><p>{intro}</p></div>
+<div class="scope"><strong>Private review</strong><p>{scope}</p></div></div></header>
 <nav aria-label="Audit sections"><div class="wrap"><a href="#summary">Coverage</a>
 <a href="#examples">Examples</a>{page_nav}</div></nav>
 <main class="wrap"><section><h2>Coverage</h2><div class="meters sheet">{meters}</div>

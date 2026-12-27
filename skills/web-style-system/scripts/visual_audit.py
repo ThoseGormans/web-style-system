@@ -358,15 +358,15 @@ def eligible(report, finding):
     return True
 
 
-def progress(count):
+def progress(count, phase=2):
     n, total = count["checked"], count["total"]
     if total is None:
-        return f"Phase 2 · {n} measurements checked · total unknown"
+        return f"Phase {phase} · {n} measurements checked · total unknown"
     if total == 0:
-        return "Phase 2 · No measurements in scope"
+        return f"Phase {phase} · No measurements in scope"
     filled = n * 20 // total
     percent = min(99.9,round(n * 100 / total,1)) if n<total else 100
-    return "Phase 2 " + "█"*filled + "░"*(20-filled) + f" {n}/{total} · {percent:.1f}%"
+    return f"Phase {phase} " + "█"*filled + "░"*(20-filled) + f" {n}/{total} · {percent:.1f}%"
 
 
 def save_examples(folder, data):

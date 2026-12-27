@@ -10,7 +10,7 @@ import time
 from urllib.parse import urlsplit
 
 from verify_state import endpoint, chromium_binary, overlapping_ids, session_limit, comparable
-from verify_state import context, local, require, file_hash, atomic
+from verify_state import context, correction_tokens, local, require, file_hash, atomic
 import verify_layout
 import verify_buttons
 import verify_access
@@ -115,6 +115,7 @@ const findings=rules.map(rule=>{
   });
   if(rule.listControls && !privatePage)info.listControls=measureList(rule.listControls);
   if(rule.governed){
+    if(rule.paths)info.objectSelector=rule.paths.find(path=>n.matches(path))||null;
     // Report only a single literal selector. Never return stylesheet text.
     info.declarations={};
     if(rule.correction)info.sheetHashes={};
@@ -248,6 +249,17 @@ def capture(settings, ctx, revision, rules):
         return result
 
 
+def object_collector(settings):
+    """Keep worksheet selectors in the driver's data arguments, never in executable source."""
+    body=Path(__file__).with_name("collect-dom.js").read_text(encoding="utf-8")
+    args=[]
+    if "_measuredTargets" in settings:
+        body=body.replace("const includeVisualCensus = false;", "const includeVisualCensus = true;")
+        body=body.replace("const visualTargets = [];", "const visualTargets = arguments[0];")
+        args.append(settings["_measuredTargets"])
+    return "return (\n"+body+"\n);", args
+
+
 def _capture(settings, ctx, revision, rules):
     import base64
     require(settings.get("driver") and settings.get("origin"),
@@ -330,7 +342,9 @@ def _capture(settings, ctx, revision, rules):
                 arg["governed"]=True
                 if settings.get("correction"):
                     arg["correction"]=True
-                    arg["tokens"]=r["rule"].get("correctionTokens",{})
+                    arg["tokens"]=correction_tokens(r["rule"], "_measuredPaths" in settings)
+                    if "_measuredPaths" in settings:
+                        arg["paths"]=settings["_measuredPaths"].get(r["id"],[])
             policy=r["rule"].get("actionGroup")
             if verify_layout.valid(policy):
                 arg["group"]={k:policy[k] for k in ("members","clearance")}
@@ -386,16 +400,14 @@ def _capture(settings, ctx, revision, rules):
         images=[]
         extra={}
         if settings.get("_objects"):
-            # This is the bundled collector, never an expression from the host project or plan.
-            script_body=Path(__file__).with_name("collect-dom.js").read_text(encoding="utf-8")
-            collector="return (\n"+script_body+"\n);"
+            collector=object_collector(settings)
         for position in offsets:
             result=measure(position)
             if position==y:
                 require(result==first,"Measurements changed before capture. Wait for a stable view and retry.")
             require(result["extent"]==extent and not result["nested"],"Review changing content or nested scrolling.")
             if position == y and settings.get("_objects"):
-                extra["objectSample"]=execute(collector)
+                extra["objectSample"]=execute(*collector)
             frame=request(driver,"GET",base+"/screenshot")
             if any(a.get('visual') for a in args):
                 time.sleep(.1)
@@ -404,7 +416,7 @@ def _capture(settings, ctx, revision, rules):
             images.append(base64.b64decode(frame,validate=True))
             require(measure(position)==result,"Measurements changed during capture.")
             if position == y and settings.get("_objects"):
-                require(execute(collector)==extra["objectSample"], "The object inventory changed during capture.")
+                require(execute(*collector)==extra["objectSample"], "The object inventory changed during capture.")
         if queries:
             extra["styleObservation"]=first["styleObservation"]
         if settings.get('_probe') and engine=='chrome':
@@ -436,6 +448,37 @@ def matches(value, expected, tolerance):
         return False
     a,b=[re.fullmatch(r"(-?\d+(?:\.\d+)?)(px|em|rem|%)?",str(v)) for v in (value,expected)]
     return bool(a and b and a[2]==b[2] and abs(float(a[1])-float(b[1]))<=tolerance)
+
+
+def measured_worksheet(sheet, ctx, settings):
+    from object_capture import SELECTOR
+    from object_review import CONTEXT
+    conditions = [c for c in sheet["conditions"] if c["disposition"] != "excluded"
+                  and all(ctx.get(k) == c.get(k) for k in (*CONTEXT, "viewId", "visualContext"))]
+    ids = {c["id"] for c in conditions}
+    rows = [r for r in sheet["rows"] if r["conditionId"] in ids]
+    targets = {(r["objectId"], r["selector"]) for r in rows}
+    settings["_measuredTargets"] = [dict(objectId=k, selector=s) for k,s in sorted(targets)]
+    paths = settings["_measuredPaths"] = {}
+    for row in rows:
+        if row["decision"] == "approved" and SELECTOR.fullmatch(row["selector"]):
+            paths.setdefault(row["styleId"], []).append(row["selector"])
+    return dict(sheet, conditions=conditions, rows=rows)
+
+
+def measured_objects(sheet, sample):
+    """Bind each original selector to the independently enumerated path in this capture."""
+    import audit_capture
+    view = audit_capture.census(sample)
+    require(view["dom"] and not view["gaps"], "Capture every visible object without gaps.")
+    rows, aliases = [], {}
+    for row in sheet["rows"]:
+        obj, issue = audit_capture.resolve(view, row)
+        require(not issue and obj["objectId"] == row["objectId"] and obj["targetSelector"] == row["selector"],
+                "Confirm each worksheet object and its current selector.")
+        aliases[row["selector"]] = obj["selector"]
+        rows.append(dict(row,selector=obj["selector"]))
+    return dict(sheet,rows=rows), aliases
 
 
 def inspect(root,folder,plan,page,model,revision,settings,stem=None,captures=None):
@@ -489,6 +532,8 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None,captures=Non
         settings=preference_runtime.prepare(root,plan,page,settings,revision)
     if worksheet:
         settings=dict(settings,_objects=True)
+        if model.get("measuredStandard") and settings.get("correction"):
+            worksheet=measured_worksheet(worksheet,ctx,settings)
     if not selected and not settings.get('_probe') and not worksheet:
         return finish()
     try:
@@ -523,6 +568,8 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None,captures=Non
         result.update(engineVersion=observed["engineVersion"],extent=observed["extent"],offsets=offsets)
         if worksheet:
             sample=observed.get("objectSample")
+            if "_measuredTargets" in settings:
+                worksheet,aliases=measured_objects(worksheet,sample)
         if 'styleObservation' in observed:
             result['styleObservation']=observed['styleObservation']
         if 'preferenceObservation' in observed:
@@ -559,6 +606,8 @@ def inspect(root,folder,plan,page,model,revision,settings,stem=None,captures=Non
             item["declarations"]=facts.get("declarations",{})
             if settings.get("correction"):
                 item["sheetHashes"]=facts.get("sheetHashes",{})
+                if "_measuredPaths" in settings:
+                    item["objectSelector"]=facts.get("objectSelector") or aliases.get(item["selector"])
         different=[k for k,v in rule["expected"].items() if not matches(actual[k],v,rule.get("tolerance",{}).get(k))]
         refs=[ref for ref in model["references"].get(rule["id"],[]) if comparable(ref,ctx) and not ref.get("unavailable")
               and ref.get("engineVersion",result["engineVersion"])==result["engineVersion"]]

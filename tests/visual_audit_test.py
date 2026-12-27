@@ -245,14 +245,22 @@ class MeasuredAudit(unittest.TestCase):
     def test_only_displayed_css_can_be_selected(self):
         self.exercise_package(approve=True)
 
-    def exercise_package(self,approve):
+    def exercise_package(self,approve, *, stylesheet=None):
         base = visual_standards_test.Standards()
         base.setUp()
         self.addCleanup(base.doCleanups)
+        if stylesheet:
+            base.ws["coverage"]["rows"].pop()
+            base.rule["visualStandards"].pop()
+            base.g.bind()
         base.g.prepare()
         folder = base.root / "private"
         self.folder.rename(folder)
         self.folder = folder
+        if stylesheet:
+            self.source = folder/"screen.css"
+            self.source.write_text(stylesheet, encoding="utf-8")
+            self.binding["inputs"][0]["sha256"] = file_hash(self.source)
         self.root = base.root
         self.path = folder/"draft.json"
         path = self.root/"state.json"
@@ -268,6 +276,8 @@ class MeasuredAudit(unittest.TestCase):
         seed = packages.audit_seed(self.root,original)
         self.audit.update(style=seed["style"],inventoryReconciliation=[
             dict(id=base.row["id"],checkIds=["phone"]),dict(id="pending",checkIds=[],reason="Focus unavailable")])
+        if stylesheet:
+            self.audit["inventoryReconciliation"].pop()
         self.button["bounds"]["y"]=16
         self.check["component"]=".action"
         self.button.update(role="button",inputType=None,buttonFacts=dict(width=128,height=36,

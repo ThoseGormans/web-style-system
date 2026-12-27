@@ -46,6 +46,9 @@ def accepted(state):
                         and r["event"]["reply"].strip() == saved.get("reply") for r in state["journal"]))
     if saved:
         return saved["candidate"] == candidate(state)
+    if "implementationVisual" in report.get("coverage", {}):
+        # A measurement ledger cannot stand in for the owner's review of this result.
+        return False
     # Prior named acceptance is reusable only for its exact verified source and scope.
     receipt = report.get("coverage", {}).get("ownerAcceptance", {})
     return (receipt.get("status") == "accepted" and receipt.get("by") == state["owner"]
@@ -158,6 +161,25 @@ def object_summary(review):
     return lines, bool(partial or not review["total"] or review["open"] or review["buttonsOpen"])
 
 
+def implementation_progress(root, report, visual):
+    """Coverage is the amount checked, including measurements that still differ."""
+    from visual_audit import progress
+    counts = visual["coverage"]["measurements"]
+    require(type(counts["checked"]) is int and type(counts["known"]) is int and
+            0 <= counts["checked"] <= counts["known"] and
+            (counts["total"] is None or type(counts["total"]) is int and counts["total"] == counts["known"]),
+            "Check the measured coverage before review.")
+    path = checked_file(root, report["artifacts"]["visualExamples"])
+    require(path.name == "IMPLEMENTATION-VISUAL.html", "Restore the implementation comparison.")
+    differences = sum(m["status"] == "difference" for item in visual["results"] for m in item["measures"])
+    lines = ["", progress(counts, phase=3), "",
+             f'Measurements checked · {counts["checked"]} · Still different · {differences}',
+             "", f"[Compare full pages and close-ups before and after the changes]({image_link(path)})"]
+    if not visual["complete"] or counts["total"] is None:
+        lines.extend(["", "Some views or details remain unverified. The comparison lists the limits."])
+    return lines, bool(differences or not visual["complete"] or counts["total"] is None)
+
+
 def summary(root, state, blockers):
     report = state["final"]
     simple = state.get("plainReview") or workflow.version(state) == workflow.CURRENT
@@ -178,6 +200,8 @@ def summary(root, state, blockers):
         changed += " I haven’t shared these changes with customers."
     lines = [f"## {heading}", "", changed, "Your earlier decisions and exceptions still apply.", ""]
     counts = report.get("coverage", {})
+    visual = counts.get("implementationVisual") if workflow.version(state) == workflow.CURRENT else None
+    visual_blocked = visual is not None and not visual["ready"]
     if counts.get("evidenceMode") == "fictional":
         lines.extend(["These examples use sample data only.", ""])
     tests = counts.get("tests", {})
@@ -187,13 +211,17 @@ def summary(root, state, blockers):
              ("Security checks", checks.get("security"))]
     lines.extend(["| Work | Result |","| --- | --- |"])
     for label,items in (("Corrections" if correction else "Approved changes",done),("Visual comparison",verified)):
-        icon = "✓" if len(items) == len(ids) else "○"
+        icon = "✓" if len(items) == len(ids) and not (label == "Visual comparison" and visual_blocked) else "○"
         result = ("Complete" if icon == "✓" else "Incomplete") if simple else f"{len(items)} of {len(ids)}"
         lines.append(f"| {label} | {icon} {result} |")
     lines.extend(f"| {label} | {'✓ Complete' if ok else '○ Incomplete'} |" for label,ok in table)
     object_gaps = False
     if "objectReview" in counts:
         detail, object_gaps = object_summary(counts["objectReview"])
+        lines.extend(detail)
+    visual_gaps = False
+    if visual is not None:
+        detail, visual_gaps = implementation_progress(root, report, visual)
         lines.extend(detail)
     visuals = comparisons(root,report,verified)
     if visuals:
@@ -213,8 +241,10 @@ def summary(root, state, blockers):
         for pair in pages:
             if pair["differences"]:
                 lines.append(plain(pair["differences"], "See the report for rendering or sample data differences.", 200))
-    if blockers:
+    if blockers or visual_blocked:
         gaps = []
+        if visual_blocked:
+            gaps.append("Some approved details differ or still need verification.")
         if object_gaps:
             gaps.append("Some page objects need a style check. Your kept styles and exceptions still apply.")
         if len(verified) != len(ids):
@@ -251,6 +281,8 @@ def summary(root, state, blockers):
             for k in ("blockedChecks","partialChecks","uninspectedChecks","unmappedConditions"))):
         concerns = "Some views were unavailable during the audit. This review covers only the approved changes."
     if simple:
+        if visual_gaps:
+            concerns = "Some differences or gaps remain. This review covers only the approved changes."
         concerns = concerns.replace("views were unavailable during the audit", "screens were unavailable in Phase 2")
         following = ("Your changes will stay private while they wait for an independent check. "
                      "This version can’t finish that check yet."
@@ -260,7 +292,11 @@ def summary(root, state, blockers):
                       "**Next** — Compare the corrections above." if correction else "**Next** — Compare the pictures above.",
                       following])
         reply = "I accept the Phase 3 result." if state.get("ownerFlow") or workflow.version(state) == workflow.CURRENT else ACCEPT
-        return "\n".join(lines) + prompt(reply), reply
+        body = "\n".join(lines) + prompt(reply)
+        if visual is not None:
+            body += ("\n\n**To request an adjustment instead**, replace the words in brackets."
+                     "\n\n~~~\nPlease adjust [item and page] to match the approved design. Keep my other choices.\n~~~")
+        return body, reply
     lines.extend(["", "**Concerns** — " + concerns,
                   "", "**Next** — Review these corrections." if correction else "**Next** — Review the local result.",
                   "After your approval, I will explain Phase 4. Your approval here keeps the changes local."])
