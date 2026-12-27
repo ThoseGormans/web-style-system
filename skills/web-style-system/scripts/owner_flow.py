@@ -95,6 +95,13 @@ def guide(state, view, displayed=False, plan=None):
             return action("record", "Record the local preparation outcome. Keep all changes private.")
         return action("record", "Record the actual outcome once. Never repeat delivery.")
     if step == "release-recorded":
+        if phase == 5:
+            if view.get("releaseNext") == "release-checks":
+                return action("release-checks", view["nextAction"])
+            if view.get("releaseNext") == "owner-review":
+                return action("wait", view["nextAction"], 1)
+            if view.get("releaseNext") == "customer-alert":
+                return action("hold", view["nextAction"])
         if not view.get("ready"):
             return action("hold", "Keep the recorded result. Never repeat delivery.")
         return owner(0)

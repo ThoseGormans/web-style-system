@@ -628,6 +628,7 @@ def status(path, *, navigation=False):
         return summary(state)
     frozen, issue, counts = True, None, None
     result = None
+    release_next = {}
     independent = None
     project_name = state.get("handoffContext", {}).get("project")
     try:
@@ -691,7 +692,8 @@ def status(path, *, navigation=False):
                         "Release report changed. Restore the recorded report.")
                 checked(not qa_blockers(package, state["approvals"]["2"]["ids"]),
                         "Required implementation checks are incomplete.")
-                result = phase4.outcome(root, state)
+                result = (phase4.outcome(root,state,next_step=release_next)
+                          if state["phase"] == 5 else phase4.outcome(root,state))
         cards = [state["shown"]] if state["shown"] else state.get("batch", {}).values()
         for card in cards:
             checked(file_hash(safe_local_path(root, card["visual"])) == card["imageSha256"] and
@@ -723,8 +725,12 @@ def status(path, *, navigation=False):
             f"Please inspect the evidence issue at Phase {state['phase']}, revision {state['revision']} "
             f"for {json.dumps(project_name or 'the current project')}. Identify the missing or changed records "
             "and recommend restoration. Read only. Preserve existing restrictions and leave approvals on hold.")
-    if state["step"] in ("deployment-question", "release-recorded") and phase3.accepted(state):
+    if workflow.version(state) == workflow.CURRENT:
+        if not issue and design.registered(root,state):
+            view["dashboard"] = design.available(root,state)
+    elif state["step"] in ("deployment-question", "release-recorded") and phase3.accepted(state):
         view["dashboard"] = design.available(project(state,path), state) if not issue else design.UNAVAILABLE.copy()
+    if state["step"] in ("deployment-question", "release-recorded") and phase3.accepted(state):
         view["protection"] = state.get("protection", dict(status="pending"))
     if state["step"] == workflow.CROSS_CHECK and not issue and independent is not None:
         from independent_review import summary as independent_summary, REPORT
@@ -751,6 +757,12 @@ def status(path, *, navigation=False):
         if not issue:
             final_results.present(root, design.checkpoint(state), view)
         view["nextAction"] = "No action required." if view["ready"] else "Respect the recorded outcome. Do not repeat delivery."
+        if state["phase"] == 5 and not issue and state["releaseReport"]["outcome"] == "delivered" and not view["ready"]:
+            action = release_next.get("action","release-checks")
+            view["releaseNext"] = action
+            view["nextAction"] = {"customer-alert":"Check the live customer site and keep further changes on hold.",
+                                  "owner-review":"Wait for the owner's visual and usability review.",
+                                  "release-checks":"Verify the remaining checks for this test copy."}[action]
     elif not issue and not state["operations"]:
         followup = continuation(state, view, project_name)
         if followup:
@@ -786,9 +798,10 @@ def next_step(path, state=None):
                    or state.get("releaseReport", {}).get("outcome") == "delivered")
         protection_status = state.get("protection", {}).get("status")
         pending = protection_status in ("review", "changed") or (
+            workflow.version(state) == workflow.CURRENT and protection_status == "ready") or (
             step == "deployment-question" and protection_status == "installed")
-        if step in ("deployment-question", "release-recorded") and (
-                state.get("instructionPreview") or (started and pending)):
+        if (step in ("deployment-question", "release-recorded") and not view.get("releaseNext")
+                and (state.get("instructionPreview") or (started and pending))):
             try:
                 plan = protection.preview(project(state, path), state)
                 if plan["status"] == "installed":
@@ -839,6 +852,12 @@ def steering(path, action, message):
             state["stopped"] = False
             record(state, {"type": "resume", "reply": message})
         store(path, state)
+    if workflow.version(state) == workflow.CURRENT:
+        try:
+            if design.registered(project(state,path),state):
+                return refresh_dashboard(path)
+        except (OSError,ValueError):
+            pass
     return summary(state) if state["stopped"] else status(path)
 
 
@@ -1471,7 +1490,10 @@ def deliver_once(path, state):
     with lock(path):
         checked(load(path) == state, "Checkpoint changed before delivery.")
         state["deliveredView"] = receipt
-        record(state, dict(type="owner-view",view=state["step"],digest=receipt))
+        shown = dict(type="owner-view",view=state["step"],digest=receipt)
+        if view.get("releaseNext") == "owner-review":
+            shown["ownerReviewScope"] = phase4.owner_review_scope(state,state["releaseReport"]["verification"])
+        record(state,shown)
         store(path,state)
     return body
 
@@ -1669,6 +1691,7 @@ def check_protection(state, root):
         receipt = state["releaseReport"]
         checked(file_hash(safe_local_path(root, receipt["path"], {".pdf"})) == receipt["sha256"],
                 "Restore the recorded result before updating instructions.")
+        phase4.verify_recorded_result(root,state)
 
 
 def instruction_review(path, *, reopen=False):
@@ -1683,7 +1706,7 @@ def instruction_review(path, *, reopen=False):
         active = state.get("instructionPreview") == plan["digest"]
         if plan["status"] == "installed" or (held and not active and not reopen):
             return dict(plan, ownerReply="", revision=state["revision"], settled=True)
-        body = protection.owner_view(plan)
+        body = protection.owner_view(plan,v12=workflow.version(state) == workflow.CURRENT)
         if not active:
             state["instructionPreview"] = plan["digest"]
             record(state, dict(type="instruction-preview", digest=plan["digest"]))
@@ -1799,8 +1822,11 @@ def process(state, event, root, path=None, observed=None):
         user_reply(state, event)
         return
     if action == "release-checks":
+        base = {"type","atRevision","verification"}
+        v12 = workflow.version(state) == workflow.CURRENT
+        consent = v12 and set(event) == base | {"reply","messageRef"}
         checked(step == "release-recorded" and not state["operations"]
-                and set(event) == {"type","atRevision","verification"}
+                and (set(event) == base or consent)
                 and state["releaseReport"]["outcome"] == "delivered",
                 "Only attach remaining checks for the original authorized result.")
         receipt = state["releaseReport"]
@@ -1808,10 +1834,25 @@ def process(state, event, root, path=None, observed=None):
                 and not review_report(state,root), "Restore the recorded result and required checks first.")
         checked(not phase4.outcome(root,state)[0], "The destination is already verified.")
         previous = phase4.observations(root,state) if "verification" in receipt else {}
-        if previous:
-            receipt.setdefault("previous", []).append(receipt["verification"])
+        earlier = receipt.get("verification")
         current = phase4.attach(root,state,event["verification"])
         checked(previous.keys() <= current.keys(), "Keep all earlier checks in the new record.")
+        if v12:
+            checked(previous.get("customerSite") != "changed" or current.get("customerSite") == "changed",
+                    "Keep the recorded customer-impact alert until it has been reviewed.")
+            if current.get("ownerReview") == "passed":
+                scope = phase4.owner_review_scope(state,earlier)
+                view = state.get("deliveredView")
+                checked(consent and phase4.owner_review_open(previous)
+                        and all(value in ("passed","unchanged") for value in current.values())
+                        and phase4.owner_review_shown(state,scope,view)
+                        and user_reply(state,event) == phase4.OWNER_REVIEW_REPLY,
+                        "Show the verified test copy and record the separate owner's visual and usability reply.")
+                event.update(reply=phase4.OWNER_REVIEW_REPLY,ownerReviewScope=scope,ownerReviewView=view)
+            else:
+                checked(not consent, "Use the separate owner reply with the observed owner review result.")
+        if previous:
+            receipt.setdefault("previous", []).append(earlier)
         return
     if action == "release-report":
         checked(step == "deployment-question" and not state["operations"],
@@ -1824,12 +1865,20 @@ def process(state, event, root, path=None, observed=None):
         checked(event.get("outcome") in ("delivered", "blocked", "simulated", "not authorized"),
                 "Record the observed release outcome.")
         checked(phase3.accepted(state) and not review_report(state,root), "Local acceptance is required before release.")
+        if workflow.version(state) == workflow.CURRENT:
+            allowed = {"type","atRevision","path","outcome"}
+            optional = {"verification","reply","messageRef"} if event["outcome"] == "delivered" else set()
+            checked(allowed <= event.keys() <= allowed | optional,
+                    "Use delivery observations only for an actual authorized delivery.")
         if event["outcome"] == "delivered":
             release_permission(state,event,root)
-        report = safe_local_path(root, text(event.get("path"), "release PDF"), {".pdf"})
+        report = phase4.release_file(root,state,text(event.get("path"), "release PDF"),".pdf")
         state["releaseReport"] = dict(path=event["path"], sha256=file_hash(report), outcome=event["outcome"])
         if "verification" in event:
-            phase4.attach(root,state,event["verification"])
+            checks = phase4.attach(root,state,event["verification"])
+            if workflow.version(state) == workflow.CURRENT:
+                checked(checks.get("ownerReview") != "passed",
+                        "Record the separate owner review after presenting the verified test copy.")
         state["step"] = "release-recorded"
         return
     if action == "checkpoint":
@@ -2226,20 +2275,27 @@ def apply(path, event):
     if command in ("stop", "quit", "pause") or halt_requested(str(event.get("reply", ""))):
         return steering(path, "stop", event.get("reply") or command)
     scan_private(event)
+    event = deepcopy(event)  # Record normalized replies and verified scope without changing caller input.
     state = load(path)
     revision = state["revision"]
     checked(type(event.get("atRevision")) is int and event["atRevision"] == revision,
             "Stale event. Read the current checkpoint before continuing.")
     phase, previous = state["phase"], state["step"]
+    v12 = workflow.version(state) == workflow.CURRENT
     root = project(state, path)
     observed = {}
     process(state, event, root, path, observed)
-    if (previous != state["step"] and state["step"] == "deployment-question" and phase3.accepted(state)
-            and command != "independent-complete"):
+    if (not v12 and previous != state["step"] and state["step"] == "deployment-question" and phase3.accepted(state)):
         state["protection"] = protection.offer(root, state)
         state["protectionOffer"] = deepcopy(state["protection"])
     record(state, event)
-    state["journal"][-1]["phase"] = phase
+    saved = state["journal"][-1]
+    saved["phase"] = phase
+    if v12 and command in ("release-report","release-checks"):
+        receipt = state["releaseReport"]
+        saved["event"]["verificationReceipt"] = deepcopy(receipt.get("verification"))
+        if command == "release-report":
+            saved["event"]["reportSha256"] = receipt["sha256"]
     results_tracking.advance(root, state, phase, previous, command, observed)
     with lock(path):
         current = load(path)
@@ -2248,43 +2304,63 @@ def apply(path, event):
         workflow.validate(state)
         if state["phase"] == 5 and command in ("independent-complete","start-phase5","release-report","release-checks","protect"):
             workflow.require_release(state,root=root)
+            if command in ("release-report","release-checks"):
+                if state["releaseReport"].get("verification"):
+                    phase4.observations(root,state)
+                else:
+                    phase4.verify_recorded_result(root,state)
+            if command in ("independent-complete","start-phase5") and "protection" not in state:
+                state["protection"] = protection.offer(root,state)
         if command == "protect":
             protection.decide(root, state, event, event["reply"])
         elif command == workflow.start_event(state) or (command == "release-report" and event["outcome"] == "delivered"
                                                        and not state.get(workflow.grant_key(state))):
             protection.install_clear(root, state)
         store(path, state)
-    if (command != "independent-complete" and state["step"] in ("deployment-question", "release-recorded") and
-            (previous != state["step"] or command in ("release-checks","protect",workflow.start_event(state)))):
-        view = refresh_dashboard(path)
-        requested = command == workflow.start_event(state) or (command == "release-report" and event["outcome"] == "delivered")
-        if (requested and state.get("protection", {}).get("status") in ("review","changed")
+    handoff = (state["step"] in ("deployment-question","release-recorded")
+               and (previous != state["step"] or command in ("release-checks","protect",workflow.start_event(state))))
+    if handoff or (v12 and design.registered(root,state)):
+        review = None
+        instruction_issue = None
+        requested = command == workflow.start_event(state) or (
+            not v12 and command == "release-report" and event["outcome"] == "delivered")
+        statuses = ("ready","review","changed") if v12 else ("review","changed")
+        if (requested and state.get("protection", {}).get("status") in statuses
                 and not state.get("instructionPreview")):
             try:
                 review = instruction_review(path)
-                if review["ownerReply"]:
-                    view.update(instructionReview=review, revision=review["revision"])
             except design.ERRORS:
                 # Never lose or repeat an authorized release when the rule review is unavailable.
-                view["instructionIssue"] = "Check current restrictions and project instructions before making changes."
+                instruction_issue = "Check current restrictions and project instructions before making changes."
+        view = refresh_dashboard(path)
+        if review and review["ownerReply"] and view["revision"] == review["revision"]:
+            view["instructionReview"] = review
+        if instruction_issue:
+            view["instructionIssue"] = instruction_issue
         return view
     return status(path)
 
 
 def refresh_dashboard(path):
     state = load(path)
-    workflow.require_release(state,root=project(state,path))
-    checked(not state["stopped"] and not state["operations"] and
-            state["step"] in ("deployment-question","release-recorded") and phase3.accepted(state),
-            "Use the accepted release review.")
+    root = project(state,path)
+    if workflow.version(state) == workflow.LEGACY:
+        workflow.require_release(state,root=root)
+        checked(not state["stopped"] and not state["operations"] and
+                state["step"] in ("deployment-question","release-recorded") and phase3.accepted(state),
+                "Use the accepted release review.")
     try:
-        design.refresh(path, state, project(state,path))
+        dashboard = design.refresh(path,state,root)
     except design.ERRORS:
         # A dashboard outage must never roll back a delivery or invite a second release.
         view = status(path)
         view["dashboard"] = design.UNAVAILABLE.copy()
         return view
-    return status(path)
+    view = status(path)
+    if workflow.version(state) == workflow.CURRENT:
+        checked(load(path) == state, "Checkpoint changed. Open the current dashboard.")
+        view["dashboard"] = dashboard
+    return view
 
 
 def active_approval(path, phase):

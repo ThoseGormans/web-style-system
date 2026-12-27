@@ -4,7 +4,7 @@
 
 **[Install the skill →](docs/INSTALLATION.md)** · [Watch the 60-second demo](docs/EXAMPLES.md#watch-the-process-in-60-seconds) · [Try it locally](#try-it-on-cedar-studio) · [☕ Send me a coffee or tea](#support-the-work)
 
-> **V12 development on `develop`.** New reviews retain your local approval and wait for a separate visual check before release. This check is still in development. Earlier reviews, the published instructions below and the Cedar Studio examples keep their four phases. [Five owner phases](skills/web-style-system/references/owner-flow.md) · [Six implementation phases](V12-PROGRESS.md)
+> **V12 on `develop`.** New reviews use a private five-phase dashboard, independent visual checks and a separate release decision. Earlier reviews, the published instructions below and the Cedar Studio examples keep their four phases. [Five owner phases](skills/web-style-system/references/owner-flow.md) · [Six implementation phases](V12-PROGRESS.md)
 
 ## See what you get
 

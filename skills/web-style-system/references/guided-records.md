@@ -143,12 +143,12 @@ After acceptance, read `next` and relay the pending-check message with `owner` o
 
 ## Release and Protect
 
-V12 reserves Phase 5 for this work. Only earlier four-phase checkpoints can use the following release events in this version.
+V12 enters Phase 5 after current independent evidence replays successfully. Its release request uses `start-phase5`. Earlier four-phase checkpoints use `start-phase4`. Independent completion alone grants no preparation, protection or delivery permission.
 
 Before Phase 3 acceptance, bind the [destination and required checks](release.md#private-verification-record) when known.
 After legacy Phase 3 acceptance, follow the separate [release procedure](release.md). Record the actual outcome with a project-relative PDF.
 Use [protection startup and instruction decisions](phase4-protection.md) before delivery.
-Record the matching `reply` and a unique `messageRef` in `start-phase4`. Use `protect` for separate instruction decisions.
+Record the matching `reply` and a unique `messageRef` in the startup event for this workflow. In V12, use `guided.py instructions STATE` to show the current proposal, then record a separate `protect` decision even when the proposed additions have no conflict. Keep the exact approved `reviewUrl` and required checks in the accepted release descriptor. Historical V12 packages without an exact destination can still use local preparation.
 Use the [grouped comparison](owner-flow.md#review-instruction-conflicts-once) only for open rules.
 An empty `ownerReply` means the instructions need no new decision.
 Use `instructions STATE --reopen` only if the owner explicitly asks to revisit a held choice.
@@ -172,7 +172,7 @@ Keep the original report and every earlier check ID. Use fresh files and the cur
 {"type":"release-checks","atRevision":26,"verification":"handoffs/v4/observations-2.json"}
 ```
 
-Read the new message once with `python scripts/guided.py owner STATE`. Include [Final results](final-results.md) in the same response for every outcome. Check links to both PDFs and the dashboard. Explain any missing output. Retry local reporting only. Keep the release handoff private unless requested.
+Read the new message once with `python scripts/guided.py owner STATE`. Include [Final results](final-results.md) in the same response for every outcome. Check links to both PDFs and the dashboard. When the V12 descriptor requires hands-on owner review, use the displayed test-copy request and its separate reply in `release-checks` before recording that check as passed. Explain any missing output. Retry local reporting only. Keep the release handoff private unless requested.
 The private status lists `ready` separately from local acceptance. A changed source, approval or receipt removes the ready message and link.
 The owner gets no continuation prompt when finished. Keep old handoff files intact.
 

@@ -2,7 +2,7 @@
 
 ## V12 on develop
 
-Follow [implementation progress](V12-PROGRESS.md) for the six development phases. [New reviews](skills/web-style-system/references/owner-flow.md) use five owner phases. Independent checking is still under development and release stays blocked for those reviews.
+Follow [implementation progress](V12-PROGRESS.md) for the six development phases. [New reviews](skills/web-style-system/references/owner-flow.md) use five owner phases and a [private dashboard](skills/web-style-system/references/owner-dashboard.md). Independent replay establishes eligibility for the separate owner release decision.
 
 ## Available on main
 

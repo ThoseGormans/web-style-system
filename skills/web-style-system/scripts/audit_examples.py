@@ -143,7 +143,7 @@ def _example(item, pixels, pages, styles, implementation, independent):
             f'<div class="row"><p class="muted">{text(context)}</p>{link}</div>{pair}{details}</article>')
 
 
-def render(report, images, *, implementation=False, independent=False) -> str:
+def render(report, images, *, implementation=False, independent=False, metadata=None) -> str:
     """Consume only checked report data and local PNG bytes. Never resolve paths or URLs."""
     scan_private(report)
 
@@ -186,6 +186,20 @@ def render(report, images, *, implementation=False, independent=False) -> str:
         phase, title = 4, "Independent visual check"
         intro = "Compare the approved design with the fresh check and earlier verification."
         scope = "Your earlier choices guide this check. Release requires a separate decision."
+    candidate = ""
+    if independent and metadata is not None:
+        scan_private(metadata)
+        banner = ('<p class="notice"><b>Fictional demonstration · Simulated - not deployed</b></p>'
+                  if metadata["fictional"] else "")
+        css, css_hash = asset("design_guide.css", styles + [
+            ".candidate{padding:var(--pad);overflow-wrap:anywhere}.candidate p{margin:0 0 8px}"
+        ])
+        candidate = (f'<section class="sheet candidate" aria-labelledby="reviewed-version">'
+                     f'<h2 id="reviewed-version">Reviewed version</h2>{banner}'
+                     f'<p><b>Approved scope</b><br>{text(metadata["approvedScope"])}</p>'
+                     f'<p><b>Candidate SHA-256</b><br>{text(metadata["candidate"])}</p>'
+                     f'<p><b>Source SHA-256</b><br>{text(metadata["source"])}</p>'
+                     f'<p>{text(metadata["disposition"])}</p></section>')
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'sha256-{js_hash}'; style-src 'sha256-{css_hash}'; form-action 'none'; base-uri 'none'">
@@ -196,7 +210,7 @@ def render(report, images, *, implementation=False, independent=False) -> str:
 <div class="scope"><strong>Private review</strong><p>{scope}</p></div></div></header>
 <nav aria-label="Audit sections"><div class="wrap"><a href="#summary">Coverage</a>
 <a href="#examples">Examples</a>{page_nav}</div></nav>
-<main class="wrap"><section><h2>Coverage</h2><div class="meters sheet">{meters}</div>
+<main class="wrap">{candidate}<section><h2>Coverage</h2><div class="meters sheet">{meters}</div>
 <p class="muted">Counts show what was checked. They include differences from the approved design.</p>{caveats}</section>
 <section id="examples"><h2>Examples</h2>{"".join(findings)}</section>{page_section}</main>
 <footer class="wrap"><a href="#summary">Back to coverage</a></footer>

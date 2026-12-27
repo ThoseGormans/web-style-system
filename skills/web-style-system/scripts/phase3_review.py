@@ -284,8 +284,9 @@ def summary(root, state, blockers):
         if visual_gaps:
             concerns = "Some differences or gaps remain. This review covers only the approved changes."
         concerns = concerns.replace("views were unavailable during the audit", "screens were unavailable in Phase 2")
-        following = ("Your changes will stay private while they wait for an independent check. "
-                     "This version can’t finish that check yet."
+        following = ("Your changes will stay private while they wait for an independent check."
+                     if workflow.version(state) == workflow.CURRENT and visual else
+                     "Your changes will stay private. The saved review needs current measured evidence for a separate check."
                      if workflow.version(state) == workflow.CURRENT else
                      "If you approve, I’ll explain how you can try the updates. I’ll ask before sharing them.")
         lines.extend(["", "**Concerns** — " + concerns, "",
@@ -307,8 +308,8 @@ def release_allowed(state, *, root=None):
     return workflow.release_ready(state, root=root) and _destination_allowed(state)
 
 
-def phase5_events(state, view, kind):
-    """Read decisions after the exact independent completion and displayed owner request."""
+def phase5_completion_revision(state):
+    """Locate the independent decision which opened this exact handoff."""
     completion = state["independentReview"]["completion"]
     require(all(isinstance(completion.get(k),str) and completion[k] for k in ("session","sha256")),
             "Restore the independent completion for this release decision.")
@@ -317,7 +318,14 @@ def phase5_events(state, view, kind):
                  and row["event"]["type"] == "independent-complete"
                  and all(row["event"].get(k) == completion[k] for k in ("session","sha256"))]
     require(len(completed) == 1, "Restore the independent completion for this release decision.")
-    shown = max((row["revision"] for row in journal if row["phase"] == 5 and row["revision"] > completed[0]
+    return completed[0]
+
+
+def phase5_events(state, view, kind):
+    """Read decisions after the exact independent completion and displayed owner request."""
+    completed = phase5_completion_revision(state)
+    journal = state["journal"]
+    shown = max((row["revision"] for row in journal if row["phase"] == 5 and row["revision"] > completed
                  and row["event"]["type"] == "owner-view" and row["event"].get("view") == "deployment-question"
                  and row["event"].get("digest") == view), default=None)
     return [row["event"] for row in journal if row["phase"] == 5 and shown is not None and row["revision"] > shown
@@ -346,6 +354,15 @@ def _destination_allowed(state):
     desc = report["descriptor"]
     env = desc["environment"]
     context = state.get("handoffContext", {})
+    if workflow.version(state) == workflow.CURRENT:
+        # A descriptive environment label cannot name the authorized testing address.
+        from phase4_review import validate_plan
+        try:
+            validate_plan(desc)
+        except ValueError:
+            return False
+        if not desc.get("reviewUrl"):
+            return False
     # Ask for preparation only if the destination or scope cannot safely be identified.
     return bool(accepted(state) and report["coverage"].get("evidenceMode") != "fictional"
                 and not context.get("auditOnly") and not state.get("discovery",{}).get("auditOnly")

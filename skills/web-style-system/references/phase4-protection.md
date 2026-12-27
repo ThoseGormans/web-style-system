@@ -1,8 +1,8 @@
 # Protect the approved design
 
-This procedure belongs to Release and Protect. Only earlier four-phase reviews may use the Phase 4 startup events below. [V12](v12-foundation.md) reserves protection for Phase 5, which remains blocked until independent cross-validation is available and passes. Existing automatic checks continue under their saved permissions and opt-outs.
+This procedure belongs to Release and Protect. [V12](v12-foundation.md) opens Phase 5 after the current independent result passes. Use `start-phase5` for the exact preparation or delivery request. Show `guided.py instructions STATE` and record a separate `protect` decision before changing instructions, including additions with no conflicts. An owner decline or deferral leaves the applicable files unchanged. Earlier four-phase reviews use the Phase 4 startup and bundled no-conflict choice below. Existing automatic checks continue under their saved permissions and opt-outs.
 
-Give the owner a private dashboard at the release handoff. Keep application navigation unchanged.
+Give the owner the [private dashboard](owner-dashboard.md). V12 can open it before release. Keep application navigation unchanged.
 Apply this process to new and updated pages, components, forms, dialogs, reports, PDFs, emails and templates.
 Keep [delivery](release.md), project instructions and permission to change source files separate.
 
@@ -20,7 +20,7 @@ Show separate counts for objects, buttons, open items, kept choices and exceptio
 1. Read current instructions and the approved rules, exceptions, stylesheet and actual application style entry point.
 2. Check the [guided record](guided-records.md#phase-4-result). Resume its current step. Never repeat delivery.
 3. Present the verified dashboard link in the handoff. Keep the release result separate.
-4. Record the exact owner reply to the displayed request using `start-phase4` before doing any authorized work.
+4. Record the exact owner reply using `start-phase5` for V12 or `start-phase4` for a legacy review before doing any authorized work.
 5. Show any `instructionReview.ownerReply` once. Collect the owner's decisions together.
 6. Record one `protect` event for the displayed revision and digest.
 7. Verify the saved text, unchanged passages and instruction counts. Explain any pending rules.
@@ -34,8 +34,8 @@ python -B scripts/guided.py status STATE.json
 python -B scripts/guided.py event STATE.json owner-start.json
 ```
 
-With no conflicting rules, the protection request names the instruction update explicitly.
-The helper adds [one managed section](../templates/DESIGN-PROTECTION.md) after the owner's matching approval.
+In V12, the separate instruction request names the update even when there are no conflicts. In a legacy handoff the request can include a no-conflict addition explicitly.
+The helper adds [one managed section](../templates/DESIGN-PROTECTION.md) after the applicable matching approval.
 Existing invitations keep their original meaning. A prior permission that omitted instructions cannot authorize installation.
 Local preparation never permits delivery. A ready message still requires the [destination checks](release.md#private-verification-record).
 

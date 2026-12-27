@@ -134,7 +134,9 @@ Wait for explicit local acceptance. Preserve any valid acceptance for the same w
 
 **V12 Phase 4 requires [independent cross-validation](references/independent-cross-validation.md).** Use a separate reviewer with the frozen approved scope and no original results. Seal fresh discovery, actual captures and measurements before reconciling. Hold any unresolved coverage, discrepancy or provenance gap. Replay the evidence before the separate release decision.
 
-**Release and Protect is Phase 5 in V12 and Phase 4 in earlier reviews.** Only when the checkpoint permits this step, follow [ongoing design protection](references/phase4-protection.md). Open the verified private dashboard at the accepted handoff.
+**Release and Protect is Phase 5 in V12 and Phase 4 in earlier reviews.** Follow [ongoing design protection](references/phase4-protection.md) after the eligible handoff. Present each separate decision for preparation, delivery or instruction changes as applicable.
+
+**Use the [private dashboard](references/owner-dashboard.md)** during any V12 phase. Show the actual next step, measured coverage, gaps and separate release permission. Refresh the snapshot against the saved review after a pause, correction or changed receipt. Keep the independent, implementation and approved comparisons together in the illustrated report.
 Follow the guided startup steps. Show existing style rules alongside proposed replacements. Record the owner's choices before changing any rule.
 With permission, install the managed section in applicable project instructions. Respect opt-outs and keep unrelated instructions.
 For every new or changed page, component, report, PDF, email or template, reuse approved shared styles and check affected outputs.

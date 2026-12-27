@@ -2,7 +2,7 @@
 
 [Owner workflow](#owner-outputs) · [V12 implementation progress](V12-PROGRESS.md) · [Shared skill instructions](skills/web-style-system/SKILL.md)
 
-New V12 reviews require [independent cross-validation](skills/web-style-system/references/independent-cross-validation.md) before release and protection. Earlier reviews keep their original four phases. Use the saved version in every assistant. Preserve decisions, evidence, permissions and opt-outs across recovery.
+New V12 reviews use the [five-phase private dashboard](skills/web-style-system/references/owner-dashboard.md) and require [independent cross-validation](skills/web-style-system/references/independent-cross-validation.md) before release and protection. Earlier reviews keep their original four phases. Use the saved version in every assistant. Preserve decisions, evidence, permissions and opt-outs across recovery.
 
 ## How earlier requirements fit together
 

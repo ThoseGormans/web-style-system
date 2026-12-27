@@ -1,18 +1,32 @@
 """Owner presentation for checked, candidate-bound independent evidence."""
 from hashlib import sha256
 from io import BytesIO
+import re
 
 import audit_capture
 import audit_examples
 from design_guide import _image, _png
 from phase3_review import image_link, prompt
 from verify_state import require
+from verify_metrics import safe
 from visual_audit import APPROVED, CHECKED, progress
 from visual_standards import _display, owner_measure
 
 
 REPORT = "INDEPENDENT-VISUAL.html"
 ADJUST = "Please review what is missing and show me any changes that need my approval."
+DISPOSITION = {
+    "local": "Local visual review. Release is a separate decision.",
+    "simulated": "Simulated - not deployed.",
+    "blocked": "Delivery was blocked.",
+    "not authorized": "No delivery was authorized.",
+    "verified": "The approved test destination passed the required checks.",
+    "pending": "Some delivery checks are still open.",
+    "alert": "An unexpected live change is under review.",
+    "unverified": "Delivery could not be confirmed.",
+    "prepared": "Local release preparation.",
+    "authorized": "Delivery permission recorded. Delivery checks still apply.",
+}
 
 
 def summary(review, *, report_path=None):
@@ -77,8 +91,26 @@ def _same_context(first, second):
     return bool(first and first == second)
 
 
-def render(root, style_seed, original, report, *, folder=None):
-    """Render a private comparison after reconciliation, using only actual receipt pixels."""
+def identity(original, report, candidate, source_sha256, approved_scope, disposition, fictional):
+    """Keep identity and delivery disposition identical across the two report formats."""
+    require(isinstance(candidate, str) and re.fullmatch(r"[a-f0-9]{64}", candidate)
+            and report.get("candidate") == candidate and isinstance(source_sha256, str)
+            and re.fullmatch(r"[a-f0-9]{64}", source_sha256)
+            and original.get("sourceSha256") == source_sha256 == report.get("sourceSha256"),
+            "Use the exact candidate and source for these comparisons.")
+    require(isinstance(disposition, str) and disposition in DISPOSITION and type(fictional) is bool
+            and (disposition not in ("authorized", "verified") or
+                 (report.get("ready") is True and not fictional)),
+            "Use the checked delivery outcome.")
+    require(isinstance(approved_scope, str) and approved_scope.strip() and len(approved_scope) <= 2000,
+            "Use the recorded owner scope.")
+    return safe(dict(candidate=candidate, source=source_sha256, approvedScope=approved_scope,
+                     disposition=DISPOSITION[disposition],
+                     fictional=fictional or disposition == "simulated"))
+
+
+def comparisons(root, style_seed, original, report, *, folder=None):
+    """Project exact matching context and checked image receipts for both owner formats."""
     folder = root if folder is None else folder
     images, groups = {}, {}
     pages = {page["id"]: page for page in style_seed.get("approvedPages", [])}
@@ -109,6 +141,7 @@ def render(root, style_seed, original, report, *, folder=None):
         if fresh.get("status") == "measured":
             context = fresh["context"]
             example.update(actual=image(folder, fresh["image"], fresh["imageSha256"]), actualBox=row["box"])
+            example["renderConditions"] = render_conditions(context)
             if (old.get("status") == "measured" and earlier.get("checkId") == cid
                     and earlier.get("selector") == row.get("selector")
                     and _same_context(context, old["context"])):
@@ -128,5 +161,24 @@ def render(root, style_seed, original, report, *, folder=None):
         group["recommendation"] = " · ".join(f"{status} ({statuses.count(status)})"
                                              for status in dict.fromkeys(statuses))
     limits = list(dict.fromkeys([*report["blockers"], *report["limits"]]))
-    return audit_examples.render(dict(coverage=report["coverage"], limits=limits,
-                                      groups=list(groups.values())), images, independent=True)
+    return dict(coverage=report["coverage"], limits=limits, groups=list(groups.values())), images
+
+
+def render_conditions(context):
+    """Use the renderer and frame, without outputting fixture paths or account details."""
+    renderer = context.get("renderer") or context.get("engine")
+    viewport, scroll = context.get("viewport", {}), context.get("scroll", {})
+    if scroll and viewport and renderer:
+        return (f"{renderer} · {viewport['width']} × {viewport['height']} "
+                f"· Scroll ({scroll['x']}, {scroll['y']})")
+    return None
+
+
+def render(root, style_seed, original, report, *, folder=None, candidate=None, source_sha256=None,
+           approved_scope=None, disposition="local", fictional=False):
+    """Render an offline comparison. Published copies also identify the checked candidate."""
+    metadata = None
+    if candidate is not None or source_sha256 is not None or approved_scope is not None or fictional or disposition != "local":
+        metadata = identity(original, report, candidate, source_sha256, approved_scope, disposition, fictional)
+    comparison, images = comparisons(root, style_seed, original, report, folder=folder)
+    return audit_examples.render(comparison, images, independent=True, metadata=metadata)

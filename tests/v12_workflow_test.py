@@ -136,9 +136,11 @@ class WorkflowTests(unittest.TestCase):
         for outcome in ("delivered", "simulated", "not authorized", "blocked"):
             with self.assertRaises(ValueError):
                 f.apply("release-report", path="ready/brief.pdf", outcome=outcome)
-        for command in (guided.refresh_dashboard, guided.instruction_review):
-            with self.assertRaises(ValueError):
-                command(f.path)
+        with self.assertRaises(ValueError):
+            guided.instruction_review(f.path)
+        dashboard = guided.refresh_dashboard(f.path)
+        self.assertEqual(dashboard["step"],workflow.CROSS_CHECK)
+        self.assertFalse(dashboard["qa"]["eligible"])
         self.assertFalse(guided.phase3.release_allowed(state))
         self.assertFalse(guided.protection.allowed(f.root, state))
         with self.assertRaises(ValueError):

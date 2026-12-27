@@ -1,6 +1,6 @@
 # One review from start to finish
 
-The [saved workflow](v12-foundation.md) determines the next step. Earlier reviews keep their original four phases, including release and protection in Phase 4. New V12 reviews follow the table below. Independent checking is still under development, so new reviews stay in Phase 4 after local acceptance.
+The [saved workflow](v12-foundation.md) determines the next step. Earlier reviews keep their original four phases, including release and protection in Phase 4. New V12 reviews follow the five phases below. Their [private dashboard](owner-dashboard.md) shows the current step and verified evidence.
 
 An owner can say “Check my application against its approved styles.”
 Start with the owner's agreed scope.
@@ -12,7 +12,7 @@ Keep earlier decisions, exceptions, opt-outs and limits.
 | 2 · Audit Application | 1 summary of differences and limits | Finish the available checks. Ask about local changes only when eligible. |
 | 3 · Implement and Verify | Approved previews beside the actual working pages, with test results | Apply the agreed fixes, compare each page, correct differences and retest. Get local acceptance. |
 | 4 · Independent Cross-Validation | Local changes are saved and awaiting a separate visual check. | Explain the hold once. Preserve acceptance. Do not request release. |
-| 5 · Release and Protect | Proposed instruction changes, the private dashboard and [Final results](final-results.md) | Preserve exceptions. Ask separately about delivery. Include both PDFs and the dashboard automatically, even for a blocked or local outcome. |
+| 5 · Release and Protect | Proposed instruction changes, the private dashboard and [Final results](final-results.md) | Preserve exceptions. Ask separately about delivery and instruction changes. Include available PDFs and the dashboard automatically, even for a blocked or local outcome. |
 
 A request for help needs only an explanation.
 An audit-only request keeps the application unchanged. Approving the design alone saves it for later. Start Phase 2 only when the owner asks. For individual review, show [100 decisions and 25 page comparisons per set](phase1-bulk.md) by default. Remember changes to either size.

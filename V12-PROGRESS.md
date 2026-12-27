@@ -1,6 +1,6 @@
 # V12 · Independent Visual Validation
 
-**Development progress** · `████████████████░░░░` 5/6 · 83.3% by phase count on `develop`. Phases differ in size. No release has been published.
+**Development progress** · `████████████████████` 6/6 · 100% by phase count on `develop`. Phases differ in size. This is a development check-in.
 
 **Where an owner stops today** · A V12 review enters owner Phase 5 only with current independent evidence for the accepted candidate. Release and instruction changes require their applicable separate decisions. Earlier four-phase reviews follow their original terms.
 
@@ -15,21 +15,50 @@ Update each row with its actual checks, findings and remaining work before movin
 | 3. Enhanced discovery and auditing | `████████████████████` 10/10 · 100% | 1–2, approved standards and authorized snapshots | Reconcile discovery, individual occurrences, shared styles, measured relationships and condition evidence. Keep unknowns visible and edits separate. | Implemented. See the browser comparisons, interruption tests, scoped decisions and remaining limits below. |
 | 4. Implementation verification and correction | `████████████████████` 10/10 · 100% | 1–3, selected changes | Verify approved versus implemented objects and affected consumers. Preserve scope during correction and retest. | Implemented. See evidence, scope limits, recovery and outstanding platform checks below. |
 | 5. Independent cross-validation | `████████████████████` 10/10 · 100% | 1–4, accepted local candidate | Verify independent provenance, matching scope, complete coverage and resolution of discrepancies. Permit only eligible handoffs. | Implemented. See independent browser evidence, replay and gate tests below. |
-| 6. Dashboard, reporting, documentation and release | `░░░░░░░░░░░░░░░░░░░░` Pending · 0% | 1–5 and separate release authority | Integrate the owner experience, reports, history and protected release process. Respect existing project policies. | Unstarted. Test accessibility, responsive views, historical comparisons, reporting and authorized release controls. |
+| 6. Dashboard, reporting, documentation and release | `████████████████████` 6/6 · 100% | 1–5 and separate release authority | Integrate the owner experience, reports, history and protected release process. Respect existing project policies. | Implemented. See the visual, release, recovery and packaging checks below. |
 
 ## Five phases for application owners
 
-These are the **owner** phases. No application review was started for this work. The bars below illustrate the state after a local acceptance in a synthetic V12 test. They count workflow milestones. They do not indicate how many objects were inspected.
+These are the **owner** phases. The bars illustrate a synthetic review after independent completion and before the separate release decision. They count workflow milestones. Coverage appears separately in the dashboard.
 
 | Owner phase | Example progress | Meaning |
 | --- | --- | --- |
 | 1. Define Visual Standards | `[██████████]` | Selected standards approved |
 | 2. Audit Application | `[██████████]` | Selected local plan approved |
 | 3. Implement and Verify | `[██████████]` | Local result accepted |
-| 4. Independent Cross-Validation | `[░░░░░░░░░░]` | Separate check pending |
-| 5. Release and Protect | `[░░░░░░░░░░]` | Locked |
+| 4. Independent Cross-Validation | `[██████████]` | Independent result replayed for this candidate |
+| 5. Release and Protect | `[░░░░░░░░░░]` | Waiting for a separate owner decision |
 
 For the actual bars use [guided progress](skills/web-style-system/references/v12-foundation.md#owner-milestones). Use the [owner handoff](skills/web-style-system/references/owner-flow.md) and [explicit, reversible migration](skills/web-style-system/references/v12-foundation.md#reversible-migration). Existing reviews stay on their original version by default.
+
+## Implementation 6 · Dashboard, reporting, documentation and release
+
+Started from `77a31c0c9d0db7c23b8aaaf6a47dc4962bec36e3`. The [private dashboard](skills/web-style-system/references/owner-dashboard.md) supports all five owner phases, with milestones, measured coverage, unknown totals, retained choices, current outcome and copyable next requests. The dashboard presents a dated offline snapshot. Refreshing against the saved checkpoint validates the evidence and report links again.
+
+- V12 HTML and PDF comparisons identify the candidate, source and approved scope. They preserve the approved reference, implementation and independent observation with matched full views and close-ups. Prior reports stay readable. Missing or stale captures keep results open. Missing exports can be regenerated from the same sealed evidence.
+- Release, local preparation and instruction changes have distinct decisions. New V12 result records seal the release PDF and destination checks in the journal. Delivery requires an exact authorized test address. A required hands-on owner check stays open until the owner answers the displayed test-copy request. Releases, simulations, blocks and preparation remain distinct in reports. Earlier four-phase reviews keep their original path.
+- Updated workflow, protection and recovery guides, installer requirements, onboarding prompts and templates. The package was exercised with disposable installation fixtures. No application deployment, release publication, GitHub Actions initiation or target-project installation was performed.
+
+### Implementation 6 validation · December 27, 2026
+
+- Python discovered 1,372 distinct tests and 1,368 passed after stable reruns. This includes 17 new Python tests. Node passed all 241 tests, including four new dashboard tests. Full-run failures from changing code fingerprints and the old expectation that a pending V12 dashboard must stay closed passed in focused final reruns. All 304 Python sources parsed, the changed installer and dashboard scripts passed syntax checks and the changed-document file links resolved.
+- Windows denied symbolic-link setup in `verify_state_test.py:203` and `verify_review_test.py:288` (WinError 1314). The PDF link case in `style_standard_pdf_test.py:141` also skipped. The dedicated Chromium 151 driver case in `preference_compatibility_test.py:68` skipped. Local hard-link, traversal, receipt replacement and offline Chrome checks passed.
+- Offline Chrome 159 compared eight historical dashboard captures at four widths and two scroll positions. All matched. Eight historical comparison HTML captures also matched. Checked the V12 mobile and desktop layout, keyboard disclosure, zoom, focus return and copy fallback.
+- The original overview and detailed PDF bytes matched the baseline, and all five historical detailed PDF page rasters matched. The new synthetic PDF showed a 10 CSS px gap against an approved 16 CSS px. A fresh corrected capture under the same 480 × 640 Chrome conditions matched the 16 CSS px reference. The report labels the fixture as a simulation.
+- The release fixture exercised a valid separate decision, wrong destination refusal, a simulation and local preparation, protection decline/deferral, journal replay, supplemental destination checks and the actual owner reply. The dashboard fixture exercised pause and refresh, stale captures, simultaneous drift in a comparison and its receipt, and recovery of a missing illustration.
+- The document dependency checker verified ten exact hashed pins and five direct requirements. npm reported zero advisories across the 389 optional video dependencies. Public PyPI metadata confirmed the two existing optional advisories below. Local CodeQL, Gitleaks, ClamAV and pip-audit were unavailable. The limited source and Git-history credential-pattern screen found only the deliberate rejection fixture in `tests/pack.test.mjs`. No hosted security scan, live customer deployment, physical device or screen reader was tested.
+
+### Implementation 6 findings review
+
+| Severity | Issue and impact | Disposition |
+| --- | --- | --- |
+| High | An initial or supplemental V12 destination receipt could credit hands-on owner review without the separate owner reply. | Fixed in `guided.py` and `phase4_review.py`. The initial pass is refused. A later pass replays the exact displayed request, unique reply reference and current destination evidence. Independently rechecked. |
+| High | Release and protection needed separate, exact V12 decisions and a durable record of destination evidence. | Fixed in the handoff, protection and release helpers. Tests cover accepted and rejected decisions, receipt substitution and archived supplemental checks. |
+| Moderate | A stale owner view could inherit an earlier release-success projection. | Fixed in `owner_results.py` and `verify_phase4.py`. The stale view shows open checks and withholds release links. Tests passed. |
+| Moderate | Changing both a visual file and its local receipt could keep its link visible. | Fixed in `final_results.py`. Reproduce the export from sealed evidence before linking. Tested with a replaced file and matching false receipt. |
+| High upstream | Optional pypdf 7.1.1 advisory. | Open maintenance. Validate a patched version at or above 7.2.0 in the locked document environment. |
+| Moderate upstream | Optional Pillow 13.0.0 ImageMath advisory. | Open maintenance. The changed path does not use ImageMath. |
+| Mixed upstream | GitHub default-branch alerts previously reported two high and two moderate. | Open maintenance. Individual alert details and overlap with the verified PyPI advisories remain unconfirmed. |
 
 ## Implementation 5 · Independent cross-validation
 
@@ -195,4 +224,4 @@ Starting point • `325d5db` on `ThoseGormans/web-style-system`. Reviewed the tr
 | Medium | New copy migration could reconstruct missing baselines, repeat a displayed choice or restart after a lost copy. | Fixed. Only actual approvals capture a baseline. Preserve prior display identity, reserve the destination, write a private exclusive copy and keep the source unchanged. Recovery and migration regressions pass. |
 | Low | Legacy recovery phase label and new read-only guidance could disagree with the eligible next action. | Fixed. Use the verified step and retain read-only instructions. |
 
-The independent checker, automatic discovery of every visual relationship and the finished five-phase dashboard remain future work. None of the checks above authorizes release.
+This historical checkpoint predates the independent checker and five-phase dashboard described above. Every project release still needs its applicable separate authorization.

@@ -70,6 +70,8 @@ const managed=[
   'scripts/implementation_cycle.py','scripts/implementation_visual.py','scripts/implementation_scope.py',
   'scripts/implementation_examples.py','references/implementation-visual.md',
   'scripts/independent_cycle.py','scripts/independent_measure.py','scripts/independent_review.py',
+  'scripts/owner_results.py',
+  'references/owner-dashboard.md',
   'references/independent-cross-validation.md',
   'scripts/owner_flow.py','references/owner-flow.md','scripts/verify_protection.py','scripts/verify_capture.py',
   'scripts/phase2_review.py','scripts/phase3_review.py','scripts/phase4_review.py','scripts/verify_reports.py',

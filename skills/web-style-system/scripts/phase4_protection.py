@@ -50,6 +50,9 @@ def preview(root, state):
     protected = {name.casefold() for name in source["files"]}
     for package in [state["final"], *(x["bundle"] for x in state["approvals"].values())]:
         protected.update(a["path"].casefold() for a in package["artifacts"].values())
+    if workflow.version(state) == workflow.CURRENT:
+        for batch in state["independentReview"].get("batches", []):
+            protected.update(name.casefold() for name in batch["files"])
     require(all(f["file"].casefold() not in protected for f in plan["files"]),
             "An instruction file is part of the tested version. Review and retest it separately.")
     return plan
@@ -69,18 +72,12 @@ def offer(root, state):
 
 def install_clear(root, state):
     """Only a fresh, explicit handoff with zero proposed replacements can install here."""
+    if workflow.version(state) == workflow.CURRENT:
+        return  # V12 has a separate instruction decision even when there are no conflicts.
     original = state.get("protectionOffer", {})
     if not state.get("plainReview") or original.get("status") != "ready" or state.get("protection") != original:
         return
     try:
-        if workflow.version(state) == workflow.CURRENT:
-            from guided import delivery_id
-            from phase3_review import handoff, verify_permission
-            if state["step"] != "deployment-question":
-                return
-            body, request = handoff(state, root=root)
-            verify_permission(state, delivery_id(state,body), request,
-                              preparation=bool(state.get(workflow.preparation_key(state))))
         current = offer(root, state)
         if current == original:
             result = inspect(root, state, "install", reviewed=original["digest"], consent=True, decisions={})
@@ -109,7 +106,7 @@ def public_status(root, state):
     return dict(status=label if label in ("pending", "restricted", "changed") else "unknown")
 
 
-def owner_view(plan):
+def owner_view(plan, *, v12=False):
     rules = plan["rules"]
     lines = ["**Web Style System · Project instructions**",
              "These instructions protect new and updated pages, reports, PDFs and emails.",
@@ -151,6 +148,10 @@ def owner_view(plan):
     else:
         lines.append("Add the design instructions to the listed files? Reply **Yes** to approve.")
     lines.append("Reply **No** to leave all files unchanged or **Decide later** to defer. This grants no release permission.")
+    if v12:
+        from phase3_review import prompt
+        reply = "Yes" if all(rule["replaceable"] for rule in rules) else "No"
+        return "\n\n".join(lines) + prompt(reply)
     return "\n\n".join(lines)
 
 
@@ -158,6 +159,16 @@ def decide(root, state, event, reply):
     plan = preview(root, state)
     require(event["reviewed"] == state.get("instructionPreview") == plan["digest"],
             "Show the current instructions before recording this choice.")
+    if workflow.version(state) == workflow.CURRENT:
+        from phase3_review import phase5_completion_revision
+        completion = phase5_completion_revision(state)
+        journal = state["journal"]
+        latest = journal[-1]
+        seen = [row for row in journal[:-1] if row["phase"] == 5 and row["revision"] > completion
+                and row["event"]["type"] in ("instruction-preview","protect")]
+        require(latest["phase"] == 5 and latest["event"] == event and seen
+                and seen[-1]["event"] == dict(type="instruction-preview",digest=plan["digest"]),
+                "Use a separate owner reply for the current instruction preview.")
     choices = event["decisions"]
     rules = plan["rules"]
     require(isinstance(choices, dict) and choices.keys() == {r["id"] for r in rules},

@@ -1,6 +1,6 @@
 Use the web-style-system skill for Release and Protect under this project's current release rules.
 
-Check the [saved workflow](../references/v12-foundation.md) first. Earlier four-phase reviews use Phase 4. V12 requires independent cross-validation before Phase 5. This version keeps V12 reviews on hold. Keep this draft private. Do not run the steps below, ask for release permission or use a legacy handoff while the check is pending.
+Check the [saved workflow](../references/v12-foundation.md) first. Earlier four-phase reviews use Phase 4. V12 requires independent cross-validation before Phase 5. Keep this draft private and wait for the current independent review to pass before using the release request.
 
 Load the complete skill using the current assistant's supported invocation or explicit file access. Follow its [assistant compatibility guidance](../references/assistant-compatibility.md), including the capability check and portable handoff rules.
 
@@ -21,7 +21,7 @@ Finish with [Final results](../references/final-results.md). Record the outcome 
 - Required local/release checks and owner decisions: <CHECKS_AND_ACCEPTANCE>
 - Release output/artifact location: <REVIEWED_RELEASE_FOLDER>
 
-Phase 3 prepares a draft for later use. Follow only the owner's actual release permission. Read the project instructions, release guidance, implementation evidence and acceptance record. For preparation only, document the proposed work and report **Not deployed**. Deliver only with separate explicit permission for this version, destination and scope. A Git-only publication request cannot authorize hosting. Respect any project requirement for fresh permission on each release.
+Phase 3 prepares a draft for later use. For V12, replay the independent record for the accepted candidate before the Phase 5 request. Follow the owner's actual release permission. Read the project instructions, release guidance, implementation evidence and acceptance record. For preparation only, document the proposed work and report **Not deployed**. Deliver only with separate explicit permission for this version, destination and scope. Obtain a separate decision for instruction changes. A Git-only publication request cannot authorize hosting. Respect any project requirement for fresh permission on each release.
 
 For an explicitly authorized release, preserve all queued work, apply the project's complete-work/exclusion policy, confirm repository/branch/destination and use only its permitted delivery mechanism. Keep secrets, private captures/session material and machine-specific files out. New branches, Actions, merges, production or environment/access changes need their own authorization where required. Prevent unintended deployment side effects and do not create an extra hosted verification deployment when local testing is required.
 

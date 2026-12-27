@@ -21,7 +21,9 @@ class IndependentRelease(unittest.TestCase):
         self.addCleanup(fixture.doCleanups)
         self.root = fixture.root
         fixture.to_implementation()
-        fixture.apply("finish", bundle=fixture.report("reviewed"))
+        descriptor = fixture.report("reviewed")
+        descriptor.update(reviewUrl="https://test.example.org/design",requiredReviewChecks=[])
+        fixture.apply("finish", bundle=descriptor)
         fixture.accept_review()
         self.legacy = fixture.state()
         self.pending = deepcopy(self.legacy)

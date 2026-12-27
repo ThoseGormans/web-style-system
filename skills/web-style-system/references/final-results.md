@@ -53,7 +53,7 @@ Use `guided.py objects CHECKPOINT` privately to inspect the current individual r
 
 ## 4. Preserve the independent check in V12
 
-Keep the accepted evidence and outstanding gaps for [Independent Cross-Validation](workflow.md#independent-cross-validation). V12 reviews remain here. Existing four-phase reviews proceed directly from local acceptance to their original release step.
+Keep the accepted evidence and outstanding gaps for [Independent Cross-Validation](workflow.md#independent-cross-validation). Use the [private dashboard](owner-dashboard.md) to show independent coverage and the illustrated comparison when available. Existing four-phase reviews proceed directly from local acceptance to their original release step.
 
 ## 5. Deliver the owner summary automatically at release
 
@@ -61,7 +61,7 @@ Record the separately authorized outcome using the [existing release procedure](
 
 Run the usual `guided.py owner CHECKPOINT` step once. Present the [owner message](../templates/FINAL-RESULTS.md) with working local links. Inspect both PDFs, check image pairs and labels, and open the dashboard on phone and desktop. A failed or missing check stays open. If generation fails, check the existing PDF runtime, private storage and receipts, then use `guided.py dashboard CHECKPOINT`. Retry only the local report. Never repeat delivery. With no guided runtime, produce the same owner outputs from authorized evidence or disclose missing capabilities.
 
-The private folder is `.local/web-style-system/v2/`. Keep dashboard.html and the final-results directory together. Each report has its own overview.pdf, report.pdf, summary.json and private evidence.json appendix. Preserve historical packages, including original screenshots. Refreshes do not create new observations. A changed receipt invalidates success. History is limited to other completed reviews of this project and the same real or fictional data mode.
+The private folder is `.local/web-style-system/v2/`. Keep dashboard.html and the final-results directory together. Each release result has its own overview.pdf, report.pdf, summary.json and private evidence.json appendix. V12 independent visuals add `comparison.html` and `visual-review.pdf` with a separate receipt. Preserve historical packages, including original screenshots. Refreshes do not create new observations. A changed receipt invalidates success. History is limited to other completed reviews of this project and the same real or fictional data mode.
 
 ## Counting and limits
 
