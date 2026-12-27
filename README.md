@@ -1,24 +1,50 @@
 # Web Style System
 
-**Fix shared styles once. Catch visual mistakes before release.** Web Style System helps Codex, Claude Code and other AI assistants turn your approved design into reusable styles and check how they actually look in a browser. Spend less time repeating the same fixes and more time choosing how your product should look. [Supported assistants](docs/AI-COMPATIBILITY.md)
+**Fix shared styles once. Catch visual mistakes before release.** Web Style System helps Codex, Claude Code and other assistants reuse your approved styles, check the rendered result and remember your decisions.
 
-**[Install the skill →](docs/INSTALLATION.md)** · [Watch the 60-second demo](docs/EXAMPLES.md#watch-the-process-in-60-seconds) · [Try it locally](#try-it-on-cedar-studio) · [☕ Send me a coffee or tea](#support-the-work)
+**[See the independent audit](#what-v12-adds)** · [Install the published skill](docs/INSTALLATION.md) · [Watch the 60-second demo](docs/EXAMPLES.md#watch-the-process-in-60-seconds)
 
-> **V12 preview on `develop`.** New reviews add a second, independent visual audit and a private dashboard that shows what passed, what is open and who acts next. The install link and Cedar Studio examples cover the published four-phase workflow. [Explore the five V12 phases](docs/README.md#the-five-v12-review-phases)
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/assets/v12-visual-review-mobile.webp">
+  <img src="docs/assets/v12-visual-review.webp" alt="Web Style System V12. The fictional Cedar Workshop dashboard shows all five owner phases, the next action and whether release is eligible or permitted.">
+</picture>
+
+**V12 preview on `develop`.** New reviews add Independent Cross-Validation as Phase 4, with a separate release decision in Phase 5. The published installer and downloadable Cedar Studio showcase follow the four-phase workflow. [V12 owner guide](docs/README.md#the-five-v12-review-phases)
 
 ## What V12 adds
 
-**A fresh pair of eyes before release.** In Phase 4, a separate reviewer opens the version you accepted locally, starts with your approved design, and captures new evidence before seeing the first review’s findings. That gives the reviewer a chance to catch a cramped mobile form, a missed page state or a shared style that looks different on one screen. [How the independent audit works](skills/web-style-system/references/independent-cross-validation.md)
+**A second review starts from your approved design.** A separate reviewer opens the version you accepted locally and records fresh browser evidence before reading the first review’s conclusions. That can uncover a cramped mobile layout or a page state the first reviewer missed. [Independent audit procedure](skills/web-style-system/references/independent-cross-validation.md)
 
-- **Fewer approval interruptions.** If the audit finds an issue already covered by your approval, your assistant repairs it and runs the affected checks again. You get a clear request when a fix needs a new decision or reaches beyond what you approved. You still review and accept a changed result before its new independent check.
-- **Less time hunting for differences.** Compare the approved design, implemented page and fresh independent capture under the same conditions. The private dashboard groups findings and shows which checks remain open, including screens or states that could not be checked.
-- **Less work to pick up where you left off.** Saved decisions, exceptions and valid evidence let you resume a review without starting over. Once the required independent checks pass, you decide separately whether to release.
+### See what the first check missed
 
-In a synthetic test, a form matched the approved 8 px label spacing on desktop. The independent reviewer checked the phone layout and found the same gap had shrunk to 3 px. Catching that before release gives you a chance to fix it in the current review instead of reopening the work later. [See the test evidence](V12-PROGRESS.md#implementation-5-validation--december-27-2026)
+<a href="docs/assets/v12-independent-audit.webp">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/assets/v12-independent-audit-mobile.webp">
+    <img src="docs/assets/v12-independent-audit.webp" alt="Open the full-size comparison. Synthetic Cedar Studio booking form: 16 pixels between buttons in the approved reference, 10 in the independent capture, and 16 after repair and recheck.">
+  </picture>
+</a>
+
+In this synthetic booking test, a simulated first check reported a match. The independent browser capture found **10 px** between the buttons where the approved design called for **16 px**. After the repair, the fresh capture matched the approved screenshot. All three views used the same 480 × 640 viewport, form state and scroll position. [Validation record](V12-PROGRESS.md#implementation-6-validation--december-27-2026)
+
+### Spend less time chasing fixes
+
+- **Fewer approval interruptions.** Your assistant fixes and rechecks issues you’ve already approved. It asks before a repair that needs a new decision or goes beyond the agreed scope. You accept a changed result before its fresh independent check.
+- **Fewer pages to open yourself.** Compare the approved design, implementation and independent evidence in one review. The private dashboard shows what passed, what is open and what to do next.
+- **Less work to pick up where you left off.** Saved decisions, exceptions and valid checks carry forward when you resume. Once the required independent checks pass, you decide separately whether to release.
+
+## What you get at each step
+
+1. **Define Visual Standards.** Choose how shared components should look and save your exceptions.
+2. **Audit Application.** See where the app differs from your design and choose which fixes to authorize.
+3. **Implement and Verify.** Compare the authorized changes with your design and accept the local result.
+4. **Independent Cross-Validation.** Get fresh visual evidence and repairs within your approved scope.
+5. **Release and Protect.** Review the private results and decide whether to release or update project instructions.
+
+[Explore the five owner phases](docs/README.md#the-five-v12-review-phases) · [See the six-phase development record](V12-PROGRESS.md)
 
 ## See what you get
 
-Explore **Cedar Studio**, a fictional project management app. Compare designs before you approve them, then see which of 61 changes passed review across five pages.
+Explore the **Cedar Studio** showcase, a fictional project management app with downloadable examples from the published four-phase workflow. Compare designs before you approve them, then see which of 61 changes passed review across five pages.
 
 <p align="center">
   <a href="docs/examples/cedar-studio/showcase/visual-guide.pdf"><img src="docs/assets/cedar-guide.png" width="368" alt="Phase 1 · Open the Visual Design Standards Guide PDF. See 16 styles and six page comparisons."></a>
@@ -53,19 +79,7 @@ On a test site, we changed **one shared color** from blue to plum. **Send order*
 
 In a separate test, Web Style System caught an unintended change to **Cancel** and [restored the original stylesheet](docs/v11-2/chrome-158/README.md#rollback-and-dashboard).
 
-**Get the results automatically.** The [final report](docs/FINAL-RESULTS.md) counts a Save button once, even if you check it at three screen sizes. It also shows what you couldn't verify.
-
-**Choose once.** If three forms use three different Save buttons, which one should your assistant copy? Pick the example you like from your own app and use it as the standard for the next page.
-
-**Catch the one that slipped through.** A page can load the right stylesheet and still override a single button. On this sample order form, **Save copy** and **Cancel** both look small. Only one needs a fix.
-
-| Button | Target | Actual |
-| --- | --- | --- |
-| Save | 16 px | 16 px |
-| **Save copy** | **16 px** | **14 px** |
-| Cancel | 14 px | 14 px |
-
-**Keep intentional differences.** Your assistant flags the local rule on **Save copy** and leaves **Cancel** at the size you chose. A [private worksheet](docs/OBJECT-WORKSHEET.md) carries your decisions into the next review, even if you switch assistants.
+Choose the design once, then keep the differences you intended. A private worksheet saves your style decisions, and the final report counts an updated button once across multiple screen sizes while keeping coverage gaps visible. [Style worksheet](docs/OBJECT-WORKSHEET.md) · [Final results](docs/FINAL-RESULTS.md)
 
 ## See the difference on desktop and mobile
 
@@ -99,23 +113,7 @@ npm run demo:site
 
 Open the [original dashboard](http://127.0.0.1:4369/examples/cedar-studio/before/overview.html) and the [updated dashboard](http://127.0.0.1:4369/examples/cedar-studio/after/overview.html). Visit **Settings** on both and narrow the browser to phone width.
 
-## What you get at each step
-
-The published workflow and the Cedar Studio examples follow these four steps. [See the five-step V12 preview](docs/README.md#the-five-v12-review-phases).
-
-1. **[Choose your design](docs/examples/cedar-studio/showcase/visual-guide.pdf).** See your pages side by side. Approve the guide and shared stylesheet or ask for changes.
-2. **[Review the audit](docs/process/02-audit.md).** Get one summary of differences and gaps across all accessible pages. Your app stays unchanged.
-3. **[Compare the changes](docs/process/03-implement.md).** See the approved design beside the local fixes at the same screen size. Check what still needs work.
-4. **[See the results](docs/FINAL-RESULTS.md).** Get a one-page overview, full report and private dashboard automatically. Publishing requires separate permission.
-
-The four original Cedar Studio PDFs follow the review through a simulated release. For the expanded examples, open the [Phase 1 Visual Design Standards Guide](docs/examples/cedar-studio/showcase/visual-guide.pdf) and the [Phase 4 Final Results Report](docs/examples/cedar-studio/showcase/final-report.pdf).
-
-<p align="center">
-  <a href="docs/examples/cedar-studio/01-STYLE-STANDARD.pdf"><img src="docs/assets/sample01-preview.png" width="23%" alt="Style standard PDF"></a>
-  <a href="docs/examples/cedar-studio/02-PAGE-AUDIT.pdf"><img src="docs/assets/sample02-preview.png" width="23%" alt="Page audit PDF"></a>
-  <a href="docs/examples/cedar-studio/03-IMPLEMENTATION-REVIEW.pdf"><img src="docs/assets/sample03-preview.png" width="23%" alt="Implementation review PDF"></a>
-  <a href="docs/examples/cedar-studio/04-RELEASE-HANDOFF.pdf"><img src="docs/assets/sample04-preview.png" width="23%" alt="Release handoff PDF"></a>
-</p>
+[Read the original four-phase Cedar Studio walkthrough](docs/examples/cedar-studio/README.md), including the simulated release.
 
 ## Start with your own site
 
@@ -140,4 +138,4 @@ If this skill saved you a few rounds of edits, **[send me a coffee or tea on Ven
 
 ---
 
-[Owner guide](docs/BEGINNERS-GUIDE.md) · [All examples](docs/EXAMPLES.md) · [Process guide](docs/README.md) · [Developer guide](docs/PROJECT.md) · [MIT license](LICENSE)
+[Owner guide](docs/BEGINNERS-GUIDE.md) · [Supported assistants](docs/AI-COMPATIBILITY.md) · [All examples](docs/EXAMPLES.md) · [Process guide](docs/README.md) · [Developer guide](docs/PROJECT.md) · [MIT license](LICENSE)
