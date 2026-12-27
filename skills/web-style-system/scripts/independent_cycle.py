@@ -242,6 +242,19 @@ def correction_ids(state, report):
     return {d["id"]:rows[key] for d in findings if (key := (d["rowId"],d["checkId"],d["metric"])) in rows}
 
 
+def needs_owner_decision(report):
+    """Distinguish a confirmed change outside the plan from evidence the reviewer can collect."""
+    for issue in report["discrepancies"]:
+        if issue["status"] != "open":
+            continue
+        if issue["kind"] in ("confirmed-difference","incorrect-original-pass"):
+            return True
+        if (issue["kind"] == "missing-standard"
+                and report["checks"].get(issue.get("checkId"),{}).get("status") == "measured"):
+            return True
+    return False
+
+
 def return_for_correction(root, state, report, event):
     import guided
     import visual_records
@@ -362,7 +375,7 @@ def status(root, state):
         return dict(nextAction="ready" if report["ready"] else "correct" if eligible else "hold",
                     coverage=report["coverage"],blockers=report["blockers"],
                     discrepancies=sum(d["status"] == "open" for d in report["discrepancies"]),
-                    ownerAdjustment=bool(report["discrepancies"] and not eligible and not report["ready"]))
+                    ownerAdjustment=not eligible and not report["ready"] and needs_owner_decision(report))
     for batch in session["batches"]:
         files_at(root,batch["files"])
     require(brief(root,state)["session"] == session["session"], "Restore the active independent review.")

@@ -36,7 +36,7 @@ def summary(review, *, report_path=None):
         "start": "Your approved changes are ready for a separate visual check.",
         "capture": "An independent reviewer is checking the pages against your approved design.",
         "reconcile": "The fresh check is ready to compare with the earlier verification.",
-        "correct": "The independent check found differences. The approved corrections need another review.",
+        "correct": "The independent check found differences within your approved scope. I’ll repair and recheck them.",
         "hold": "Some details still need attention before release can be considered.",
         "ready": "The independent check is complete. Release requires a separate decision.",
     }.get(action, "The independent check is waiting for evidence.")

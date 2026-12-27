@@ -177,6 +177,28 @@ class IndependentCycle(unittest.TestCase):
         state["correctionIds"] = []
         self.assertFalse(cycle.correction_ids(state,dict(discrepancies=[item])))
 
+    def test_owner_is_asked_only_for_a_new_decision_after_eligible_corrections(self):
+        state = dict(final=self.final,approvals=self.approvals,independentReview={"sealed":True})
+        report = dict(ready=False,coverage=None,blockers=["Some checks remain open."],
+                      checks={"phone":{"status":"measured"}},discrepancies=[])
+        approved = dict(id="approved",rowId="r",checkId="phone",metric="css.font-size",
+                        kind="incorrect-original-pass",status="open")
+        beyond_scope = dict(approved,id="new",metric="gap-below",kind="confirmed-difference")
+        with patch.object(cycle,"sealed_report",return_value=report):
+            report["discrepancies"] = [approved,beyond_scope]
+            current = cycle.status(self.root,state)
+            self.assertEqual(current["nextAction"],"correct")
+            self.assertFalse(current["ownerAdjustment"])
+            report["discrepancies"] = [beyond_scope]
+            self.assertTrue(cycle.status(self.root,state)["ownerAdjustment"])
+            report["discrepancies"] = [dict(approved,kind="coverage-gap"),
+                                       dict(beyond_scope,kind="approved-variation",status="recorded")]
+            self.assertFalse(cycle.status(self.root,state)["ownerAdjustment"])
+            report["discrepancies"] = [dict(beyond_scope,kind="missing-standard")]
+            self.assertTrue(cycle.status(self.root,state)["ownerAdjustment"])
+            report["checks"]["phone"]["status"] = "unverified"
+            self.assertFalse(cycle.status(self.root,state)["ownerAdjustment"])
+
     def test_seal_order_and_saved_evidence_are_replayed(self):
         self.start()
         self.batch()
