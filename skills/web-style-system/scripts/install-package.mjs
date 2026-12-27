@@ -65,6 +65,8 @@ const required=['LICENSE','SKILL.md','agents/openai.yaml','scripts/verify.py','s
 const managed=[
   'scripts/owner_workflow.py','scripts/visual_records.py','references/v12-foundation.md',
   'scripts/visual_standards.py','references/visual-standards.md',
+  'scripts/audit_capture.py','scripts/audit_discovery.py','scripts/visual_audit.py','scripts/audit_examples.py',
+  'references/audit-discovery.md','references/visual-audit.md',
   'scripts/owner_flow.py','references/owner-flow.md','scripts/verify_protection.py','scripts/verify_capture.py',
   'scripts/phase2_review.py','scripts/phase3_review.py','scripts/phase4_review.py','scripts/verify_reports.py',
   'scripts/correction_engine.py','scripts/correction_policy.py','scripts/correction_transaction.py','scripts/correction_metrics.py',

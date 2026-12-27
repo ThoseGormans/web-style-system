@@ -5,6 +5,61 @@ import {mkdtemp,writeFile,readFile,rm,symlink} from 'node:fs/promises';
 import os from 'node:os';import path from 'node:path';
 import {validatePageAudit,renderPageAudit,summarizePageAudit,writePageAudit,validateEvidenceFiles} from '../skills/web-style-system/scripts/page-audit.mjs';
 
+test('measured variants add work without replacing required baseline combinations',()=>{
+  const d=completed(), page=d.pages[0], c=page.checks[0];
+  Object.assign(c,{visualCapture:{sample:'one.json'},theme:'light',viewId:'one',fixture:'filled',
+    scroll:{x:0,y:0},visualContext:{zoom:100,textScale:100}});
+  for(const changes of [{theme:'dark'},{viewId:'two'},{fixture:'empty'},{scroll:{x:0,y:20}},
+    {visualContext:{textScale:100,zoom:200}}]){
+    page.checks.push({...c,id:'extra',visualCapture:{sample:'two.json'},findingIds:[],...changes});
+    assert.deepEqual(validatePageAudit(d),[]);
+    const s=summarizePageAudit(d);
+    assert.deepEqual([s.expectedChecks,s.reviewedChecks,s.uninspectedChecks],[2,2,0]);
+    page.checks.pop();
+  }
+  const duplicate={...c,id:'extra',visualContext:{textScale:100,zoom:100},findingIds:[]};
+  page.checks.push(duplicate);
+  assert.match(validatePageAudit(d).join(' '),/duplicates/);
+  duplicate.theme='dark';
+  page.expectedStates.push('dialog');
+  assert.match(validatePageAudit(d).join(' '),/missing an expected/);
+  assert.equal(summarizePageAudit(d).uninspectedChecks,1);
+  delete duplicate.visualCapture;
+  assert.match(validatePageAudit(d).join(' '),/duplicates/);
+});
+
+test('the visual register reports differences separately from actionable findings and limits completion',()=>{
+  const d=completed(), page=d.pages[0];
+  d.findings=[]; page.checks[0].findingIds=[]; page.disposition='reviewed-no-change';
+  const coverage=Object.fromEntries(['pages','views','states','objects','relationships','measurements']
+    .map(axis=>[axis,{known:1,total:1,checked:1}]));
+  const v=d.visualAudit={schema:'visual-audit/1',editAuthorized:false,complete:true,limits:[],discovery:{known:true},
+    coverage,findings:[{impact:'Less room.',recommendation:'Check spacing.',occurrences:[{id:'m1',checkId:'C-ITEMS'}]}]};
+  const out=renderPageAudit(d);
+  Object.assign(page,{disposition:'excluded',reason:'Outside this review'});
+  assert.match(validatePageAudit(d).join(' '),/cannot expand/);
+  page.disposition='reviewed-no-change';
+  assert.equal(page.disposition,'reviewed-no-change');
+  assert.equal(out.summary.noChangePages,0);
+  assert.equal(out.summary.openDecisions,0);
+  for (const content of [out.markdown,out.html,out.handoff]) {
+    assert.match(content,/VISUAL-AUDIT\.html/);
+    assert.match(content,/1 difference/);
+    assert.doesNotMatch(content,/reviewed-no-change|No findings are recorded/);
+  }
+  v.coverage.measurements.total=null;
+  assert.ok(validatePageAudit(d).length);
+  v.complete=false;
+  v.limits.push('Sample missing <script>bad()</script>');
+  assert.match(validatePageAudit(d).join(' '),/complete visual audit/);
+  d.run.status='complete-with-gaps';
+  const html=renderPageAudit(d).html;
+  assert.match(html,/total unknown/);
+  assert.match(html,/Sample missing &lt;script&gt;/);
+  v.coverage.measurements.checked=2;
+  assert.match(validatePageAudit(d).join(' '),/Invalid visual coverage/);
+});
+
 test('measured browser findings identify the actual viewport, selector, style and screenshot', async t => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'wss-measured-audit-'));
   t.after(() => rm(root, {recursive:true, force:true}));

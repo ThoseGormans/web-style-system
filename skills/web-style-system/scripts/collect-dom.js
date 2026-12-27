@@ -5,6 +5,10 @@
  * Review the result before saving it. This is a page sample, not an audit verdict.
  */
 (() => {
+  // Opt in only in a trusted in-memory copy. Bind reviewed worksheet targets
+  // as JSON. Page content, query parameters and storage cannot enable this.
+  const includeVisualCensus = false;
+  const visualTargets = [];
   // BEGIN button geometry (also loaded by verify_capture)
   function buttonFacts(n) {
     // No text, selectors or image bytes leave the document.
@@ -116,13 +120,37 @@
   const counters = {};
   const components = [];
   const gaps = new Set();
+  const visualGaps = new Set();
+  const nodes = [];
+  const targets = new Map();
+  const identities = new Set();
+  const sensitive = /(?:password|passwd|access[_-]?token|refresh[_-]?token|id[_-]?token|secret|api[_-]?key|cookie|authorization|storageState)["']?\s*[:=]|\bBearer\s+\S{8,}|\bauth0\||-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:gh[pousr]|github_pat)_[a-z0-9_]{20,}/i;
+  const validId = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(value) && !sensitive.test(value);
+  if (includeVisualCensus) {
+    // Never evaluate target strings or return a failed selector in diagnostics.
+    const invalid = () => { throw Error('Use unique, safe worksheet targets with one match each.'); };
+    if (!Array.isArray(visualTargets)) invalid();
+    for (const item of visualTargets) {
+      if (!item || !Object.hasOwn(item, 'selector') || !Object.hasOwn(item, 'objectId') ||
+          Object.keys(item).length !== 2 || !validId(item.objectId)) invalid();
+      const query = item.selector;
+      if (typeof query !== 'string' || !/^[\w*.#\-:\[\]=() +>,'"]{1,4096}$/.test(query) ||
+          /\[(?!(?:role|type|disabled|aria-disabled|aria-selected|data-wss-object)\s*[=\]])/i.test(query) ||
+          sensitive.test(query)) invalid();
+      let matches;
+      try { matches = document.querySelectorAll(query); } catch { invalid(); }
+      if (matches.length !== 1 || targets.has(matches[0])) invalid();
+      targets.set(matches[0], item);
+    }
+  }
   const positions = new WeakMap();
   function selector(node) {
     const parts = [];
     while (node && node.nodeType === 1 && node !== document.documentElement) {
       const parent = node.parentElement;
       const name = node.tagName.toLowerCase();
-      if (!parent || !/^[a-z][a-z0-9-]{0,63}$/.test(name)) throw Error('Unsupported structure');
+      if (!parent || !/^[a-z][a-z0-9-]{0,63}$/.test(name) ||
+          (includeVisualCensus && (sensitive.test(name) || node.localName !== name))) throw Error('Unsupported structure');
       if (!positions.has(node)) {
         const counts = new Map();
         for (const peer of parent.children) {
@@ -136,7 +164,9 @@
       node = parent;
     }
     if (node !== document.documentElement || !parts.length) throw Error('Unsupported root');
-    return 'html > ' + parts.join(' > ');
+    const path = 'html > ' + parts.join(' > ');
+    if (includeVisualCensus && path.length > 4096) throw Error('Unsupported structure');
+    return path;
   }
   const required = ('color background-color font-family font-size font-weight line-height text-align display ' +
     'width height align-items justify-content padding-left padding-right padding-top padding-bottom').split(' ');
@@ -153,7 +183,7 @@
     for (const name of fields) {
       const value = style.getPropertyValue(name);
       if (!value && button) continue; // Compound properties may have no single computed value.
-      if (typeof value !== 'string' || value.length > 1024 ||
+      if (typeof value !== 'string' || value.length > 1024 || (includeVisualCensus && sensitive.test(value)) ||
           !/^[\p{L}\p{N}\p{M} _.,'"#%()+*\/-]*$/u.test(value) ||
           value.replace(/ \/ (?=[0-9.])/g, ' ').includes('/') ||
           /(?:url|attr|expression|image-set|var)\s*\(/i.test(value)) {
@@ -172,7 +202,8 @@
   function binding(element) {
     const anchor = element.getAttribute('data-wss-object');
     if (anchor == null) return {};
-    if (!/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(anchor) || anchors.has(anchor)) {
+    if (!/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(anchor) || anchors.has(anchor) ||
+        (includeVisualCensus && !validId(anchor))) {
       gaps.add('ambiguous-anchor');
       return {};
     }
@@ -183,14 +214,86 @@
     return !element.hidden && box.width > 0 && box.height > 0 && style.display !== 'none' &&
       !['hidden','collapse'].includes(style.visibility) && Number(style.opacity) !== 0 &&
       style.contentVisibility !== 'hidden' && element.checkVisibility?.({
-        checkOpacity:true, checkVisibilityCSS:true, opacityProperty:true, visibilityProperty:true
+        checkOpacity:true, checkVisibilityCSS:true, opacityProperty:true, visibilityProperty:true,
+        contentVisibilityAuto:includeVisualCensus
       }) !== false;
+  }
+  function surfaceGaps(element, tag, gap) {
+    if (['iframe','frame','fencedframe'].includes(tag)) gap('frame');
+    if (element.shadowRoot) gap('shadow-root');
+    else if (tag.includes('-') || ['object','embed','portal'].includes(tag) ||
+             element.hasAttribute?.('is') || element.hasAttribute?.('shadowrootmode')) gap('unsupported-host');
+  }
+  // Rectangles are viewport-relative CSS pixels, exactly as in the inventories.
+  // Keep relationships in DOM order even for hidden and boxless containers.
+  function visualNode(element, record, style, box) {
+    const {selector, tag, anchor, visible} = record;
+    const parent = selector.slice(0, selector.lastIndexOf(' > '));
+    const node = {selector, parentSelector:parent === 'html' ? null : parent, visible, gaps:[]};
+    const target = targets.get(element);
+    const objectId = target?.objectId ?? anchor;
+    if (objectId) {
+      if ((anchor && anchor !== objectId) || identities.has(objectId.toLowerCase()))
+        throw Error('Worksheet IDs and project anchors must agree and identify distinct objects.');
+      identities.add(objectId.toLowerCase());
+      node.objectId = objectId;
+    }
+    if (target) {
+      node.targetSelector = target.selector;
+      targets.delete(element);
+    }
+    function gap(reason) {
+      node.gaps.push(reason);
+      visualGaps.add(reason);
+    }
+    surfaceGaps(element, tag, gap);
+    if (!visible) {
+      gap(style.display === 'contents' ? 'boxless-container' : 'hidden');
+      return node;
+    }
+    if (['canvas','video','audio'].includes(tag)) gap('embedded-content');
+    if (tag === 'img' && (!element.complete || !element.naturalWidth)) gap('image-unavailable');
+    if (['::before','::after'].some(p => !['none','normal'].includes(getComputedStyle(element,p).content)) ||
+        (style.display === 'list-item' && style.listStyleType !== 'none')) gap('generated-content');
+    if (style.clipPath !== 'none' || style.maskImage !== 'none' || style.clip !== 'auto') gap('masked-content');
+    if (style.position === 'fixed' && (box.right <= 0 || box.bottom <= 0 ||
+        box.left >= window.innerWidth || box.top >= window.innerHeight)) gap('outside-viewport');
+    if (record.buttonFacts === null) gap('button-geometry');
+    const overflowX = element.clientWidth > 0 && element.scrollWidth > element.clientWidth + 1;
+    const overflowY = element.clientHeight > 0 && element.scrollHeight > element.clientHeight + 1;
+    let clipped = (overflowX && ['clip','hidden'].includes(style.overflowX)) ||
+                  (overflowY && ['clip','hidden'].includes(style.overflowY));
+    for (let p = element.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+      const css = getComputedStyle(p);
+      if (css.display === 'inline' || css.display === 'contents' ||
+          (css.overflowX === 'visible' && css.overflowY === 'visible')) continue;
+      const rect = p.getBoundingClientRect();
+      const x = rect.left + p.clientLeft, y = rect.top + p.clientTop;
+      if ((css.overflowX !== 'visible' && (box.right <= x || box.left >= x+p.clientWidth)) ||
+          (css.overflowY !== 'visible' && (box.bottom <= y || box.top >= y+p.clientHeight))) {
+        gap('outside-scrollport');
+        clipped = true;
+        break;
+      }
+      if ((css.overflowX !== 'visible' && (box.left < x-.5 || box.right > x+p.clientWidth+.5)) ||
+          (css.overflowY !== 'visible' && (box.top < y-.5 || box.bottom > y+p.clientHeight+.5))) {
+        clipped = true;
+        break;
+      }
+    }
+    return {...node, clipped, overflowX, overflowY};
   }
   const buttons = [];
   const measuredButtons = new WeakMap();
   const objects = [];
   const objectProperties = new Set([...buttonProperties, 'text-overflow', 'border-collapse',
     'border-spacing', 'table-layout', 'grid-template-columns', 'grid-template-rows']);
+  if (includeVisualCensus) {
+    for (const key of ('position top right bottom left inset inset-inline inset-block inset-inline-start ' +
+      'inset-inline-end inset-block-start inset-block-end z-index overflow overflow-x overflow-y').split(' ')) {
+      objectProperties.add(key);
+    }
+  }
   const addresses = new Set();
   let buttonCount = 0;
   // This inventory has no sampling limit. Include hidden controls without claiming a measurement.
@@ -199,10 +302,7 @@
   for (const element of document.querySelectorAll('*')) {
     try {
       const tag = element.tagName.toLowerCase();
-      if (['iframe','frame','fencedframe'].includes(tag)) gaps.add('frame');
-      if (element.shadowRoot) gaps.add('shadow-root');
-      else if (tag.includes('-') || ['object','embed','portal'].includes(tag) ||
-               element.hasAttribute?.('is') || element.hasAttribute?.('shadowrootmode')) gaps.add('unsupported-host');
+      surfaceGaps(element, tag, reason => gaps.add(reason));
       const role = (element.getAttribute?.('role') || '').toLowerCase().split(/\s+/).includes('button') ? 'button' : null;
       const type = tag === 'input' ? (element.getAttribute('type') || '').toLowerCase() : '';
       const inputType = inputButtons.includes(type) ? type : null;
@@ -217,7 +317,7 @@
       const visible = visibleAt(element, box, style);
       const record = {selector:path, tag, role, inputType, visible, bounds:visible ? bounds(box) : null,
         ...binding(element), buttonFacts:visible ? buttonFacts(element) : null,
-        styles:visible ? styles(style, buttonProperties, true) : {}};
+        styles:visible ? styles(style, includeVisualCensus ? objectProperties : buttonProperties, true) : {}};
       buttons.push(record);
       measuredButtons.set(element, record);
     } catch { gaps.add('unsupported-control'); }
@@ -226,26 +326,34 @@
   let eligible = 0;
   let objectCount = 0;
   const maxSamples = 500;
-  for (const element of document.querySelectorAll(selection)) {
+  for (const element of document.querySelectorAll(includeVisualCensus ? 'body,body *' : selection)) {
+    if (includeVisualCensus && element.matches('script,style,link,meta,noscript,template,source,track,param,title') &&
+        getComputedStyle(element).display === 'none') continue;
     scanned += 1;
     const button = measuredButtons.get(element);
     const tag = element.tagName.toLowerCase();
     if (!button) objectCount++;
-    let box, style, path, observed;
+    let box, style, path, observed, visible, record = button;
     try {
       box = element.getBoundingClientRect();
       style = getComputedStyle(element);
       path = button ? button.selector : selector(element);
-      const visible = visibleAt(element, box, style);
+      visible = visibleAt(element, box, style);
       // The generic sample remains bounded. The worksheet census is independent.
       if (!button) {
         if (addresses.has(path) || !Object.values(bounds(box)).every(Number.isFinite))
           throw Error('Duplicate structure or unsupported bounds');
         addresses.add(path);
-        objects.push({selector:path, tag, visible, ...binding(element),
-          bounds:visible ? bounds(box) : null, styles:visible ? styles(style, objectProperties, true) : {}});
+        record = {selector:path, tag, visible, ...binding(element),
+          bounds:visible ? bounds(box) : null, styles:visible ? styles(style, objectProperties, true) : {}};
+        objects.push(record);
       }
-      if (!visible) continue;
+    } catch { gaps.add('unsupported-control'); continue; }
+    if (includeVisualCensus) {
+      nodes.push(visualNode(element, record, style, box));
+    }
+    if (!visible) continue;
+    try {
       eligible += 1;
       if (components.length >= maxSamples) continue;
       observed = styles(style, properties);
@@ -270,8 +378,20 @@
       ...(tag === 'img' ? { altPresent: element.hasAttribute('alt'), decorativeAlt: element.getAttribute('alt') === '' } : {})
     });
   }
+  let visualCensus;
+  if (includeVisualCensus) {
+    if (targets.size) throw Error('Worksheet targets must belong to the inspected document body.');
+    if (!nodes.length) visualGaps.add('empty-document');
+    const size = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const rootFontSizePx = Number.isFinite(size) && size > 0 ? size : null;
+    if (!rootFontSizePx) visualGaps.add('root-font');
+    visualCensus = {schemaVersion:'visual-census/1', rootFontSizePx,
+      orientation:window.innerWidth > window.innerHeight ? 'landscape' : 'portrait',
+      gaps:[...new Set([...gaps, ...visualGaps])], nodes};
+  }
   return {
     schemaVersion: 'dom-sample-1.0',
+    ...(includeVisualCensus ? {visualCensus} : {}),
     viewport: { width: window.innerWidth, height: window.innerHeight },
     scroll: { x: window.scrollX, y: window.scrollY },
     pixelRatio: window.devicePixelRatio,

@@ -8,13 +8,14 @@ import object_review
 from worksheet_evidence import _image_receipt
 from worksheet_io import read_json, safe_local_path, scan_private
 
+RECOMMENDATION = "Restore the approved shared style on this occurrence. Preserve all other decisions."
 
 def _require(condition, message):
     if not condition:
         raise ValueError(message)
 
 
-def _observations(folder, audit):
+def _observations(folder, audit, report=None):
     """Read the same check's linked samples and images. Never infer a match from coverage totals."""
     samples, images = {}, {}
     observations = {}
@@ -22,6 +23,10 @@ def _observations(folder, audit):
         for check in page["checks"]:
             if check["disposition"] != "reviewed":
                 continue
+            if report:
+                view = report["checks"][check["id"]]
+                if view["status"] != "measured" or not view["dom"]:
+                    continue
             ctx = {k:check[k] for k in object_review.CONTEXT if k in check}
             ctx["page"] = page["route"]
             paths = {e["path"]:e for e in check["evidence"] if e.get("path")}
@@ -79,12 +84,12 @@ def _pending(row, differences, observation, reference):
                 current=dict(summary="Measured on this view", provenance="rendered",
                              styles={k:v["actual"] for k,v in differences.items()}),
                 expected=dict(summary="Approved worksheet values", styles={k:v["expected"] for k,v in differences.items()}),
-                recommendation="Restore the approved shared style on this occurrence. Preserve all other decisions.",
+                recommendation=RECOMMENDATION,
                 recommendationStatus="pending", comparison=comparison,
                 evidence=[e for e in check["evidence"] if e.get("path") in files])
 
 
-def _candidate(row, result, observation, seed):
+def _candidate(row, result, observation, seed, expected_image=None):
     if (not observation or not observation["current"] or row["decision"] != "approved"
             or result["status"] != "style changed" or not row["enumerated"] or not row["baseline"]):
         return None
@@ -96,6 +101,8 @@ def _candidate(row, result, observation, seed):
         return None
     context = observation["capture"]["context"]
     hashes = {r["image"]["sha256"] for r in seed["references"].get(row["styleId"], []) if r["context"] == context}
+    if expected_image:
+        hashes.intersection_update([expected_image])
     reference = next((p for p,(digest,_,_) in observation["pictures"].items()
                       if digest in hashes and p != observation["current"]), None)
     if reference:
@@ -109,13 +116,13 @@ def _covers(finding, candidate):
                 and all(finding[side].get("styles") == candidate[side]["styles"] for side in ("current", "expected")))
 
 
-def _conflicts(rows):
+def _conflicts(rows, context=object_review.CONTEXT):
     """A proposed edit cannot change another decision for the same property in the same view."""
     claims = defaultdict(list)
     for row in rows:
         if row["disposition"] == "excluded":
             continue
-        view = json.dumps([row.get(k) for k in object_review.CONTEXT], sort_keys=True)
+        view = json.dumps([row.get(k) for k in context], sort_keys=True)
         for prop, value in row["target"].items():
             claims[view, row["selector"], prop].append((row["id"], row["decision"], value))
     conflicts = defaultdict(set)
@@ -127,13 +134,22 @@ def _conflicts(rows):
     return conflicts
 
 
-def inspect(folder, audit, seed):
+def inspect(folder, audit, seed, report=None):
     sheet = seed.get("objectWorksheet")
     if not sheet or not (any(c.get("enumerated") for c in sheet.get("conditions", ())) or
                          any(r.get("enumerated") for r in sheet["rows"]) or sheet.get("application")):
         return {}
-    observations = _observations(folder, audit)
-    summary, results = object_review.reconcile(sheet, audit, list(observations.values()))
+    observations = _observations(folder, audit, report)
+    references = {r["rowId"]:r["referenceSha256"] for r in report["results"]} if report else {}
+    context = object_review.CONTEXT
+    if report:
+        # Use the exact current occurrence, never turn a shared selector into blanket authority.
+        paths = {r["rowId"]:r["selector"] for r in report["results"] if r["selector"]}
+        sheet = dict(sheet, rows=[dict(r,selector=paths.get(r["id"],r["selector"])) for r in sheet["rows"]])
+        context = (*context, "viewId", "visualContext")
+    summary, results = object_review.reconcile(sheet, audit, list(observations.values()), context_fields=context)
+    if report and not report["complete"]:
+        summary["scopeKnown"] = False
     links = {entry["id"]:entry["checkIds"] for entry in audit["inventoryReconciliation"]}
     checks = {c["id"] for p in audit["pages"] for c in p["checks"] if c["disposition"] != "excluded"}
     linked = {key for ids in links.values() for key in ids}
@@ -142,7 +158,7 @@ def inspect(folder, audit, seed):
                    for item in observations.values() for part in item["check"]["coverage"].values())):
         summary["scopeKnown"] = False
     rows = {r["id"]:r for r in sheet["rows"]}
-    conflicts = _conflicts(rows.values())
+    conflicts = _conflicts(rows.values(),context)
     matches = defaultdict(list)
     conditions = defaultdict(set)
     for entry in audit["inventoryReconciliation"]:
@@ -161,7 +177,7 @@ def inspect(folder, audit, seed):
             if conflicts.get(row["id"], set()).intersection(result["differences"]):
                 summary["scopeKnown"] = False
             elif len(ids) == 1 and conditions[cid] <= allowed.get(row["styleId"], set()):
-                candidate = _candidate(row, result, observations.get(cid), seed)
+                candidate = _candidate(row, result, observations.get(cid), seed, references.get(row["id"]))
             matches[key].append(candidate)
 
     represented, holds = defaultdict(set), set()

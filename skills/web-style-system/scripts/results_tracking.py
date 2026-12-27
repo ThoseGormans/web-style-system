@@ -48,6 +48,17 @@ def second(root, state, bundle):
     results = counts.get("objectResults", [])
     if results:
         require(counts["objectWorksheetSha256"] == base["worksheet"], "Restore the original object baseline.")
+    if "visualAudit" in counts:
+        # Resolve verified current paths without changing the frozen worksheet or authorizing a repair.
+        visual = {item["rowId"]:item for item in counts["visualAudit"]["results"]}
+        sheet = dict(sheet, rows=[dict(r,selector=visual[r["id"]]["selector"]) for r in sheet["rows"]])
+        results = [dict(r) for r in results]
+        for row in results:
+            item = visual.get(row["id"])
+            if item and item["status"] not in ("checked","difference"):
+                row["status"] = "unverified"
+            elif item and item["status"] == "difference" and row["status"] == "verified":
+                row["status"] = "geometry changed"
     detail = objects.finding_groups(base, sheet, audit)
     detail["bySeverity"] = dict(Counter(f["severity"] for f in detail["findings"].values()))
     detail["byType"] = dict(Counter(base["objects"][oid]["category"]

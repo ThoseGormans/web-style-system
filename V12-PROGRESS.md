@@ -1,6 +1,6 @@
 # V12 · Independent Visual Validation
 
-**Development progress** · `[██░░░░]` 2 of 6 implementation phases complete on `develop` (33% by phase count). Each block means one finished phase. Phases differ in size. No release has been published.
+**Development progress** · `██████████░░░░░░░░░░` 3/6 · 50.0% by phase count on `develop`. Phases differ in size. No release has been published.
 
 **Where an owner stops today** · New reviews save local acceptance in owner Phase 3 and wait at owner Phase 4. The separate visual check is still in development. An earlier four-phase review can continue on its original terms.
 
@@ -10,10 +10,10 @@ Update each row with its actual checks, findings and remaining work before movin
 
 | Development phase | Progress | Depends on | Completion criteria | Validation and open work |
 | --- | --- | --- | --- | --- |
-| 1. Foundation and workflow architecture | `[██████████]` Complete | Existing four-phase contract and evidence | Versioned transitions, persistent records, owner guidance, safe migration, progress and a closed release gate | Implemented. See the tests, resolved defects and environment limits below. |
-| 2. Comprehensive visual design standards | `[██████████]` Complete | 1, shared CSS and frozen worksheet | Define reviewable rules for objects, relationships, geometry, states and responsive conditions. Preserve scoped approvals and exceptions. | Implemented. See the measured examples, approval tests and limits below. |
-| 3. Enhanced discovery and auditing | `[░░░░░░░░░░]` Pending | 1–2, approved standards | Reconcile conditions, objects and relationships with rendered checks. Retain unverified scope. | Unstarted. Test equivalent occurrences, unavailable views and interrupted batches. |
-| 4. Implementation verification and correction | `[░░░░░░░░░░]` Pending | 1–3, selected changes | Verify approved versus implemented objects and affected consumers. Preserve scope during correction and retest. | Unstarted. Test evidence freshness, missed cases, recovery and regressions. |
+| 1. Foundation and workflow architecture | `████████████████████` Complete · 100% | Existing four-phase contract and evidence | Versioned transitions, persistent records, owner guidance, safe migration, progress and a closed release gate | Implemented. See the tests, resolved defects and environment limits below. |
+| 2. Comprehensive visual design standards | `████████████████████` Complete · 100% | 1, shared CSS and frozen worksheet | Define reviewable rules for objects, relationships, geometry, states and responsive conditions. Preserve scoped approvals and exceptions. | Implemented. See the measured examples, approval tests and limits below. |
+| 3. Enhanced discovery and auditing | `████████████████████` 10/10 · 100% | 1–2, approved standards and authorized snapshots | Reconcile discovery, individual occurrences, shared styles, measured relationships and condition evidence. Keep unknowns visible and edits separate. | Implemented. See the browser comparisons, interruption tests, scoped decisions and remaining limits below. |
+| 4. Implementation verification and correction | `░░░░░░░░░░░░░░░░░░░░` Pending · 0% | 1–3, selected changes | Verify approved versus implemented objects and affected consumers. Preserve scope during correction and retest. | Unstarted. Test evidence freshness, missed cases, recovery and regressions. |
 | 5. Independent cross-validation | `[░░░░░░░░░░]` Pending | 1–4, accepted local candidate | Verify independent provenance, matching scope, complete coverage and resolution of discrepancies. Permit only eligible handoffs. | Unstarted. The gate stays closed. Test incomplete, reused, stale, conflicting and valid results. |
 | 6. Dashboard, reporting, documentation and release | `[░░░░░░░░░░]` Pending | 1–5 and separate release authority | Integrate the owner experience, reports, history and protected release process. Respect existing project policies. | Unstarted. Test accessibility, responsive views, historical comparisons, reporting and authorized release controls. |
 
@@ -30,6 +30,38 @@ These are the **owner** phases. No application review was started for this work.
 | 5. Release and Protect | `[░░░░░░░░░░]` | Locked |
 
 For the actual bars use [guided progress](skills/web-style-system/references/v12-foundation.md#owner-milestones). Use the [owner handoff](skills/web-style-system/references/owner-flow.md) and [explicit, reversible migration](skills/web-style-system/references/v12-foundation.md#reversible-migration). Existing reviews stay on their original version by default.
+
+## Implementation 3 · Enhanced discovery and auditing
+
+Started from `b5e57034677378b90503cf4895583a870be04ac0`. This implements **owner Phase 2**. The ten completed areas follow the implementation request. They cover discovery, inventory, measurement, responsive conditions, shared effects, coverage, read-only boundaries, owner review, recovery and compatibility.
+
+- [Discovery](skills/web-style-system/references/audit-discovery.md) reconciles seven channels of reviewed local evidence with static routes, literal links, conditional views, shared consumers and the approved inventory. Unavailable and conflicting leads keep totals unknown. No application code is executed by the scanner.
+- [Measured audits](skills/web-style-system/references/visual-audit.md) use an opt-in browser census or supplied renderer measurements. Each comparison uses a scoped worksheet row and matching context, image, inputs, units and approved tolerance or bound. A shared token identifies potential impact. Each occurrence still needs evidence.
+- The read-only checkpoint rechecks receipts, tracks unchanged, removed and outstanding checks and preserves the existing elapsed-time history. Reconciliation writes a fresh register and paired visual examples in the private audit folder. The owner can narrow eligible CSS proposals before an explicit decision. Geometry and other diagnostic findings convey no implementation authority. Historical approvals and summaries retain their existing procedure.
+- Implementation 4 will need the selected checks, immutable plan, visual register, shared consumers, approved references and fresh implementation evidence. No independent verdict was generated. The V12 release gate remains closed.
+
+### Implementation 3 validation · December 27, 2026
+
+- Python 3.12 passed 1,281 of 1,285 distinct checks across the full suite and focused reruns, counting the latest result per test. The two setup errors and two skips are listed below. All 29 tests in the final owner review, measured audit and installer rerun passed. Node 26 passed all 237 tests, including the offline browser census. No tests were added to the hosted workflows.
+- Parsed 284 Python files, checked five changed JavaScript modules and verified relative documentation links. A limited credential pattern scan covered 813 files and 2,599 history objects from the starting commit and its ancestors. It skipped binary content. The only matches were existing synthetic cases in seven test files. No exposure was confirmed.
+- The browser-to-register test exercised a synthetic page with six measurements, then introduced an unknown role and a changed source. Other tests covered nested and repeated objects, more than 500 elements, responsive variants, inaccessible views, native output, conflicting standards, equivalence, missing evidence, scoped approvals, exceptions, pause, resumption, historical replay and blocked release.
+- Chrome 159 ran offline at 1440 × 960, 768 × 1024, 390 × 844 and 320 × 640. Eight historical summary and results comparisons matched the starting commit. The six historical PDF rasters matched. Reviewed the new private examples and four-page synthetic PDF, full pages, close-ups, keyboard focus, zoom, Escape and links. The new comparison page has no historical counterpart. David retains final visual and usability acceptance.
+- Windows could not create symbolic links for `verify_state_test.py:203` and `verify_review_test.py:288` (setup errors, WinError 1314). The link case in `style_standard_pdf_test.py:141` skipped. The dedicated Chromium 151 driver required by `preference_compatibility_test.py:68` was unavailable. Separate hard-link, traversal and changed-file checks passed. Local document libraries differ from the lock as described under implementation 1.
+- The ten hashed document pins and five direct requirements passed the input check. pnpm reported zero advisories for 389 video dependencies. Public package metadata for the ten document and four audio pins still lists the two optional library issues below. Local CodeQL, Gitleaks, ClamAV and pip-audit were unavailable. Managed CodeQL excludes fork pull requests. No hosted scan, workflow run, new installation or deployment was initiated. No separate root lint, type-check or build script is configured.
+- This remains an assistant-operated audit. Evidence covers the supplied scope only. Real account permissions, live client behavior, unsupported renderers, physical devices and screen readers were not tested. Recheck original sources before reusing snapshots. The tool can detect changed local receipts but cannot authenticate the origin of a recording or infer unseen content.
+
+### Implementation 3 findings review
+
+Independent correctness, security, architecture and simplicity reviews informed the following changes. Severity reflects the potential effect before correction.
+
+| Severity | Finding and practical effect | Status and verification |
+| --- | --- | --- |
+| High | Earlier page validation could count a reviewed child inside an excluded page. A new measured proposal could exceed the owner's scope. | Fixed for measured reviews in `page-audit.mjs` and `visual_audit.py`. Excluded, blocked and uninspected parents reject inconsistent checks. Historical reports keep their original format. |
+| High | Existing optional pypdf lock advisory. | Open maintenance. The new code does not extract text from untrusted PDFs. See implementation 1 for the version and upgrade recommendation. |
+| Moderate | New numbered choices could be indistinguishable across views or change meaning after reordering. An altered saved selection could expand a narrowed plan. | Fixed in `phase2_review.py`, `guided.py` and `guided_packages.py`. Show the view and dimensions. Bind the order, scopes, summary and selected checks. Narrowing, approval and altered receipt tests passed. |
+| Moderate | New imported measurements could hide a conflicting anchor or omit a hidden object's gap. A shared selector could lose its occurrence in the handoff. | Fixed in `audit_capture.py`, `object_audit.py` and `results_tracking.py`. Reject conflicting identities and preserve exact paths. Checked with synthetic imports, live Chrome and the owner handoff. |
+| Moderate | Existing optional Pillow ImageMath advisory. | Open maintenance. No ImageMath use in this path. Monitor for a patched version. |
+| Low | Initial reporting could describe a measured difference as no change or round incomplete progress up. Navigation could obscure a section. | Fixed in the audit reports. Rechecked counts, narrow layouts and navigation locally. |
 
 ## Implementation 2 · Comprehensive visual design standards
 

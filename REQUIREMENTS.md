@@ -148,7 +148,8 @@ Existing `CODEX-*` handoff names remain accepted aliases. The page-audit helper 
 6. Preserve the site's existing workflow and action order in any full-page demonstration.
 7. Render proposed styles locally for review. Apply only authorized approved decisions to application source.
 8. For new guided worksheets, follow the [visual standards](skills/web-style-system/references/visual-standards.md). Bind each applicable measurement to the object or relationship, view, screen size, state, rule version and evidence. Specify horizontal and vertical spacing, dimensions, position and alignment with units and any documented tolerance. Leave unsupported details unverified.
-9. Explain which uses each grouped decision affects. Amend an approved standard only by explicit decision for the changed scope. Preserve earlier versions, evidence, exceptions, unaffected approvals and guides without the extension. Keep the owner's final visual and usability acceptance separate.
+9. Apply the [measured audit](skills/web-style-system/references/visual-audit.md) to those standards during owner Phase 2. Reconcile independent discovery inputs, save real evidence per condition, distinguish repeated objects and trace shared effects. Preserve unknown totals and prior decisions. Only a separate, explicit owner decision can authorize the listed local changes.
+10. Explain which uses each grouped decision affects. Amend an approved standard only by explicit decision for the changed scope. Preserve earlier versions, evidence, exceptions, unaffected approvals and guides without the extension. Keep the owner's final visual and usability acceptance separate.
 
 ## Verification requirements
 

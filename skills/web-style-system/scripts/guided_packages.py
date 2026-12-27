@@ -13,6 +13,8 @@ import visual_standards
 import phase1_review
 import implementation_evidence as implementation
 import object_audit
+import audit_capture
+import visual_audit
 import object_review
 from specialist_reviews import ordered_roles, review_specialists
 import stage1
@@ -166,6 +168,15 @@ def recover_test_counts(root, report):
     counts["requiredChecks"] = implementation.required_checks(cases)
 
 
+def audit_binding(approval):
+    """Keep the displayed choice and any narrower selection bound to the inspected files."""
+    files = approval["bundle"]["artifacts"]
+    return digest([visual_audit.VERSION, files["audit"], files["plan"], files["visualExamples"],
+                   approval["by"], approval["at"], approval["ids"], approval["selection"],
+                   approval["scope"], approval["decisionScopes"], approval["reply"], approval["messageRef"],
+                   approval["reviewDigest"], approval["summarySha256"]])
+
+
 def verify_frozen(root, approval):
     root = Path(root).resolve()
     require(isinstance(approval, dict), "Missing frozen approval; dependent work is blocked.")
@@ -236,6 +247,17 @@ def verify_frozen(root, approval):
         files = bundle["artifacts"]
         plan = read_json(path_in(root, root, files["plan"]["path"]))
         audit = read_json(path_in(root, root, files["audit"]["path"]))
+        if "visualAudit" in audit or "visualAudit" in bundle.get("coverage",{}):
+            report = audit["visualAudit"]
+            require(approval.get("auditSha256") == audit_binding(approval)
+                    and approval["decisionScopes"].keys() == approval["selection"].keys()
+                    and digest(report) == digest(bundle["coverage"].get("visualAudit"))
+                    and not set(approval["ids"]).intersection(bundle["coverage"]["objectHolds"])
+                    and all(visual_audit.eligible(report, bundle["items"][key]) for key in approval["ids"]),
+                    "Restore the exact measured audit and eligible selection.")
+            folder = (root / files["audit"]["path"]).parent
+            require(all(file_hash(audit_capture.evidence_path(folder,p)) == sha for p,sha in report["evidence"].items()),
+                    "Restore the measured audit receipts.")
         require(plan["version"] == bundle["version"] and indexed(plan["fixes"], "frozen plan") == bundle["fixes"]
                 and indexed(audit["findings"], "frozen findings") == bundle["items"],
                 "Frozen implementation choices differ from the selected plan or audit.")
@@ -286,7 +308,7 @@ def object_sheet(root, bundle):
     worksheet = read_json(safe_local_path(root, record["path"], {".json"}))
     conditions = []
     for row in bundle["inventory"]:
-        context = {key:row[key] for key in object_review.CONTEXT if key in row}
+        context = {key:row[key] for key in (*object_review.CONTEXT,"viewId","visualContext") if key in row}
         conditions.append(dict(context, id=row["id"], pageId=row.get("pageId", "Page"),
                                disposition=row["disposition"], enumerated="objects" in row))
     return dict(worksheet, sha256=record["sha256"], conditions=conditions,
@@ -334,8 +356,20 @@ def audit_seed(root, approval):
         result["approvedPages"] = bundle["designGuide"]["pages"]
     if "standardsSha256" in approval:
         result["visualStandards"] = visual_standards.approved(approval)
-        result["instructions"] += (" Apply only approved measurements in their listed scope. Preserve prior exceptions. "
-                                   "All gaps and missing rows remain unverified.")
+        result["visualOrigins"] = [
+            dict(conditionId=r["id"],objectId=o["objectId"],componentId=o.get("componentId",r.get("componentId")),
+                 sharedStyles=o.get("sharedStyles",{}))
+            for r in bundle["inventory"] for o in r.get("objects",[])]
+        pages = {p["id"]:p for p in result["approvedPages"]}
+        for record in result["visualStandards"]["records"]:
+            if record["status"] == "approved":
+                page = pages[record["previewId"]]
+                refs = references[record["ruleId"]]
+                ref = dict(image=page["proposed"],context=page["context"])
+                if ref not in refs:
+                    refs.append(ref)
+        result["instructions"] += (" Follow references/visual-audit.md and references/audit-discovery.md. "
+                                   "Apply only approved measurements in scope. Preserve exceptions and gaps.")
     if "objectWorksheet" in bundle["artifacts"]:
         result["objectWorksheet"] = object_review.plan(object_sheet(root, bundle), approval, style)
         result["instructions"] += (" Include the complete DOM sample, current image receipt and approved images in "
@@ -367,15 +401,24 @@ def compare_rasters(base, reference, current, context, references, differences):
             "Comparison reference or capture conditions differ from the frozen approved specimen.")
 
 
-def validate_audit(root, path, seed, *, with_counts=False, archived=False):
+def validate_audit(root, path, seed, *, with_counts=False, archived=False, historical=False):
+    enhanced = "visualStandards" in seed and not historical
+    if enhanced:
+        path = audit_capture.evidence_path(root,path.relative_to(root).as_posix())
+        original = file_hash(path)
+    audit = read_json(path)
+    if enhanced:
+        scan_private(audit)
+        hashes = audit_capture.files(path.parent,audit)
+    else:
+        require("visualAudit" not in audit, "Use the original package or the matching approved visual standards.")
     node = shutil.which("node")
     require(node, "Node.js is required for the existing offline page audit validator.")
     result = subprocess.run([node, str(Path(__file__).with_name("page-audit.mjs")), "summary", str(path)],
                             capture_output=True, text=True, encoding="utf-8")
     require(not result.returncode, result.stderr.strip() or "Invalid audit or missing evidence.")
-    audit = read_json(path)
     require(audit["run"]["kind"] == "audit-results", "A prepared brief cannot serve as the audit results.")
-    require(audit["style"] == seed["style"], "Audit rules, values, hashes or approval scope differ from the frozen style.")
+    require(digest(audit["style"]) == digest(seed["style"]), "Audit rules, values, hashes or approval scope differ from the frozen style.")
     reconcile_inventory(audit, seed["inventory"])
     if seed.get("phase1", {}).get("discovery"):
         by_id = {r["id"]:set(r["conditions"]) for r in seed["style"]["rules"]}
@@ -410,9 +453,70 @@ def validate_audit(root, path, seed, *, with_counts=False, archived=False):
                         pair.get("differences"))
         audit_capture_check(audit, finding, pair, path.parent)
     counts = json.loads(result.stdout)
-    if not archived:
+    if enhanced:
+        report = visual_audit.assess(path.parent,audit,seed,hashes)
+        counts.update(object_audit.inspect(path.parent, audit, seed, report))
+        if "visualAudit" in audit:
+            require(digest(audit["visualAudit"]) == digest(report), "Stale visual audit. Refresh the affected checks.")
+            require(audit["run"]["status"] != "complete" or report["complete"],
+                    "Unverified visual coverage cannot be complete.")
+        counts["visualAudit"] = report
+        counts["discoveryComplete"] &= report["discovery"]["known"]
+        counts["objectPending"] = [f for f in counts.get("objectPending",[]) if visual_audit.eligible(report,f)]
+        holds = set(counts.get("objectHolds",[]))
+        holds.update(f["id"] for f in audit["findings"] if not visual_audit.eligible(report,f))
+        counts["objectHolds"] = sorted(holds)
+        require(original == file_hash(path) and hashes == audit_capture.files(path.parent,audit),
+                "The evidence changed during inspection.")
+    elif not archived:
         counts.update(object_audit.inspect(path.parent, audit, seed))
     return (audit, counts) if with_counts else audit
+
+
+def audit_batch(root, state, name):
+    """Save a private index of reusable evidence, never a new approval or a trusted result cache."""
+    seed = audit_seed(root,state["approvals"]["1"])
+    require("visualStandards" in seed, "Continue older packages using the original audit procedure.")
+    path = audit_capture.evidence_path(root,name)
+    require(path.suffix == ".json", "Supply a private audit draft.")
+    before = file_hash(path)
+    audit, counts = validate_audit(root,path,seed,with_counts=True)
+    require(before == file_hash(path), "The audit draft changed during preparation.")
+    report = counts["visualAudit"]
+    previous = state.get("auditBatch",{}).get("checks",{})
+    checks = {}
+    for page in audit["pages"]:
+        for check in page["checks"]:
+            key = check["id"]
+            view = report["checks"][key]
+            files = {i["path"] for i in view.get("inputs",[])}
+            files.update(e["path"] for e in check["evidence"] if "path" in e)
+            receipts = {p:report["evidence"][p] for p in sorted(files)}
+            checks[key] = dict(status=view["status"], receipts=receipts,
+                               identity=digest([report["approvalSha256"],page["route"],check,receipts]))
+    unchanged = [key for key,v in checks.items() if v["status"]=="measured" and v==previous.get(key)]
+    discovery = {p:report["evidence"][p] for p in report["discovery"]["files"]}
+    return dict(draft=name,sha256=before,checks=checks,unchanged=unchanged,removed=sorted(previous.keys()-checks.keys()),
+                discovery=discovery,
+                coverage=report["coverage"],editAuthorized=False)
+
+
+def batch_status(root, batch):
+    folder = (root/batch["draft"]).parent
+    def fresh(name, expected):
+        try:
+            return file_hash(audit_capture.evidence_path(root,name)) == expected
+        except (OSError,ValueError):
+            return False
+    pending, reusable = [], []
+    for key, check in batch["checks"].items():
+        valid = check["status"] == "measured" and all(
+            fresh((folder/name).relative_to(root).as_posix(),sha) for name,sha in check["receipts"].items())
+        (reusable if valid else pending).append(key)
+    current = fresh(batch["draft"],batch["sha256"]) and all(
+        fresh((folder/name).relative_to(root).as_posix(),sha) for name,sha in batch["discovery"].items())
+    return dict(draft=batch["draft"], draftCurrent=current, reusableCaptures=reusable, outstanding=pending,
+                previousCoverage=batch["coverage"], editAuthorized=False)
 
 
 def reconcile_draft(checkpoint, draft):
@@ -421,6 +525,9 @@ def reconcile_draft(checkpoint, draft):
     revision = load(checkpoint)["revision"]
     root, approval = active_approval(checkpoint, 1)
     seed = audit_seed(root, approval)
+    if "visualStandards" in seed:
+        require(draft.absolute() == draft.resolve(strict=True) and draft.stat().st_nlink == 1,
+                "Use an unlinked private draft.")
     draft = draft.resolve(strict=True)
     require(draft.is_relative_to(root) and draft.suffix == ".json",
             "Use a private audit draft inside the review project.")
@@ -428,6 +535,11 @@ def reconcile_draft(checkpoint, draft):
     path = draft.with_name("page-audit.json")
     require(not path.exists(), "Use a new audit folder. Preserve the earlier report.")
     prepared = object_audit.complete(audit, counts)
+    if "visualAudit" in counts:
+        prepared["visualAudit"] = report = counts["visualAudit"]
+        if prepared["run"]["status"] == "complete" and not report["complete"]:
+            prepared["run"]["status"] = "complete-with-gaps"
+        examples = visual_audit.examples(root, draft.parent, seed, report).encode("utf-8")
     # Validate generated pairs and all cross-references before publishing a new audit.
     with tempfile.NamedTemporaryFile(dir=draft.parent, suffix=".json", delete=False) as tmp:
         transient = Path(tmp.name)
@@ -438,10 +550,13 @@ def reconcile_draft(checkpoint, draft):
         with lock(checkpoint):
             require(load(checkpoint)["revision"] == revision, "Checkpoint changed during preparation. Check stop status.")
             active_approval(checkpoint, 1)
+            if "visualAudit" in checked:
+                visual_audit.save_examples(draft.parent, examples)
             write_json(path, prepared)
     finally:
         transient.unlink(missing_ok=True)
     return dict(added=len(counts.get("objectPending", [])), held=len(checked.get("objectHolds", [])),
+                **({"visualCoverage":report["coverage"]} if "visualAudit" in checked else {}),
                 objectReview=checked.get("objectReview"), editAuthorized=False)
 
 
@@ -486,6 +601,9 @@ def audit_coverage(counts, seed, audit):
     if "objectReview" in counts:
         for key in ("objectReview", "objectResults", "objectWorksheetSha256", "objectHolds"):
             coverage[key] = counts[key]
+    if "visualAudit" in counts:
+        coverage["visualAudit"] = counts["visualAudit"]
+        coverage["objectHolds"] = counts["objectHolds"]
     return coverage
 
 
@@ -506,7 +624,17 @@ def inspect_audit(root, descriptor, folder, files, approval, recorded=None):
     files["handoff"] = artifact(root, alias(root, folder, "AI-HANDOFF.md"))
     previous = recorded is not None and "objectReview" not in recorded["coverage"]
     audit, counts = validate_audit(root, path_in(root, folder, "page-audit.json"), seed,
-                                   with_counts=True, archived=previous)
+                                   with_counts=True, archived=previous,
+                                   historical=recorded is not None and "visualAudit" not in recorded["coverage"])
+    if "visualAudit" in counts:
+        require("visualAudit" in audit, "Reconcile the measured audit before presenting it.")
+        report = counts["visualAudit"]
+        examples = audit_capture.evidence_path(folder,visual_audit.REPORT)
+        if recorded is None:
+            require(examples.read_bytes() == visual_audit.examples(root,folder,seed,report).encode("utf-8"),
+                    "Restore the measured visual examples.")
+        files["visualExamples"] = artifact(root,examples)
+        capture_paths(root, (audit_capture.evidence_path(folder,name) for name in report["evidence"]),files)
     if recorded is None:
         require(not counts.get("objectPending"),
                 "The worksheet found missing repairs. Reconcile the draft before rendering the audit.")
@@ -535,7 +663,7 @@ def inspect_audit(root, descriptor, folder, files, approval, recorded=None):
                 ids = fix["checkIds"]
                 require(isinstance(ids, list) and ids and len(set(ids)) == len(ids) and set(ids) <= set(finding["checkIds"]),
                         f"Plan for {key} must identify distinct checks within the finding's observed scope.")
-        if recorded is None and (seed.get("phase1", {}).get("discovery") or
+        if recorded is None and ("visualAudit" in counts or seed.get("phase1", {}).get("discovery") or
                                  seed.get("objectWorksheet", {}).get("application")):
             require(not set(fixes).intersection(coverage.get("objectHolds", [])),
                     "Plan includes a protected or unverified worksheet occurrence.")

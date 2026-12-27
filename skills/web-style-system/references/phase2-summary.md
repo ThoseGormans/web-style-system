@@ -9,6 +9,8 @@ Respect a stop, pause or change of scope immediately.
 
 ## Run the audit independently
 
+When the new audit seed includes `visualStandards`, use [measured visual audits](visual-audit.md). In the one owner summary, include the link to the inspected comparisons, measured progress and numbered changes. Accept a narrower list without treating the adjustment as approval. The approved stylesheet, individual scopes and explicit exclusions remain binding. Use the existing presentation for historical packages.
+
 1. Read the project instructions, current checkpoint and dated approvals. Keep all earlier choices, scopes, exceptions, exclusions and deferrals.
 2. Verify the frozen version, stylesheet, references and decision register. Restore matching evidence where possible.
 3. For a guided run, use the authorized [audit seed](guided-records.md#bind-the-artifacts). Reuse valid checks for unchanged conditions. Recheck only missing, changed or invalid evidence.

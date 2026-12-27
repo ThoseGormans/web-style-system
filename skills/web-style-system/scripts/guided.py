@@ -30,7 +30,7 @@ import final_results
 import verify_phase4 as design
 import phase4_protection as protection
 from specialist_reviews import ordered_roles
-from guided_packages import (archived_audit, archived_progress, bind_selection, inspect_bundle,
+from guided_packages import (archived_audit, archived_progress, audit_binding, bind_selection, inspect_bundle,
                              recover_test_counts, verify_evidence, verify_frozen)
 from worksheet_io import file_hash, read_json, safe_local_path, scan_private
 from worksheet_rules import VAR
@@ -222,6 +222,8 @@ def progress(state, audit_counts=None):
     result = {key:checks.get(key) for key in ("reviewedChecks", "blockedChecks", "partialChecks",
               "uninspectedChecks", "excludedChecks", "discoveryComplete")}
     result["requiredChecks"] = checks.get("expectedChecks")
+    if "visualAudit" in checks:
+        result["visualCoverage"] = checks["visualAudit"]["coverage"]
     if workflow.version(state) == workflow.CURRENT:
         result["elapsedSeconds"] = results_tracking.elapsed(state["tracking"], as_of=now())
     if phase == 1:
@@ -683,12 +685,16 @@ def status(path, *, navigation=False):
         issue = "A required evidence file or receipt is unavailable."
     checked(load(path)["revision"] == state["revision"], "Checkpoint changed during verification. Read status again.")
     view = summary(state, issue, frozen, counts)
+    if not issue and state["step"] == "audit" and "auditBatch" in state:
+        from guided_packages import batch_status
+        view["auditBatch"] = batch_status(root,state["auditBatch"])
     if not issue and state["phase"] == 1 and state["step"] in ("review", "final"):
         bundle = state["final"] or state["initial"]
         if bundle.get("designGuide", {}).get("inspected") and (state["step"] == "final" or guide_offer(state)):
             view["designOffer"] = state["step"] == "review"
             view["ownerReply"] = design_guide.owner_summary(root, bundle, state["guideScope"], offer=view["designOffer"])
     if issue:
+        view["progress"].pop("visualCoverage",None)
         view["progress"].update(siteWide=False, discoveryComplete=False, reviewedChecks=None)
         view["progress"]["summary"] = "Evidence unavailable. Previous counts are not current. " + issue
         view["recoveryPrompt"] = (
@@ -1037,7 +1043,9 @@ def inspect(root, state, descriptor, observed=None):
     saved = state["final"] or state["initial"]
     older = (state["phase"] == 2 and saved and saved.get("phase") == 2 and
              (state["step"] in ("review","rebuild","final","no-fixes") or state.get("resumedAudit")))
-    recorded = saved if (older or archived_audit(saved)) and saved["descriptor"] == descriptor else None
+    prior_summary = (state["phase"] == 2 and state["step"] in ("clarify","audit-summary") and saved
+                     and "visualAudit" not in saved.get("coverage",{}) and "standardsSha256" in approvals["1"])
+    recorded = saved if (older or prior_summary or archived_audit(saved)) and saved["descriptor"] == descriptor else None
     package_phase = min(state["phase"], 3)
     if package_phase == 3 and saved and saved.get("phase") == 3 and saved["descriptor"] == descriptor:
         original = saved.get("coverage", {}).get("objectReview")
@@ -1329,8 +1337,10 @@ def start_summary(state, event, root, bundle):
     if state.get("tracking", {}).get("baseline", {}).get("worksheet"):
         detail = results_tracking.second(root, state, bundle)
         review_data["objectGroups"] = detail["groups"]
-        if detail["linked"] and detail["statuses"]:
+        if detail["linked"] and detail["statuses"] and "visualAudit" not in counts:
             review_data["objectCounts"] = results_tracking.audit_counts(detail)
+    if "visualAudit" in counts:
+        review_data["visualExamples"] = phase3.image_link(root / bundle["artifacts"]["visualExamples"]["path"])
     if state.get("ownerFlow"):
         review_data["shortReply"] = True
     review_data["specialistSequence"] = ordered_roles(event.get("specialistSequence", []))
@@ -1350,8 +1360,12 @@ def start_summary(state, event, root, bundle):
 
 
 def review_digest(state):
-    return phase2.digest([state["step"], state["approvals"]["1"], state["initial"], state["decisions"],
-                          state["auditReview"], state.get("handoffContext"), phase2.message(state["auditReview"])])
+    review = state["auditReview"]
+    terms = [state["step"], state["approvals"]["1"], state["initial"], state["decisions"],
+             review, state.get("handoffContext"), phase2.message(review)]
+    if review.get("visualProgress"):
+        terms.append(list(review["fixes"]))
+    return phase2.digest(terms)
 
 
 
@@ -1553,6 +1567,20 @@ def review_reply(state, event, root, path):
         state.pop("ownerView")
         state["preparedView"] = review_digest(state)
         return
+    if event["type"] == "narrow-audit":
+        checked(data.get("visualProgress") and not data["auditOnly"] and not event.get("advance"),
+                "Only narrow the displayed visual proposal.")
+        match = re.fullmatch(r"Leave out ([1-9]\d*(?:,\s*[1-9]\d*)*)[.]?", reply, re.I)
+        checked(match and set(event) == {"type","atRevision","messageRef","reply"},
+                "Name the numbered changes to leave out. This is not approval.")
+        keys = list(data["fixes"])
+        numbers = {int(n) for n in match[1].split(",")}
+        checked(max(numbers)<=len(keys), "Choose only listed changes.")
+        for number in sorted(numbers):
+            data["fixes"].pop(keys[number-1])
+        state.pop("ownerView")
+        state["preparedView"] = review_digest(state)
+        return
     checked(event["type"] == "approve" and event.get("advance") is True and not audit_only(state)
             and not data["auditOnly"] and data["fixes"], "Phase 3 needs explicit authority for confirmed fixes.")
     checked(reply == phase2.approval_prompt(data) or re.fullmatch(r"(?:yes|(?:i )?approve phase 3)[.!]?",reply,re.I),
@@ -1573,6 +1601,8 @@ def review_reply(state, event, root, path):
                     decisionScopes={k:f["scope"] for k,f in fixes.items()}, reviewDigest=state.pop("ownerView"),
                     summarySha256=sha256(phase2.message(data).encode()).hexdigest(),
                     selection=bind_selection(bundle, ids, phase2.SCOPE))
+    if "visualAudit" in bundle.get("coverage",{}):
+        approval["auditSha256"] = audit_binding(approval)
     verify_frozen(root, approval)
     state["approvals"]["2"] = approval
     state.pop("auditReview")
@@ -1636,6 +1666,12 @@ def process(state, event, root, path=None, observed=None):
         checked(action in ("checkpoint", "operation-end"), "Workflow stopped. Only checkpoint notes, safe cleanup and explicit resume are allowed.")
     if action in ("start-phase4", "start-phase5", "release-report", "release-checks", "protect"):
         workflow.require_release(state)
+    if action == "audit-batch":
+        from guided_packages import audit_batch
+        checked(phase == 2 and step == "audit" and workflow.version(state) == workflow.CURRENT,
+                "Save measured checks only during the active read-only audit.")
+        state["auditBatch"] = audit_batch(root, state, event["draft"])
+        return
     if action in visual_records.EVENTS:
         for approval in state["approvals"].values():
             verify_frozen(root, approval)
