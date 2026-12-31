@@ -35,6 +35,44 @@ class QuickNotes(unittest.TestCase):
         checks = [dict(category=k, status="Match") for k in quick.LABELS if k != "other"]
         self.assertEqual(quick.summarize(checks, "Complete", "Inspect.")["outcome"], "Match")
 
+    def test_accessibility_survives_the_limit_and_uses_only_verified_guidance(self):
+        import verify_quick
+        from verify_access import grade
+        rows = [dict(category='type', rule=f'font{i}', status='Adjust', page=f'page{j}')
+                for i in range(8) for j in range(3)]
+        issue = dict(page='Checkout', rule='payment', measured=True, status='Adjust',
+                     access=grade(['contrast'], {'contrast': 1.8}))
+        issue['access'][0]['action'] = 'private reviewer instruction'
+        rows.extend(verify_quick._measurements(issue, {}))
+        with patch.object(verify_quick, 'build', return_value=rows):
+            result = quick.verify_check(self.home, {'revision':'a'*64}, {})
+        self.assertEqual(result['groupCount'], 9)
+        self.assertEqual(result['differences'][0]['priority'], 'High')
+        self.assertIn('Checkout', result['next'])
+        for body in quick.documents(result).values():
+            self.assertIn(b'High priority', body)
+            self.assertIn(b'1.8 to 1', body)
+            self.assertIn(b'4.5 to 1', body)
+            self.assertNotIn(b'private reviewer instruction', body)
+
+    def test_breadth_precedes_repeat_count_and_gaps_name_the_view(self):
+        rows = [dict(category='type', rule='size', status='Adjust', page='Home')]*5
+        rows.extend(dict(category='vertical', rule='gap', status='Adjust', page=p) for p in ('Home','List'))
+        result = quick.summarize(rows, 'Sample', 'Inspect.')
+        self.assertEqual(result['differences'][0]['rule'], 'gap')
+        self.assertIn('2 views', quick._page_action(result))
+        missing = [dict(category='other', status='Unverified', page='Settings', width=768)]
+        self.assertIn('Settings (768px)', quick._page_action(quick.summarize(missing, 'Sample', 'Inspect.')))
+
+    def test_change_summary_is_in_both_notes(self):
+        result = quick.summarize([], 'Sample', 'Inspect.',
+                                 changes=dict(nowMatch=2, new=1, still=0, same=3, unverified=1))
+        for body in quick.documents(result).values():
+            self.assertIn(b'Now matching 2', body)
+            self.assertIn(b'New differences 1', body)
+            self.assertIn(b'Not compared 1', body)
+            self.assertNotIn(b'Still different 0', body)
+
     def test_cap_lists_without_losing_totals_or_including_private_copy(self):
         rows = [dict(category="type", rule=f"R{i}", status="Adjust", actual="[click](https://private)",
                      expected="C:/Users/private", page="<b>private</b>") for i in range(13)]

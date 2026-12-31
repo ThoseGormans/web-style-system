@@ -2,6 +2,12 @@
 
 For the development branch, see [V12 checks and gaps](V12-PROGRESS.md) and [project status](STATUS.md). This record preserves the original test environments, results and limitations. Historical instructions and links describe those runs. GitHub security alerts may require maintainer access.
 
+## V12.2 change comparisons and review order
+
+Use the quick check commands below. Measure a shared difference on three pages, correct one page and recheck just that page. Expect one restored match and two named follow-ups in the dashboard and both private notes. Verify new and continuing differences separately. A cached repeat must not create a new comparison. A changed standard, missing reference or damaged earlier record must never imply a fix.
+
+Confirm a verified contrast issue appears ahead of eight repeated typography groups. Check the priority and next step on the dashboard and in both notes. Keep pauses, approved exceptions and independent review boundaries intact. Repeat the full suites and test an upgrade and rollback in a disposable project.
+
 ## V12.1.1 quick checks and session handoff
 
 Check a page while a guided review is saved. Confirm the page check shows new measurements and the guided review returns to the saved step. Test mixed issues, private values, exact units, missing views and current report links. Check the dashboard at 320, 390, 768 and 1,440 pixels with keyboard navigation. An empty project must stay empty.

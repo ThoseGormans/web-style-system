@@ -32,11 +32,13 @@ In this synthetic booking test, a simulated first check reported a match. The in
 - **Fewer pages to open yourself.** Compare the approved design, implementation and independent evidence in one review. The private dashboard shows what passed, what is open and what to do next.
 - **Less work to pick up where you left off.** Saved decisions, exceptions and valid checks carry forward when you resume. Once the required independent checks pass, you decide separately whether to release.
 
-## Two shortcuts for everyday edits
+## Three shortcuts for everyday edits
 
-**“Check my changes.”** In V12.1.1, Quick Design Check shows the latest changes to text, cards, buttons and spacing, even if you have a saved review. One repeated issue gets one explanation, with links to the evidence.
+**“Check my changes.”** In V12.2, Quick Design Check shows the latest changes to text, cards, buttons and spacing, even if you have a saved review. One repeated issue gets one explanation, with links to the evidence.
 
 For example, if two pages use a 10 px gap where you approved 16 px, you see one shared issue and both page names. You can also see which screen sizes still need checking and which design choices to keep.
+
+After a fix, ask **“What changed since the last check?”** The dashboard and handoff show what now matches, what’s new and what still differs. If you rechecked only one of those two pages, the other stays on your list. Confirmed accessibility problems appear first.
 
 **“Where did we leave off?”** Automatic Session Handoff saves the checked pages, choices to keep, missing checks and next step alongside your private dashboard. The separate reviewer still starts fresh.
 

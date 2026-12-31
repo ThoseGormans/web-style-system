@@ -1,4 +1,4 @@
-"""V12.1.1. Read-only projections for the owner and the next working session.
+"""V12.2. Read-only projections for the owner and the next working session.
 
 The checkpoint, approvals, source validation and verification receipts remain authoritative.
 Neither the Markdown files nor dashboard output are inputs to any workflow decision.
@@ -9,6 +9,7 @@ import re
 
 from verify_metrics import public_label, safe
 from verify_state import digest, local, require
+from verify_access import CHECKS as ACCESS_CHECKS
 
 CHECK = "QUICK-CHECK.md"
 NOTE = "SESSION-HANDOFF.md"
@@ -18,6 +19,9 @@ LABELS = dict(type="Typography", horizontal="Horizontal spacing", vertical="Vert
               layout="Responsive layouts", exceptions="Approved exceptions", other="Other checks")
 OUTCOMES = ("Match", "Adjust", "Unverified")
 LIMIT = 8
+CHANGE_LABELS = (("nowMatch", "Now matching"), ("new", "New differences"),
+                 ("still", "Still different"), ("same", "Still matching"),
+                 ("unverified", "Not compared"))
 
 
 def label(value, fallback=""):
@@ -28,6 +32,11 @@ def label(value, fallback=""):
             and re.fullmatch(r"[\w .,%+#°=–—()-]+", value) and ".." not in value):
         return value
     return fallback
+
+
+def _review_order(group):
+    priority = {"High": 0, "Medium": 1}.get(group.get("priority"), 2)
+    return priority, -len(group["pages"]), -group["count"]
 
 
 def summarize(observations, scope, action, **details):
@@ -56,9 +65,13 @@ def summarize(observations, scope, action, **details):
             expected = label(row.get("expected"))
             actual = label(row.get("actual"))
             # Separate distinct rules even when their values cannot be shown to the owner.
-            identity = key, rule, expected, actual, row.get("_group")
+            access = ACCESS_CHECKS.get(row.get("_access")) if key == "other" else None
+            identity = key, rule, expected, actual, row.get("_group"), access
             group = groups.setdefault(identity, dict(label=LABELS[key], rule=rule, expected=expected,
                                                       actual=actual, count=0, pages=set()))
+            if access:
+                # Only instructions from the built-in checks may appear as guidance.
+                group.update(label="Accessibility", priority=access[1], guidance=access[2])
             group["count"] += 1
             if location:
                 group["pages"].add(location)
@@ -71,7 +84,7 @@ def summarize(observations, scope, action, **details):
                   if counts["Unverified"] or not counts["Match"] else "Match")
         categories.append(dict(label=name, status=status, match=counts["Match"],
                                adjust=counts["Adjust"], unverified=counts["Unverified"]))
-    differences = sorted(groups.values(), key=lambda group: -group["count"])[:LIMIT]
+    differences = sorted(groups.values(), key=_review_order)[:LIMIT]
     for group in differences:
         group["locationCount"] = len(group["pages"])
         group["pages"] = sorted(group["pages"])[:LIMIT]
@@ -121,28 +134,51 @@ def guided_check(state, path, view):
                      exceptions=len(set(approval.get("retainedExceptionIds", []))) if approval else None)
 
 
+def _page_action(result):
+    """Pick one read-only first step. Guided navigation has its own authority."""
+    if result["differences"]:
+        first = result["differences"][0]
+        locations = first["pages"]
+        where = " on " + locations[0] if locations else ""
+        if first.get("guidance"):
+            return f"Review accessibility{where}. " + first["guidance"]
+        if first["locationCount"] > 1:
+            return (f"Review {first['label'].lower()} across "
+                    f"{first['locationCount']} views. Check each view again after a fix.")
+        return f"Review {first['label'].lower()}{where} against the approved design."
+    if result["gaps"]:
+        return "Recheck " + result["gaps"][0] + " to fill the missing evidence."
+    if result.get("recheck"):
+        return "Recheck the earlier difference on " + result["recheck"][0] + " before closing the review."
+    if result["outcome"] == "Unverified":
+        return "Open the checklist to see which areas still need evidence."
+    return "Review the checked pages. Keep untested pages open."
+
+
 def verify_check(home, data, latest):
     import verify_quick
 
-    measurements = verify_quick.build(home, data)
+    changes = {}
+    measurements = verify_quick.build(home, data, changes=changes)
     if not any(row.get("page") for row in measurements):
         return summarize(measurements, "Latest page check", "Recheck the current page and its approved styles.")
     report = (latest.get("links") or {}).get("Report", "")
     if (not re.fullmatch(r"(?:runs|exports)/[a-f0-9]{32}/PAGE-VERIFICATION\.md", report)
             or report.split("/")[1] != latest.get("run")):
         report = ""
-    result = summarize(measurements, "Latest page check",
-                       "Review the checked pages. Keep untested pages open.",
+    result = summarize(measurements, "Latest page check", "",
                        revision=data["revision"][:16],
                        standard=label(latest.get("version"), "Check the approved standard"),
                        permission="Read-only check", evidence=report,
                        protected={label(row["rule"]) for row in measurements
                                   if row["category"] == "exceptions" and row.get("rule")})
-    if result["outcome"] == "Adjust":
-        result["next"] = "Review the differences and missing checks before making changes."
-    elif result["outcome"] == "Unverified":
-        result["next"] = "Check missing or outdated evidence against the current page."
-    return result
+    if changes:
+        skipped = changes.pop("recheck", [])
+        if skipped:
+            result.update(recheck=skipped[:LIMIT], recheckCount=len(skipped))
+        result["changes"] = changes
+    result["next"] = _page_action(result)
+    return safe(result)
 
 
 def read(home):
@@ -226,6 +262,13 @@ def documents(check):
         context.append(f"- Approved exceptions on record — {check['exceptions']}")
     if check.get("protected"):
         context.append("- Preserve these choices — " + _sample(check["protected"], check.get("protectedCount")))
+    changes = check.get("changes")
+    if changes:
+        parts = [f"{name} {changes[key]}" for key, name in CHANGE_LABELS if changes[key]]
+        context.append("- Since the last check — " + " · ".join(parts))
+        context.append("- Each rule on each page counts once. A shared issue can affect several pages.")
+        if check.get("recheck"):
+            context.append("- Earlier differences to recheck — " + _sample(check["recheck"], check["recheckCount"]))
     context.extend(["", "This snapshot covers recorded checks only. It cannot clear a release."])
     rows = check["categories"]
     lines = ["# Quick Design Check", "", *context, "",
@@ -242,7 +285,8 @@ def documents(check):
             if item["expected"] or item["actual"]:
                 values = f" · expected {item['expected'] or 'unknown'}, found {item['actual'] or 'unknown'}"
             pages = _sample(item["pages"], item.get("locationCount"))
-            highlights.append(f"- {item['label']} · {item['rule']}{values} · {item['count']} "
+            priority = item["priority"] + " priority · " if item.get("priority") else ""
+            highlights.append(f"- {priority}{item['label']} · {item['rule']}{values} · {item['count']} "
                               + ("check" if item["count"] == 1 else "checks") + (f" · {pages}" if pages else ""))
         lines.extend(highlights)
         if check["groupCount"] > LIMIT:

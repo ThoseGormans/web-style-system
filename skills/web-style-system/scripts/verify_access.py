@@ -1,6 +1,8 @@
 """Scoped DOM observations, deliberately separate from keyboard and AT review."""
 from verify_layout import number
 
+CONTRAST_MINIMUM = 4.5
+
 # Criterion, priority for review, expected result. These are partial tests.
 CHECKS={
     'name':('4.1.2','High','Give the control a programmatic name.'),
@@ -103,7 +105,7 @@ def grade(keys,facts):
         value=facts.get(key) if isinstance(facts,dict) and key in CHECKS else None
         if key=='contrast':
             value=value if number(value) and 1<=value<=21 else None
-            passed=None if value is None else value>=4.5
+            passed=None if value is None else value>=CONTRAST_MINIMUM
         else:
             value=value if type(value)==bool else None
             passed=value

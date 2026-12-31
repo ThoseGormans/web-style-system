@@ -20,6 +20,7 @@ const category=(label,match,adjust=0,unverified=0)=>({
   label,status:adjust?'Adjust':unverified||!match?'Unverified':'Match',match,adjust,unverified,
 });
 const quick={scope:'Changed pages only',outcome:'Adjust',
+  changes:{nowMatch:3,new:1,still:1,same:12,unverified:1},
   pages:['Listings','Guides'],pageCount:2,gaps:['Guides (768px)'],gapCount:1,protected:['Orange video heading'],
   categories:[category('Typography',12),category('Horizontal spacing',6),category('Vertical spacing',4,2),
     category('Cards and alignment',3),category('Buttons and icons',8),category('Responsive layouts',2,0,1),
@@ -65,6 +66,19 @@ test('one checklist covers the checked scope without changing the release decisi
   assert.doesNotMatch(view.text,/Grouped differences/);
   for(const broken of [{categories:Array(7).fill(clean.categories[0])},{groupCount:1},{paused:true},{gaps:['Guides']}])
     assert.match(render({...clean,...broken}).text,/Quick Design Check\s+Unverified/);
+});
+
+test('owners see only complete change counts and one clear first step',()=>{
+  const view=render({...quick,differences:[{...quick.differences[0],priority:'High'}]});
+  assert.match(view.text,/Since the last check.*Now matching\s+3.*New difference\s+1.*Still different\s+1.*Still matching\s+12.*Not compared\s+1/s);
+  assert.match(render({...quick,recheck:['Checkout'],recheckCount:3}).text,/Earlier differences to recheck\s+Checkout \(\+2 more\)/);
+  assert.match(view.text,/Review first.*High priority/s);
+  assert.equal(view.text.split(quick.next).length,2);
+  for(const changes of [undefined,{}, {...quick.changes,still:-1},{...quick.changes,same:'12'},
+                        {nowMatch:0,new:0,still:0,same:0,unverified:4}]){
+    assert.doesNotMatch(render({...quick,changes}).text,/Since the last check/);
+  }
+  assert.doesNotMatch(render({...quick,paused:true}).text,/Since the last check/);
 });
 
 test('owners see the affected views, omitted counts and exceptions without exposing unknown values',()=>{
@@ -134,6 +148,8 @@ test('the offline dashboard fits small screens and keyboard users can inspect th
           if(folder)await page.screenshot({path:join(folder,label+'-'+width+'.png')});
           if(label==='before')continue;
           const panel=page.locator('.quickDesign');
+          assert.ok(await panel.getByText('Since the last check',{exact:true}).isVisible());
+          assert.equal(await panel.locator('.quickChanges dd').allTextContents().then(values=>values.join(',')),'3,1,1,12,1');
           assert.ok(await panel.getByText('Guides (768px)',{exact:true}).isVisible());
           assert.ok(await panel.getByText('Orange video heading',{exact:false}).isVisible());
           const toggle=panel.locator('summary');

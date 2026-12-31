@@ -4,8 +4,8 @@ from decimal import Decimal
 import re
 from subprocess import SubprocessError
 
-from verify_metrics import INVALID, check_rows, public_label
-from verify_state import PRIVATE, context, digest, load, local, require
+from verify_metrics import INVALID, check_rows, evidence, public_label
+from verify_state import PRIVATE, context, digest, load, load_snapshot, local, require
 
 
 def category(property_name, component=''):
@@ -135,8 +135,17 @@ def _measurements(check, spec):
     for item in check.get('access', []):
         if item['status'] != 'Match':
             reported |= item['status'] == status
-            yield dict(category='other', status=item['status'], page=page,
-                       rule=rule+' accessibility '+identifier(item.get('check')))
+            # The receipt validator already replayed the accessibility checks.
+            key = item['check']
+            result = dict(category='other', status=item['status'], page=page,
+                          rule=rule+' accessibility '+identifier(key))
+            if item['status'] == 'Adjust':
+                result['_access'] = key
+                if key == 'contrast':
+                    from verify_access import CONTRAST_MINIMUM
+                    result.update(expected=f'{CONTRAST_MINIMUM} to 1',
+                                  actual=measurement(item['observed'], 'ratio')+' to 1')
+            yield result
     if not reported:
         yield dict(category=category('', component), status=status, page=page, rule=rule)
 
@@ -168,10 +177,95 @@ def _observations(run, checks, model, data):
         yield dict(category='other', status='Unverified')
 
 
-def build(home, data):
+def _checks_by_view(run, checks, *, previous):
+    """Index one measured rule per page. Never compare redacted display labels."""
+    # Verify retains a before-image only for a comparable capture of the preceding revision.
+    captures = {}
+    for page in run['pages']:
+        if not page['images']:
+            continue
+        image = page['images'][0] if previous else page.get('before')
+        if image:
+            revision = page['revision'] if previous else image['revision']
+            captures[page['page']] = (page['engineVersion'], revision, image['sha256'])
+    index = {}
+    for c in checks:
+        key = c['page'], c['rule']
+        if (key in index or c['page'] not in captures or not c['measured']
+                or not c.get('current') or not c.get('reference')
+                or c['approval'] != 'applicable' or c['status'] not in ('Match', 'Adjust')
+                or c.get('baseOutcome') == 'Unverified'
+                or any(item['status'] == 'Unverified' for item in c.get('access', []))
+                or any(c.get(k, {}).get('status') == 'Unverified' for k in ('button', 'visual'))):
+            index[key] = None
+            continue
+        binding = c.get('binding', {})
+        index[key] = (c['status'], captures[c['page']], c['context'], c['expected'],
+                      binding.get('decision'), binding.get('version'))
+    return index
+
+
+def _changes(home, data, run, checks, model):
+    """Replay only the adjacent real edit. A broken comparison cannot erase current findings."""
+    import verify
+    from verify_governance import exceptions
+
+    edit = run['impact']
+    if (edit.get('invalidate', True) or edit.get('branch') == 'unknown' or edit.get('sequence', 0) < 2
+            or edit['source'] == edit['previous']):
+        return {}
+    prior, = (r for r in data['rows'] if not r.get('reused') and r['sequence'] == edit['sequence'] - 1)
+    if (prior['duplicates'] or prior.get('inventoryUnknown') or not prior.get('run')
+            or not re.fullmatch('[0-9a-f]{32}', prior['id'])):
+        return {}
+    snapshot = load_snapshot(local(home, 'edits/'+prior['id']+'.json', must_exist=True))
+    old = verify.history_receipt(home, snapshot)
+    previous = old['impact']
+    if (old['editId'] != prior['id'] or old['runId'] != prior['run']
+            or previous['sequence'] != prior['sequence'] or previous['source'] != prior['source']
+            or previous['source'] != edit['previous'] or old['standard'] != run['standard']
+            or any(previous[k] != edit[k] for k in ('root', 'branch', 'plan', 'standard', 'engine'))):
+        return {}
+    history = evidence(home, previous, old, dashboard=False)
+    if history['checks'] != prior['checks']:
+        return {}
+    protected = set()
+    if model.get('governance'):
+        if data.get('governance', {}).get('status') != 'Current':
+            return {}
+        for receipt in (old, run):
+            if receipt['governance']['identity'] != model['governance']['identity']:
+                return {}
+        for items in (old['governance']['exceptions'], run['governance']['exceptions'],
+                      exceptions(model['governance'], datetime.now(timezone.utc))):
+            protected.update((e['pages'][0], e['rule']) for e in items if e['status'] in ('Active', 'Expiring'))
+    before = _checks_by_view(old, history['checks'], previous=True)
+    after = _checks_by_view(run, checks, previous=False)
+    counts = dict(nowMatch=0, new=0, still=0, same=0, unverified=0)
+    skipped = set()
+    for key in (before.keys() | after.keys()) - protected:
+        a, b = before.get(key), after.get(key)
+        if not a or not b or a[1:] != b[1:]:
+            counts['unverified'] += 1
+            if a and a[0] == 'Adjust' and key not in after:
+                skipped.add(identifier(key[0], ''))
+        elif b[0] == 'Match':
+            counts['same' if a[0] == 'Match' else 'nowMatch'] += 1
+        else:
+            counts['new' if a[0] == 'Match' else 'still'] += 1
+    if sum(counts.values()) == counts['unverified']:
+        return {}
+    if skipped - {''}:
+        counts['recheck'] = sorted(skipped - {''})
+    return counts
+
+
+def build(home, data, *, changes=None):
     """Read the most recent measured edit only. Never promote a cached or partial summary."""
     import verify
 
+    if changes is not None:
+        changes.clear()
     try:
         row = next((r for r in reversed(data.get('rows', [])) if not r.get('reused')), None)
         if not row and not local(home, 'config.json').exists():
@@ -198,8 +292,16 @@ def build(home, data):
         scope = {p['id']: context(plan, p) for p in plan['pages']}
         require(all(scope[c['page']] == c['context'] for c in checks), 'Refresh the page views.')
         result = list(_observations(run, checks, model, data))
+        comparison = {}
+        if changes is not None:
+            try:
+                comparison = _changes(home, data, run, checks, model)
+            except INVALID + (RuntimeError, SubprocessError):
+                pass  # History is optional. Never fall back to an earlier passing check.
         require(load(local(home, 'state.json')) == saved and load(local(home, 'config.json')) == config,
                 'Refresh the latest edit.')
+        if comparison:
+            changes.update(comparison)
         return result
     except INVALID + (RuntimeError, SubprocessError):
         return [dict(category='other', status='Unverified')]
