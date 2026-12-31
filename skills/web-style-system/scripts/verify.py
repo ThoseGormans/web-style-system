@@ -594,9 +594,9 @@ def status(root,home,config):
 def perform(root,home,args,payload):
     cmd=args.action
     if cmd == "quick-check":
-        from verify_reports import dashboard
+        from verify_dashboard import render
         import quick_design
-        dashboard(home)
+        render(home, quick_scope="verify")
         return quick_design.read(home)
     if cmd=="setup":
         config=hooks.setup(root,home,args)
@@ -718,6 +718,11 @@ def main():
     payload={}
     try:
         root=args.project.resolve(strict=True)
+        if args.action == "quick-check":
+            # Looking for a saved check must not set up a project in the wrong folder.
+            home = local(root, state.PRIVATE)
+            require(local(home, "config.json").is_file(),
+                    "No saved page check here. Choose the project with your edits or open its guided review.")
         home=state.storage(root)
         if args.action=="hook":
             payload=json.loads(sys.stdin.read(8*1024*1024))

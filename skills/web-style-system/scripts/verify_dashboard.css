@@ -740,6 +740,9 @@ article.platformRow{grid-template-columns:1fr;gap:0;padding:12px}
   flex-wrap:wrap;border-bottom:1px solid var(--line);padding:8px 0}
 .quickChecks dd{margin:0;font-size:14px}
 .quickDesign .ownerFindings{list-style:disc}
+.quickGap{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;padding:8px 12px;
+  border-left:3px solid var(--amber);background:#fff6e9;color:var(--amber);font-size:14px}
+.quickDesign .iconlabel svg{flex:none}
 @media(max-width:850px){
 .quickChecks{grid-template-columns:minmax(0,1fr)}
 }

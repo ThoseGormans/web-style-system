@@ -115,7 +115,7 @@ def refresh(path, state, root):
         if local(home, "config.json").exists() and (not v12 or not state["stopped"]):
             from verify import inventory
             inventory(root, home, load(local(home, "config.json")), "audit", observe=True)
-        render(home)
+        render(home, quick_scope="guided")
     return available(root, state)
 
 

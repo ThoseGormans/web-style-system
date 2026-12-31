@@ -1,5 +1,12 @@
 # Changelog
 
+## V12.1.1
+
+- **Check my changes** shows the latest page measurements even when a guided review is saved. Pauses and independent reviews still take priority.
+- The dashboard and session handoff name affected pages, show which screen sizes still need a check and keep approved exceptions visible.
+- Repeated differences share one explanation. Separate font, alignment and accessibility issues stay visible, with precise values and units.
+- Checking an empty folder leaves it untouched and explains how to find the right project.
+
 ## V12.1 · December 31, 2026
 
 - Quick Design Check groups measured differences, separates horizontal and vertical spacing and highlights missing checks.

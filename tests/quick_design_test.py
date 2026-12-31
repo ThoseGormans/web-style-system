@@ -1,5 +1,7 @@
 """The working session can resume without making the quick summary authoritative."""
 import json
+import subprocess
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -8,7 +10,7 @@ from unittest.mock import patch
 import guided
 import quick_design as quick
 import verify_dashboard as dashboard
-from verify_state import PRIVATE, atomic
+from verify_state import HERE, PRIVATE, atomic
 
 
 class QuickNotes(unittest.TestCase):
@@ -41,6 +43,47 @@ class QuickNotes(unittest.TestCase):
         self.assertEqual(len(result["differences"]), quick.LIMIT)
         self.assertNotIn("private", json.dumps(result))
         self.assertIn(b"additional groups", quick.documents(result)[quick.CHECK])
+
+    def test_notes_count_omitted_locations_and_explain_mixed_results_once(self):
+        rows = [dict(category="vertical", rule="gap", status=status, page=f"Page {i}")
+                for status in ("Adjust", "Unverified") for i in range(11)]
+        result = quick.summarize(rows, "Pages", "Check the gaps.")
+        for body in quick.documents(result).values():
+            self.assertIn(b"Pages (11)", body)
+            self.assertEqual(body.count(b"(+3 more)"), 3)
+        note = quick.documents(result)[quick.NOTE].decode()
+        self.assertIn("Vertical spacing — 11 to adjust, 11 unverified", note)
+        self.assertNotIn("Adjust — Vertical spacing", note)
+
+    def test_check_in_empty_folder_explains_missing_scope_without_creating_files(self):
+        run = subprocess.run([sys.executable, "-B", str(HERE/"verify.py"), "quick-check",
+                              "--project", str(self.root)], text=True, capture_output=True)
+        self.assertEqual(run.returncode, 3)
+        self.assertIn("No saved page check", json.loads(run.stdout)["error"])
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_page_and_guided_commands_use_the_requested_scope_and_honor_pause(self):
+        from verify_quick_test import VerifyQuick
+        case = VerifyQuick()
+        self.addCleanup(case.doCleanups)
+        case.setUp()
+        path = case.root / "review.json"
+        guided.start(path, case.root, "Example owner")
+        original = path.read_bytes()
+        case.edit()
+        case.measure("14px")
+        page = quick.read(case.home)
+        self.assertEqual(page["scope"], "Latest page check")
+        self.assertEqual(page["differences"][0]["count"], 3)
+        self.assertIn(b"separate", (case.home / quick.NOTE).read_bytes())
+        reply = subprocess.check_output([sys.executable, "-B", str(HERE/"guided.py"), "quick-check", str(path)])
+        self.assertEqual(json.loads(reply)["scope"], "Phase 1 · Guided review")
+        self.assertEqual(case.call("quick-check"), page)
+        self.assertEqual(path.read_bytes(), original)
+        guided.steering(path, "pause", "Pause now.")
+        paused = case.call("quick-check")
+        self.assertTrue(paused["paused"])
+        self.assertEqual(paused["differences"], [])
 
     def test_automatic_notes_preserve_pause_and_never_resume_by_reading(self):
         guided.start(self.path, self.root, "Example owner")

@@ -19,7 +19,8 @@ const ownerReview={workflowVersion:12,app:'Cedar Workshop',phase:3,
 const category=(label,match,adjust=0,unverified=0)=>({
   label,status:adjust?'Adjust':unverified||!match?'Unverified':'Match',match,adjust,unverified,
 });
-const quick={scope:'Listings and guides · Changed pages only',outcome:'Adjust',
+const quick={scope:'Changed pages only',outcome:'Adjust',
+  pages:['Listings','Guides'],pageCount:2,gaps:['Guides (768px)'],gapCount:1,protected:['Orange video heading'],
   categories:[category('Typography',12),category('Horizontal spacing',6),category('Vertical spacing',4,2),
     category('Cards and alignment',3),category('Buttons and icons',8),category('Responsive layouts',2,0,1),
     category('Approved exceptions',1)],
@@ -52,16 +53,37 @@ test('one checklist covers the checked scope without changing the release decisi
     const view=render(quick,extra);
     assert.equal(view.all.filter(n=>n.tag==='h2'&&n.text==='Quick Design Check').length,1);
     assert.match(view.text,/Quick Design Check.*Adjust.*Changed pages only.*12 matches.*4 matches · 2 to adjust.*1 unverified/s);
-    assert.match(view.text,/Grouped differences · 1.*Card gap.*16 px.*10 px.*2\s+occurrences.*Listings, Guides.*Check the tablet/s);
+    assert.match(view.text,/Card gap · 10 px instead of 16 px.*Approved ·\s+16 px.*Observed ·\s+10 px.*2\s+occurrences.*Listings, Guides.*Check the tablet/s);
     assert.deepEqual(view.all.filter(n=>n.href).map(n=>n.href),[quick.checkFile,quick.handoffFile]);
     assert.doesNotMatch(render(undefined,extra).text,/Quick Design Check|Session handoff/);
   }
-  const clean={...quick,outcome:'Match',categories:quick.categories.map(c=>category(c.label,1)),differences:[]};
+  const clean={...quick,outcome:'Match',categories:quick.categories.map(c=>category(c.label,1)),differences:[],gaps:[],gapCount:0};
   assert.match(render({...quick,groupCount:9}).text,/Grouped differences · 1 of 9/);
   const view=render(clean,{ownerReview});
   assert.match(view.text,/Quick Design Check\s+Match/);
   assert.match(view.text,/Release eligibility on hold.*No release permission recorded/s);
   assert.doesNotMatch(view.text,/Grouped differences/);
+  for(const broken of [{categories:Array(7).fill(clean.categories[0])},{groupCount:1},{paused:true},{gaps:['Guides']}])
+    assert.match(render({...clean,...broken}).text,/Quick Design Check\s+Unverified/);
+});
+
+test('owners see the affected views, omitted counts and exceptions without exposing unknown values',()=>{
+  const view=render({...quick,gapCount:4,guidedReview:true,
+    differences:[{label:'Buttons and icons',rule:'Button alignment',count:2,pages:['Listings'],locationCount:2}]});
+  assert.match(view.text,/Listings, Guides.*Still to check.*Guides \(768px\) \(\+3 more\)/s);
+  assert.match(view.text,/full check.*Listings \(\+1 more\).*Keep as approved.*Orange video heading.*separate/s);
+  assert.doesNotMatch(view.text,/Approved · Unknown/);
+});
+
+test('a report link must belong to the current edit and its recorded report',()=>{
+  const run='a'.repeat(32),report='runs/'+run+'/PAGE-VERIFICATION.md';
+  const row={id:'edit',run,checks:[],links:{Report:report}};
+  const links=(evidence,edit=row)=>render({...quick,evidence},{ownerReview,rows:[edit]})
+    .all.filter(n=>n.href&&n.text.includes('Verification report')).map(n=>n.href);
+  assert.deepEqual(links(report),[report]);
+  assert.deepEqual(links(report,{...row,run:'b'.repeat(32)}),[]);
+  assert.deepEqual(links(report,{...row,links:{}}),[]);
+  assert.deepEqual(links('../'+report),[]);
 });
 
 test('untrusted values stay inert, private paths are fixed and missing data cannot pass',()=>{
@@ -112,10 +134,12 @@ test('the offline dashboard fits small screens and keyboard users can inspect th
           if(folder)await page.screenshot({path:join(folder,label+'-'+width+'.png')});
           if(label==='before')continue;
           const panel=page.locator('.quickDesign');
+          assert.ok(await panel.getByText('Guides (768px)',{exact:true}).isVisible());
+          assert.ok(await panel.getByText('Orange video heading',{exact:false}).isVisible());
           const toggle=panel.locator('summary');
           await toggle.focus();
           await page.keyboard.press('Enter');
-          assert.ok(await panel.getByText('Card gap',{exact:false}).isVisible());
+          assert.ok(await panel.getByText('Approved · 16 px / Observed · 10 px',{exact:true}).isVisible());
           await page.keyboard.press('Tab');
           assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('href')),quick.checkFile);
           await page.keyboard.press('Tab');

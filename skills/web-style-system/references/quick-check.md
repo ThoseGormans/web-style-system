@@ -1,6 +1,6 @@
 # Quick Design Check and Automatic Session Handoff
 
-V12.1 adds two private views of existing evidence. Keep the original checkpoint, approvals, exceptions, workflow version and Verify preference. Never use a summary as an approval, a new baseline or release evidence.
+V12.1.1 provides two private views of existing evidence. Keep the original checkpoint, approvals, exceptions, workflow version and Verify preference. Never use a summary as an approval, a new baseline or release evidence.
 
 ## What the owner can say
 
@@ -10,6 +10,10 @@ V12.1 adds two private views of existing evidence. Keep the original checkpoint,
 - **Is my application ready for release?** Check the full release conditions. Identify any missing independent checks, verification or permissions. A quick check cannot authorize release.
 
 ## When to refresh
+
+For an edit, use the latest page check. For a guided review, use its saved checkpoint. If both exist, the dashboard names which one you are viewing. A pause, work in progress or a pending independent review takes priority. Opening a checklist never resumes work.
+
+If no project is set up, identify the changed page with the owner and follow the [manual check](verify.md). Never initialize an unrelated folder. If asked to “make it better” without a clear target, offer the most likely page or change and ask once. Reuse an existing, specific correction request when the target is clear.
 
 | Step | What to do |
 | --- | --- |
@@ -33,3 +37,5 @@ Under the project's private `.local/web-style-system/v2/`, open `dashboard.html`
 - **Unverified** means evidence is missing, incomplete or outdated. A zero count is not a pass.
 
 Counts describe observations. One button can have several measurements. Show the owner one short summary and one safe next step. Keep individual evidence available without repeating settled approvals.
+
+The dashboard names missing views, shows the choices to keep and links to the current report when available. A single measured difference shows the observed and approved values before you expand it. If a list is shortened, the notes say how many entries remain. Refer to the underlying evidence for the complete list.
