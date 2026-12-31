@@ -34,7 +34,9 @@ In this synthetic booking test, a simulated first check reported a match. The in
 
 ## Two shortcuts for everyday edits
 
-**“Check my changes.”** The V12.1 Quick Design Check shows where text, cards, buttons or spacing differ. One repeated issue gets one explanation, with links to the evidence.
+**“Check my changes.”** In V12.1.1, Quick Design Check shows the latest changes to text, cards, buttons and spacing, even if you have a saved review. One repeated issue gets one explanation, with links to the evidence.
+
+For example, if two pages use a 10 px gap where you approved 16 px, you see one shared issue and both page names. You can also see which screen sizes still need checking and which design choices to keep.
 
 **“Where did we leave off?”** Automatic Session Handoff saves the checked pages, choices to keep, missing checks and next step alongside your private dashboard. The separate reviewer still starts fresh.
 

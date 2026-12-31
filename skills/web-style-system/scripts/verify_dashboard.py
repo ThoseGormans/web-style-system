@@ -107,7 +107,7 @@ def findings(rows):
             '<p role="status" id="count"></p><div class="stack">')+''.join(cards)+'</div>'
 
 
-def render(home, data=None, attempt=None):
+def render(home, data=None, attempt=None, *, quick_scope=None):
     from verify_reports import FILTER
     live = data is None
     started=perf_counter()
@@ -150,7 +150,7 @@ def render(home, data=None, attempt=None):
             data['ownerReview'] = owner
     data.pop("quickDesign", None)
     if live:
-        quick = quick_design.project(home, data)
+        quick = quick_design.project(home, data, "verify" if attempt else quick_scope)
         if quick:
             data["quickDesign"] = quick
     def resource(name):

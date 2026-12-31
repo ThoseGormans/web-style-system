@@ -12,6 +12,73 @@ from verify_state import digest
 from visual_audit_test import save
 
 
+class GroupedDifferences(unittest.TestCase):
+    def summarize(self, measures, issues=()):
+        report = dict(results=[], checks={}, discrepancies=issues)
+        for page, rule, measure in measures:
+            report["checks"][page] = dict(pageId=page, status="measured")
+            report["results"].append(dict(rowId=page, checkId=page, ruleId=rule,
+                                          decision="approved", status="difference",
+                                          measures=[dict(measure, id=page, status="difference")]))
+        observations = list(guided_quick._observations(report, {}))
+        result = quick_design.summarize(observations, "Guided review", "Review the differences.")
+        published = str(result) + str(quick_design.documents(result))
+        self.assertNotIn("_group", published)
+        self.assertNotIn("private/", published)
+        self.assertNotIn("private reviewer note", published)
+        self.assertNotIn("private change", published)
+        for row in observations:
+            self.assertNotIn(row["_group"], published)
+        return result
+
+    def test_one_rule_can_repeat_across_pages_but_identical_deltas_do_not_merge_rules(self):
+        size = dict(metric="css.font-size", comparison="exact", expected="16px", actual="14px")
+        result = self.summarize([("orders", "title", size), ("returns", "title", size),
+                                 ("summary", "caption", size)])
+        self.assertEqual([(d["rule"], d["count"], d["pages"]) for d in result["differences"]],
+                         [("title font-size", 2, ["orders", "returns"]), ("caption font-size", 1, ["summary"])])
+
+    def test_equivalent_numbers_share_a_group_and_keep_the_measured_unit(self):
+        duration = dict(metric="fact.duration", unit="ms", comparison="within",
+                        tolerance=1, expected=200, actual=300.0)
+        result = self.summarize([("edit", "transition", duration),
+                                 ("add", "transition", dict(duration, tolerance=1.0, expected=200.0, actual=300))])
+        group, = result["differences"]
+        self.assertEqual((group["expected"], group["actual"], group["count"]), ("200ms", "300ms", 2))
+
+    def test_small_differences_keep_distinct_values_and_units(self):
+        for unit in ("px", "mm", "deg"):
+            fact = dict(metric="fact.size", unit=unit, comparison="within",
+                        tolerance=0, expected=16, actual=16.00001)
+            group, = self.summarize([("detail", "diagram", fact)])["differences"]
+            self.assertEqual((group["expected"], group["actual"]), ("16"+unit, "16.00001"+unit))
+
+    def test_identical_gap_values_keep_their_reference_and_tolerance(self):
+        gap = dict(metric="gap-below", to="heading", unit="px", comparison="within",
+                   tolerance=1, expected=16, actual=10)
+        result = self.summarize([("orders", "card", gap),
+                                 ("returns", "card", dict(gap, to="icon")),
+                                 ("summary", "card", dict(gap, tolerance=2))])
+        self.assertEqual(result["groupCount"], 3)
+
+    def test_hidden_rule_names_and_measurements_do_not_merge_or_expose_private_text(self):
+        fact = dict(metric="fact.caption", comparison="exact", unit="text",
+                    expected="private original", actual="private change")
+        result = self.summarize([("one", "private/rule", fact),
+                                 ("two", "private/rule", dict(fact, actual="another private change")),
+                                 ("three", "private/other", fact)])
+        self.assertEqual(result["groupCount"], 3)
+        self.assertEqual({d["rule"] for d in result["differences"]}, {"caption"})
+        self.assertNotIn("private", str(result))
+
+    def test_independent_differences_without_measures_are_distinct_and_private(self):
+        issues = [dict(id=key, kind="independent-observation", status="open", observation="difference",
+                       summary="private reviewer note") for key in ("first", "second")]
+        result = self.summarize([], issues)
+        self.assertEqual(result["groupCount"], 2)
+        self.assertNotIn("private", str(result))
+
+
 class GuidedCheck(unittest.TestCase):
     def setUp(self):
         f = self.fixture = implementation_visual_test.Verification()
@@ -80,7 +147,7 @@ class GuidedCheck(unittest.TestCase):
         self.view["implementationBatch"] = dict(progress="4 checks", next="prepare")
         checks = self.current()
         self.assertIn(("type", "Match"), [(c["category"], c["status"]) for c in checks])
-        self.assertEqual([c["rule"] for c in checks if c["status"] == "Adjust"], ["gap-below"])
+        self.assertEqual([c["rule"] for c in checks if c["status"] == "Adjust"], ["action gap-below"])
         self.view["implementationBatch"]["progress"] = None
         self.assertEqual(self.current(), [])
         self.view["implementationBatch"]["progress"] = "4 checks"

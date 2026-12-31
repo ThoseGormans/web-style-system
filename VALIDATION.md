@@ -2,7 +2,9 @@
 
 For the development branch, see [V12 checks and gaps](V12-PROGRESS.md) and [project status](STATUS.md). This record preserves the original test environments, results and limitations. Historical instructions and links describe those runs. GitHub security alerts may require maintainer access.
 
-## V12.1 quick checks and session handoff
+## V12.1.1 quick checks and session handoff
+
+Check a page while a guided review is saved. Confirm the page check shows new measurements and the guided review returns to the saved step. Test mixed issues, private values, exact units, missing views and current report links. Check the dashboard at 320, 390, 768 and 1,440 pixels with keyboard navigation. An empty project must stay empty.
 
 With the skill scripts and tests on `PYTHONPATH`, run `python -B -m unittest quick_design_test guided_quick_test verify_quick_test` and `node --test tests/quick_dashboard.test.mjs`. Use the [fictional directory](examples/quick-check/README.md) to verify grouping. Check both spacing directions, retained and expired exceptions, stale evidence, blind review, pause and resume, interrupted publication and the two private downloads. Run both complete test suites before release.
 

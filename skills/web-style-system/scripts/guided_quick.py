@@ -2,7 +2,7 @@
 
 import audit_capture
 import owner_workflow
-from verify_quick import category, identifier, value
+from verify_quick import category, identifier, measurement, value
 from verify_state import digest
 from worksheet_io import file_hash, read_json
 
@@ -70,8 +70,19 @@ def _display(measure, key):
         return ""
     raw = measure.get(key)
     if type(raw) in (int, float):
-        raw = f"{raw:g}" + ("px" if measure.get("unit") == "px" else "")
+        return measurement(raw, measure.get("unit"))
     return value(raw)
+
+
+def _difference_group(row, measure):
+    """Compare the original rule and measurements across pages before redacting display values."""
+    def number(key):
+        raw = measure.get(key)
+        return int(raw) if isinstance(raw, float) and raw.is_integer() else raw
+
+    return digest([row.get("ruleId") or row["rowId"], row["decision"], measure["metric"],
+                   measure.get("referenceLabel") or measure.get("to"), measure.get("unit"),
+                   measure.get("comparison"), number("tolerance"), number("expected"), number("actual")])
 
 
 def _observations(report, kinds):
@@ -97,7 +108,10 @@ def _observations(report, kinds):
             change = changes.get(item.get("id"))
             if measured and item.get("actual") is not None and item.get("expected") is not None:
                 if item["status"] == "difference":
-                    result["status"] = "Adjust"
+                    result.update(status="Adjust", _group=_difference_group(row, item))
+                    rule = identifier(row.get("ruleId"), "")
+                    if rule and rule != prop and len(rule) <= 32 and len(rule) + len(result["rule"]) < 100:
+                        result["rule"] = rule + " " + result["rule"]
                     expected, actual = _display(item, "expected"), _display(item, "actual")
                     if expected and actual:
                         result.update(expected=expected, actual=actual)
@@ -108,7 +122,10 @@ def _observations(report, kinds):
     for issue in issues:
         if not issue.get("measureId") and issue["kind"] != "missing-standard":
             # Never forward a reviewer's free text, selector, paths or prior conclusions.
-            yield dict(category="other", status="Adjust" if issue.get("observation") == "difference" else "Unverified")
+            if issue.get("observation") == "difference":
+                yield dict(category="other", status="Adjust", _group=digest([issue["kind"], issue["id"]]))
+            else:
+                yield dict(category="other", status="Unverified")
 
 
 def build(path, state, view):

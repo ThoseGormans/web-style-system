@@ -918,6 +918,30 @@ function ownerDocuments(links){
 }
 
 // A snapshot describes only the checked scope. It cannot change any release decision.
+function quickSample(values,total){
+  const names=ownerList(values).filter(name=>ownerText(name,''));
+  const more=ownerCount(total)-names.length;
+  return names.join(', ')+(names.length&&more>0?' (+'+more+' more)':'');
+}
+
+function quickHeading(items,total){
+  const first=items[0];
+  if(items.length===1&&!(total>1)&&ownerText(first.rule,'')&&ownerText(first.expected,'')&&ownerText(first.actual,'')){
+    return first.rule+' · '+first.actual+' instead of '+first.expected;
+  }
+  return 'Grouped differences · '+items.length+(total>items.length?' of '+total:'');
+}
+
+function quickDifference(item){
+  const pages=quickSample(item.pages,item.locationCount);
+  const count=ownerCount(item.count);
+  const expected=ownerText(item.expected,''),actual=ownerText(item.actual,'');
+  return h('li','',b(item.label),item.rule&&span('',' · ',ownerText(item.rule)),
+    expected&&actual?p('Approved · ',expected,' / Observed · ',actual):
+      p('See the full check for the comparison.'),
+    meta(num(count),count===1?' occurrence':' occurrences',pages?' · '+pages:''));
+}
+
 function quickDesignView(report){
   if(!report||typeof report!=='object'||Array.isArray(report))return null;
   const files=[];
@@ -929,7 +953,14 @@ function quickDesignView(report){
   }
   note(report.checkFile,'QUICK-CHECK.md','Quick checklist');
   note(report.handoffFile,'SESSION-HANDOFF.md','Session handoff');
+  const edit=byId.get(data.current);
+  const evidence=runAsset(report.evidence,edit?.run,'PAGE-VERIFICATION.md');
+  if(evidence&&evidence===edit.links?.Report)files.push(fileLink('Verification report',evidence));
+  const pages=quickSample(report.pages,report.pageCount);
+  const gaps=quickSample(report.gaps,report.gapCount);
+  const choices=quickSample(report.protected,report.protectedCount);
   const differences=ownerList(report.differences).filter(item=>ownerText(item?.label,''));
+  const labels=new Set();
   const checks=ownerList(report.categories).map(item=>{
     const match=ownerCount(item?.match),adjust=ownerCount(item?.adjust),open=ownerCount(item?.unverified);
     const valid=match!==null&&adjust!==null&&open!==null;
@@ -937,23 +968,25 @@ function quickDesignView(report){
     const counts=valid&&[match&&match+(match===1?' match':' matches'),adjust&&adjust+' to adjust',
       open&&open+' unverified'].filter(Boolean).join(' · ');
     const detail=status==='Unverified'&&!open?'Unverified':counts||status;
-    return {status,row:div('',h('dt','',ownerText(item?.label)),h('dd','',badge(typeOf(status),detail)))};
+    const name=ownerText(item?.label);
+    labels.add(name);
+    return {status,row:div('',h('dt','',name),h('dd','',badge(typeOf(status),detail)))};
   });
+  const complete=labels.size===checks.length&&['Typography','Horizontal spacing','Vertical spacing',
+    'Cards and alignment','Buttons and icons','Responsive layouts','Approved exceptions'].every(name=>labels.has(name));
+  const clear=Array.isArray(report.differences)&&!report.differences.length&&(report.groupCount===undefined||report.groupCount===0)
+    &&!gaps&&!report.gapCount&&!report.paused;
   const outcome=report.outcome==='Adjust'||checks.some(c=>c.status==='Adjust')?'Adjust':
-    report.outcome==='Match'&&checks.length>=7&&checks.every(c=>c.status==='Match')&&!differences.length?'Match':'Unverified';
+    report.outcome==='Match'&&complete&&clear&&checks.every(c=>c.status==='Match')?'Match':'Unverified';
   return h('section','sheet pad ownerPanel quickDesign',
     div('row spread',heading('Quick Design Check'),badge(typeOf(outcome),outcome)),
-    meta(ownerText(report.scope,'Scope unverified')),
+    meta(ownerText(report.scope,'Scope unverified'),pages?' · '+pages:''),
+    gaps&&div('quickGap',b('Still to check'),span('',gaps)),
     checks.length?h('dl','quickChecks',checks.map(c=>c.row)):p('No category checks available.'),
-      differences.length>0&&disclosure('Grouped differences · '+differences.length+
-        (ownerCount(report.groupCount)>differences.length?' of '+report.groupCount:''),
-      h('ul','ownerFindings',differences.map(item=>{
-        const pages=ownerList(item.pages).filter(name=>ownerText(name,''));
-        const count=ownerCount(item.count);
-        return h('li','',b(item.label),item.rule&&span('',' · ',ownerText(item.rule)),
-          p('Approved · ',ownerText(item.expected),' / Observed · ',ownerText(item.actual)),
-          meta(num(count),count===1?' occurrence':' occurrences',pages.length?' · '+pages.join(', '):''));
-      }))),
+    differences.length>0&&disclosure(quickHeading(differences,ownerCount(report.groupCount)),
+      h('ul','ownerFindings',differences.map(quickDifference))),
+    choices&&meta(b('Keep as approved · '),choices),
+    report.guidedReview===true&&meta('This page check is separate from your saved guided review.'),
     p(b('Next step · '),ownerText(report.next,'Check the saved review.')),
     files.length>0&&div('ownerDocuments row',files));
 }

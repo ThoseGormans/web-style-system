@@ -7,9 +7,11 @@ from unittest.mock import patch
 from verify_cli_test import Command, vs
 from verify_capture_test import image, mock_capture
 import verify
+import verify_access
+import verify_layout
 import verify_metrics
 import quick_design
-from verify_quick import _observations, build, category
+from verify_quick import _measurements, _observations, build, category
 
 
 class VerifyQuick(Command):
@@ -125,6 +127,57 @@ class Classification(unittest.TestCase):
             self.assertEqual(rows, [dict(category=axis, status='Adjust', page='checkout',
                                          rule='R1 gap', expected='16px', actual='10px')])
 
+    def test_focus_clearance_is_not_a_gap_mismatch_in_rows_or_stacks(self):
+        first = dict(x=0, y=0, w=90, h=44, intrinsic=40, extra=12, minimum=44, clearance=8,
+                     lines=1, order=0, clipped=False, offscreen=False, focusSafe=True)
+        for mode, axis, x, y in [('row', 'horizontal', 106, 0), ('stack', 'vertical', 0, 60)]:
+            policy = dict(layout=mode, members=['.cancel', '.save'], minTarget=44, gap=16,
+                          tolerance=.25, clearance=9)
+            second = dict(first, x=x, y=y, order=1, clearance=11)
+            layout = verify_layout.evaluate(policy, dict(width=300, rtl=False, buttons=[first, second]))
+            check = dict(page='edit', rule='pair', measured=True, status='Adjust', layout=layout)
+            row, = _measurements(check, dict(actionGroup=policy))
+            self.assertEqual((row['category'], row['status'], row['expected'], row['actual']),
+                             (axis, 'Adjust', '20px', '16px'))
+            self.assertIn('focus clearance', row['rule'])
+
+    def test_mixed_rule_keeps_all_problems_and_missing_evidence(self):
+        check = dict(page='edit', rule='pair', measured=True, status='Adjust', reference='before',
+                     current='after', fit='Review', expected={'font-size':'16px'}, observed={'font-size':'14px'},
+                     access=verify_access.grade(['contrast'], {'contrast':2}),
+                     visual=dict(status='Unverified'), layout=dict(problems=['unbalanced row'], gap=16,
+                                                                    arrangement='row'))
+        spec = dict(actionGroup=dict(gap=16))
+        rows = {r['rule']:r['status'] for r in _measurements(check, spec)}
+        self.assertEqual(rows, {'pair font-size':'Adjust', 'pair unbalanced row':'Adjust',
+                                'pair accessibility contrast':'Adjust', 'pair visual comparison':'Unverified'})
+        del check['layout']
+        self.assertIn(('layout', 'Unverified'), [(r['category'], r['status']) for r in _measurements(check, spec)])
+
+    def test_matching_sibling_needs_its_own_complete_evidence(self):
+        check = dict(page='edit', rule='pair', measured=True, status='Adjust', reference='before',
+                     current='after', fit='Confirmed', expected={'font-size':'16px', 'column-gap':'8px'},
+                     observed={'font-size':'16px', 'column-gap':'4px'})
+        self.assertEqual([(r['category'], r['status']) for r in _measurements(check, {})],
+                         [('type', 'Match'), ('horizontal', 'Adjust')])
+        for missing in (dict(fit='Review'), dict(reference=None), dict(current=None)):
+            self.assertNotIn('Match', [r['status'] for r in _measurements(dict(check, **missing), {})])
+        check.update(baseOutcome='Unverified', observed=check['expected'],
+                     access=verify_access.grade(['contrast'], {'contrast':2}))
+        self.assertEqual([r['status'] for r in _measurements(check, {})], ['Unverified', 'Unverified', 'Adjust'])
+
+    def test_redacted_measurements_group_only_identical_differences(self):
+        rows = []
+        for page, font in [('orders', 'Arial'), ('billing', 'Georgia'), ('returns', 'Arial')]:
+            check = dict(page=page, rule='heading', measured=True, status='Adjust',
+                         expected={'font-family': 'Inter'}, observed={'font-family': font})
+            rows.extend(_measurements(check, {}))
+        result = quick_design.summarize(rows, 'Checked pages', 'Review.')
+        self.assertEqual([d['pages'] for d in result['differences']], [['orders', 'returns'], ['billing']])
+        public = str(result) + str(quick_design.documents(result))
+        for private in ('Arial', 'Georgia', 'Inter', '_group', rows[0]['_group']):
+            self.assertNotIn(private, public)
+
     def test_exception_requires_live_scoped_proof_and_preserves_raw_outcome(self):
         binding = dict(version='v1', decision='approved', context='phone')
         retained = dict(binding, page='checkout', rule='R1', id='E1', reason='Retained',
@@ -135,8 +188,9 @@ class Classification(unittest.TestCase):
                      reference='before', current='after', expected={'color': '#000'}, observed={'color': 'url(private)'})
 
         def observe(**overrides):
-            return list(_observations(dict(summary=dict(coverageGaps=[])), [dict(check, **overrides)],
-                                      model, dict(governance=dict(status='Current'))))
+            rows = _observations(dict(summary=dict(coverageGaps=[])), [dict(check, **overrides)],
+                                 model, dict(governance=dict(status='Current')))
+            return [{k: v for k, v in row.items() if k != '_group'} for row in rows]
         raw = [dict(page='checkout', rule='R1 color', category='cards', status='Adjust')]
         self.assertEqual(observe(), [dict(page='checkout', rule='R1', category='exceptions', status='Match')])
         self.assertEqual(check['status'], 'Adjust')

@@ -1,5 +1,6 @@
 """Quick, read-only observations for the latest scoped Verify receipt."""
 from datetime import datetime, timezone
+from decimal import Decimal
 import re
 from subprocess import SubprocessError
 
@@ -42,9 +43,43 @@ def identifier(value, fallback='Rule'):
 def value(value):
     # Keep page copy, URLs, selectors and arbitrary CSS text in the evidence.
     if isinstance(value, str) and len(value) <= 60 and re.fullmatch(
-            r'-?\d+(?:\.\d+)?(?:px|em|rem|%)?|#[0-9A-Fa-f]{3,8}|rgba?\([0-9.,% ]+\)', value):
+            r'-?\d+(?:\.\d+)?(?:px|pt|mm|em|rem|ms|deg|%)?|#[0-9A-Fa-f]{3,8}|rgba?\([0-9.,% ]+\)', value):
         return value
     return ''
+
+
+def measurement(number, unit):
+    """Keep measured precision so a small difference never looks like a match."""
+    if isinstance(number, float) and number.is_integer():
+        number = int(number)
+    suffix = '' if unit in (None, 'ratio', 'count') else unit
+    return value(format(Decimal(str(number)), 'f') + suffix)
+
+
+def _action_pair(check, policy, page, rule):
+    """Use the validated Verify layout, including the axis actually rendered."""
+    layout = check.get('layout')
+    if not layout:
+        yield dict(category='layout', status='Unverified', page=page, rule=rule+' action pair')
+        return
+    axis = 'vertical' if layout['arrangement'] == 'stack' else 'horizontal'
+    gap = layout['gap']
+    if not layout['problems'] and check['status'] == 'Match':
+        yield dict(category=axis, status='Match', page=page, rule=rule+' gap',
+                   expected=measurement(policy['gap'], 'px'), actual=measurement(gap, 'px'))
+    for problem in layout['problems']:
+        if problem != 'gap or focus clearance':
+            # verify_metrics.check_rows replays these fixed problem labels from verify_layout.
+            yield dict(category='layout', status='Adjust', page=page, rule=rule+' '+problem)
+            continue
+        target = policy['gap']
+        name = 'gap'
+        if abs(gap-target) <= policy.get('tolerance', 0):
+            # The measured gap met the target but the two focus outlines need more room.
+            target = sum(max(b['clearance'], policy['clearance']) for b in layout['facts']['buttons'])
+            name = 'minimum focus clearance'
+        yield dict(category=axis, status='Adjust', page=page, rule=rule+' '+name,
+                   expected=measurement(target, 'px'), actual=measurement(gap, 'px'))
 
 
 def _measurements(check, spec):
@@ -62,16 +97,25 @@ def _measurements(check, spec):
         # equal value if the reference, fit or any required measurement is missing.
         if not check['measured'] or not actual:
             continue
+        outcome = status
         if matches(actual, expected, check.get('tolerance', {}).get(name)):
-            if status != 'Match':
+            if status == 'Adjust' and check.get('baseOutcome') == 'Unverified':
+                outcome = 'Unverified'
+            elif status == 'Match' or (status == 'Adjust' and check.get('fit') == 'Confirmed'
+                                        and check.get('reference') and check.get('current')):
+                outcome = 'Match'
+            else:
                 continue
         else:
             require(status != 'Match', 'Inconsistent measurement.')
-        result = dict(category=category(name, component), status=status, page=page,
+        result = dict(category=category(name, component), status=outcome, page=page,
                       rule=rule+' '+identifier(name))
-        if status == 'Adjust' and value(expected) and value(actual):
-            result.update(expected=expected, actual=actual)
-        reported = True
+        if outcome == 'Adjust':
+            # Redacted values can still represent different fixes. Only use the key in memory.
+            result['_group'] = digest([check['rule'], name, expected, actual])
+            if value(expected) and value(actual):
+                result.update(expected=expected, actual=actual)
+        reported |= outcome == status
         yield result
 
     geometry = check.get('button')
@@ -79,14 +123,20 @@ def _measurements(check, spec):
         reported |= geometry['status'] == status
         yield dict(category='buttons', status=geometry['status'] if check.get('reference') else 'Unverified',
                    page=page, rule=rule+' geometry')
-    layout = check.get('layout')
-    if layout and 'actionGroup' in spec:
-        gap = 'gap or focus clearance' in layout['problems']
-        if gap or status == 'Match':
-            axis = 'vertical' if layout['arrangement'] == 'stack' else 'horizontal'
-            yield dict(category=axis, status=status, page=page, rule=rule+' gap',
-                       expected=f"{spec['actionGroup']['gap']:g}px", actual=f"{layout['gap']:g}px")
-            reported = True
+    if 'actionGroup' in spec:
+        for result in _action_pair(check, spec['actionGroup'], page, rule):
+            reported |= result['status'] == status
+            yield result
+    # A rule's combined outcome can hide a second problem or an unverified check.
+    visual = check.get('visual')
+    if visual and visual['status'] != 'Match':
+        reported |= visual['status'] == status
+        yield dict(category='other', status=visual['status'], page=page, rule=rule+' visual comparison')
+    for item in check.get('access', []):
+        if item['status'] != 'Match':
+            reported |= item['status'] == status
+            yield dict(category='other', status=item['status'], page=page,
+                       rule=rule+' accessibility '+identifier(item.get('check')))
     if not reported:
         yield dict(category=category('', component), status=status, page=page, rule=rule)
 
