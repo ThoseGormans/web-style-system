@@ -16,6 +16,10 @@ This fictional tool directory has four sections. Writing (写作), Video (短视
 
 **One difference affects two pages.** Check the shared row spacing once, then verify both pages. The tablet check is still open.
 
+## What changed since the last check?
+
+Suppose you fixed the spacing and checked only Writing. The handoff would say “Writing now matches the approved 16 px gap. Recheck Coding before closing this issue.” The orange Video heading stays approved. The Design tablet check stays open.
+
 ## Where did we leave off?
 
 > We checked four sections. Keep Video orange. Writing and Coding share a spacing issue. Check the long Design label on a tablet. Confirm the current styles and permission to edit before changing anything.

@@ -1,5 +1,11 @@
 # Changelog
 
+## V12.2
+
+- Ask **“What changed since the last check?”** to see what now matches, what’s new and what still differs. The dashboard, checklist and session handoff use the same comparison.
+- If you recheck only part of a shared issue, the summary names earlier differences that still need a visit. Missing evidence stays open.
+- Confirmed accessibility problems appear first, followed by differences affecting more views. The handoff suggests one next step.
+
 ## V12.1.1
 
 - **Check my changes** shows the latest page measurements even when a guided review is saved. Pauses and independent reviews still take priority.

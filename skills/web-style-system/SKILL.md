@@ -9,9 +9,11 @@ description: Guide an owner through visual standards, page audits and local fixe
 
 New V12 reviews follow five phases. Complete a [separate visual check](references/independent-cross-validation.md) before asking about release or protection.
 
-V12.1.1 includes [Quick Design Check and Automatic Session Handoff](references/quick-check.md) in each phase and ongoing work. Use this for “Check my changes”, “Where did we leave off?”, “Continue from my last session” and release readiness. Refresh the saved evidence before relying on a note. Give the owner one short summary and the next safe action. Never give the independent reviewer the dashboard, working notes or prior conclusions.
+V12.2 includes [Quick Design Check and Automatic Session Handoff](references/quick-check.md) in each phase and ongoing work. Use this for “Check my changes”, “Where did we leave off?”, “Continue from my last session” and release readiness. Refresh the saved evidence before relying on a note. Give the owner one short summary and the next safe action. Never give the independent reviewer the dashboard, working notes or prior conclusions.
 
 For “Check my changes”, first identify the project and changed views. If nothing is queued, look for the recent change the owner means. If the target is still unclear, offer one short choice using the available context. Keep the check read-only until the requested fixes and scope are clear. Never use sample results as evidence about the owner's app.
+
+For “What changed since the last check?”, refresh the [Quick Design Check](references/quick-check.md). Use its verified comparison only. Summarize what now matches, new and remaining differences, and any views to recheck. Lead with an accessibility problem when flagged. Give one next step. If the checks cannot be compared, say so and describe only the current evidence. Preserve stops, permissions and independent review boundaries.
 
 | Phase | What the owner sees |
 | --- | --- |

@@ -924,6 +924,17 @@ function quickSample(values,total){
   return names.join(', ')+(names.length&&more>0?' (+'+more+' more)':'');
 }
 
+function quickChanges(changes){
+  if(!changes)return null;
+  const fields=[['nowMatch','Now matching','good'],['new',changes.new===1?'New difference':'New differences','warn'],
+    ['still','Still different','warn'],['same','Still matching',''],['unverified','Not compared','muted']];
+  if(fields.some(([key])=>ownerCount(changes[key])===null)||
+     !(changes.nowMatch||changes.new||changes.still||changes.same))return null;
+  return div('quickChanges',b('Since the last check'),
+    h('dl','',fields.filter(([key])=>changes[key]).map(([key,name,tone])=>
+      div('',h('dt','',name),h('dd',tone,changes[key])))));
+}
+
 function quickHeading(items,total){
   const first=items[0];
   if(items.length===1&&!(total>1)&&ownerText(first.rule,'')&&ownerText(first.expected,'')&&ownerText(first.actual,'')){
@@ -936,7 +947,7 @@ function quickDifference(item){
   const pages=quickSample(item.pages,item.locationCount);
   const count=ownerCount(item.count);
   const expected=ownerText(item.expected,''),actual=ownerText(item.actual,'');
-  return h('li','',b(item.label),item.rule&&span('',' · ',ownerText(item.rule)),
+  return h('li','',item.priority==='High'&&b('High priority · '),b(item.label),item.rule&&span('',' · ',ownerText(item.rule)),
     expected&&actual?p('Approved · ',expected,' / Observed · ',actual):
       p('See the full check for the comparison.'),
     meta(num(count),count===1?' occurrence':' occurrences',pages?' · '+pages:''));
@@ -958,6 +969,7 @@ function quickDesignView(report){
   if(evidence&&evidence===edit.links?.Report)files.push(fileLink('Verification report',evidence));
   const pages=quickSample(report.pages,report.pageCount);
   const gaps=quickSample(report.gaps,report.gapCount);
+  const recheck=quickSample(report.recheck,report.recheckCount);
   const choices=quickSample(report.protected,report.protectedCount);
   const differences=ownerList(report.differences).filter(item=>ownerText(item?.label,''));
   const labels=new Set();
@@ -978,16 +990,21 @@ function quickDesignView(report){
     &&!gaps&&!report.gapCount&&!report.paused;
   const outcome=report.outcome==='Adjust'||checks.some(c=>c.status==='Adjust')?'Adjust':
     report.outcome==='Match'&&complete&&clear&&checks.every(c=>c.status==='Match')?'Match':'Unverified';
+  const priority=outcome==='Adjust'&&differences[0]?.priority==='High'&&!report.paused;
+  const action=ownerText(report.next,'Check the saved review.');
   return h('section','sheet pad ownerPanel quickDesign',
     div('row spread',heading('Quick Design Check'),badge(typeOf(outcome),outcome)),
     meta(ownerText(report.scope,'Scope unverified'),pages?' · '+pages:''),
+    !report.paused&&quickChanges(report.changes),
+    priority&&p(b('Review first · '),action),
     gaps&&div('quickGap',b('Still to check'),span('',gaps)),
+    recheck&&!report.paused&&div('quickGap',b('Earlier differences to recheck'),span('',recheck)),
     checks.length?h('dl','quickChecks',checks.map(c=>c.row)):p('No category checks available.'),
     differences.length>0&&disclosure(quickHeading(differences,ownerCount(report.groupCount)),
       h('ul','ownerFindings',differences.map(quickDifference))),
     choices&&meta(b('Keep as approved · '),choices),
     report.guidedReview===true&&meta('This page check is separate from your saved guided review.'),
-    p(b('Next step · '),ownerText(report.next,'Check the saved review.')),
+    !priority&&p(b('Next step · '),action),
     files.length>0&&div('ownerDocuments row',files));
 }
 

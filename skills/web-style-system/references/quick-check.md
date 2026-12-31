@@ -1,6 +1,6 @@
 # Quick Design Check and Automatic Session Handoff
 
-V12.1.1 provides two private views of existing evidence. Keep the original checkpoint, approvals, exceptions, workflow version and Verify preference. Never use a summary as an approval, a new baseline or release evidence.
+V12.2 provides two private views of existing evidence. Keep the original checkpoint, approvals, exceptions, workflow version and Verify preference. Never use a summary as an approval, a new baseline or release evidence.
 
 ## What the owner can say
 
@@ -8,6 +8,12 @@ V12.1.1 provides two private views of existing evidence. Keep the original check
 - **Where did we leave off?** Refresh first. Read the handoff and confirm the saved step with `guided.py next STATE`. Answer without changing the review.
 - **Continue from my last session.** Confirm project, checkpoint, approved version, permissions, pending work and freshness. Follow [owner flow](owner-flow.md) from the saved step. Respect a pause, a held decision or an opt-out. Never replay delivery.
 - **Is my application ready for release?** Check the full release conditions. Identify any missing independent checks, verification or permissions. A quick check cannot authorize release.
+
+## What changed since the last check?
+
+Refresh the page check and read **Since the last check**. Count each rule on each page once. Only compare consecutive edits with matching approved styles, page conditions and linked evidence. A cached repeat does not count as another edit. If a comparison is unavailable, use the current results alone. Never infer a fix from a lower count.
+
+Name earlier differences that still need a visit. Keep approved exceptions. Review confirmed accessibility problems first, then differences affecting more views. A group can have several causes. Give the owner one safe next step and keep the comparison out of the independent review brief.
 
 ## When to refresh
 

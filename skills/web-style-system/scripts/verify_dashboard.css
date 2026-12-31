@@ -734,6 +734,11 @@ article.platformRow{grid-template-columns:1fr;gap:0;padding:12px}
 .quickDesign{overflow-wrap:anywhere}
 .content>.quickDesign{margin:16px 0}
 .quickDesign .row{flex-wrap:wrap}
+.quickChanges{background:var(--mint);border-radius:7px;padding:10px 12px;font-size:14px}
+.quickChanges dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(139px,100%),1fr));gap:4px 20px;margin:5px 0 0}
+.quickChanges dl>div{display:flex;justify-content:space-between;gap:4px;align-items:baseline}
+@media(min-width:851px){.quickChanges dl>div{justify-content:flex-start;gap:8px}}
+.quickChanges dd{margin:0;font-size:17px;font-weight:700}
 .quickDesign :is(a,summary):focus-visible{outline:3px solid var(--teal);outline-offset:-2px}
 .quickChecks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;margin:0}
 .quickChecks>div{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;

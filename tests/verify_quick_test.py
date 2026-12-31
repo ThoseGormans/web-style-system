@@ -70,6 +70,79 @@ class VerifyQuick(Command):
         self.assertIn(('about', 'Unverified'), [(r.get('page'), r['status']) for r in rows])
         self.assertEqual(sum(r['status'] == 'Match' for r in rows), 3)
 
+    def test_compare_distinct_edits_and_ignore_cached_repeats(self):
+        def compare(size):
+            changes = {}
+            build(self.home, self.measure(size), changes=changes)
+            return changes
+
+        self.edit()
+        self.assertEqual(compare('14px'), {})
+        self.restore_header()
+        fixed = dict(nowMatch=3, new=0, still=0, same=0, unverified=0)
+        self.assertEqual(compare('16px'), fixed)
+        self.assertEqual(compare('16px'), fixed)
+        self.edit()
+        self.assertEqual(compare('14px'), dict(fixed, nowMatch=0, new=3))
+        self.header.write_text(self.original.replace('16px', '15px'), newline='\n')
+        self.assertEqual(compare('15px'), dict(fixed, nowMatch=0, still=3))
+
+    def test_partial_recheck_cannot_clear_unseen_pages(self):
+        self.edit()
+        self.measure('14px')
+        page = self.root / 'site/orders.html'
+        page.write_bytes(page.read_bytes() + b'\n')
+        changes = {}
+        build(self.home, self.measure('14px'), changes=changes)
+        self.assertEqual(changes, dict(nowMatch=0, new=0, still=1, same=0, unverified=2,
+                                       recheck=['returns', 'shipments']))
+        summary = quick_design.read(self.home)
+        self.assertEqual(summary['recheck'], ['returns', 'shipments'])
+        self.assertEqual(summary['changes']['unverified'], 2)
+        for name in (quick_design.CHECK, quick_design.NOTE):
+            self.assertIn('Earlier differences to recheck — returns, shipments',
+                          (self.home / name).read_text(encoding='utf8'))
+        page.write_bytes(page.read_bytes() + b'\n')
+        data = self.measure('16px')
+        self.assertEqual(len(data['rows']), 3)
+        current = build(self.home, data)
+        for invalid in (dict(duplicates=1), dict(inventoryUnknown=True), dict(checks=[]), dict(sequence=1)):
+            with self.subTest(invalid=invalid):
+                altered = deepcopy(data)
+                altered['rows'][-2].update(invalid)
+                changes = {}
+                self.assertEqual(build(self.home, altered, changes=changes), current)
+                self.assertEqual(changes, {})
+        # Old evidence may change between dashboard collection and checklist generation.
+        folder = self.home / 'runs' / data['rows'][-2]['run']
+        (folder / 'page-verification.json').write_bytes(b'{}')
+        changes = {'nowMatch': 99}
+        self.assertEqual(build(self.home, data, changes=changes), current)
+        self.assertEqual(changes, {})
+
+    def test_changed_engine_and_missing_prior_capture_cannot_claim_a_fix(self):
+        def capture(settings, ctx, revision, rules):
+            sample = mock_capture(ctx, revision, '16px' if ctx['page'] == '/orders.html' else '14px')
+            if ctx['page'] == '/returns.html':
+                sample['engineVersion'] = 'previous browser'
+            return sample
+
+        self.edit()
+        with patch.object(verify.browser, 'capture', side_effect=capture):
+            verify.run(self.root, self.home, self.config, 'manual')
+        self.restore_header()
+        changes = {}
+        build(self.home, self.measure('16px'), changes=changes)
+        self.assertEqual(changes, dict(nowMatch=1, new=0, still=0, same=1, unverified=1))
+
+    def test_same_source_manual_retry_cannot_claim_a_change(self):
+        self.edit()
+        self.measure('14px')
+        changes = {}
+        current = build(self.home, self.measure('16px'), changes=changes)
+        self.assertEqual([r['status'] for r in current], ['Match'] * 3)
+        self.assertEqual(changes, {})
+
     def test_damaged_or_stale_inputs_do_not_repeat_prior_success(self):
         self.edit()
         data = self.measure('16px')
