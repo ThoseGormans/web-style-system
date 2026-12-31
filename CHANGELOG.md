@@ -1,6 +1,6 @@
 # Changelog
 
-## V12.1 · Unreleased
+## V12.1 · December 31, 2026
 
 - Quick Design Check groups measured differences, separates horizontal and vertical spacing and highlights missing checks.
 - Automatic Session Handoff refreshes the private checklist and next step with the dashboard. Existing approvals, exceptions, manual preferences and independent review stay in effect.
