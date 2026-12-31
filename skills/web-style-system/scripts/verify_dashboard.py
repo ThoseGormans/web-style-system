@@ -4,6 +4,7 @@ import json
 from time import perf_counter
 from html import escape
 import hashlib
+import quick_design
 from base64 import b64encode
 from verify_state import HERE, atomic, local, save
 from verify_metrics import collect
@@ -12,21 +13,32 @@ SUMMARY='dashboard-summary.v3.json'
 
 
 def publish(home, data, html):
-    target=local(home,SUMMARY)
-    page=local(home,'dashboard.html')
-    previous=target.read_bytes() if target.is_file() else None
-    payload=json.dumps(data,ensure_ascii=False,allow_nan=False,separators=(',',':')).encode()
+    documents = quick_design.documents(data["quickDesign"]) if "quickDesign" in data else {}
+    payloads = {**documents, SUMMARY: json.dumps(data,ensure_ascii=False,allow_nan=False,separators=(',',':')).encode(),
+                "dashboard.html": html}
+    previous = {}
+    for name in payloads:
+        target = local(home, name)
+        previous[name] = target.read_bytes() if target.is_file() else None
+        if name in documents and previous[name] is not None and not previous[name].startswith(quick_design.MARKER):
+            raise ValueError("Move the unrelated file occupying the private check or session note first.")
+    written = []
     try:
-        atomic(target,payload)
-        atomic(page,html)
-    except OSError as error:
-        if previous is not None:
-            atomic(target,previous)
-        elif target.is_file() and target.read_bytes()==payload:
-            target.unlink()
+        for name, payload in payloads.items():
+            if previous[name] != payload:
+                atomic(local(home, name), payload)
+                written.append(name)
+    except (OSError, ValueError) as error:
+        for name in reversed(written):
+            target = local(home, name)
+            if target.is_file() and target.read_bytes() == payloads[name]:
+                if previous[name] is None:
+                    target.unlink()
+                else:
+                    atomic(target, previous[name])
         raise ValueError('Cannot publish dashboard. Check free space and permissions, then rerun dashboard.') from error
     totals=data['all']
-    return dict(path=page.name,summary=target.name,eligible=totals['eligible'],
+    return dict(path='dashboard.html',summary=SUMMARY,eligible=totals['eligible'],
                 missed=totals['eligible']-totals['recorded'],automatic=totals['automatic'])
 
 
@@ -97,6 +109,7 @@ def findings(rows):
 
 def render(home, data=None, attempt=None):
     from verify_reports import FILTER
+    live = data is None
     started=perf_counter()
     phase4 = local(home, 'phase4.json').exists()
     if phase4:
@@ -135,6 +148,11 @@ def render(home, data=None, attempt=None):
         owner = data['phase4'].pop('ownerReview',None)
         if owner:
             data['ownerReview'] = owner
+    data.pop("quickDesign", None)
+    if live:
+        quick = quick_design.project(home, data)
+        if quick:
+            data["quickDesign"] = quick
     def resource(name):
         return (HERE/name).read_text(encoding='utf8')
     css=resource('verify_dashboard.css')

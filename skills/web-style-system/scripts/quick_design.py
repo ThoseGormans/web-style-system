@@ -1,0 +1,248 @@
+"""V12.1. Read-only projections for the owner and the next working session.
+
+The checkpoint, approvals, source validation and verification receipts remain authoritative.
+Neither the Markdown files nor dashboard output are inputs to any workflow decision.
+"""
+from collections import Counter, defaultdict
+from datetime import datetime
+import re
+
+from verify_metrics import public_label, safe
+from verify_state import digest, local, require
+
+CHECK = "QUICK-CHECK.md"
+NOTE = "SESSION-HANDOFF.md"
+MARKER = b"<!-- web-style-system quick review v1 -->\n"
+LABELS = dict(type="Typography", horizontal="Horizontal spacing", vertical="Vertical spacing",
+              cards="Cards and alignment", buttons="Buttons and icons",
+              layout="Responsive layouts", exceptions="Approved exceptions", other="Other checks")
+OUTCOMES = ("Match", "Adjust", "Unverified")
+LIMIT = 8
+
+
+def label(value, fallback=""):
+    """Only short display data. No paths, links, markup, prompts or raw CSS expressions."""
+    if isinstance(value, str) and re.fullmatch(r"#[a-fA-F0-9]{3,8}", value):
+        return value
+    if (isinstance(value, str) and 0 < len(value) <= 100 and public_label(value)
+            and re.fullmatch(r"[\w .,%+#°=–—()-]+", value) and ".." not in value):
+        return value
+    return fallback
+
+
+def summarize(observations, scope, action, **details):
+    """Count checks, not objects. Missing categories and unknown values never pass."""
+    counters = defaultdict(Counter)
+    groups = {}
+    pages = set()
+    gaps = set()
+    for row in observations:
+        key = row.get("category")
+        status = row.get("status")
+        if key not in LABELS:
+            key, status = "other", "Unverified"
+        if status not in OUTCOMES:
+            status = "Unverified"
+        counters[key][status] += 1
+        page = label(row.get("page"))
+        if page:
+            pages.add(page)
+        width = row.get("width")
+        location = f"{page} ({width}px)" if page and type(width) is int and 0 < width <= 100000 else page
+        if location and status == "Unverified":
+            gaps.add(location)
+        if status == "Adjust":
+            rule = label(row.get("rule"), "See evidence")
+            expected = label(row.get("expected"))
+            actual = label(row.get("actual"))
+            identity = key, rule, expected, actual
+            group = groups.setdefault(identity, dict(label=LABELS[key], rule=rule, expected=expected,
+                                                      actual=actual, count=0, pages=set()))
+            group["count"] += 1
+            if location:
+                group["pages"].add(location)
+    categories = []
+    for key, name in LABELS.items():
+        counts = counters[key]
+        if key == "other" and not counts:
+            continue
+        status = ("Adjust" if counts["Adjust"] else "Unverified"
+                  if counts["Unverified"] or not counts["Match"] else "Match")
+        categories.append(dict(label=name, status=status, match=counts["Match"],
+                               adjust=counts["Adjust"], unverified=counts["Unverified"]))
+    differences = sorted(groups.values(), key=lambda group: -group["count"])[:LIMIT]
+    for group in differences:
+        group["pages"] = sorted(group["pages"])[:LIMIT]
+    outcome = "Adjust" if groups else "Unverified" if any(
+        row["status"] == "Unverified" for row in categories) else "Match"
+    return safe(dict(scope=scope, outcome=outcome, categories=categories,
+                     differences=differences, groupCount=len(groups), next=action,
+                     pages=sorted(pages)[:LIMIT], pageCount=len(pages), gaps=sorted(gaps)[:LIMIT],
+                     checkFile=CHECK, handoffFile=NOTE, **details))
+
+
+def guided_check(state, path, view):
+    import guided_quick
+    import guided
+
+    phase = state["phase"]
+    approval = state["approvals"].get("1", {})
+    standard = approval.get("bundle", {})
+    reference = label(standard.get("version"), "See saved approval" if standard else "Pending approval")
+    stale = guided_quick.stale(state, view)
+    blind = phase == 4 and not (state.get("independentReview") or {}).get("sealed")
+    observations = [] if stale or blind else guided_quick.build(path, state, view)
+    if state["stopped"]:
+        action = "Review paused. Wait for an explicit request to resume."
+    elif state["operations"]:
+        action = "Check the active work and record its outcome before continuing."
+    elif stale:
+        action = "Check the current revision and restore or repeat the affected checks."
+    else:
+        # Use the controller's action, never a reply which might itself convey permission.
+        action = guided.navigation_action(path, state, view)["nextAction"]
+        if blind:
+            action += " Keep previous findings out of the independent brief."
+        if view.get("evidenceIssue"):
+            observations = []
+    protected = {label(k) for k in approval.get("retainedExceptionIds", []) + approval.get("keepCurrentIds", [])}
+    return summarize(observations, f"Phase {phase} · Guided review", action,
+                     standard=reference, revision=str(state["revision"]),
+                     checkpoint=digest(state)[:16], paused=state["stopped"],
+                     permission="Read-only audit" if phase < 3 or guided.audit_only(state)
+                     else "Check the current saved permissions",
+                     protected=sorted(protected - {""})[:LIMIT],
+                     approved=len(approval["ids"]) if approval else None,
+                     exceptions=len(set(approval.get("retainedExceptionIds", []))) if approval else None)
+
+
+def verify_check(home, data, latest):
+    import verify_quick
+
+    measurements = verify_quick.build(home, data)
+    if not any(row.get("page") for row in measurements):
+        return summarize(measurements, "Latest page check", "Recheck the current page and its approved styles.")
+    report = (latest.get("links") or {}).get("Report", "")
+    if not re.fullmatch(r"(?:runs|exports)/[a-f0-9]{32}/PAGE-VERIFICATION\.md", report):
+        report = ""
+    result = summarize(measurements, "Latest page check",
+                       "Review the checked pages. Keep untested pages open.",
+                       revision=data["revision"][:16],
+                       standard=label(latest.get("version"), "Check the approved standard"),
+                       permission="Read-only check", evidence=report,
+                       protected=sorted({label(row["rule"]) for row in measurements
+                                         if row["category"] == "exceptions" and row.get("rule")})[:LIMIT])
+    if result["outcome"] == "Adjust":
+        result["next"] = "Review the differences and missing checks before making changes."
+    elif result["outcome"] == "Unverified":
+        result["next"] = "Check missing or outdated evidence against the current page."
+    return result
+
+
+def read(home):
+    """Return the refreshed projection only when both private files agree."""
+    from verify_dashboard import SUMMARY
+    from verify_state import read_json
+    check = read_json(local(home, SUMMARY, must_exist=True)).get("quickDesign")
+    require(check, "Run a scoped Verify check or open an approved review first.")
+    require(all(local(home, name, must_exist=True).read_bytes() == payload
+                for name, payload in documents(check).items()), "Refresh the checklist and handoff together.")
+    return check
+
+
+def project(home, data):
+    import verify_phase4
+    try:
+        return _project(home, data)
+    except verify_phase4.ERRORS:
+        return summarize([], "Check unavailable", "Refresh the original review and its evidence before continuing.")
+
+
+def _project(home, data):
+    """Never merge observations from different reviews or scopes."""
+    import verify_phase4 as design
+
+    latest = next((row for row in reversed(data["rows"]) if not row.get("reused")), None)
+    if local(home, design.INDEX).exists():
+        import guided
+        import owner_workflow
+        index = design.read_index(home)
+        entry = index["sets"][index["active"]]
+        root = home.parents[2]
+        path = local(root, entry["checkpoint"], must_exist=True)
+        state = guided.load(path)
+        require(guided.project(state, path) == root and design.identity(state) == index["active"]
+                and design.checkpoint(state) == entry["result"], "Refresh the current review.")
+        if owner_workflow.version(state) == owner_workflow.CURRENT:
+            require(data.get("ownerReview"), "Restore the saved owner review.")
+            # A later edit can supersede a completed review, never a pause or a live independent check.
+            if not (latest and not state["stopped"] and state["step"] == "release-recorded"
+                    and datetime.fromisoformat(latest["at"]) > datetime.fromisoformat(state["journal"][-1]["at"])):
+                view = guided.status(path, navigation=True)
+                check = guided_check(state, path, view)
+                require(guided.load(path) == state, "Refresh the current review.")
+                return check
+    if latest and data.get("revision"):
+        return verify_check(home, data, latest)
+    if latest or local(home, NOTE).exists() or local(home, CHECK).exists():
+        return summarize([], "Check unavailable", "Restore the original review or run a current page check.")
+    return None
+
+
+def documents(check):
+    """Two short, co-located notes. Deeper evidence stays in the existing private reports."""
+    title = f"{check['scope']} · {check['outcome']}"
+    context = [title, "", f"Approved style — {check.get('standard', 'Unverified')}",
+               f"Snapshot — {check.get('revision', 'Unverified')}"]
+    if check.get("checkpoint"):
+        context.append(f"Review key — {check['checkpoint']}")
+        context.append("Use the active checkpoint listed in phase4.json. Confirm its current step before continuing.")
+    if check.get("pages"):
+        context.append("Pages sampled — " + ", ".join(check["pages"]))
+    if check.get("gaps"):
+        context.append("Still to check (sample) — " + ", ".join(check["gaps"]))
+    if check.get("exceptions") is not None:
+        context.append(f"Approved items — {check['approved']}")
+        context.append(f"Approved exceptions on record — {check['exceptions']}")
+    if check.get("protected"):
+        context.append("Preserve these choices (sample) — " + ", ".join(check["protected"]))
+    context.extend(["", "This snapshot covers recorded checks only. It cannot clear a release."])
+    rows = check["categories"]
+    lines = ["# Quick Design Check", "", *context, "",
+             "| Area | Result | Matched | Adjust | Unverified |",
+             "| --- | --- | ---: | ---: | ---: |"]
+    for row in rows:
+        lines.append("| {label} | {status} | {match} | {adjust} | {unverified} |".format(**row))
+    lines += ["", "Counts are observations. A row with no observations stays unverified."]
+    highlights = []
+    if check["differences"]:
+        lines.extend(["", "## Differences", ""])
+        for item in check["differences"]:
+            values = ""
+            if item["expected"] or item["actual"]:
+                values = f" · expected {item['expected'] or 'unknown'}, found {item['actual'] or 'unknown'}"
+            pages = ", ".join(item["pages"])
+            highlights.append(f"- {item['label']} · {item['rule']}{values} · {item['count']} "
+                              + ("check" if item["count"] == 1 else "checks") + (f" · {pages}" if pages else ""))
+        lines.extend(highlights)
+        if check["groupCount"] > LIMIT:
+            lines.append("See the full evidence for additional groups.")
+    links = ["[Open the private dashboard](dashboard.html)"]
+    if check.get("evidence"):
+        links.append(f"[Open the verification report]({check['evidence']})")
+    action = ["", "## Next step", "", check["next"], "", " · ".join(links)]
+    lines.extend(action)
+    note = ["# Session handoff", "", *context, ""]
+    for status in OUTCOMES:
+        names = [r["label"] for r in rows if r["status"] == status or
+                 (status == "Unverified" and r["unverified"])]
+        if names:
+            note.append(f"- {status} — " + ", ".join(names))
+    if highlights:
+        note.extend(["", "## Review first", "", *highlights[:3]])
+    note.extend(["", "[See the full checklist](QUICK-CHECK.md)", *action, "",
+                 check.get("permission", "Read-only summary") + ". This note grants no permissions.",
+                 "Refresh against the current checkpoint, source and approved styles before resuming.",
+                 "Keep exceptions and stops. Never repeat a delivery or share this note with the independent reviewer."])
+    return {CHECK: MARKER + ("\n".join(lines) + "\n").encode(),
+            NOTE: MARKER + ("\n".join(note) + "\n").encode()}

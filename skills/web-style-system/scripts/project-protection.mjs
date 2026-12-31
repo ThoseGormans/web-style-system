@@ -166,6 +166,7 @@ function inspectLines(info,block) {
   const rules=[], imports=[];
   const lines=body.match(/[^\r\n]*(?:\r\n?|\n|$)/g);
   const front=top(body);
+  const commentEnd=/--!?>/g;
   let offset=0, fence=null, comment=false, conditional=false;
   const headings=[];
   for (const [i,raw] of lines.entries()) {
@@ -184,17 +185,27 @@ function inspectLines(info,block) {
       continue;
     }
     if (fence) continue;
-    let visible=text;
-    if (comment) {
-      const close=text.indexOf('-->');
-      if (close<0) continue;
-      visible=text.slice(close+3);
-      comment=false;
+    // Scan comments across lines. Keep surrounding words separate and never rewrite a mixed line.
+    let visible='', cursor=0;
+    while (cursor<text.length) {
+      if (comment) {
+        commentEnd.lastIndex=cursor;
+        if (!commentEnd.test(text)) break;
+        cursor=commentEnd.lastIndex;
+        comment=false;
+      }
+      const open=text.indexOf('<!--',cursor);
+      if (open<0) {
+        visible+=text.slice(cursor);
+        break;
+      }
+      visible+=text.slice(cursor,open)+' ';
+      cursor=open+4;
+      // HTML also closes an empty comment immediately on > or ->.
+      if (text.startsWith('>',cursor)) cursor++;
+      else if (text.startsWith('->',cursor)) cursor+=2;
+      else comment=true;
     }
-    visible=visible.replace(/<!--.*?(?:-->|$)/g,part=>{
-      comment=!part.endsWith('-->');
-      return ' ';
-    });
     if (!visible.trim()) continue;
     const heading=/^ {0,3}(#{1,6})\s+(.+)$/.exec(visible);
     const underline=guarded.test(visible) && /^ {0,3}(=+|-+)\s*$/.exec(lines[i+1]||'');

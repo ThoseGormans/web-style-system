@@ -7,10 +7,15 @@ import * as metrics from '../skills/web-style-system/scripts/verify_metrics.mjs'
 const source=readFileSync(new URL('../skills/web-style-system/scripts/verify_dashboard.mjs',import.meta.url),'utf8');
 class Node {
   children=[];
+  style={};
+  dataset={};
   constructor(tag){this.tag=tag}
   setAttribute(k,v){this[k]=v}
   add(opt){this.selectedOptions??=[opt]}
   append(...children){this.children.push(...children)}
+  prepend(...children){this.children.unshift(...children)}
+  get firstChild(){return this.children[0]}
+  querySelectorAll(tag){return this.all.filter(n=>n.tag===tag)}
   replaceChildren(...children){this.children=children}
   focus(){}
   get all(){return [this,...this.children.flatMap(v=>v instanceof Node?v.all:[])]}
@@ -63,6 +68,42 @@ test('email and report comparisons handle unverified and unsafe images without e
   assert.match(view.text,/Invoice.*email title has changed.*Approved design.*Current email.*Unverified/s);
   assert.deepEqual(view.all.filter(n=>n.tag==='img').map(n=>n.src),[item.reference,item.current]);
   assert.ok(view.all.every(x=>x.tag!=='script'&&(!x.href||x.href.startsWith(folder))));
+});
+
+const exportsRoot='exports/'+run+'/';
+const ledger='runs/'+run+'/page-verification.json';
+function editSnapshot(images,links){
+  const check={status:'Adjust',page:'Orders',rule:'spacing',tolerance:{},measured:true,
+    context:{role:'user',state:'open',theme:'light',engine:'chrome',viewport:{width:390,height:844},scroll:{y:0}},...images};
+  const row={id:run,run,kind:'page edit',at:'2026-01-02T00:00:00Z',changes:{'style.css':'updated'},eligible:true,
+    source:'abc123',affected:['orders'],excluded:[],origin:'manual',links,outcome:'Needs adjustment',action:'Review spacing.',checks:[check]};
+  const view=render({...phase4,configured:true},[row]);
+  view.all.find(n=>n.tag==='button'&&n.text.includes('Details')).onclick();
+  return view;
+}
+test('edit links keep exported evidence and the original run ledger together',()=>{
+  const links={Report:exportsRoot+'PAGE-VERIFICATION.md',PDF:exportsRoot+'PAGE-VERIFICATION.pdf',
+    Evidence:ledger,'Correction prompt':exportsRoot+'AI-FIX-PROMPT.md'};
+  const images={reference:exportsRoot+'approved.jpg',current:exportsRoot+'current-1.png',before:exportsRoot+'before.webp'};
+  const edit=editSnapshot(images,links);
+  assert.deepEqual(edit.all.filter(n=>n.tag==='img').map(n=>n.src),[images.reference,images.current]);
+  assert.deepEqual(edit.all.filter(n=>n.href).map(n=>n.href),[images.before,...Object.values(links)]);
+});
+test('edited snapshots cannot direct the browser outside the recorded evidence',()=>{
+  const other='runs/'+'b'.repeat(32)+'/';
+  const links={Report:other+'PAGE-VERIFICATION.md',PDF:exportsRoot+'other.pdf',
+    Evidence:exportsRoot+'page-verification.json','Correction prompt':'https://example.invalid/prompt.md'};
+  const edit=editSnapshot({reference:'//example.invalid/a.png',current:exportsRoot+'../other.png',before:'data:,invalid'},links);
+  assert.deepEqual(edit.all.filter(n=>n.href||n.src),[]);
+  assert.match(edit.text,/No matching approved image/);
+  const safe=exportsRoot+'after.png';
+  const invalid=[other+'after.png',exportsRoot+'%2e%2e/after.png',exportsRoot+'after.png?x',
+    exportsRoot+'after.svg',exportsRoot+'after.png\n',[safe],'https://example.invalid/a.png'];
+  const tiles=invalid.map((reference,offset)=>({reference,current:safe,diff:exportsRoot+'a\\other.png',offset}));
+  const detail=editSnapshot({visual:{tiles}}, {Evidence:ledger});
+  assert.deepEqual(detail.all.filter(n=>n.src).map(n=>n.src),tiles.map(()=>safe));
+  assert.deepEqual(detail.all.filter(n=>n.href).map(n=>n.href),[...tiles.map(()=>safe),ledger]);
+  assert.match(detail.text,/Image unavailable/);
 });
 
 test('a single edit and an instruction opt-out stay legible in the summary',()=>{

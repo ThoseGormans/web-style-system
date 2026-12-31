@@ -1,5 +1,10 @@
 # Changelog
 
+## V12.1 · Unreleased
+
+- Quick Design Check groups measured differences, separates horizontal and vertical spacing and highlights missing checks.
+- Automatic Session Handoff refreshes the private checklist and next step with the dashboard. Existing approvals, exceptions, manual preferences and independent review stay in effect.
+
 ## Published on main since the last version tag
 
 - [Cedar Studio](README.md#see-what-you-get) now includes a downloadable guide, a one-page summary, the full results report and a dashboard that works offline. The original four-phase walkthrough is still available.

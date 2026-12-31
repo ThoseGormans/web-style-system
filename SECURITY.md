@@ -27,6 +27,8 @@ Use Discussions or Issues for design suggestions and reproducible bugs unrelated
 
 ## Safe use and review
 
+Keep browser sessions, cookies, network recordings, private keys and customer screenshots outside the project. Git ignores common filenames, but renamed files and tracked files can still be published. Check every file before sharing it. Use [GitHub's no-reply address](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address) for public commits.
+
 Review unfamiliar skill instructions, supporting files and helpers as you would code. They can influence what your assistant does. Your environment and project rules determine which tools it can use and which actions you authorize, including pushes and deployments.
 
 CodeQL, dependency alerts, Gitleaks and ClamAV check for different kinds of known issues. Even when tests and scans pass, the instructions still need review. The maintainer reviews instruction changes and authorizes releases. The [repository security guide](docs/REPOSITORY-SECURITY.md) covers the checks, their permissions and how to maintain them.

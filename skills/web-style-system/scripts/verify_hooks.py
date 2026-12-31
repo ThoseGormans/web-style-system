@@ -102,7 +102,7 @@ def fingerprint():
               "shared_standards.py","portfolio_registry.py","portfolio_dashboard.css","results_*.py","final_results.py",
               "design_*", "design-*", "implementation_*.py", "guided*.py", "visual_*.py", "audit_*.py",
               "owner_*.py", "phase[123]_*.py", "worksheet_*.py", "project_discovery.py", "stage1*.py",
-              "specialist_reviews.py")
+                "specialist_reviews.py","quick_design.py")
     files = [p for p in HERE.iterdir() if p.suffix in {".py", ".mjs", ".css", ".js"}
              and any(fnmatch(p.name, pattern) for pattern in patterns)]
     if os.name != "nt" or len(files) < 12:

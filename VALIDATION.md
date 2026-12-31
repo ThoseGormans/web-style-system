@@ -2,6 +2,10 @@
 
 For the development branch, see [V12 checks and gaps](V12-PROGRESS.md) and [project status](STATUS.md). This record preserves the original test environments, results and limitations. Historical instructions and links describe those runs. GitHub security alerts may require maintainer access.
 
+## V12.1 quick checks and session handoff
+
+With the skill scripts and tests on `PYTHONPATH`, run `python -B -m unittest quick_design_test guided_quick_test verify_quick_test` and `node --test tests/quick_dashboard.test.mjs`. Use the [fictional directory](examples/quick-check/README.md) to verify grouping. Check both spacing directions, retained and expired exceptions, stale evidence, blind review, pause and resume, interrupted publication and the two private downloads. Run both complete test suites before release.
+
 ## V12 Phase 6 local validation
 
 Use `owner_results_test.py`, `phase5_handoff_test.py`, `independent_pdf_test.py`, and `owner_dashboard.test.mjs` with the existing workflow, installer, Verify and reporting suites. Use disposable synthetic projects and the locally available Chrome channel. Exercise interrupted or stale evidence, the independent gate, actual reply binding, retained receipts, exact testing addresses, preparation and a separately approved instruction change. No hosted destination is needed for these tests.

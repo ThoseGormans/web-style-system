@@ -1,6 +1,6 @@
 ---
 name: web-style-system
-description: Guide an owner through visual standards, page audits and local fixes. Check edits with Verify, local change detection, diagnostic commands and visual evidence. Honor project opt-outs.
+description: Guide an owner through visual standards, page audits and local fixes. Use Quick Design Check, session handoff, Verify, local change detection, diagnostics and visual evidence. Honor project opt-outs.
 ---
 
 # Web Style System
@@ -8,6 +8,8 @@ description: Guide an owner through visual standards, page audits and local fixe
 **Start Web Style System** continues the [saved review](references/owner-flow.md). Start a new review only if none exists or the owner explicitly requests one. Preserve each checkpoint’s [workflow version](references/v12-foundation.md). Earlier four-phase reviews keep their original Phase 4 release, instructions and reports.
 
 New V12 reviews follow five phases. Complete a [separate visual check](references/independent-cross-validation.md) before asking about release or protection.
+
+V12.1 adds [Quick Design Check and Automatic Session Handoff](references/quick-check.md) to each phase and ongoing work. Use this for “Check my changes”, “Where did we leave off?”, “Continue from my last session” and release readiness. Refresh the saved evidence before relying on a note. Give the owner one short summary and the next safe action. Never give the independent reviewer the dashboard, working notes or prior conclusions.
 
 | Phase | What the owner sees |
 | --- | --- |

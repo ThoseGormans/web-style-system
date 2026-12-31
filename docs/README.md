@@ -8,6 +8,8 @@ Open your project and say **Start Web Style System.** Your assistant finds share
 
 ## The five V12 review phases
 
+[Quick Design Check and Automatic Session Handoff](../examples/quick-check/README.md) follow the same five phases and later edits. Your next session can pick up your decisions. The independent reviewer gets a fresh start.
+
 Independent Cross-Validation gives your accepted work a second visual review before you decide whether to release. Your existing approvals, saved reviews and reports stay in place. [Development roadmap and validation](../V12-PROGRESS.md)
 
 | Phase | What you get |

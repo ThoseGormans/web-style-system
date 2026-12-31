@@ -39,14 +39,22 @@ export async function directory(root,file,create=false) {
 }
 
 export async function read(file) {
-  const original=await fs.lstat(file);
-  check(original.isFile() && original.nlink===1,'Use regular files without symbolic or hard links.');
-  const handle=await fs.open(file,constants.O_RDONLY | (constants.O_NOFOLLOW || 0));
+  const flags=constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0);
+  const handle=await fs.open(file,flags);
   try {
-    const actual=await handle.stat();
-    check(actual.isFile() && actual.nlink===1 && actual.ino===original.ino && actual.dev===original.dev,
-      'The package changed during inspection.');
-    return await handle.readFile();
+    const opened=await handle.stat({bigint:true});
+    check(opened.isFile() && opened.nlink===1n,'Use regular files without symbolic or hard links.');
+    // Windows lacks O_NOFOLLOW. Verify the name against the same handle before and after reading.
+    async function verifyName() {
+      const named=await fs.lstat(file,{bigint:true});
+      check(named.isFile() && named.nlink===1n && named.dev===opened.dev && named.ino===opened.ino &&
+        named.size===opened.size && named.mtimeNs===opened.mtimeNs && named.ctimeNs===opened.ctimeNs,
+        'The package changed during inspection.');
+    }
+    await verifyName();
+    const bytes=await handle.readFile();
+    await verifyName();
+    return bytes;
   } finally {
     await handle.close();
   }
@@ -71,6 +79,7 @@ const managed=[
   'scripts/implementation_examples.py','references/implementation-visual.md',
   'scripts/independent_cycle.py','scripts/independent_measure.py','scripts/independent_review.py',
   'scripts/owner_results.py',
+  'scripts/quick_design.py','scripts/guided_quick.py','scripts/verify_quick.py','references/quick-check.md',
   'references/owner-dashboard.md',
   'references/independent-cross-validation.md',
   'scripts/owner_flow.py','references/owner-flow.md','scripts/verify_protection.py','scripts/verify_capture.py',

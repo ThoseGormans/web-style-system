@@ -6,6 +6,7 @@ import os from 'node:os';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {fileURLToPath,pathToFileURL} from 'node:url';
+import {read} from '../skills/web-style-system/scripts/install-package.mjs';
 
 const run=promisify(execFile);
 const source=fileURLToPath(new URL('../skills/web-style-system/',import.meta.url));
@@ -60,6 +61,29 @@ async function failUpgrade(f,fault) {
   return run(process.execPath,['--import',pathToFileURL(loader).href,path.join(f.bundle,cli),'--host','codex','--upgrade'],
     {cwd:f.app,env:f.env});
 }
+
+test('package reads reject a name replaced while its handle is open',async t=>{
+  const root=await fs.mkdtemp(path.join(os.tmpdir(),'wss-package-'));
+  t.after(()=>fs.rm(root,{recursive:true,force:true}));
+  const file=path.join(root,'SKILL.md'), alias=path.join(root,'other.md');
+  await fs.writeFile(file,version1);
+  assert.equal((await read(file)).toString(),version1);
+  const open=fs.open;
+  t.mock.method(fs,'open',async (...args)=>{
+    const handle=await open(...args);
+    const readFile=handle.readFile.bind(handle);
+    t.mock.method(handle,'readFile',async ()=>{
+      const bytes=await readFile();
+      await fs.rename(file,alias);
+      await fs.writeFile(file,version2);
+      return bytes;
+    });
+    return handle;
+  });
+  await assert.rejects(read(file),/changed during inspection/);
+  assert.equal(await fs.readFile(file,'utf8'),version2);
+  assert.equal(await fs.readFile(alias,'utf8'),version1);
+});
 
 test('dry run and clean one-command startup leave approvals, opt-outs and hooks alone',async t=>{
   const f=await project(t);
