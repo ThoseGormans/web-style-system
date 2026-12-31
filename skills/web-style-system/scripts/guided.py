@@ -151,6 +151,25 @@ def project(state, path):
     return (path.resolve().parent / state["root"]).resolve(strict=True)
 
 
+def update_notes(path, *, register=False):
+    """Refresh private owner files without replaying a decision or a delivery."""
+    state = load(path)
+    root = project(state, path)
+    if workflow.version(state) == workflow.CURRENT and (register or design.registered(root, state)):
+        try:
+            if register and design.available(root, state)["available"] and state["step"] != "release-recorded":
+                import quick_design
+                try:
+                    saved = quick_design.read(root / design.PRIVATE)
+                except design.ERRORS:
+                    saved = None
+                if saved and saved == quick_design.guided_check(state, path, status(path, navigation=True)):
+                    return
+            design.refresh(path, state, root)
+        except design.ERRORS:
+            print("Private checklist unavailable. Refresh the dashboard before using prior notes.", file=sys.stderr)
+
+
 def start(path, root, owner):
     """Start once. Returning to an existing review never resumes a stop or changes a permission."""
     checked(not path.is_symlink(), "Use the original checkpoint file.")
@@ -160,6 +179,7 @@ def start(path, root, owner):
     checked(state["mode"] == "guided" and state["owner"] == text(owner, "the named approver")
             and project(state, path) == Path(root).resolve(strict=True),
             "Use the original project and approver for this review.")
+    update_notes(path, register=True)
     return next_step(path, state)
 
 
@@ -777,6 +797,10 @@ def next_step(path, state=None):
     """Read a verified checkpoint without showing a prompt or consuming a decision."""
     state = state or load(path)
     view = status(path, navigation=True)
+    return navigation_action(path, state, view)
+
+
+def navigation_action(path, state, view):
     step = view["step"]
     displayed, plan = False, None
     if not state["stopped"] and not state["operations"] and not view.get("evidenceIssue"):
@@ -2427,7 +2451,7 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     for name in ("start", "next", "init", "event", "status", "dashboard", "instructions", "owner", "decisions",
                  "migrate", "records", "progress", "standards", "implementation-handoff",
-                 "independent-brief", "independent-report",
+                 "independent-brief", "independent-report", "quick-check",
                  "approval", "objects", "stop", "quit", "pause", "resume"):
         command = sub.add_parser(name)
         command.add_argument("state", type=Path)
@@ -2455,6 +2479,7 @@ def main():
     if args.command == "owner":
         body = owner_message(path)
         if body:
+            update_notes(path)
             sys.stdout.buffer.write((body + "\n").encode("utf-8"))
         return
     if args.command == "start":
@@ -2495,8 +2520,17 @@ def main():
         result = next_step(path)
     elif args.command == "init":
         result = summary(init(path, args.root, args.owner, args.mode))
+        update_notes(path, register=True)
     elif args.command == "instructions":
         result = instruction_review(path, reopen=args.reopen)
+        update_notes(path)
+    elif args.command == "quick-check":
+        import quick_design
+        state = load(path)
+        checked(workflow.version(state) == workflow.CURRENT, "Use the existing status view for historical reviews.")
+        root = project(state, path)
+        checked(design.refresh(path, state, root)["available"], "Refresh the current review before using a checklist.")
+        result = quick_design.read(root / design.PRIVATE)
     elif args.command == "dashboard":
         result = refresh_dashboard(path)
     elif args.command == "event":

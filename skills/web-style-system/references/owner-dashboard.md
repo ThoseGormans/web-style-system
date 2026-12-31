@@ -1,5 +1,7 @@
 # Private V12 dashboard
 
+Open **Quick Design Check** for the [current checklist and session handoff](quick-check.md). Expand grouped differences to see recorded values and sample pages. Use the full review for counts, decisions and release conditions. Share only the permitted brief with the independent reviewer.
+
 The dashboard follows the five [owner milestones](owner-flow.md). The six development phases are tracked separately in the repository roadmap. Earlier four-phase reviews keep their original dashboard and reports.
 
 ## Open or refresh the saved review

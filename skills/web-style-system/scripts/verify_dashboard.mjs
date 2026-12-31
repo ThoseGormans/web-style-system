@@ -49,7 +49,19 @@ const editLabel=r=>r.number?'Edit '+pad(r.number):title(r.kind);
 const source=r=>Object.keys(r.changes).join(', ') || title(r.kind);
 const list=xs=>new Intl.ListFormat('en-GB').format(xs.map(title));
 const stamp=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+// A saved snapshot may have been edited. Only use local files from the stated run.
+function runAsset(url,run,documentName){
+  if(typeof url!=='string'||typeof run!=='string'||!/^[a-f0-9]{32}$/.test(run))return null;
+  const folder=url.startsWith('exports/')&&documentName!=='page-verification.json'?'exports/':'runs/';
+  const prefix=folder+run+'/';
+  if(!url.startsWith(prefix))return null;
+  const name=url.slice(prefix.length);
+  if(documentName)return name===documentName?prefix+documentName:null;
+  return /^[\w-]+\.(?:png|jpe?g|webp)$/i.test(name)?prefix+name:null;
+}
 const fileLink=(name,url)=>{
+  if(typeof url!=='string'||!/^(?:runs|exports|output-reviews|usability|platforms|required-fields|final-results)\/(?:[\w-]+\/)?[\w-]+\.(?:png|jpe?g|webp|md|pdf|json|html)$/i.test(url))
+    return meta(name+' unavailable');
   const a=h('a','link',name,icon('external',16));
   a.href=url;
   return a;
@@ -87,7 +99,11 @@ function link(name,action,which='arrow',cls=''){
 const symbol=(type,size=19)=>span('ico '+color[type],icon(type,size));
 const badge=(type,word)=>span('iconlabel '+color[type],icon(type,18),word);
 function evidence(r){
-  return ['Report','PDF','Evidence','Correction prompt'].filter(k=>r.links[k]).map(k=>fileLink(k,r.links[k]));
+  const files={Report:'PAGE-VERIFICATION.md',PDF:'PAGE-VERIFICATION.pdf',Evidence:'page-verification.json','Correction prompt':'AI-FIX-PROMPT.md'};
+  return Object.entries(files).flatMap(([label,file])=>{
+    const url=runAsset(r.links?.[label],r.run,file);
+    return url?[fileLink(label,url)]:[];
+  });
 }
 function control(name,choices,key){
   const select=h('select','');
@@ -397,17 +413,22 @@ function missing(r){
     div('sheet recovery',div('pad',heading('Check the trigger'),recovery.map((text,i)=>div('step',b(i+1),span('',text))),
       link('Open recovery guide',()=>go('Recovery'),'right'))));
 }
-function extended(c){
+function extended(c,run){
   if(!c.visual&&!c.access&&!c.highlight)return null;
   const v=c.visual;
   const images=v?.tiles||(c.highlight?[{reference:c.reference,current:c.current,diff:c.highlight,offset:c.context.scroll.y}]:[]);
   const tiles=images.map(t=>{
     const panes=div('proofGrid');
     for(const [key,label] of [['reference','Approved reference'],['current','After this edit'],['diff','Differences']]){
+      const src=runAsset(t[key],run);
+      if(!src){
+        panes.append(div('',b(label),meta('Image unavailable')));
+        continue;
+      }
       const img=h('img','');
-      img.src=t[key];
+      img.src=src;
       img.alt=label+' · '+c.page+' · scroll '+t.offset;
-      panes.append(div('',fileLink(label,img.getAttribute('src')),img));
+      panes.append(div('',fileLink(label,src),img));
     }
     const zoom=button('button',()=>{
       const full=panes.classList.toggle('full');
@@ -440,7 +461,7 @@ function finding(r,c){
   }
   const example=data.fictional && c.rule==='TABLE-01' && c.context.fixture==='training';
   function image(ref){
-    const src=ref?c.reference:c.current;
+    const src=runAsset(ref?c.reference:c.current,r.run);
     const label=ref?'Approved reference':'After this edit';
     const img=h('img','');
     img.alt=label;
@@ -456,10 +477,10 @@ function finding(r,c){
   pics.querySelectorAll('b').forEach((v,i)=>v.className=i?color[typeOf(c.status)]:'good');
   const strip=div('sheet comparisons',div('pad',div('heading',heading(summary),badge(typeOf(c.status),c.status)),
     div('sub',(c.rule||'No rule')+' · '+(Object.keys(c.expected||{}).join(', ')||'Unknown property')+' · '+tolerance)),
-    tabs,c.visual?.tiles.length||c.highlight?extended(c):pics,div('inset',meta([title(c.page),title(ctx.role),title(ctx.state),title(ctx.theme),ctx.engine==='chrome'?'Chromium':ctx.engine,
+    tabs,c.visual?.tiles.length||c.highlight?extended(c,r.run):pics,div('inset',meta([title(c.page),title(ctx.role),title(ctx.state),title(ctx.theme),ctx.engine==='chrome'?'Chromium':ctx.engine,
       ctx.viewport.width+' × '+ctx.viewport.height,example&&!c.highlight?'Same-scale crops':'Same scale'].join(' · ')),
       div('proofLinks',c.current&&link('Full images',()=>openFindings(r),'external'),
-        c.before&&fileLink('Before this edit',c.before),link('All '+r.checks.length+' findings',()=>openFindings(r),'right'))));
+        c.before&&fileLink('Before this edit',runAsset(c.before,r.run)),link('All '+r.checks.length+' findings',()=>openFindings(r),'right'))));
   function timeline(issue){
     const property=issue.properties[0];
     const label=c.button||c.visual||c.access||Object.keys(c.expected||{}).length>1?'Issue history · '+property:'Issue history';
@@ -504,7 +525,7 @@ function editView(r,current){
       meta('Observed by '+r.observer+' · '+(r.version||'Approval unknown'))));
   const sub=r.checks[state.sub]||r.checks[0];
   return div('wrap detail',top,r.origin&&sub?finding(r,sub):missing(r),
-    r.origin&&sub&&!sub.visual?.tiles.length&&!sub.highlight?extended(sub):null,
+    r.origin&&sub&&!sub.visual?.tiles.length&&!sub.highlight?extended(sub,r.run):null,
     div('stack',heading('Edit evidence'),div('sheet pad',
       p('Source · '+source(r)+' · '+r.source),p('Recorded '+r.at+' · '+r.kind+' · Verifier '+seconds(r.internal)),
       p('Edit to receipt · '+seconds(r.receipt)+(r.estimated?' estimated from first observation':'')+' · Turn '+seconds(r.turn)),
@@ -645,9 +666,7 @@ function requiredFieldsView(summary){
 }
 
 function reportPath(record){
-  const report=record?.links?.Report;
-  return typeof report==='string' && /^(runs|exports)\/[a-f0-9]{32}\/PAGE-VERIFICATION\.md$/.test(report)
-      && report.split('/')[1]===record.run?report:null;
+  return runAsset(record?.links?.Report,record?.run,'PAGE-VERIFICATION.md');
 }
 
 function objectCoverage(review){
@@ -723,7 +742,7 @@ function designOverview(info){
   const outputs=info.outputs;
   const content=div('wrap designBody',
     d.result==='alert'&&div('notice bad',labels.alert),
-    health,
+    health,!ownerReview&&quickDesignView(data.quickDesign),
     div('stats sheet',
       stat('doc','Edits checked',pct(info.coverage),'',num(k.checked)+' of '+count(info.edits,'edit')+' fully checked'),
       stat('bolt','Automatic',pct(k.automaticCoverage),'',num(k.autoChecked)+' complete · '+count(info.manual,'manual result')),
@@ -734,16 +753,15 @@ function designOverview(info){
   if(data.warnings.length)content.append(div('notice','Partial history. Review the gaps before using these totals.'));
   function comparison(kind,ref,current,before,after,root){
     function side(caption,url,value,file){
-      const valid=root && typeof url==='string' && url.startsWith(root) &&
-        (file ? url===root+file : /^[\w-]+\.(?:png|jpe?g|webp)$/i.test(url.slice(root.length)));
+      const path=file?root+file:runAsset(url,latest?.run);
       let preview=meta('Image unavailable');
-      if(valid){
+      if(root&&path&&path===url&&path.startsWith(root)){
         const img=h('img','');
         img.alt=caption;
         img.loading='lazy';
-        img.src=url;
+        img.src=path;
         preview=h('a','',img);
-        preview.href=url;
+        preview.href=path;
       }
       return h('figure','',h('figcaption','',caption),value&&p(value),preview);
     }
@@ -772,7 +790,7 @@ function designOverview(info){
         count(outputs.filter(o=>o.outcome==='Adjust').length,'difference')+' · '+
         outputs.filter(o=>o.outcome==='Unverified').length+' unverified'));
     for(const o of outputs){
-      const root=/^[a-f0-9]{64}$/.test(o.id)?'output-reviews/'+o.id+'/':null;
+      const root=typeof o.id==='string'&&/^[a-f0-9]{64}$/.test(o.id)?'output-reviews/'+o.id+'/':null;
       const name=o.label+' · '+o.component+' · '+o.outcome;
       const items=[meta(o.fictional?'Fictional data · ':'',o.at),p(o.description),
         comparison(o.kind,o.reference,o.current,null,null,root),
@@ -899,6 +917,47 @@ function ownerDocuments(links){
   return documents.length?div('ownerDocuments row',documents):null;
 }
 
+// A snapshot describes only the checked scope. It cannot change any release decision.
+function quickDesignView(report){
+  if(!report||typeof report!=='object'||Array.isArray(report))return null;
+  const files=[];
+  function note(value,filename,label){
+    if(value!==filename)return;
+    const anchor=h('a','link',label,icon('doc',17));
+    anchor.href=filename;
+    files.push(anchor);
+  }
+  note(report.checkFile,'QUICK-CHECK.md','Quick checklist');
+  note(report.handoffFile,'SESSION-HANDOFF.md','Session handoff');
+  const differences=ownerList(report.differences).filter(item=>ownerText(item?.label,''));
+  const checks=ownerList(report.categories).map(item=>{
+    const match=ownerCount(item?.match),adjust=ownerCount(item?.adjust),open=ownerCount(item?.unverified);
+    const valid=match!==null&&adjust!==null&&open!==null;
+    const status=adjust?'Adjust':valid&&match&&!open&&item.status==='Match'?'Match':'Unverified';
+    const counts=valid&&[match&&match+(match===1?' match':' matches'),adjust&&adjust+' to adjust',
+      open&&open+' unverified'].filter(Boolean).join(' · ');
+    const detail=status==='Unverified'&&!open?'Unverified':counts||status;
+    return {status,row:div('',h('dt','',ownerText(item?.label)),h('dd','',badge(typeOf(status),detail)))};
+  });
+  const outcome=report.outcome==='Adjust'||checks.some(c=>c.status==='Adjust')?'Adjust':
+    report.outcome==='Match'&&checks.length>=7&&checks.every(c=>c.status==='Match')&&!differences.length?'Match':'Unverified';
+  return h('section','sheet pad ownerPanel quickDesign',
+    div('row spread',heading('Quick Design Check'),badge(typeOf(outcome),outcome)),
+    meta(ownerText(report.scope,'Scope unverified')),
+    checks.length?h('dl','quickChecks',checks.map(c=>c.row)):p('No category checks available.'),
+      differences.length>0&&disclosure('Grouped differences · '+differences.length+
+        (ownerCount(report.groupCount)>differences.length?' of '+report.groupCount:''),
+      h('ul','ownerFindings',differences.map(item=>{
+        const pages=ownerList(item.pages).filter(name=>ownerText(name,''));
+        const count=ownerCount(item.count);
+        return h('li','',b(item.label),item.rule&&span('',' · ',ownerText(item.rule)),
+          p('Approved · ',ownerText(item.expected),' / Observed · ',ownerText(item.actual)),
+          meta(num(count),count===1?' occurrence':' occurrences',pages.length?' · '+pages.join(', '):''));
+      }))),
+    p(b('Next step · '),ownerText(report.next,'Check the saved review.')),
+    files.length>0&&div('ownerDocuments row',files));
+}
+
 function ownerReviewView(review){
   const phase=reviewPhases[review.phase-1];
   const releases={none:'No release permission recorded',preparation:'Preparation only',delivery:'Delivery authorized'};
@@ -935,6 +994,7 @@ function ownerReviewView(review){
   const time=div('sheet pad ownerPanel',heading('Elapsed time'),meta('Includes time waiting for decisions and checks.'),
     h('dl','ownerCoverage',times),b('Total · '+duration(review.timing?.total)));
   const body=div('wrap designBody ownerReview',ownerMilestones(review),div('ownerGrid',next,authority),
+    quickDesignView(data.quickDesign),
     div('ownerGrid',measuredCoverage('Implementation checks',review.implementation),
       measuredCoverage('Independent checks',review.independent)),div('ownerGrid',approved,time),
     review.audit&&measuredCoverage('Application audit',review.audit));
@@ -1092,6 +1152,10 @@ function paint(focus){
     view.replaceChildren(...correctionView(corrections));
   }else if(active==='Overview'){
     const note=m.eligible+' eligible edits · Manual baseline excluded';
+    if(!ownerReview&&!data.phase4&&data.quickDesign){
+      const quick=quickDesignView(data.quickDesign);
+      if(quick)body.append(quick);
+    }
     body.append(toolbar('Edit history',note));
     body.append(...scope().filter(Boolean),...notices,stats(m),...[strip(current,data.latest)].flat(Infinity).filter(Boolean),
       div('low',inventory(),attention()),div('meta statusbar row','Source · Edit journal, validated receipts and browser evidence',link('Metric definitions',()=>go('Trends')),link('Browse findings',()=>go('Findings'))));

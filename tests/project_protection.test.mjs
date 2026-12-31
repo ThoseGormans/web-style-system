@@ -44,6 +44,28 @@ test('protection preserves leading Windows blank lines with and without a headin
   }
 });
 
+test('comments stay private and visible rules after a comment still require review',async t=>{
+  const {write,read,run}=await fixture(t);
+  const body=[
+    '<!-- Use blue buttons. --> <!-- Use red buttons. -->',
+    '<!-- Private note\u2028Use blue buttons.',
+    'Use red buttons.',
+    '--!> Use blue buttons.',
+    '<!--> Use red buttons.',
+    '<!---> Use blue buttons.',
+    'Use <!-- Keep this note. --> red buttons.',
+    original
+  ].join('\r\n');
+  await write('AGENTS.md',body);
+  const preview=await run('preview');
+  assert.deepEqual(preview.rules.map(r=>[r.line,r.replaceable]),[
+    [4,false],[5,false],[6,false],[7,false],[8,true]
+  ]);
+  assert.doesNotMatch(JSON.stringify(preview),/Private note|Keep this note/);
+  await assert.rejects(run('install',select(preview,'replace')),/manual review/);
+  assert.equal(await read('AGENTS.md'),body);
+});
+
 test('an empty project gets one high-priority rule only after a matching grant',async t=>{
   const {root,call,read}=await fixture(t);
   const preview=call('preview');

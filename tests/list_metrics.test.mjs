@@ -37,7 +37,7 @@ test('list dashboard exposes measured coverage and only safe rendered links',()=
   assert.match(view.text,/0 \/ 1/);
   assert.match(view.text,/orders/i);
   assert.match(view.text,/Unverified/);
-  assert.ok(view.all.some(n=>n.href===prefix+'orders.png'));
-  assert.ok(view.all.some(n=>n.href===prefix+'page-verification.json'));
-  assert.ok(!view.all.some(n=>n.href?.startsWith('javascript:')));
+  const links=new Set(view.all.filter(n=>'href' in n).map(n=>n.href));
+  assert.deepEqual(links,new Set(['#list-pagination',prefix+'orders.png',prefix+'page-verification.json']));
+  assert.deepEqual(view.all.filter(n=>'src' in n).map(n=>n.src),[prefix+'orders.png']);
 });

@@ -1,7 +1,7 @@
-# Remotion's renderer currently pins ws 8.21.0. Keep the compatible ws 8 fix
-# for GHSA-37g9-w4hg-h9qr until its upstream dependency is updated.
+# Remotion's renderer currently pins ws 8.21.0. Keep the compatible ws 8 fixes
+# for the advisories listed in VIDEO-BUILD.md until the upstream pin is updated.
 overrides:
-  'ws@>=8.0.0 <8.23.0': 8.23.0
+  'ws@>=8.0.0 <8.23.4': 8.23.4
   # Remotion's CLI and Studio pin an affected semver 7 release.
   # GHSA-rfgr-cjwv-66j6 is fixed in 7.8.6; keep semver 6 on its own major.
   'semver@>=7.0.0 <7.8.6': 7.8.6

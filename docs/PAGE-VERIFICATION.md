@@ -1,5 +1,7 @@
 # Verify a page after editing
 
+**Check my changes** runs the permitted page checks. The [Quick Design Check](../examples/quick-check/README.md) groups repeated differences and lists gaps. **Where did we leave off?** refreshes the handoff from saved evidence. Manual checks remain manual.
+
 Ask **“Check this page against my approved design. Show me any differences on a phone and a computer.”**
 
 Use this after you approve the design in Phase 1. The assistant checks the page without changing it. You can [check one edit](#the-short-request) or [set up checks after future edits](#manage-verify-after-page-edits). Missing views stay unverified.

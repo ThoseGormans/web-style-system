@@ -1,0 +1,10 @@
+[
+  {"page":"writing","rule":"title-size","category":"type","status":"Match"},
+  {"page":"design","rule":"column-gap","category":"horizontal","status":"Match"},
+  {"page":"writing","rule":"card-row-gap","category":"vertical","status":"Adjust","expected":"16px","actual":"10px"},
+  {"page":"coding","rule":"card-row-gap","category":"vertical","status":"Adjust","expected":"16px","actual":"10px"},
+  {"page":"video","rule":"card-alignment","category":"cards","status":"Match"},
+  {"page":"coding","rule":"chevron-center","category":"buttons","status":"Match"},
+  {"page":"design","rule":"tablet-long-label","category":"layout","status":"Unverified"},
+  {"page":"video","rule":"orange-header","category":"exceptions","status":"Match"}
+]

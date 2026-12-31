@@ -19,6 +19,14 @@ You can check the results of each run and see the security alerts available to y
 
 A new advisory can trigger an alert even if the source hasn't changed. Security fixes and dependency updates require review. Merges and deployments are manual.
 
+## Before a merge
+
+Work on `develop`. Both `develop` and `main` block deletion and force pushes. For `main`, open a pull request, bring it up to date and resolve the review threads. GitHub requires **Node tests**, **Secret scan** and **Dependency review** from GitHub Actions. Dependabot can propose fixes but cannot merge them.
+
+Also review the Python audit, CodeQL and malware scan. These checks do not block a merge automatically. If the Python audit reports a package with no fixed release, keep the alert open, document the affected operation and check the next release. Do not suppress the advisory to make the build pass.
+
+The [Pillow ImageMath advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) affects the image library in the document build. Keep image arithmetic through `ImageMath` out of the report tools until a patched version is verified. Upgrade both dependency files together and rerun the audit when a fix is available.
+
 ## Execution boundaries and cost
 
 The custom workflows run on standard `ubuntu-24.04` runners. Jobs time out and newer runs cancel those they supersede. The repository allows only specified official actions, each pinned to a full commit SHA. Changes to those pins require review.

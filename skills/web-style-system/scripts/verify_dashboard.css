@@ -731,3 +731,15 @@ article.platformRow{grid-template-columns:1fr;gap:0;padding:12px}
 .ownerPhases h3{font-size:14px}
 .ownerPhases .meta{font-size:12px}
 }
+.quickDesign{overflow-wrap:anywhere}
+.content>.quickDesign{margin:16px 0}
+.quickDesign .row{flex-wrap:wrap}
+.quickDesign :is(a,summary):focus-visible{outline:3px solid var(--teal);outline-offset:-2px}
+.quickChecks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;margin:0}
+.quickChecks>div{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;
+  flex-wrap:wrap;border-bottom:1px solid var(--line);padding:8px 0}
+.quickChecks dd{margin:0;font-size:14px}
+.quickDesign .ownerFindings{list-style:disc}
+@media(max-width:850px){
+.quickChecks{grid-template-columns:minmax(0,1fr)}
+}

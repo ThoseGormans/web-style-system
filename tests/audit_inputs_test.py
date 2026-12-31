@@ -1,5 +1,6 @@
 """Behavioral checks for safe, complete direct dependency audit inputs."""
 
+import ast
 import importlib.util
 from pathlib import Path
 import tempfile
@@ -13,6 +14,24 @@ CHECK = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(CHECK)
 HASH = "--hash=sha256:" + "a" * 64
 DIRECT = "reportlab==4.4.9\nPillow==13.0.0\npypdf==6.21.4\npypdfium2==5.13.0\npdfplumber==0.11.9\n"
+
+
+class ReportDependencyTests(unittest.TestCase):
+    def test_report_code_avoids_pillow_imagemath_until_patched(self):
+        # GHSA-rr9w-vmjp-9cg9. This checks our own imports, not transitive library use.
+        root = Path(__file__).resolve().parents[1]
+        blocked = {"PIL.ImageMath", "PIL._imagingmath"}
+        for folder in (root / "tools", root / "skills/web-style-system/scripts"):
+            for path in folder.glob("*.py"):
+                tree = ast.parse(path.read_bytes(), filename=str(path))
+                for node in ast.walk(tree):
+                    if isinstance(node, ast.Import):
+                        imports = {alias.name for alias in node.names}
+                    elif isinstance(node, ast.ImportFrom):
+                        imports = {node.module, *(f"{node.module}.{alias.name}" for alias in node.names)}
+                    else:
+                        continue
+                    self.assertFalse(blocked & imports, f"Review Pillow use at {path.name}:{node.lineno}")
 
 
 class AuditInputsTests(unittest.TestCase):

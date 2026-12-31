@@ -1,6 +1,8 @@
 # Examples and sample reports
 
-[Web Style System](../README.md) · [Owner guide](BEGINNERS-GUIDE.md) · [4 phases](README.md) · [Installation](INSTALLATION.md) · [Technical guide](PROJECT.md)
+[Web Style System](../README.md) · [Owner guide](BEGINNERS-GUIDE.md) · [5 phases](README.md) · [Installation](INSTALLATION.md) · [Technical guide](PROJECT.md)
+
+**[Quick Design Check and Automatic Session Handoff](../examples/quick-check/README.md)** · See how one spacing difference on two pages carries into the next session without reopening the approved color choice.
 
 [Video](#watch-the-process-in-60-seconds) · [Sample reports](#see-the-owner-facing-documents) · [Local demo](#try-the-fictional-site-locally) · [What gets checked](#what-consistency-includes)
 

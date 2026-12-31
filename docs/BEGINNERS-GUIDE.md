@@ -1,5 +1,7 @@
 # Keep your design consistent
 
+After editing a page, say **Check my changes.** When you come back, say **Where did we leave off?** Your assistant checks the saved evidence and tells you what to do next. [See a short example](../examples/quick-check/README.md).
+
 [Install or update](INSTALLATION.md) · [See an example](EXAMPLES.md) · [Get help](TROUBLESHOOTING.md)
 
 ## Start the guided review

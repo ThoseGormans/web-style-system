@@ -593,6 +593,11 @@ def status(root,home,config):
 
 def perform(root,home,args,payload):
     cmd=args.action
+    if cmd == "quick-check":
+        from verify_reports import dashboard
+        import quick_design
+        dashboard(home)
+        return quick_design.read(home)
     if cmd=="setup":
         config=hooks.setup(root,home,args)
         for folder in ("edits","runs","results"):
@@ -699,7 +704,7 @@ def perform(root,home,args,payload):
 def main():
     import argparse
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=["setup","doctor","self-test","remove","hook","run","watch","dashboard"])
+    parser.add_argument("action",choices=["setup","doctor","self-test","remove","hook","run","watch","dashboard","quick-check"])
     parser.add_argument("--project",type=Path,default=Path.cwd())
     parser.add_argument("--plan")
     parser.add_argument("--host",choices=["codex","claude","manual"])
