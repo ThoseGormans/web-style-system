@@ -22,9 +22,18 @@ The LinkedIn version contains a local neural voice and an original instrumental 
 
 To remake the audio, generate the eight measured narration clips, run `scripts/compose-music.py`, and use `scripts/finish-linkedin.py --script <voice-directory>/timing.json`. The finisher places speech in each scene, ducks music beneath it, normalizes the mix, creates matching SRT captions and copies the silent master's video stream into a new MP4 without re-encoding. It refuses existing video/audio/work outputs; select fresh `--output`, `--audio-output` and `--work-dir` paths when iterating. The reviewed delivery targets approximately −16 LUFS integrated loudness with peak headroom and 48 kHz stereo AAC.
 
-The lock includes security overrides for `ws` 8.23.0 ([GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr)) and affected `semver` 7 versions at 7.8.6 ([GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6)). Remotion's CLI, Studio and Studio Server otherwise pin semver 7.5.3. The semver override preserves the separate, patched 6.3.2 consumers. Review both overrides when upgrading Remotion and regenerate the lockfile together with any override change.
+## Dependency checks
 
-Before merging a dependency change, run `pnpm audit`, `pnpm lint` and `pnpm build` against the frozen lockfile installation. The December 20, 2026 audit reported zero known vulnerabilities after the semver update.
+The video project has two security overrides in [pnpm-workspace.yaml](pnpm-workspace.yaml).
+
+- Remotion's renderer pins `ws` 8.21.0. The override updates older 8.x versions to 8.23.4. See [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr), [GHSA-rx28-c24h-x234](https://github.com/advisories/GHSA-rx28-c24h-x234), [GHSA-w7p6-25gg-jppr](https://github.com/advisories/GHSA-w7p6-25gg-jppr), [GHSA-8862-65x6-997w](https://github.com/advisories/GHSA-8862-65x6-997w), [GHSA-25qv-j4h4-x525](https://github.com/advisories/GHSA-25qv-j4h4-x525).
+- Remotion's CLI, Studio and Studio Server pin `semver` 7.5.3. The override updates affected 7.x versions to 7.8.6 and preserves the separate 6.3.2 consumers. See [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6).
+
+The lockfile also resolves `minimatch` to 11.0.31 ([GHSA-p9q2-3w37-w9wr](https://github.com/advisories/GHSA-p9q2-3w37-w9wr)) and `js-yaml` to 4.3.3 ([GHSA-2xrw-5p2q-h55j](https://github.com/advisories/GHSA-2xrw-5p2q-h55j)) within their existing version ranges.
+
+Review both overrides when upgrading Remotion. Regenerate the lockfile whenever an override changes. Before merging, run `pnpm install --frozen-lockfile --ignore-scripts`, then `pnpm audit`, `pnpm lint` and `pnpm build`.
+
+## Check the export
 
 Inspect settled scenes and transitions in the actual exported MP4. A successful render or TypeScript check alone does not verify typography, cropping, readability or playback. Do not replace fictional artwork with private application captures.
 
