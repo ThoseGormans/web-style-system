@@ -9,7 +9,7 @@ pnpm install --frozen-lockfile --ignore-scripts
 pnpm dev
 ```
 
-The Studio previews the narrated `WebStyleSystem` composition and the preserved `WebStyleSystemSilent` version: 1920 × 1080, 30 fps, 1800 frames. Scene timing and appearance are in [`src/Composition.tsx`](src/Composition.tsx); the narrated composition plays `public/audio/linkedin-mix.m4a`. The project uses a hoisted dependency layout and Webpack to avoid long Windows dependency paths. Rendering uses Remotion's own bundled browser; let the CLI obtain it from its official source.
+The Studio previews the narrated `WebStyleSystem` composition and the preserved `WebStyleSystemSilent` version: 1920 × 1080, 30 fps, 1800 frames. Scene timing and appearance are in [`src/Composition.tsx`](src/Composition.tsx); the narrated composition plays `public/audio/linkedin-mix.m4a`. The project uses Webpack. On Windows, use a short checkout path to avoid long dependency paths. Rendering uses Remotion's own bundled browser; let the CLI obtain it from its official source.
 
 ```sh
 pnpm lint
@@ -26,8 +26,8 @@ To remake the audio, generate the eight measured narration clips, run `scripts/c
 
 The video project has two security overrides in [pnpm-workspace.yaml](pnpm-workspace.yaml).
 
-- Remotion's renderer pins `ws` 8.21.0. The override updates older 8.x versions to 8.23.4. See [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr), [GHSA-rx28-c24h-x234](https://github.com/advisories/GHSA-rx28-c24h-x234), [GHSA-w7p6-25gg-jppr](https://github.com/advisories/GHSA-w7p6-25gg-jppr), [GHSA-8862-65x6-997w](https://github.com/advisories/GHSA-8862-65x6-997w), [GHSA-25qv-j4h4-x525](https://github.com/advisories/GHSA-25qv-j4h4-x525).
-- Remotion's CLI, Studio and Studio Server pin `semver` 7.5.3. The override updates affected 7.x versions to 7.8.6 and preserves the separate 6.3.2 consumers. See [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6).
+- Remotion 4.0.552 pins `ws` 8.23.0 in its renderer. The override updates older 8.x versions to 8.23.4. See [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr), [GHSA-rx28-c24h-x234](https://github.com/advisories/GHSA-rx28-c24h-x234), [GHSA-w7p6-25gg-jppr](https://github.com/advisories/GHSA-w7p6-25gg-jppr), [GHSA-8862-65x6-997w](https://github.com/advisories/GHSA-8862-65x6-997w), [GHSA-25qv-j4h4-x525](https://github.com/advisories/GHSA-25qv-j4h4-x525).
+- Remotion's CLI, Studio and Studio Server use `semver` 7.8.6. Keep this minimum for older 7.x dependencies. The override leaves 6.3.2 consumers on their own major version. See [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6).
 
 The lockfile also resolves `minimatch` to 11.0.31 ([GHSA-p9q2-3w37-w9wr](https://github.com/advisories/GHSA-p9q2-3w37-w9wr)) and `js-yaml` to 4.3.3 ([GHSA-2xrw-5p2q-h55j](https://github.com/advisories/GHSA-2xrw-5p2q-h55j)) within their existing version ranges.
 

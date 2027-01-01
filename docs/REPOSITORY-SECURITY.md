@@ -25,7 +25,7 @@ Work on `develop`. Both `develop` and `main` block deletion and force pushes. Fo
 
 Also review the Python audit, CodeQL and malware scan. These checks do not block a merge automatically. If the Python audit reports a package with no fixed release, keep the alert open, document the affected operation and check the next release. Do not suppress the advisory to make the build pass.
 
-The [Pillow ImageMath advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) affects the image library in the document build. Keep image arithmetic through `ImageMath` out of the report tools until a patched version is verified. Upgrade both dependency files together and rerun the audit when a fix is available.
+The [Pillow ImageMath advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) affects the image library in the document build. The direct requirements and the lockfile both pin Pillow, so GitHub can show two alerts for this one issue. The audit tests check our Python tools and skill scripts, including nested folders, for direct imports of `PIL.ImageMath` and `PIL._imagingmath`. This check cannot rule out use inside a dependency or a dynamic import. Keep the alerts open. When a patched version is available, upgrade both files together, rerun the audit and check the rendered PDFs.
 
 ## Execution boundaries and cost
 

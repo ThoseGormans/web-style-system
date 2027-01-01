@@ -1,6 +1,6 @@
 # Optional documentation build only. The Codex skill's Node helpers need none.
-reportlab==5.1.2
+reportlab==5.2.0
 Pillow==13.0.0
 pypdf==7.4.2
-pypdfium2==5.15.2
+pypdfium2==5.16.0
 pdfplumber==0.11.11

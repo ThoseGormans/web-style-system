@@ -2,6 +2,7 @@
 
 import ast
 import importlib.util
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -16,13 +17,26 @@ HASH = "--hash=sha256:" + "a" * 64
 DIRECT = "reportlab==4.4.9\nPillow==13.0.0\npypdf==6.21.4\npypdfium2==5.13.0\npdfplumber==0.11.9\n"
 
 
+def report_sources(folder):
+    """Include nested tools without walking installed packages or local environments."""
+    def fail_walk(error):
+        raise error
+
+    ignored = {"node_modules", "venv", "__pycache__"}
+    for parent, dirs, files in os.walk(folder, onerror=fail_walk):
+        dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ignored]
+        for name in files:
+            if name.endswith(".py"):
+                yield Path(parent) / name
+
+
 class ReportDependencyTests(unittest.TestCase):
     def test_report_code_avoids_pillow_imagemath_until_patched(self):
         # GHSA-rr9w-vmjp-9cg9. This checks our own imports, not transitive library use.
         root = Path(__file__).resolve().parents[1]
         blocked = {"PIL.ImageMath", "PIL._imagingmath"}
         for folder in (root / "tools", root / "skills/web-style-system/scripts"):
-            for path in folder.glob("*.py"):
+            for path in report_sources(folder):
                 tree = ast.parse(path.read_bytes(), filename=str(path))
                 for node in ast.walk(tree):
                     if isinstance(node, ast.Import):
@@ -31,7 +45,23 @@ class ReportDependencyTests(unittest.TestCase):
                         imports = {node.module, *(f"{node.module}.{alias.name}" for alias in node.names)}
                     else:
                         continue
-                    self.assertFalse(blocked & imports, f"Review Pillow use at {path.name}:{node.lineno}")
+                    self.assertFalse(
+                        blocked & imports, f"Review Pillow use at {path.relative_to(root)}:{node.lineno}"
+                    )
+
+    def test_report_sources_fail_if_the_source_folder_is_missing(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaises(FileNotFoundError):
+                list(report_sources(Path(temp) / "missing"))
+
+    def test_report_sources_include_nested_tools_but_skip_installed_packages(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            script = root / "video/scripts/author.py"
+            for path in (script, root / "video/node_modules/lib/dependency.py", root / ".venv/lib/vendor.py"):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.touch()
+            self.assertEqual(list(report_sources(root)), [script])
 
 
 class AuditInputsTests(unittest.TestCase):
