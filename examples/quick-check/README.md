@@ -1,5 +1,7 @@
 # Two pages, one spacing fix
 
+**[Open the printable Quick Design Check and Automatic Session Handoff (PDF)](quick-check.pdf)** · Compare the row gaps on page 1 and see what the next assistant needs on page 2.
+
 This fictional tool directory has four sections. Writing (写作), Video (短视频), Coding (编程) and Design (设计) all use the same cards. The owner chose an orange heading for Video. The other headings are navy.
 
 ## Check my changes

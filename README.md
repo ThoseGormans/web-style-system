@@ -42,7 +42,7 @@ After a fix, ask **“What changed since the last check?”** The dashboard and 
 
 **“Where did we leave off?”** Automatic Session Handoff saves the checked pages, choices to keep, missing checks and next step alongside your private dashboard. The separate reviewer still starts fresh.
 
-[See a sample checklist and handoff](examples/quick-check/README.md) · [How this fits into a review](skills/web-style-system/references/quick-check.md)
+**[Open the two-page Quick Design Check and Automatic Session Handoff (PDF)](examples/quick-check/quick-check.pdf)** · [Read the example online](examples/quick-check/README.md) · [How this fits into a review](skills/web-style-system/references/quick-check.md)
 
 ## What you get at each step
 
@@ -56,11 +56,13 @@ After a fix, ask **“What changed since the last check?”** The dashboard and 
 
 ## See what you get
 
-Explore the **Cedar Studio** showcase, a fictional project management app with downloadable examples from the earlier four-phase workflow. Compare designs before you approve them, then see which of 61 changes passed review across five pages.
+In **Cedar Studio**, a fictional project management app, 58 of 61 changes matched the approved design. See the three that still need work and what the next assistant should check.
+
+The PDFs preserve the original four-phase results. The V12.2 guide and full report also show how an independent reviewer caught a spacing issue in a separate booking test.
 
 <p align="center">
-  <a href="docs/examples/cedar-studio/showcase/visual-guide.pdf"><img src="docs/assets/cedar-guide.png" width="368" alt="Phase 1 · Open the Visual Design Standards Guide PDF. See 16 styles and six page comparisons."></a>
-  <a href="docs/examples/cedar-studio/showcase/final-report.pdf"><img src="docs/assets/cedar-results.png" width="368" alt="Phase 4 · Open the Final Results Report PDF. Compare the original design with the finished work."></a>
+  <a href="docs/examples/cedar-studio/showcase/visual-guide.pdf"><img src="docs/assets/cedar-guide.png" width="368" alt="Open the Visual Design Standards Guide PDF. See 16 styles and six page comparisons."></a>
+  <a href="docs/examples/cedar-studio/showcase/final-report.pdf"><img src="docs/assets/cedar-results.png" width="368" alt="Open the Final Results Report PDF. See the three remaining differences and the sample handoff."></a>
 </p>
 
 <p align="center">
@@ -70,18 +72,18 @@ Explore the **Cedar Studio** showcase, a fictional project management app with d
 </p>
 
 <p align="center">
-  <a href="https://github.com/ThoseGormans/web-style-system/raw/refs/heads/main/docs/examples/cedar-studio/showcase/cedar-studio.zip">
+  <a href="docs/examples/cedar-studio/showcase/cedar-studio.zip">
     <picture>
       <source media="(max-width: 767px)" srcset="docs/assets/cedar-dashboard-mobile.png">
-      <img src="docs/assets/cedar-dashboard.png" width="740" alt="Download the interactive Cedar Studio dashboard, visual guide and all three PDFs in one ZIP.">
+      <img src="docs/assets/cedar-dashboard.png" width="740" alt="Download the Cedar Studio dashboard, interactive guide and four example PDFs in one ZIP.">
     </picture>
   </a>
 </p>
 
-**[Download the interactive examples (ZIP)](https://github.com/ThoseGormans/web-style-system/raw/refs/heads/main/docs/examples/cedar-studio/showcase/cedar-studio.zip)** · Unzip the folder and open either HTML file in your browser. No account or installation needed.
+**[Get all four PDFs and the interactive examples (ZIP)](docs/examples/cedar-studio/showcase/cedar-studio.zip)** · Download the file, unzip the folder and open `START-HERE.txt`. No account or installation needed.
 
 - **`guide.html`** — Switch between mobile and desktop to see how the invoice table and settings form fit each screen.
-- **`dashboard.html`** — Open **Final results** to see why 58 fixes passed and three still need attention.
+- **`dashboard.html`** — Open **Issues** for the three remaining differences or **Final results** for the counts and PDFs.
 
 ## Why install it?
 

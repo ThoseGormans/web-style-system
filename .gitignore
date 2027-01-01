@@ -42,6 +42,7 @@ __pycache__/
 !docs/examples/cedar-studio/showcase/visual-guide.pdf
 !docs/examples/cedar-studio/showcase/overview.pdf
 !docs/examples/cedar-studio/showcase/final-report.pdf
+!examples/quick-check/quick-check.pdf
 !docs/assets/screenshots/
 docs/assets/screenshots/*
 !docs/assets/screenshots/*.jpg
