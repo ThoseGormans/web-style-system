@@ -8,9 +8,11 @@ The application that inspired this project is still in development and stays pri
 
 ## Explore the design guide and results
 
-Open the [Visual Design Standards Guide](showcase/visual-guide.pdf) to compare invoices and settings on a phone, tablet and desktop. Read the [one-page summary](showcase/overview.pdf) or the [Final Results Report](showcase/final-report.pdf) to see what changed and which checks remain open.
+Open the [Visual Design Standards Guide](showcase/visual-guide.pdf) for six previews of two pages, Invoices and Settings, on a phone, tablet and desktop. Read the [one-page summary](showcase/overview.pdf) or the [Final Results Report](showcase/final-report.pdf) to see what changed across all five pages and which checks remain open.
 
-[Download the interactive examples and all three PDFs (ZIP)](https://github.com/ThoseGormans/web-style-system/raw/refs/heads/main/docs/examples/cedar-studio/showcase/cedar-studio.zip). Unzip the folder and open `guide.html` or `dashboard.html` in a browser. Keep the files together so the PDF links work offline.
+[Download the interactive examples and all four PDFs (ZIP)](showcase/cedar-studio.zip). Unzip the folder and open `START-HERE.txt`. Keep the files together so the links in `guide.html` and `dashboard.html` work offline.
+
+The interactive files preserve the earlier four-phase review. The V12.2 guide and full report add a separate example of independent verification. The fourth PDF, [Quick Design Check and Automatic Session Handoff](../../../examples/quick-check/quick-check.pdf), uses a fictional tool directory to show how the next session picks up an unfinished check.
 
 The new sample review checked 211 items on five fictional pages. Of the 61 items that changed, 58 now match the selected styles. Two page titles and the **Due this week** card still differ. The original walkthrough below is a separate example that shows the finished card layout.
 

@@ -28,7 +28,7 @@ If the findings point to a fix you already approved, your assistant makes the re
 
 ## Earlier four-phase reviews
 
-Reviews started under the four-phase workflow and the Cedar Studio showcase follow this path.
+The Cedar Studio dashboard preserves the earlier four-phase workflow below. The updated PDFs also explain the five phases used for new reviews.
 
 | Phase | What you see | What your assistant checks |
 | --- | --- | --- |
@@ -75,7 +75,9 @@ You get an illustrated PDF, a short Markdown report and a structured record. Mis
 
 ## See the complete fictional example
 
-Start with the **Cedar Studio showcase**. Compare proposed pages in the [design guide](examples/cedar-studio/showcase/visual-guide.pdf), then open the [one-page overview](examples/cedar-studio/showcase/overview.pdf) and [full report](examples/cedar-studio/showcase/final-report.pdf). Of 61 items that changed, 58 passed and three still need attention.
+For an everyday edit, open the [two-page Quick Design Check and Automatic Session Handoff](../examples/quick-check/quick-check.pdf).
+
+For a full review, explore **Cedar Studio**. Compare proposed pages in the [design guide](examples/cedar-studio/showcase/visual-guide.pdf), then open the [one-page overview](examples/cedar-studio/showcase/overview.pdf) and [full report](examples/cedar-studio/showcase/final-report.pdf). Of 61 items that changed, 58 passed and three still need attention.
 
 [Download the interactive examples](examples/cedar-studio/showcase/cedar-studio.zip). Unzip the folder and open `guide.html` or `dashboard.html`. For a closer look at one finding, [compare the “Botanical identity” link](examples/cedar-studio/owner-review/README.md) with its underlined reference.
 

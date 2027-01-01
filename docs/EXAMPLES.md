@@ -2,17 +2,19 @@
 
 [Web Style System](../README.md) · [Owner guide](BEGINNERS-GUIDE.md) · [5 phases](README.md) · [Installation](INSTALLATION.md) · [Technical guide](PROJECT.md)
 
-**[Quick Design Check and Automatic Session Handoff](../examples/quick-check/README.md)** · See how one spacing difference on two pages carries into the next session without reopening the approved color choice.
+**[Quick Design Check and Automatic Session Handoff (PDF)](../examples/quick-check/quick-check.pdf)** · See one spacing fix across two pages, then see what happens when you recheck just one. [Read the example online](../examples/quick-check/README.md).
 
 [Video](#watch-the-process-in-60-seconds) · [Sample reports](#see-the-owner-facing-documents) · [Local demo](#try-the-fictional-site-locally) · [What gets checked](#what-consistency-includes)
 
 ## Start with Cedar Studio
 
-**Before you approve**, open the [Visual Design Standards Guide](examples/cedar-studio/showcase/visual-guide.pdf) to compare current and proposed pages on phones, tablets and computers.
+The interactive examples preserve a fictional four-phase review. The V12.2 PDFs explain today’s five phases and show the independent check in a separate booking test.
+
+**Before you approve**, open the [Visual Design Standards Guide](examples/cedar-studio/showcase/visual-guide.pdf). Its six previews show two pages, Invoices and Settings, on a phone, tablet and computer.
 
 **After the changes**, open the [one-page summary](examples/cedar-studio/showcase/overview.pdf) or [Final Results Report](examples/cedar-studio/showcase/final-report.pdf). In this fictional review, 58 of 61 changes matched the design. Two page titles and one dashboard card still need attention.
 
-[Download the interactive guide and dashboard](https://github.com/ThoseGormans/web-style-system/raw/refs/heads/main/docs/examples/cedar-studio/showcase/cedar-studio.zip). Unzip the folder and open `guide.html` or `dashboard.html`. Choose **Final results** on the dashboard to see the three remaining differences.
+[Download the interactive guide and dashboard](examples/cedar-studio/showcase/cedar-studio.zip). Unzip the folder and open `guide.html` or `dashboard.html`. Choose **Issues** to see the three differences or **Final results** for the counts and PDFs.
 
 ## 1 change, 6 views
 
@@ -42,7 +44,8 @@ The assistant needs your permission before it can apply the change.
 1. **Define.** Approve the complete guide and stylesheet or name the changes you want.
 2. **Audit.** Your assistant checks all accessible pages without editing them. You get one summary of differences and limits.
 3. **Implement.** Compare the approved design with the local changes. Your assistant rechecks anything you ask it to fix.
-4. **Report and protect.** You automatically get [results and a dashboard](FINAL-RESULTS.md), even when the work stays local. You decide separately whether to publish.
+4. **Check independently.** A second reviewer checks the accepted version without seeing the first reviewer’s conclusions.
+5. **Release and protect.** Review the [results and dashboard](FINAL-RESULTS.md). Decide whether to publish and how to keep future changes consistent.
 
 Each report separates observations, proposals, approvals and verified results. You have the final say on how the pages look and work.
 
@@ -52,7 +55,7 @@ The handoff records your decisions for the next phase. New files use `AI-…` na
 
 [![Watch the Web Style System explainer](video/preview.png)](video/web-style-system-linkedin-60s.mp4)
 
-The 1080p video follows the fictional Cedar Studio site through all 4 phases and opens a sample review PDF. It includes synthetic narration, original instrumental music and on-screen explanations. [Watch or download the LinkedIn MP4](video/web-style-system-linkedin-60s.mp4)
+The 1080p video follows Cedar Studio through the original four phases and opens a sample review PDF. It includes synthetic narration, original instrumental music and on-screen explanations. [Watch or download the LinkedIn MP4](video/web-style-system-linkedin-60s.mp4)
 
 [Spoken-word captions](video/web-style-system-linkedin-60s.srt) · [Narration script](video/NARRATION.md) · [Silent version](video/web-style-system-60s.mp4) · [Editable source and build instructions](../tools/video/VIDEO-BUILD.md)
 

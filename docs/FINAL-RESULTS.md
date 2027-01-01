@@ -1,8 +1,8 @@
 # What changed in my application?
 
-In four-phase reviews, at the end of Phase 4 your assistant gives you a summary, a one-page PDF, a detailed PDF and the private dashboard. You do not need to ask for them. The report explains what changed, how much was verified and what needs attention.
+In V12.2, Phase 5 follows the independent check. Your assistant gives you a summary, a one-page PDF, a detailed PDF and the private dashboard. Earlier four-phase reviews deliver these in Phase 4. The report explains what changed, how much was verified and what needs attention.
 
-**See a sample from Cedar Studio.** Open the [one-page overview](examples/cedar-studio/showcase/overview.pdf), [full report](examples/cedar-studio/showcase/final-report.pdf) or [interactive dashboard](examples/cedar-studio/README.md#explore-the-design-guide-and-results). The fictional review shows why 58 of 61 changes passed. Three still need attention.
+**See a sample from Cedar Studio.** Open the [one-page overview](examples/cedar-studio/showcase/overview.pdf), [full report](examples/cedar-studio/showcase/final-report.pdf) or [interactive dashboard](examples/cedar-studio/README.md#explore-the-design-guide-and-results). The original review found 58 of 61 changes matched. Page 6 shows how to hand off the three remaining differences. Page 7 shows the independent check in a separate booking test.
 
 **One button is one object.** Changing its color and text size and checking it on a phone and a computer counts as one update. If two pages use the same Save button, you can see both changed objects and the single shared definition behind them.
 
